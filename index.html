@@ -7,9 +7,12 @@
   <title>菲来岛上看看</title>
   <link rel="icon" href="./assets/island/heart-orange.png">
   <link rel="stylesheet" href="./src/view/home.css">
+  <link rel="stylesheet" href="./src/view/letter.css">
   <link rel="stylesheet" href="./src/view/albums.css">
+  <link rel="stylesheet" href="./src/view/ideas.css" data-design-only>
   <script defer src="./src/platform/web.js"></script>
   <script defer src="./src/view/home.js"></script>
+  <script defer src="./src/view/ideas.generated.js" data-design-only></script>
   <script defer src="./src/view/albums.js"></script>
 </head>
 <body>
@@ -22,8 +25,19 @@
       <img class="gulls" src="./assets/island/gulls.png" alt="">
       <img class="sailboat" src="./assets/island/boat.png" alt="">
       <img class="far-boat" src="./assets/island/boat.png" alt="">
+      <svg class="air-route" viewBox="0 0 178 100" fill="none" aria-hidden="true" focusable="false">
+        <path d="M2 81C20 72 37 70 43 48C48 31 26 34 32 51C42 77 83 55 92 38C109 9 124 31 142 18"
+          stroke="#fff5ce" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="4 5"/>
+        <g transform="translate(140 5) rotate(-8 16 12)" shape-rendering="crispEdges">
+          <path fill="#386c8e" d="M1 10h6V8h6V6h6V4h6V2h9v5h-2v5h-2v5h-2v5h-2v5h-4v-2h-4v-2h-4v3h-3v-8H8v-3H1z"/>
+          <path fill="#fff7d6" d="M0 10h5V8h6V6h6V4h6V2h6V0h5v4h-3v6h-2v6h-2v5h-2v4h-3v-2h-4v-2h-4v-2h-3v-5H7v-2H0z"/>
+          <path fill="#80b9cf" d="M10 14h3v-2h4v-2h4V8h4V6h3V4h3v2h-3v2h-3v2h-3v2h-3v2h-2v2h-2v4h-2v3h-3z"/>
+          <path fill="#ed7254" d="M18 15h5v2h-5zm4-3h4v2h-4z"/>
+        </g>
+      </svg>
     </div>
     <header class="masthead">
+      <div class="anniversary" lang="en">FEIFEILAND &nbsp;•&nbsp; 10TH ANNIVERSARY</div>
       <h1><img src="./assets/island/title.png" alt="菲来岛上看看"></h1>
       <p>十年潮汐，一座自由的岛</p>
     </header>
@@ -43,10 +57,33 @@
       <button class="pixel icon" id="time" aria-label="切换到夜晚" title="切换到夜晚"></button>
       <button class="pixel icon" id="fullscreen" aria-label="全屏" title="全屏" hidden></button>
     </div>
-    <nav class="menu" id="home-menu" aria-label="首页菜单">
-      <button class="pixel primary" id="start"><img src="./assets/island/sail.png" alt="">开始航行</button>
-      <button class="pixel" id="archives"><img src="./assets/island/album.png" alt="">纪念档案</button>
-      <button class="pixel" id="prefs"><img src="./assets/island/gear.png" alt="">设置</button>
+    <nav id="home-menu" aria-label="首页菜单">
+      <div class="ticket-head">
+        <div>登岛船票<small lang="en">BOARDING PASS</small></div>
+        <div class="postage" aria-hidden="true"><img src="./assets/island/lighthouse.png" alt=""></div>
+        <svg class="postmark" viewBox="0 0 122 68" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="1.65">
+            <circle cx="88" cy="34" r="30"/><circle cx="88" cy="34" r="26" stroke-width=".85"/>
+            <path d="M65 30h46M65 44h46M1 27q11 -6 22 0t22 0t20 0M1 33q11 -6 22 0t22 0t20 0M1 39q11 -6 22 0t22 0t20 0"/>
+          </g>
+          <g fill="currentColor" text-anchor="middle" font-family="monospace" font-weight="bold">
+            <text x="88" y="25" font-size="6.5" letter-spacing=".3">FEIFEILAND</text>
+            <text x="88" y="41" font-size="10" letter-spacing="1">10TH</text>
+            <path d="M83 48h4v2h2v-2h4v4h-2v2h-2v2h-2v-2h-2v-2h-2z"/>
+          </g>
+        </svg>
+      </div>
+      <button id="start"><img src="./assets/island/sail.png" alt=""><span>开始航行</span></button>
+      <button id="archives"><img src="./assets/island/album.png" alt=""><span>纪念档案</span></button>
+      <button id="prefs"><img src="./assets/island/gear.png" alt=""><span>设置</span></button>
+      <div class="ticket-foot" aria-hidden="true">
+        <span>NO. 0010</span>
+        <svg viewBox="0 0 96 12" fill="none" focusable="false">
+          <path d="M1 4H6V1H12V4H17V7H24V4H30V1H36V4H42V7H48V4H54V1H60V4H66V7H72V4H78V1H84V4H90V7H96" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <span>十周年纪念</span>
+      </div>
+      <i class="tape" aria-hidden="true"></i>
     </nav>
     <p id="hint" role="status" hidden></p>
     <nav class="menu" id="explore" aria-label="岛上菜单" hidden>

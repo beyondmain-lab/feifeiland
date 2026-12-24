@@ -1,0 +1,237 @@
+/* 首页、探索和档案共用同一套信纸、航空条纹及墨色。 */
+:root {
+  --navy:#204560;
+  --accent:#bd412d;
+  --muted:#506f7c;
+  --rule:#a9c4c9;
+  --serif:"Songti SC","STSong","SimSun",serif;
+  --stationery:radial-gradient(#b8926510 .075em,transparent .085em) 0 0/.75em .75em,linear-gradient(115deg,#fffbed,#fff5db);
+  --airmail:repeating-linear-gradient(-51deg,#4689a0 0,#4689a0 1.45em,transparent 1.45em,transparent 2.7em,
+    #db6851 2.7em,#db6851 4.15em,transparent 4.15em,transparent 5.4em);
+  --letter-shadow:0 2px #ceba97,0 5px #ffefc9,0 7px #ae9976,0 14px 28px #10375038;
+  --marker:polygon(0 15%,96% 0,100% 72%,6% 98%);
+}
+.stage {
+  border:1vmin solid #fff6e0;
+  border-width:clamp(4px,1vw,1.65vmin);
+  box-shadow:inset 0 0 0 2px #326c88;
+}
+.stage:not(.exploring) {
+  --horizon:46%;
+  padding:calc(var(--top) + 3vh) calc(var(--side) + 3.6vw) calc(var(--bottom) + 4vh) calc(var(--side) + 1.8vw);
+  grid-template:34% minmax(0,1fr) / minmax(0,1fr) minmax(178px,32%);
+  grid-gap:0 2vw;
+  min-height:calc(364px + var(--top) + var(--bottom));
+}
+.stage:not(.exploring) .scene-slot { grid-area:2 / 1; margin:0 }
+.stage:not(.exploring) .scene { width:100%; max-width:104vh }
+@supports (width:1cqh) {
+  .stage:not(.exploring) .scene { width:min(100cqw,98cqh * 300 / 164); max-width:none }
+}
+:root:not(.night) .stage .sky { background:linear-gradient(#287ec8,#6bc6ec 64%,#ffeeb8) }
+.stage:not(.exploring) .clouds { height:38%; background-size:auto 100% }
+.stage:not(.exploring) .far-boat { display:none }
+.stage:not(.exploring) .gulls { left:49%; top:34%; width:9%; max-width:14vh }
+.stage:not(.exploring) .sailboat { left:4.8%; top:52%; width:5% }
+.air-route { position:absolute; left:53%; top:8%; width:23%; max-width:38vh; pointer-events:none }
+
+.masthead {
+  grid-area:1 / 1; align-self:center; justify-self:start; margin-left:5%; width:79%;
+  max-width:78vh; text-align:center; color:#fffce7;
+}
+.masthead img { width:100%; filter:drop-shadow(0 .4vmin #18548055) }
+.anniversary {
+  margin-bottom:1vh; white-space:nowrap; color:#fff6d8; text-shadow:0 1px #24577a;
+  font:700 11px/1.25 "Courier New",monospace; font-size:clamp(10px,1.23vw,2.05vh); letter-spacing:.18em;
+}
+.masthead p {
+  display:flex; align-items:center; justify-content:center; margin-top:1.75vh; white-space:nowrap;
+  font-size:14px; font-size:clamp(14px,1.97vw,3.3vh); line-height:1.35; letter-spacing:.16em;
+  text-shadow:0 2px #266290,1px 0 #266290,-1px 0 #266290;
+}
+.masthead p::before,.masthead p::after {
+  content:""; width:2.5em; height:2px; margin:0 .8em; background:#ffedaf; box-shadow:0 2px #276e9d;
+}
+.stage:not(.exploring) .top-actions {
+  top:calc(var(--top) + 2.8vh); right:calc(var(--side) + 3.2vw);
+  flex-direction:row;
+}
+.stage .top-actions {
+  gap:0; padding:2px 4px; background:#fff9e7; border-radius:8px;
+  box-shadow:0 3px #29698b61,inset 0 0 0 2px #fff3d1;
+}
+.stage .icon {
+  background-color:transparent; background-position:center; background-size:44%; margin:0;
+  border:0; border-radius:6px; box-shadow:none; transform:none;
+}
+.stage:not(.exploring) #fullscreen::before {
+  content:""; position:absolute; left:0; top:26%; width:1px; height:48%; background:#33526540;
+}
+
+/* 以信纸的字号为尺寸单位。纸张随可用宽高缩放，三行操作保留至少 44px。 */
+#home-menu {
+  position:relative; isolation:isolate; grid-area:1 / 2 / 3 / 3; align-self:center; justify-self:center;
+  margin-top:calc(var(--toolbar) + 2vh); width:100%; max-width:31em; min-width:0;
+  padding:3.1em 2.55em 2.15em; color:var(--navy);
+  font:700 1vw/1.2 var(--serif);
+  font-size:clamp(6px,.98vw,(100 * var(--unit) - var(--top) - var(--bottom)) * .0165);
+  background:var(--stationery);
+  transform:rotate(-2.6deg); border-radius:.28em;
+  box-shadow:.09em .22em #cfb489,.2em .53em #ffedc2,.25em .66em #b5a68b,.6em 1.2em #133e6033,0 1.6em 3em #114e682a;
+}
+#home-menu::before,#home-menu::after {
+  content:""; position:absolute; height:.72em; left:.55em; right:.55em;
+  background:var(--airmail);
+}
+#home-menu::before { top:.52em }
+#home-menu::after { bottom:.52em }
+.tape,.photo::after {
+  position:absolute; width:35%; height:2.8em; top:-1.15em; left:10%;
+  transform:rotate(-5deg); background:repeating-linear-gradient(90deg,#fff3 0,#fff3 .5em,transparent .5em,transparent 1em),#ffdb83db;
+  clip-path:polygon(0 0,100% 0,98% 20%,100% 40%,98% 60%,100% 80%,98% 100%,0 100%,2% 80%,0 60%,2% 40%,0 20%);
+}
+.ticket-head { position:relative; display:flex; align-items:center; height:8.6em; margin-bottom:1.6em; white-space:nowrap }
+.ticket-head > div:first-child { font-size:2.33em; font-weight:900; letter-spacing:.13em }
+.ticket-head small {
+  display:block; margin-top:.6em; color:#587988; font:700 .45em/1.1 monospace; letter-spacing:.15em;
+  font-size:max(9px,.45em);
+}
+.postage {
+  position:absolute; top:.2em; right:-.5em; width:7.6em; height:8.55em;
+  display:flex; justify-content:center; align-items:flex-end;
+  border:.65em solid #d95f49; transform:rotate(6deg); box-shadow:inset 0 0 0 .2em #ffe9c0;
+  background:linear-gradient(#75c3df 62%,#fff1bd 62%,#fff1bd 70%,#389db8 70%);
+}
+@supports (mask-composite:intersect) {
+  .postage {
+    mask:radial-gradient(circle at 50% 0,transparent .18em,black .22em) 0 0/.76em 100%,
+      radial-gradient(circle at 50% 100%,transparent .18em,black .22em) 0 0/.76em 100%,
+      radial-gradient(circle at 0 50%,transparent .18em,black .22em) 0 0/100% .77em,
+      radial-gradient(circle at 100% 50%,transparent .18em,black .22em) 0 0/100% .77em;
+    mask-composite:intersect;
+  }
+}
+.postage img { width:86%; margin-bottom:.35em }
+.postmark {
+  position:absolute; width:12em; right:1.1em; top:3.7em;
+  color:#a74532; transform:rotate(-11deg); opacity:.83; pointer-events:none;
+}
+#home-menu button {
+  position:relative; display:flex; align-items:center; width:100%; height:2.85em; min-height:44px;
+  padding:0 .45em; font-size:2.3em; font-size:max(16px,2.3em); font-weight:750;
+  letter-spacing:.14em; border-bottom:1px solid #95b2b99c; white-space:nowrap;
+  transition:transform .14s;
+}
+#home-menu button img { width:1.2em; height:1.2em; margin-right:.7em }
+#home-menu button span { position:relative; isolation:isolate }
+#home-menu button span::before {
+  content:""; position:absolute; z-index:-1; top:58%; left:-.28em; right:-.35em; bottom:-6%;
+  background:#ffdf83; clip-path:var(--marker); opacity:0;
+}
+#home-menu button::after {
+  content:""; margin-left:auto; width:.45em; height:.68em; background:currentColor; opacity:.45;
+  clip-path:polygon(0 0,40% 0,40% 22%,70% 22%,70% 38%,100% 38%,100% 62%,70% 62%,70% 78%,40% 78%,40% 100%,0 100%,0 70%,33% 70%,33% 30%,0 30%);
+}
+#start { color:var(--accent) }
+#home-menu #start::after {
+  width:1.15em; height:.85em; opacity:1;
+  clip-path:polygon(0 41%,60% 41%,60% 25%,45% 25%,45% 0,65% 0,65% 16%,82% 16%,82% 33%,100% 33%,100% 67%,82% 67%,82% 84%,65% 84%,65% 100%,45% 100%,45% 75%,60% 75%,60% 59%,0 59%);
+}
+#home-menu #start span::before { opacity:.9 }
+@media (hover:hover) {
+  .stage .icon:hover { background-color:#f5dfb6 }
+  #home-menu button:hover { color:var(--accent); transform:translateX(.15em) }
+  #home-menu button:hover span::before { opacity:.9 }
+}
+#home-menu button:focus-visible,.stage .icon:focus-visible {
+  outline:3px solid #1967a0; outline-offset:1px; box-shadow:none;
+}
+#home-menu button:active { transform:translateY(2px) }
+.ticket-foot { display:flex; align-items:center; justify-content:space-between; height:3.2em; margin-top:.65em; color:#536f74 }
+.ticket-foot span { font-size:1.17em; font-size:max(10px,1.17em); letter-spacing:.06em; white-space:nowrap }
+.ticket-foot span:first-child { font-family:monospace }
+.ticket-foot svg { width:31%; color:#79a6b1 }
+
+/* 短横屏收紧信头，留足全屏键与船票之间的间隔。 */
+@media (max-height:520px) {
+  #home-menu { margin-top:58px; padding:2.55em 2.1em 2.15em }
+  .ticket-head { height:7em; margin-bottom:.85em }
+  .postage { width:6.2em; height:7em; top:0 }
+  .postmark { top:2.4em; width:10em }
+  .masthead p { margin-top:4px; letter-spacing:.08em }
+  .anniversary { font-size:10px; margin-bottom:4px }
+  .stage:not(.exploring) .scene { max-width:96vh }
+}
+@media (max-height:400px) {
+  .stage:not(.exploring) {
+    min-height:calc(302px + var(--top) + var(--bottom));
+    padding-top:calc(var(--top) + 4px); padding-bottom:calc(var(--bottom) + 8px);
+  }
+  .stage:not(.exploring) .top-actions { top:calc(var(--top) + 4px) }
+  .ticket-foot { display:none }
+  #home-menu { padding-bottom:2.25em }
+  .stage:not(.exploring) .gulls { display:none }
+  .air-route { width:18% }
+}
+
+/* 竖屏从上到下排列。安全区和操作区先占位，海岛在剩余高度内等比缩放。 */
+@media (orientation:portrait), (max-width:479px) {
+  .stage:not(.exploring) {
+    --horizon:36%;
+    min-height:calc(526px + var(--top) + var(--bottom));
+    grid-template:auto minmax(0,1fr) auto / minmax(0,1fr);
+    padding:calc(var(--top) + var(--toolbar) + 4vh) var(--side) calc(var(--bottom) + 5vh);
+    grid-row-gap:2vh;
+  }
+  .stage:not(.exploring) .top-actions { top:calc(var(--top) + 1.5vh) }
+  .stage:not(.exploring) .clouds { height:20% }
+  .stage:not(.exploring) .sailboat,.stage:not(.exploring) .gulls { display:none }
+  .stage:not(.exploring) .scene { width:98%; max-width:62vh }
+  @supports (width:1cqh) {
+    .stage:not(.exploring) .scene { width:min(98cqw,100cqh * 300 / 164); max-width:none }
+  }
+  .masthead { width:78%; max-width:51vh; justify-self:center; margin:0; padding:0 }
+  .masthead p { font-size:3.45vw; font-size:clamp(13px,3.45vw,2.4vh); margin-top:1.5vw }
+  .anniversary {
+    position:absolute; left:4%; top:calc(var(--top) + 1.5vh); line-height:var(--toolbar);
+    font-size:2.15vw; font-size:clamp(9px,2.15vw,16px); letter-spacing:.12em;
+  }
+  .air-route { width:21%; top:23%; left:76% }
+  #home-menu {
+    grid-area:3 / 1; margin:0; width:83%; max-width:50em; padding:2.75em 3.8em 2em;
+    font-size:1.65vw; font-size:clamp(6px,1.65vw,1vh); transform:rotate(-1.65deg);
+  }
+  .ticket-head { height:7.6em; margin-bottom:.7em }
+  .ticket-head > div:first-child { font-size:3.2em }
+  .ticket-head small { font-size:.44em }
+  .postage { width:8.8em; height:9.7em; right:-1em; top:-.8em }
+  .postmark { top:1.55em; right:1.25em; width:15.75em }
+  #home-menu button { height:2.4em; min-height:44px; padding:0 .65em; font-size:3em }
+  #home-menu button img { margin-right:.86em }
+  .ticket-foot { height:3.6em; margin-top:.85em }
+  .ticket-foot span { font-size:1.5em }
+  .tape { width:26%; top:-1.25em; left:9% }
+}
+/* 较矮的竖屏给主岛留出高度，仍保留三行独立触控区。 */
+@media (orientation:portrait) and (max-height:640px), (max-width:479px) and (max-height:640px) {
+  .stage:not(.exploring) {
+    padding-top:calc(var(--top) + var(--toolbar) + 17px);
+    padding-bottom:calc(var(--bottom) + 16px);
+    grid-row-gap:10px;
+  }
+  .ticket-foot { display:none }
+  .air-route { display:none }
+  #home-menu { font-size:6px; padding-top:2.2em; padding-bottom:2.4em }
+  .ticket-head { margin-bottom:0 }
+  .stage:not(.exploring) .scene { max-width:48vh }
+}
+@supports not (width:clamp(1px,2px,3px)) {
+  #home-menu { background:#fff7df; font-size:7px }
+  #home-menu button { font-size:16px }
+  .ticket-foot span { font-size:10px }
+  @media (orientation:portrait), (max-width:479px) {
+    #home-menu { font-size:6px }
+    #home-menu button { font-size:18px }
+    .stage:not(.exploring) .scene { max-width:48vh }
+  }
+}

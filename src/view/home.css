@@ -1,9 +1,7 @@
 /* 时间与构图只影响展示，所有图块都使用本地资源。 */
 :root {
   --ink: #192943;
-  --cream: #fff5d4;
   --unit: 1vh;
-  --edge: clamp(2px, .34vmin, 4px);
   --horizon: 44%;
   --top: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
@@ -69,37 +67,33 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
   transform: translate(-50%,-50%); background: radial-gradient(#fffcc2aa,transparent 65%);
   animation: glint 4s ease-in-out infinite;
 }
-.masthead, #hint {
+#hint {
   grid-area:1 / 1; justify-self:center; align-self:center; text-align:center;
   width:min(76 * var(--unit), 100vw - 2 * (var(--gutter) + var(--tools-width) + 12px));
+  color:#fffce7; font:700 clamp(14px,2.7vmin,32px)/1.4 var(--serif);
+  letter-spacing:.06em; min-height:var(--toolbar); display:grid; place-content:center;
+  text-shadow:0 2px #266290,1px 0 #266290,-1px 0 #266290;
 }
-.masthead img { width:100% }
-.masthead p, #hint {
-  color: #fffcec; font-size: clamp(14px,2.7vmin,32px);
-  letter-spacing: .14em; white-space: nowrap; line-height: 1.4;
-  text-shadow: 0 2px #185582, 1px 1px #185582, -1px -1px #246595, -1px 1px #185582, 1px -1px #246595;
-}
-.masthead p::before, .masthead p::after {
-  content: ''; display: inline-block; width: 1.6em; height: .12em; margin: 0 .65em;
-  vertical-align: middle; background: #fff6bc; box-shadow: 0 2px #3375a1;
-}
-#caption { white-space: pre-line }
 .menu {
-  grid-area:3 / 1; justify-self:center;
-  display: flex; justify-content: center; align-items: center; gap: clamp(17px,2.6vmin,32px);
+  grid-area:3 / 1; justify-self:center; display:flex; align-items:center; justify-content:center;
+  gap:14px; padding:12px 16px; border-radius:4px; box-shadow:var(--letter-shadow);
+  background:var(--airmail) center 4px/calc(100% - 10px) 5px no-repeat,
+    var(--airmail) center bottom 4px/calc(100% - 10px) 5px no-repeat,var(--stationery);
 }
 .pixel {
-  --p: var(--edge); --fill: var(--cream); --shade: #dea457;
-  position: relative; display: flex; align-items: center; justify-content: center;
-  gap: .64em; white-space: nowrap; background-color: var(--fill); border: var(--p) solid var(--ink);
-  padding: 0 1.15em; min-height: clamp(46px,7.5 * var(--unit),88px);
-  font-size: clamp(17px,2.68vmin,32px); font-weight: 900; letter-spacing: .055em;
-  box-shadow: inset 0 var(--p) #fffef1, inset 0 calc(-2 * var(--p)) var(--shade),
-    inset var(--p) 0 #fffeeb, inset calc(-1 * var(--p)) 0 var(--shade), 0 var(--p) var(--ink);
-  border-radius: calc(2 * var(--p)); transition: transform .12s;
+  position:relative; display:flex; align-items:center; justify-content:center;
+  white-space:nowrap; min-height:44px; padding:0 1em; border:1px solid var(--rule);
+  border-radius:4px; background-color:#fffdf1; color:var(--navy);
+  font:700 17px/1.4 var(--serif); letter-spacing:.055em; transition:transform .12s,background-color .12s;
 }
-.pixel img { width: 1.45em; height: 1.45em }
-.primary { --fill: #ffd44c; --shade: #ee8b32 }
+.menu .pixel { font-size:clamp(17px,2.5vmin,28px); min-height:clamp(46px,7 * var(--unit),72px) }
+.menu .pixel,.primary { background-color:transparent; border:0 }
+.primary { color:var(--accent); isolation:isolate }
+.primary::before {
+  content:""; position:absolute; z-index:-1; left:8%; right:8%; top:51%; height:.73em;
+  background:#ffdf83; clip-path:var(--marker);
+}
+.primary::after { content:"→"; margin-left:.38em; font-family:monospace }
 .top-actions { position:absolute; right:var(--gutter); top:var(--headroom); display:flex; gap:12px }
 .icon, .close {
   width:var(--toolbar); min-height:var(--toolbar); padding:0;
@@ -108,10 +102,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 #time { background-image: url(../../assets/island/moon.png) }
 #fullscreen { background-image: url(../../assets/island/expand.png) }
 @media (hover:hover) {
-  .pixel:hover { transform: translateY(-4px); --fill:#fff0a5 }
-  .primary:hover { --fill: #ffe778 }
+  .pixel:hover { color:var(--accent); background-color:#f9e9c7; transform:translateY(-1px) }
+  #cards button:enabled:hover { transform:translateY(-3px) }
 }
-.pixel:active { transform: translateY(3px) }
+.pixel:active { transform:translateY(1px) }
 .night .sky { background: linear-gradient(#10163c,#273774 55%,#956399 89%,#ffad83) }
 .night .clouds { filter: brightness(.62) hue-rotate(36deg) saturate(1.3) }
 .night .sea { filter: hue-rotate(40deg) brightness(.55) }
@@ -126,8 +120,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 .still * { transition: none !important; animation: none !important }
 
 /* 航行后，在同一画布上定位三个可触摸的地标。 */
-.exploring .masthead,.exploring #home-menu { display: none }
-#hint { letter-spacing:.06em; min-height:var(--toolbar); display:grid; place-content:center; white-space:normal }
+.exploring .masthead,.exploring #home-menu,.exploring .air-route { display: none }
 .pin {
   position: absolute; transform: translate(-50%,-50%); width: clamp(44px,9%,96px); aspect-ratio: 1;
   display: grid; place-items: center; animation: point 2.6s steps(4) infinite;
@@ -137,37 +130,70 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 .pin[data-place="2"] { left:72%; top:65%; animation-delay:-1s }
 .pin::before {
   content:'＋'; width: clamp(32px,4.8vmin,54px); aspect-ratio:1; display:grid; place-items:center;
-  background:#ffdd55; line-height:1; border:3px solid var(--ink); border-radius:50%; font-size:clamp(22px,3vmin,32px);
-  box-shadow: 0 3px var(--ink),0 0 0 4px #fff9;
+  color:var(--accent); background:#fff7dc; line-height:1; border:2px dashed currentColor;
+  border-radius:50%; font-size:clamp(22px,3vmin,32px);
+  box-shadow:0 0 0 4px #fff7dc,0 4px 0 4px #20456060;
 }
-.pin.found::before { content:'✓'; background:#bcf4b2 }
-.pin:hover::before { background: white }
+.pin.found::before { content:'✓'; color:#236c66; background:#e1f2e4 }
+.pin:hover::before { background:white }
 dialog {
   width:min(460px,100vw - 2 * var(--gutter));
   max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 32px);
   top:var(--top); bottom:var(--bottom); overflow:auto; overscroll-behavior:contain;
-  color:var(--ink); text-align:center; padding: 24px 24px 28px;
-  border: 4px solid var(--ink); border-radius: 9px; background:#fff5d9;
-  box-shadow: inset 0 0 0 4px #edba71,0 5px var(--ink);
+  color:var(--navy); text-align:center; padding:24px 24px 28px;
+  border:1px solid #e5d2ad; border-radius:5px; box-shadow:var(--letter-shadow);
+  background:var(--airmail) center 5px/calc(100% - 12px) 6px no-repeat,
+    var(--airmail) center bottom 5px/calc(100% - 12px) 6px no-repeat,var(--stationery);
+  background-attachment:local;
 }
-dialog::backdrop { background:#0e234b99 }
-.close { position:absolute; top:12px; right:12px; width:44px; min-height:44px; font-size:25px; --p:2px; line-height:1 }
-dialog h2 { font-size: 24px; margin: 0 30px 20px }
-dialog p { margin: 14px 0; font-weight:600; line-height:1.7 }
-dialog .primary { margin:20px auto 0; font-size:17px; min-height:48px }
-.note { font-size:14px; color:#6c5544 }
-label { display:flex; justify-content:space-between; align-items:center; padding:16px 4px; border-top:2px dashed #e4c9a0; cursor:pointer }
-input { -webkit-appearance:none; appearance:none; margin:0; width:50px; height:28px; background:#adbac4; border:3px solid var(--ink); border-radius:4px }
-input::after { content:''; display:block; margin:2px; width:18px; height:18px; background:white; box-shadow:0 1px var(--ink) }
-input:checked { background:#36a280 }
-input:checked::after { transform: translateX(22px) }
-#cards { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:8px }
-#cards button,.photo { border: 2px solid var(--ink); background:#b4e4dc; border-radius:4px; padding:12px 4px }
-#cards button { font-size:14px }
-#cards button:disabled { background:#efdfc7; cursor:default }
-#cards button:disabled img { filter: brightness(.24); opacity:.45 }
-#cards img { width:100%; height:70px; object-fit:contain; margin-bottom:8px }
-.photo img { width:100%; height: min(150px,24vh); object-fit:contain }
+dialog::backdrop { background:#0c344d88 }
+dialog button:focus-visible,dialog input:focus-visible,summary:focus-visible,.menu button:focus-visible {
+  outline:3px solid #1967a0; outline-offset:1px; box-shadow:none;
+}
+.close {
+  position:absolute; top:13px; right:12px; width:44px; min-height:44px;
+  color:var(--accent); background-color:transparent; border:0; font:400 27px/1 system-ui;
+}
+dialog h2 {
+  display:flex; justify-content:center; align-items:center; margin:0 32px 18px;
+  font:800 24px/1.45 var(--serif); letter-spacing:.12em;
+}
+dialog h2::before,dialog h2::after {
+  content:""; flex:0 1 1.35em; margin:0 .6em; height:3px; border-block:1px solid #80a7b0;
+}
+dialog p { margin:14px 0; font-weight:500; line-height:1.7 }
+dialog .primary { margin:16px auto 0; font-size:18px; min-height:48px }
+.note,#guide { font-size:14px; color:var(--muted) }
+#settings label {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:18px 8px; border-top:1px dashed var(--rule); cursor:pointer;
+}
+#settings label:last-of-type { border-bottom:1px dashed var(--rule) }
+#settings input {
+  -webkit-appearance:none; appearance:none; margin:0; width:50px; height:28px;
+  padding:3px; border:1px solid #849da6; border-radius:16px; background:#bbcbd0;
+}
+#settings input::after {
+  content:""; display:block; width:20px; height:20px; border-radius:50%; background:#fffbed;
+  box-shadow:0 1px 3px #17395170; transition:transform .14s;
+}
+#settings input:checked { background:#347d84; border-color:#27616a }
+#settings input:checked::after { transform:translateX(22px) }
+#count { font-size:14px; color:var(--accent); letter-spacing:.12em; font-weight:700 }
+#cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+#cards button,.photo {
+  background:#fffef5; border:1px solid #dac9a8; padding:6px 6px 9px;
+  box-shadow:0 3px 6px #825a3121; border-radius:2px;
+}
+#cards button { font:700 15px/1.4 var(--serif); transition:transform .14s }
+#cards button:disabled { color:var(--muted); background:transparent; border:1px dashed #aab6b2; box-shadow:none; cursor:default }
+#cards img,.photo img { width:100%; object-fit:contain; background:linear-gradient(#aadced,#f5ebc3) }
+#cards img { height:78px; padding:6px 0; margin-bottom:7px }
+#cards button:disabled img { background:none; filter:brightness(.3); opacity:.26 }
+.photo { position:relative; width:80%; margin:0 auto; transform:rotate(-1.4deg) }
+.photo img { height:min(150px,24vh); padding:8px }
+.photo::after { content:""; font-size:7px; pointer-events:none }
+#caption { white-space:pre-line; font:600 17px/1.9 var(--serif); margin:20px 0 0 }
 
 /* 平板与接近方形的窗口：两侧的船避开岛礁，菜单保持一行。 */
 @media (max-aspect-ratio: 3/2) {
@@ -181,23 +207,17 @@ input:checked::after { transform: translateX(22px) }
   :root { --tools-width: var(--toolbar) }
   .top-actions { flex-direction:column; gap:9px }
   .menu .pixel { font-size:clamp(16px,2.65vmin,21px); padding-inline:.75em }
-  .masthead p { font-size:clamp(14px,2.65vmin,21px) }
 }
 @media (orientation:portrait) {
   :root { --horizon:41% }
   .stage { padding-block-start:max(8 * var(--unit),var(--top) + 16px) }
   .clouds { height:36%; background-size:205% auto }
   .gulls { top:29%; width:15vw }
-  .masthead { width:min(73vw,64 * var(--unit)) }
-  .masthead p { margin-top:.4em }
   #hint { font-size:clamp(16px,2.6vw,26px) }
   .menu .pixel { min-height:clamp(50px,6.6 * var(--unit),80px) }
 }
-@media (min-width:851px) and (orientation:portrait) {
-  .masthead { width:min(70vw,100vw - 2 * (var(--gutter) + var(--tools-width) + 8px)) }
-}
 
-/* 手机竖屏：工具单占顶部，主操作整行，副操作在底部并排。 */
+/* 探索页竖屏：工具单占顶部，操作按钮在底部并排。 */
 @media (max-width:600px) and (min-height:500px) and (orientation:portrait) {
   :root { --horizon:42% }
   .stage {
@@ -205,9 +225,7 @@ input:checked::after { transform: translateX(22px) }
     padding-block-end: max(var(--bottom) + 20px,6 * var(--unit));
   }
   .top-actions { flex-direction:row }
-  .masthead, #hint { width:min(91vw,70 * var(--unit)) }
-  .masthead p { font-size:clamp(14px,3.95vw,21px) }
-  .masthead p::before,.masthead p::after { width:1em; margin-inline:.5em }
+  #hint { width:min(91vw,70 * var(--unit)) }
   .gulls { left:75%; top:32%; width:17vw }
   .sailboat { width:9vw; top:45% }
   .far-boat { top:44%; width:5.5vw }
@@ -216,33 +234,26 @@ input:checked::after { transform: translateX(22px) }
     gap:clamp(12px,1.9 * var(--unit),19px);
   }
   .menu .pixel { padding-inline:.25em; gap:.45em; font-size:clamp(16px,4.3vw,20px) }
-  #start { grid-column:1 / -1; font-size:clamp(19px,5.4vw,24px); min-height:clamp(54px,7.6 * var(--unit),76px) }
   #explore.menu { width:min(92vw,388px) }
-  .pin::before { box-shadow:0 2px var(--ink),0 0 0 3px #fff9 }
   #hint { font-size:clamp(16px,4.5vw,22px) }
 }
 @media (max-width:600px) and (max-aspect-ratio:1/2) and (min-height:700px) {
   .menu { width:min(72vw,330px); grid-template-columns:1fr }
   .menu .pixel { font-size:clamp(18px,4.8vw,23px) }
   #explore.menu { width:min(72vw,330px) }
-  .masthead p { margin-top:.65em }
 }
 
 /* 小窗口与窄嵌入页。尺寸再小则以纵向滚动保留可点击面积。 */
 @media (max-width:600px) and (max-height:499px),
        (max-width:600px) and (orientation:landscape) {
   .stage { padding-block-start:var(--headroom); min-height:340px }
-  .masthead, #hint { width:min(65vw,100vw - 2 * (var(--gutter) + 51px)) }
-  .masthead p { font-size:13px }
-  .masthead p::before,.masthead p::after { display:none }
-  .menu { width:94%; gap:8px }
+  #hint { width:min(65vw,100vw - 2 * (var(--gutter) + 51px)) }
+  .menu { width:94%; gap:8px; padding-inline:6px }
   .menu .pixel { min-height:44px; font-size:14px; padding-inline:.55em; gap:.4em }
-  .menu img { width:1.25em; height:1.25em }
   #hint { font-size:14px }
 }
 @media (max-width:360px) {
   .menu .pixel { padding-inline:.36em; letter-spacing:0 }
-  .menu img { width:1.15em; height:1.15em }
 }
 
 /* 手机横屏：单独的标题菜单列，岛屿占据右侧，避开顶部工具按钮。 */
@@ -253,21 +264,20 @@ input:checked::after { transform: translateX(22px) }
     padding: var(--headroom) var(--gutter) max(14px,var(--bottom) + 6px);
     gap:0 2vw;
   }
-  .masthead,#hint { grid-area:2 / 1; width:100%; padding-bottom:clamp(12px,4vh,24px) }
-  .masthead p,#hint { font-size:clamp(13px,1.9vw,17px); letter-spacing:.05em }
-  .masthead p::before,.masthead p::after { display:none }
+  #hint { grid-area:2 / 1; width:100%; padding-bottom:clamp(12px,4vh,24px); font-size:clamp(13px,1.9vw,17px); letter-spacing:.05em }
   .top-actions { flex-direction:row }
   .scene-slot { grid-area:1 / 2 / -1 / 3; margin-top:46px }
   @supports not (width:1cqh) {
     .scene { width:min(98%,120 * var(--unit)) }
   }
-  .menu { grid-area:3 / 1; width:min(100%,230px); flex-direction:column; gap:clamp(10px,3vh,16px) }
+  .menu { grid-area:3 / 1; width:min(100%,230px); flex-direction:column; gap:0; padding-inline:8px }
+  .menu .primary { border-top:1px solid var(--rule); border-radius:0 }
   .menu .pixel { width:100%; font-size:clamp(16px,2vw,20px); min-height:clamp(44px,12vh,58px); padding-inline:6px }
   .gulls { left:45%; top:9%; width:10vw }
   .sailboat,.far-boat { display:none }
 }
 @media (max-height:540px) {
-  dialog { padding:14px 18px 20px; max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 22px) }
+  dialog { padding:18px 18px 20px; max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 22px) }
   dialog h2 { margin:0 35px 14px; font-size:21px }
   dialog p { margin:8px 0; font-size:14px }
   dialog .primary { margin-top:12px; min-height:44px }
@@ -276,7 +286,8 @@ input:checked::after { transform: translateX(22px) }
   #memory:not([hidden]) {
     display:grid; grid-template-columns: 32% minmax(0,1fr); align-items:center; column-gap:12px;
   }
-  .photo { grid-row:span 2 }
+  .photo { grid-row:span 2; width:100% }
+  #caption { margin:6px 0; font-size:15px; line-height:1.65 }
   .photo img { height:min(24vh,90px) }
 }
 @media (max-width:420px) {
@@ -290,7 +301,7 @@ input:checked::after { transform: translateX(22px) }
 /* 旧 WebView 的布局不依赖数学函数、逻辑边距、宽高比或 flex gap。 */
 @supports not (width:clamp(1px,2px,3px)) {
   :root {
-    --edge:3px; --toolbar:44px; --top:0px; --bottom:0px; --side:0px;
+    --toolbar:44px; --top:0px; --bottom:0px; --side:0px;
     --headroom:calc(var(--top) + 10px); --gutter:calc(var(--side) + 12px);
   }
   .stage {
@@ -301,14 +312,11 @@ input:checked::after { transform: translateX(22px) }
   .sailboat { width:7vw }
   .far-boat { width:4vw }
   .gulls { width:12vw }
-  .masthead, #hint { width:64vw; max-width:68vh }
-  .masthead p, #hint { font-size:14px; letter-spacing:0 }
-  .masthead p::before,.masthead p::after { display:none }
+  #hint { width:64vw; max-width:68vh; font-size:14px; letter-spacing:0 }
   .top-actions { flex-direction:row }
   .icon + .icon { margin-left:8px }
   .menu .pixel { padding:0 8px; min-height:46px; font-size:16px }
   .menu .pixel + .pixel { margin-left:10px }
-  .pixel img { margin-right:6px }
   .pin,.pin::before,#hint { align-items:center; justify-items:center }
   .pin { width:44px; height:44px }
   .pin::before { width:30px; height:30px; font-size:22px }
@@ -317,15 +325,14 @@ input:checked::after { transform: translateX(22px) }
   #cards { grid-gap:5px }
   @media (max-width:600px) {
     .stage { padding-top:calc(var(--headroom) + 52px); min-height:calc(440px + var(--top) + var(--bottom)) }
-    .masthead, #hint { width:86%; max-width:56vh }
+    #hint { width:86%; max-width:56vh }
     .menu, #explore.menu { display:grid; width:90%; max-width:380px; grid-template-columns:repeat(2,1fr); grid-gap:10px }
-    #start { grid-column:1 / -1; font-size:18px }
     .menu .pixel + .pixel { margin-left:0 }
     .scene { max-width:62vh }
   }
   @media (max-height:540px) and (min-width:530px) and (min-aspect-ratio:3/2) {
     .stage { min-height:calc(290px + var(--top) + var(--bottom)); padding:var(--headroom) var(--gutter) calc(var(--bottom) + 10px) }
-    .masthead, #hint { width:100%; padding-bottom:10px }
+    #hint { width:100%; padding-bottom:10px }
     .menu, #explore.menu { display:flex; width:95% }
     .menu .pixel + .pixel { margin:8px 0 0 }
     .scene { max-width:98vh }

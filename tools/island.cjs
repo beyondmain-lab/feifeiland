@@ -337,24 +337,26 @@ function icon(name,rows,palette) {
   }))
 }
 const swatch={K:ink,D:steel,W:paper,H:ivory,A:gold,R:orange,B:blue,C:cyan,O:wood}
+// 海风信笺的单色印刷图标，透明格露出纸纹。
+const stampInk={K:0x204560}
 icon('sail',[
- '.......K........','.......KKKK.....','.......KRRK.....','......KKKKK.....',
- '.....KWKKK......','....KWWKKHK.....','...KWWWKKHHK....','..KWWWWKKHHHK...',
- '.KWWWWWKKHHHHK..','.KKKKKKKKKKKKK..','.......K........','KKKKKKKKKKKKKKKK',
- '.KRRRRRRRRRRRRK.','..KKKKKKKKKKKK..','...CC...CC..CC..','..BBBBBBBBBBBBB.'
-],swatch)
+ '.......K........','.......K........','......KK.K......','.....KKK.KK.....',
+ '....KKKK.KK.....','...KKKKK.KKK....','..KKKKKK.KKKK...','.KKKKKKK.KKKKK..',
+ 'KKKKKKKK.KKKKKK.','.......K........','KKKKKKKKKKKKKKKK','.KKKKKKKKKKKKKK.',
+ '..KKKKKKKKKKKK..','...KKKKKKKKKK...','................','..KKKK...KKKK...'
+],{K:0xbd412d})
 icon('album',[
- '..KKKKKKKKKKKK..','.KHHHHHHHHHHHK..','.KKKKKKKKKKKKKK.','.KRKBBBBBBBBBBK.',
- '.KRKBBBBBBBBBBK.','KKRKBBBBWWBBBBK.','.KRKBBBWWWWBBBK.','.KRKBBWWAAWWBBK.',
- '.KRKBBWWAAWWBBK.','.KRKBBBWWWWBBBK.','KKRKBBBBWWBBBBK.','.KRKBBBBBBBBBBK.',
- '.KRKBBBBBBBBBBK.','.KKKKKKKKKKKKKK.','..KHHHHHHHHHHK..','..KKKKKKKKKKKK..'
-],swatch)
+ '..KKKKKKKKKKKKK.','.KKKKKKKKKKKKKK.','.KK.KK.......KK.','.KK.KK.......KK.',
+ '.KK.KK.KKKKK.KK.','.KK.KK.......KK.','.KK.KK.KKKK..KK.','.KK.KK.......KK.',
+ '.KK.KK.......KK.','.KK.KK.......KK.','.KK.KK.......KK.','.KKKKKKKKKKKKKK.',
+ '.KKKKKKKKKKKKK..','.KK.........KK..','.KKKKKKKKKKKKK..','..KKKKKKKKKKKK..'
+],stampInk)
 icon('gear',[
- '......KKKK......','..KK..KWWK..KK..','.KWWKKKWWKKKWWK.','.KWDWWWWWWWWDWK.',
- '..KWWWWWWWWWWK..','..KWWWKKKKWWWK..','KKWWWKDDDDKWWWKK','KWWWKDDHHDDKWWWK',
- 'KDDWKDDHHDDKWDDK','KKDWWKDDDDKWWDKK','..KDWWKKKKWWDK..','..KDDWWWWWWDDK..',
- '.KDDDDWWWWDDDDK.','.KDDKKKDDKKKDDK.','..KK..KDDK..KK..','......KKKK......'
-],swatch)
+ '......KKKK......','......KKKK......','..KK.KKKKKK.KK..','..KKKKKKKKKKKK..',
+ '...KKKKKKKKKK...','..KKKK....KKKK..','KKKKK......KKKKK','KKKKK......KKKKK',
+ 'KKKKK......KKKKK','KKKKK......KKKKK','..KKKK....KKKK..','...KKKKKKKKKK...',
+ '..KKKKKKKKKKKK..','..KK.KKKKKK.KK..','......KKKK......','......KKKK......'
+],stampInk)
 const heartRows = [
  '.KKKK.KKKK.','KWWRRKRRRRK','KWRRRRRRRRK','KRRRRRRRRRK','.KRRRRRRRK.',
  '..KRRRRRK..','...KRRRK...','....KRK....','.....K.....'
@@ -369,17 +371,17 @@ save('gulls',draw(45,19,()=>{
 }))
 
 icon('moon',[
- '.....KKKK....','...KKHHK.....','..KHHHK...A..','.KHHHHK..AAA.',
- '.KHHHHK...A..','KHHHHHHK.....','KHHHHHHHKK..K','KAHHHHHHHKKKH',
- '.KAHHHHHHHHHK','.KAAHHHHHHHK.','..KKAAHHHHK..','....KKKKKK...'
-],swatch)
+ '....KK...K...','..KKK....K...','.KKKK..KKKKK.','.KKK.....K...',
+ 'KKKK.....K...','KKKKK........','KKKKKK.......','KKKKKKKK...KK',
+ '.KKKKKKKKKKKK','.KKKKKKKKKKK.','..KKKKKKKKK..','....KKKKK....'
+],stampInk)
 icon('sun',[
  '......K......','..K...K...K..','...K.....K...','.....KKK.....',
- '....KHHHK....','...KHHHAAK...','KK.KHHAAAK.KK','...KHAAAAK...',
- '....KAAAK....','.....KKK.....','...K.....K...','..K...K...K..','......K......'
-],swatch)
+ '....KKKKK....','...KKKKKKK...','KK.KKKKKKK.KK','...KKKKKKK...',
+ '....KKKKK....','.....KKK.....','...K.....K...','..K...K...K..','......K......'
+],stampInk)
 icon('expand',[
  'KKKK....KKKK','KKKK....KKKK','KK........KK','KK........KK',
  '............','............','............','............',
  'KK........KK','KK........KK','KKKK....KKKK','KKKK....KKKK'
-],swatch)
+],stampInk)
