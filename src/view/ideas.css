@@ -1,31 +1,48 @@
-/* 仅本地设计预览加载，正文沿用纪念档案的纸色。 */
+/* 本地档案多一栏。正文使用原生折叠控件，不接入存档或动作播放。 */
 #album-tabs { grid-template-columns:repeat(4,minmax(0,1fr)) }
-#album-tabs button { min-width:0; padding:0; font-size:14px }
+#album-tabs button { min-width:0; padding:0; font-size:15px }
 #panel[data-archive="ideas"] { width:calc(100vw - 2 * var(--gutter)); max-width:680px }
 #panel[data-archive="ideas"] #storage-message { display:none }
 #ideas { display:none }
 #panel[data-archive="ideas"] #ideas {
   display:block; overflow:auto; overscroll-behavior:contain;
   max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 222px);
-  min-height:130px; text-align:left; padding:0 6px; user-select:text;
+  min-height:130px; text-align:left; padding:0 8px 4px; user-select:text;
+  counter-reset:chapter; scrollbar-width:thin; scrollbar-color:#83a7ae #f3e6c9;
 }
-#ideas > p { color:#79582c; font-size:13px; margin:14px 0 8px }
-#ideas details { border-top:1px solid #d3b889 }
-#ideas summary { cursor:pointer; padding:13px 0; font-size:16px; line-height:1.55 }
-#ideas summary::marker { color:#985526 }
-#ideas details[open] summary { color:#884420 }
-#ideas details p, #ideas li, #ideas blockquote {
+#ideas > p { color:var(--muted); font-size:13px; margin:14px 0 8px; letter-spacing:.12em }
+#ideas details { border-top:1px dashed var(--rule); counter-increment:chapter }
+#ideas summary {
+  display:grid; grid-template-columns:2.3em minmax(0,1fr) 1.4em; align-items:center;
+  cursor:pointer; padding:13px 0; font:700 17px/1.55 var(--serif); list-style:none;
+}
+#ideas summary::-webkit-details-marker { display:none }
+#ideas summary::before {
+  content:counter(chapter,decimal-leading-zero); color:var(--muted); font:700 14px/1 monospace; letter-spacing:.08em;
+}
+#ideas summary::after { content:"＋"; text-align:right; color:var(--accent); font-size:18px }
+#ideas details[open] summary::after { content:"−" }
+#ideas details[open] summary,#ideas summary:hover { color:var(--accent) }
+#ideas details p,#ideas li,#ideas blockquote {
   font-weight:400; font-size:16px; line-height:1.85; margin:0 0 13px; overflow-wrap:break-word;
 }
 #ideas h4 { margin:18px 0 6px; font-size:16px }
-#ideas ul, #ideas ol { padding-left:1.5em }
-#ideas blockquote { margin-left:0; padding-left:12px; border-left:3px solid #c48541 }
-@media (max-width:370px) {
+#ideas ul,#ideas ol { padding-left:1.5em }
+#ideas li::marker { color:var(--accent) }
+#ideas blockquote { padding:8px 12px; border-left:3px solid #db6851; background:#ffedbc80 }
+@media (max-width:400px) {
+  #album-tabs button { font-size:14px }
+  #ideas summary { font-size:16px; grid-template-columns:1.9em minmax(0,1fr) 1.25em }
+}
+@media (max-width:340px) {
+  #album-tabs button { font-size:13px }
+}
+@media (max-width:305px) {
   #album-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) }
   #panel[data-archive="ideas"] #ideas { max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 262px) }
 }
 @media (max-height:500px) and (min-width:530px) {
-  #panel[data-archive="ideas"] { padding:10px 14px }
+  #panel[data-archive="ideas"] { padding:14px 14px 16px }
   #panel[data-archive="ideas"] #heading { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
   #panel[data-archive="ideas"] #album-tabs { margin-right:54px }
   #panel[data-archive="ideas"] #ideas { max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 120px) }

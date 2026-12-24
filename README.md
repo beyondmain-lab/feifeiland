@@ -21,7 +21,9 @@
 
 ## 本地设计预览
 
-在仓库根目录执行 `node tools/ideas.cjs`，打开 `dist/design/index.html`，进入「纪念档案 → 文字脑洞」，点标题展开正文。文字来自[候选构思](docs/ideas/anniversary.md)，修改原稿或页面后重新生成即可。普通首页和三平台交付包不含这个页签。可用 `node tests/ideas.cjs` 检查章节和打包隔离。
+直接打开[本地首页](index.html)，进入「纪念档案 → 文字脑洞」，点标题展开正文。独立设计预览 `dist/design/index.html` 也提供相同内容。三平台交付包只保留纪念物、场景相册和人物相册。
+
+只在[候选构思](docs/ideas/anniversary.md)中修改原稿。执行 `node tools/ideas.cjs` 同步首页离线资源 `src/view/ideas.generated.js` 和独立预览。离线资源随原稿维护，禁止手改。修改界面后也需重新生成独立预览。用 `node tests/ideas.cjs` 核对两处正文与正式包隔离。
 
 ## 开发与验证
 

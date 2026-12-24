@@ -1,0 +1,63 @@
+name: 任务分支自动创建 PR
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - gh-pages
+      - 'dependabot/**'
+      - 'renovate/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: auto-pr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    if: github.event.deleted == false && github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    steps:
+      # 只调用 GitHub API，不检出或执行任务分支上的项目代码。
+      - name: 检查并创建指向 main 的 PR
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo
+            const head = context.ref.slice('refs/heads/'.length)
+            const base = 'main'
+
+            async function findOpen() {
+              const { data } = await github.rest.pulls.list({
+                owner, repo, base, head: owner + ':' + head, state: 'open', per_page: 1
+              })
+              return data[0]
+            }
+
+            const existing = await findOpen()
+            if (existing) return core.info('沿用已有 PR ' + existing.html_url)
+
+            const { data: diff } = await github.request(
+              'GET /repos/{owner}/{repo}/compare/{basehead}',
+              { owner, repo, basehead: base + '...' + context.sha, per_page: 1 }
+            )
+            if (!diff.ahead_by || !diff.files.length) return core.info('没有待合入的文件变更')
+
+            const subject = context.payload.head_commit?.message?.split('\n')[0].trim()
+            try {
+              const { data } = await github.rest.pulls.create({
+                owner, repo, base, head,
+                title: (subject || head).slice(0, 200),
+                body: '由任务分支推送自动创建。请核对变更和检查结果后人工合并。'
+              })
+              core.info('已创建 PR ' + data.html_url)
+            } catch (error) {
+              // 查询和创建之间也可能有人手动开了 PR。其他错误仍应报告。
+              if (error.status !== 422) throw error
+              const concurrent = await findOpen()
+              if (!concurrent) throw error
+              core.info('沿用刚创建的 PR ' + concurrent.html_url)
+            }
