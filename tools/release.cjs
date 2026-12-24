@@ -53,7 +53,7 @@ function references(name, source, xhs) {
   })
 }
 
-function collect(xhs = false, read = readSource, design = false) {
+function collect(xhs = false, read = readSource) {
   const files = new Map()
   const pending = new Set(['index.html'])
   let total = 0
@@ -61,19 +61,13 @@ function collect(xhs = false, read = readSource, design = false) {
     const asset = xhs ? 'critical/' : 'assets/'
     const image = name.startsWith(asset) && /\.png$/.test(name)
     if (!image && name !== 'index.html' && name !== (xhs ? xhsAdapter : webAdapter) &&
-        !/^src\/view\/[\w/-]+\.(js|css)$/.test(name)) throw Error('非运行文件 ' + name)
+        !/^src\/view\/[\w/-]+\.(?:js|generated\.js|css)$/.test(name)) throw Error('非运行文件 ' + name)
     const original = image ? 'assets/' + name.slice(asset.length) : name
     let data = read(original)
     if (image) {
       if (data.length < 33 || data.toString('hex', 0, 8) !== '89504e470d0a1a0a') throw Error('无效 PNG ' + name)
     } else {
       let source = data.toString('utf8').replace(/\r\n/g, '\n')
-      // 先排除设计专用资源，再收集依赖。正式包不读取草稿或派生脚本。
-      if (name === 'index.html' && !design) {
-        source = source.replace(/^[ \t]*<(?:link|script)\b[^>]*\sdata-design-only>(?:<\/script>)?[ \t]*\n/gm, '')
-        if (/data-design-only|data-album=["']ideas|ideas\.(?:generated\.js|css)/.test(source))
-          throw Error('正式入口仍引用本地脑洞')
-      }
       if (xhs) {
         source = source.replaceAll('/assets/', '/critical/')
         if (name === 'index.html') source = source.replace(webAdapter, xhsAdapter).replace('<html ', '<html data-platform="xhs" ')

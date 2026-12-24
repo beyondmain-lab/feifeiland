@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="./src/view/home.css">
   <link rel="stylesheet" href="./src/view/letter.css">
   <link rel="stylesheet" href="./src/view/albums.css">
-  <link rel="stylesheet" href="./src/view/ideas.css" data-design-only>
+  <link rel="stylesheet" href="./src/view/ideas.css">
   <script defer src="./src/platform/web.js"></script>
   <script defer src="./src/view/home.js"></script>
-  <script defer src="./src/view/ideas.generated.js" data-design-only></script>
+  <script defer src="./src/view/ideas.generated.js"></script>
   <script defer src="./src/view/albums.js"></script>
 </head>
 <body>
@@ -106,7 +106,9 @@
         <button type="button" data-album="souvenirs" aria-pressed="true">纪念物</button>
         <button type="button" data-album="scenes" aria-pressed="false">场景相册</button>
         <button type="button" data-album="people" aria-pressed="false">人物相册</button>
+        <button type="button" data-album="ideas" aria-pressed="false">文字脑洞</button>
       </div>
+      <div id="ideas"><p>设计草稿 · 玩法待定</p></div>
       <div id="souvenirs">
         <p id="count"></p>
         <div id="cards"></div>

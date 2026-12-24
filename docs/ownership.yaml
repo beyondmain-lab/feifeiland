@@ -33,7 +33,7 @@ modules:
   - id: ideas_preview
     status: active
     paths: [docs/ideas/anniversary.md, index.html, src/view/albums.js, src/view/ideas.css, src/view/ideas.generated.js, tools/ideas.cjs, tools/release.cjs, tests/ideas.cjs]
-    responsibility: 从候选构思生成仅本地可见的文字脑洞，核对正式包不含草稿
+    responsibility: 从候选构思生成公开的文字脑洞，核对三平台包中的页签、正文和样式
     manual_docs: [README.md, docs/ideas/anniversary.md, docs/release.md]
     generated_docs: []
     tests: [tests/ideas.cjs]
