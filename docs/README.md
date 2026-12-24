@@ -7,7 +7,14 @@
 | 任务 | 阅读顺序 |
 | --- | --- |
 | 初次了解项目 | [项目首页](../README.md) → [业务上下文](../CONTEXT.md) → [路线图](roadmap.md) |
+| 回顾或记录重要变更 | [开发变更日志](../CHANGELOG.md) → [维护规则](harness-playbook.md#维护开发变更日志) |
+| 制作素材或搭建场景 | [像素场景指南](pixel-scenes.md) → [角色矩阵](../art-source/pixel/characters.json) 或 [海岛绘制源](../tools/island.cjs) → [验证步骤](../README.md#开发与验证) |
+| 导入新人物并制作动效 | [角色原画与锚点](pixel-scenes.md) → [角色动效制作指南](pixel-motion.md) → [角色矩阵](../art-source/pixel/characters.json) |
+| 修改纪念档案双相册 | [相册素材清单](pixel-scenes.md#相册素材清单) → [相册显示与动作时序](../src/view/albums.js) → [验证步骤](../README.md#三平台打包) |
+| 调整海岛首页 | [试做计划](plans/active/0001-island-home.md) → [页面入口](../index.html) → [像素素材源](../tools/island.cjs) |
+| 修改平台适配、资源路径或打包 | [三平台规范](release.md) → [命令与产物](../README.md#三平台打包) → [打包工具](../tools/release.cjs) → [代码测试](../tests/release.cjs) |
 | 继续开发 | [路线图](roadmap.md) → 对应执行计划 → Git 差异与实际文件 |
+| 查阅未定创意 | [需求池](roadmap.md#需求池) → [王一菲出道十周年像素游戏构思](ideas/anniversary.md)（仅供讨论） → [本地设计预览](../README.md#本地设计预览) |
 | 讨论或修改玩法 | [业务上下文](../CONTEXT.md) → 已有 GDD → [影响映射](ownership.yaml) |
 | 修改实现或修复问题 | [操作手册](harness-playbook.md)中的变更表 → [影响映射](ownership.yaml) → 相关实现与测试 |
 | 调整模块边界 | [依赖规则](architecture-rules.yaml) → [影响映射](ownership.yaml) → 相关决策 |
@@ -20,7 +27,9 @@
 | 工作边界、Git 规范与交付要求 | [AGENTS.md](../AGENTS.md)，[CLAUDE.md](../CLAUDE.md) 只引用它 |
 | 游戏术语、实体关系和已确认需求 | [CONTEXT.md](../CONTEXT.md) |
 | 项目进度、需求池与计划索引 | [roadmap.md](roadmap.md) |
+| 已实现的重要变化与发布记录 | [CHANGELOG.md](../CHANGELOG.md) |
 | 实际可用的开发与检查命令 | [项目首页](../README.md) |
+| 容器能力差异、资源边界和发布开关 | [三平台适配与交付](release.md) |
 | 任务流程、验证级别、Harness 建设顺序 | [harness-playbook.md](harness-playbook.md) |
 | 路径归属及关联文档与测试 | [ownership.yaml](ownership.yaml) |
 | 模块依赖许可 | [architecture-rules.yaml](architecture-rules.yaml)，通过模块 ID 引用路径归属 |

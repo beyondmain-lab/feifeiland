@@ -1,0 +1,338 @@
+/* 时间与构图只影响展示，所有图块都使用本地资源。 */
+:root {
+  --ink: #192943;
+  --cream: #fff5d4;
+  --unit: 1vh;
+  --edge: clamp(2px, .34vmin, 4px);
+  --horizon: 44%;
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --side: max(env(safe-area-inset-left, 0px),env(safe-area-inset-right, 0px));
+  --toolbar: clamp(44px,5.8vmin,64px);
+  --tools-width: calc(2 * var(--toolbar) + 12px);
+  --gutter: max(12px, 2.4vmin, var(--side) + 8px);
+  --headroom: max(var(--top) + 10px, 4 * var(--unit));
+}
+@supports (height: 100dvh) {
+  :root { --unit: 1dvh }
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { -webkit-text-size-adjust:100%; margin: 0; background: #18789b; color: var(--ink); font: 700 16px/1.5 system-ui,"Microsoft YaHei",sans-serif }
+img, .world *, .icon { image-rendering: pixelated }
+img { display: block; user-select: none; pointer-events: none }
+button, input { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+h1,h2,p { margin: 0 }
+button { padding: 0; border: none; background: none }
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 5px; box-shadow: 0 0 0 9px #17558b }
+.stage {
+  position: relative; isolation: isolate; overflow: hidden; user-select: none;
+  display:grid; grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
+  row-gap: clamp(8px,1.65 * var(--unit),28px);
+  width:100%; height:calc(100 * var(--unit)); min-height:300px;
+  padding: var(--headroom) var(--side) max(calc(var(--bottom) + 14px),5 * var(--unit));
+}
+.world,.sky,.clouds,.sea,#sparkles,#spots { position: absolute; top:0; right:0; bottom:0; left:0 }
+.world { z-index: -1; overflow: hidden; background-color: #83d8ed }
+.sky { bottom: auto; height: var(--horizon); background: linear-gradient(#218ed9 0%,#51baf0 50%,#91def1 79%,#ffe9ae) }
+.clouds {
+  bottom: calc(100% - var(--horizon)); top: auto; height: calc(41 * var(--unit));
+  background: url(../../assets/island/clouds.png) center bottom / auto 100% repeat-x;
+}
+.sea { top: var(--horizon); background: url(../../assets/island/sea.png) center top / auto 100% repeat-x }
+.sailboat,.far-boat,.gulls { position: absolute }
+.sailboat { width: min(8vw, 12vh); left: 6%; top: 59%; animation: bob 4s steps(5) infinite }
+.far-boat { width: min(4.1vw, 5.8vh); right: 8%; top: calc(var(--horizon) + 2%); transform: scaleX(-1); opacity: .9 }
+.gulls { width: min(12vw,18vh); top: 26%; left: 72%; animation: soar 12s ease-in-out infinite }
+#sparkles i {
+  position: absolute; background: #fffcdc; width: var(--s); height: var(--s);
+  animation: glint var(--period) steps(3) var(--delay) infinite;
+}
+#sparkles .cross { box-shadow: 0 var(--s) #fffcdc,0 calc(-1 * var(--s)) #fffcdc,var(--s) 0 #fffcdc,calc(-1 * var(--s)) 0 #fffcdc }
+/* 标题和操作区先占位，岛屿按原图比例适配余下的行。 */
+.scene-slot {
+  grid-area:2 / 1; min-width:0; min-height:0; container-type:size;
+  display:grid; align-items:center; justify-items:center; grid-template:minmax(0,1fr) / minmax(0,1fr);
+}
+.scene { position:relative; width:min(98%,96 * var(--unit)) }
+@supports (width: 1cqh) {
+  .scene { width:min(98cqw, 100cqh * 300 / 164) }
+}
+.island { width: 100%; height: auto; aspect-ratio: 300 / 164 }
+.heart {
+  position:absolute; top: 4%; left: 73%; width:5.4%;
+  animation: bob 2s steps(4) infinite;
+}
+.exploring .heart { display:none }
+.light {
+  position: absolute; left: 30.4%; top: 13%; width: 12%; aspect-ratio: 1;
+  transform: translate(-50%,-50%); background: radial-gradient(#fffcc2aa,transparent 65%);
+  animation: glint 4s ease-in-out infinite;
+}
+.masthead, #hint {
+  grid-area:1 / 1; justify-self:center; align-self:center; text-align:center;
+  width:min(76 * var(--unit), 100vw - 2 * (var(--gutter) + var(--tools-width) + 12px));
+}
+.masthead img { width:100% }
+.masthead p, #hint {
+  color: #fffcec; font-size: clamp(14px,2.7vmin,32px);
+  letter-spacing: .14em; white-space: nowrap; line-height: 1.4;
+  text-shadow: 0 2px #185582, 1px 1px #185582, -1px -1px #246595, -1px 1px #185582, 1px -1px #246595;
+}
+.masthead p::before, .masthead p::after {
+  content: ''; display: inline-block; width: 1.6em; height: .12em; margin: 0 .65em;
+  vertical-align: middle; background: #fff6bc; box-shadow: 0 2px #3375a1;
+}
+#caption { white-space: pre-line }
+.menu {
+  grid-area:3 / 1; justify-self:center;
+  display: flex; justify-content: center; align-items: center; gap: clamp(17px,2.6vmin,32px);
+}
+.pixel {
+  --p: var(--edge); --fill: var(--cream); --shade: #dea457;
+  position: relative; display: flex; align-items: center; justify-content: center;
+  gap: .64em; white-space: nowrap; background-color: var(--fill); border: var(--p) solid var(--ink);
+  padding: 0 1.15em; min-height: clamp(46px,7.5 * var(--unit),88px);
+  font-size: clamp(17px,2.68vmin,32px); font-weight: 900; letter-spacing: .055em;
+  box-shadow: inset 0 var(--p) #fffef1, inset 0 calc(-2 * var(--p)) var(--shade),
+    inset var(--p) 0 #fffeeb, inset calc(-1 * var(--p)) 0 var(--shade), 0 var(--p) var(--ink);
+  border-radius: calc(2 * var(--p)); transition: transform .12s;
+}
+.pixel img { width: 1.45em; height: 1.45em }
+.primary { --fill: #ffd44c; --shade: #ee8b32 }
+.top-actions { position:absolute; right:var(--gutter); top:var(--headroom); display:flex; gap:12px }
+.icon, .close {
+  width:var(--toolbar); min-height:var(--toolbar); padding:0;
+  background-position: center 44%; background-size: 53%; background-repeat: no-repeat;
+}
+#time { background-image: url(../../assets/island/moon.png) }
+#fullscreen { background-image: url(../../assets/island/expand.png) }
+@media (hover:hover) {
+  .pixel:hover { transform: translateY(-4px); --fill:#fff0a5 }
+  .primary:hover { --fill: #ffe778 }
+}
+.pixel:active { transform: translateY(3px) }
+.night .sky { background: linear-gradient(#10163c,#273774 55%,#956399 89%,#ffad83) }
+.night .clouds { filter: brightness(.62) hue-rotate(36deg) saturate(1.3) }
+.night .sea { filter: hue-rotate(40deg) brightness(.55) }
+.night .island,.night .sailboat,.night .far-boat { filter: brightness(.81) hue-rotate(14deg) }
+.night .light { width: 23%; background: radial-gradient(#ffffdc 0 8%,#ffdf62aa 11%,#ffbb4933 38%,transparent 70%) }
+.night #time { background-image: url(../../assets/island/sun.png) }
+.night .gulls { visibility: hidden }
+@keyframes bob { 50% { transform: translateY(-6%) } }
+@keyframes soar { 50% { transform: translate(-18%,10%) } }
+@keyframes glint { 0%,100% { opacity:.16 } 45%,56% { opacity:1 } }
+@keyframes point { 50% { translate: 0 -5px } }
+.still * { transition: none !important; animation: none !important }
+
+/* 航行后，在同一画布上定位三个可触摸的地标。 */
+.exploring .masthead,.exploring #home-menu { display: none }
+#hint { letter-spacing:.06em; min-height:var(--toolbar); display:grid; place-content:center; white-space:normal }
+.pin {
+  position: absolute; transform: translate(-50%,-50%); width: clamp(44px,9%,96px); aspect-ratio: 1;
+  display: grid; place-items: center; animation: point 2.6s steps(4) infinite;
+}
+.pin[data-place="0"] { left:30%; top:26% }
+.pin[data-place="1"] { left:63%; top:33%; animation-delay:-.5s }
+.pin[data-place="2"] { left:72%; top:65%; animation-delay:-1s }
+.pin::before {
+  content:'＋'; width: clamp(32px,4.8vmin,54px); aspect-ratio:1; display:grid; place-items:center;
+  background:#ffdd55; line-height:1; border:3px solid var(--ink); border-radius:50%; font-size:clamp(22px,3vmin,32px);
+  box-shadow: 0 3px var(--ink),0 0 0 4px #fff9;
+}
+.pin.found::before { content:'✓'; background:#bcf4b2 }
+.pin:hover::before { background: white }
+dialog {
+  width:min(460px,100vw - 2 * var(--gutter));
+  max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 32px);
+  top:var(--top); bottom:var(--bottom); overflow:auto; overscroll-behavior:contain;
+  color:var(--ink); text-align:center; padding: 24px 24px 28px;
+  border: 4px solid var(--ink); border-radius: 9px; background:#fff5d9;
+  box-shadow: inset 0 0 0 4px #edba71,0 5px var(--ink);
+}
+dialog::backdrop { background:#0e234b99 }
+.close { position:absolute; top:12px; right:12px; width:44px; min-height:44px; font-size:25px; --p:2px; line-height:1 }
+dialog h2 { font-size: 24px; margin: 0 30px 20px }
+dialog p { margin: 14px 0; font-weight:600; line-height:1.7 }
+dialog .primary { margin:20px auto 0; font-size:17px; min-height:48px }
+.note { font-size:14px; color:#6c5544 }
+label { display:flex; justify-content:space-between; align-items:center; padding:16px 4px; border-top:2px dashed #e4c9a0; cursor:pointer }
+input { -webkit-appearance:none; appearance:none; margin:0; width:50px; height:28px; background:#adbac4; border:3px solid var(--ink); border-radius:4px }
+input::after { content:''; display:block; margin:2px; width:18px; height:18px; background:white; box-shadow:0 1px var(--ink) }
+input:checked { background:#36a280 }
+input:checked::after { transform: translateX(22px) }
+#cards { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:8px }
+#cards button,.photo { border: 2px solid var(--ink); background:#b4e4dc; border-radius:4px; padding:12px 4px }
+#cards button { font-size:14px }
+#cards button:disabled { background:#efdfc7; cursor:default }
+#cards button:disabled img { filter: brightness(.24); opacity:.45 }
+#cards img { width:100%; height:70px; object-fit:contain; margin-bottom:8px }
+.photo img { width:100%; height: min(150px,24vh); object-fit:contain }
+
+/* 平板与接近方形的窗口：两侧的船避开岛礁，菜单保持一行。 */
+@media (max-aspect-ratio: 3/2) {
+  .sailboat { top:calc(var(--horizon) + 2%); left:3%; width:6vw }
+  .far-boat { right:3%; width:4vw }
+  .gulls { left:79%; top:24% }
+  .menu { gap:clamp(12px,2.2vmin,24px) }
+  .menu .pixel { padding-inline:.85em }
+}
+@media (max-width: 850px) {
+  :root { --tools-width: var(--toolbar) }
+  .top-actions { flex-direction:column; gap:9px }
+  .menu .pixel { font-size:clamp(16px,2.65vmin,21px); padding-inline:.75em }
+  .masthead p { font-size:clamp(14px,2.65vmin,21px) }
+}
+@media (orientation:portrait) {
+  :root { --horizon:41% }
+  .stage { padding-block-start:max(8 * var(--unit),var(--top) + 16px) }
+  .clouds { height:36%; background-size:205% auto }
+  .gulls { top:29%; width:15vw }
+  .masthead { width:min(73vw,64 * var(--unit)) }
+  .masthead p { margin-top:.4em }
+  #hint { font-size:clamp(16px,2.6vw,26px) }
+  .menu .pixel { min-height:clamp(50px,6.6 * var(--unit),80px) }
+}
+@media (min-width:851px) and (orientation:portrait) {
+  .masthead { width:min(70vw,100vw - 2 * (var(--gutter) + var(--tools-width) + 8px)) }
+}
+
+/* 手机竖屏：工具单占顶部，主操作整行，副操作在底部并排。 */
+@media (max-width:600px) and (min-height:500px) and (orientation:portrait) {
+  :root { --horizon:42% }
+  .stage {
+    padding-block-start: calc(var(--headroom) + var(--toolbar) + clamp(12px,3vh,32px));
+    padding-block-end: max(var(--bottom) + 20px,6 * var(--unit));
+  }
+  .top-actions { flex-direction:row }
+  .masthead, #hint { width:min(91vw,70 * var(--unit)) }
+  .masthead p { font-size:clamp(14px,3.95vw,21px) }
+  .masthead p::before,.masthead p::after { width:1em; margin-inline:.5em }
+  .gulls { left:75%; top:32%; width:17vw }
+  .sailboat { width:9vw; top:45% }
+  .far-boat { top:44%; width:5.5vw }
+  .menu {
+    display:grid; width:min(88vw,388px); grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(12px,1.9 * var(--unit),19px);
+  }
+  .menu .pixel { padding-inline:.25em; gap:.45em; font-size:clamp(16px,4.3vw,20px) }
+  #start { grid-column:1 / -1; font-size:clamp(19px,5.4vw,24px); min-height:clamp(54px,7.6 * var(--unit),76px) }
+  #explore.menu { width:min(92vw,388px) }
+  .pin::before { box-shadow:0 2px var(--ink),0 0 0 3px #fff9 }
+  #hint { font-size:clamp(16px,4.5vw,22px) }
+}
+@media (max-width:600px) and (max-aspect-ratio:1/2) and (min-height:700px) {
+  .menu { width:min(72vw,330px); grid-template-columns:1fr }
+  .menu .pixel { font-size:clamp(18px,4.8vw,23px) }
+  #explore.menu { width:min(72vw,330px) }
+  .masthead p { margin-top:.65em }
+}
+
+/* 小窗口与窄嵌入页。尺寸再小则以纵向滚动保留可点击面积。 */
+@media (max-width:600px) and (max-height:499px),
+       (max-width:600px) and (orientation:landscape) {
+  .stage { padding-block-start:var(--headroom); min-height:340px }
+  .masthead, #hint { width:min(65vw,100vw - 2 * (var(--gutter) + 51px)) }
+  .masthead p { font-size:13px }
+  .masthead p::before,.masthead p::after { display:none }
+  .menu { width:94%; gap:8px }
+  .menu .pixel { min-height:44px; font-size:14px; padding-inline:.55em; gap:.4em }
+  .menu img { width:1.25em; height:1.25em }
+  #hint { font-size:14px }
+}
+@media (max-width:360px) {
+  .menu .pixel { padding-inline:.36em; letter-spacing:0 }
+  .menu img { width:1.15em; height:1.15em }
+}
+
+/* 手机横屏：单独的标题菜单列，岛屿占据右侧，避开顶部工具按钮。 */
+@media (max-height:540px) and (min-width:530px) and (min-aspect-ratio:3/2) {
+  :root { --horizon:44%; --headroom:max(10px,var(--top) + 4px) }
+  .stage {
+    min-height:300px; grid-template: 1fr auto auto 1fr / minmax(180px,34%) minmax(0,1fr);
+    padding: var(--headroom) var(--gutter) max(14px,var(--bottom) + 6px);
+    gap:0 2vw;
+  }
+  .masthead,#hint { grid-area:2 / 1; width:100%; padding-bottom:clamp(12px,4vh,24px) }
+  .masthead p,#hint { font-size:clamp(13px,1.9vw,17px); letter-spacing:.05em }
+  .masthead p::before,.masthead p::after { display:none }
+  .top-actions { flex-direction:row }
+  .scene-slot { grid-area:1 / 2 / -1 / 3; margin-top:46px }
+  @supports not (width:1cqh) {
+    .scene { width:min(98%,120 * var(--unit)) }
+  }
+  .menu { grid-area:3 / 1; width:min(100%,230px); flex-direction:column; gap:clamp(10px,3vh,16px) }
+  .menu .pixel { width:100%; font-size:clamp(16px,2vw,20px); min-height:clamp(44px,12vh,58px); padding-inline:6px }
+  .gulls { left:45%; top:9%; width:10vw }
+  .sailboat,.far-boat { display:none }
+}
+@media (max-height:540px) {
+  dialog { padding:14px 18px 20px; max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 22px) }
+  dialog h2 { margin:0 35px 14px; font-size:21px }
+  dialog p { margin:8px 0; font-size:14px }
+  dialog .primary { margin-top:12px; min-height:44px }
+  #cards img { height:clamp(36px,13vh,64px); margin-bottom:4px }
+  #cards button { padding:6px 3px }
+  #memory:not([hidden]) {
+    display:grid; grid-template-columns: 32% minmax(0,1fr); align-items:center; column-gap:12px;
+  }
+  .photo { grid-row:span 2 }
+  .photo img { height:min(24vh,90px) }
+}
+@media (max-width:420px) {
+  dialog { padding-inline:14px }
+  dialog h2 { font-size:21px; margin-inline:36px }
+  #cards { gap:5px }
+  #cards img { height:56px }
+  label { padding-inline:6px }
+}
+
+/* 旧 WebView 的布局不依赖数学函数、逻辑边距、宽高比或 flex gap。 */
+@supports not (width:clamp(1px,2px,3px)) {
+  :root {
+    --edge:3px; --toolbar:44px; --top:0px; --bottom:0px; --side:0px;
+    --headroom:calc(var(--top) + 10px); --gutter:calc(var(--side) + 12px);
+  }
+  .stage {
+    padding:var(--headroom) var(--side) calc(var(--bottom) + 18px);
+    grid-row-gap:8px;
+  }
+  .scene { width:96%; max-width:85vh }
+  .sailboat { width:7vw }
+  .far-boat { width:4vw }
+  .gulls { width:12vw }
+  .masthead, #hint { width:64vw; max-width:68vh }
+  .masthead p, #hint { font-size:14px; letter-spacing:0 }
+  .masthead p::before,.masthead p::after { display:none }
+  .top-actions { flex-direction:row }
+  .icon + .icon { margin-left:8px }
+  .menu .pixel { padding:0 8px; min-height:46px; font-size:16px }
+  .menu .pixel + .pixel { margin-left:10px }
+  .pixel img { margin-right:6px }
+  .pin,.pin::before,#hint { align-items:center; justify-items:center }
+  .pin { width:44px; height:44px }
+  .pin::before { width:30px; height:30px; font-size:22px }
+  dialog { width:90%; max-width:460px }
+  .photo img { height:24vh; max-height:150px }
+  #cards { grid-gap:5px }
+  @media (max-width:600px) {
+    .stage { padding-top:calc(var(--headroom) + 52px); min-height:calc(440px + var(--top) + var(--bottom)) }
+    .masthead, #hint { width:86%; max-width:56vh }
+    .menu, #explore.menu { display:grid; width:90%; max-width:380px; grid-template-columns:repeat(2,1fr); grid-gap:10px }
+    #start { grid-column:1 / -1; font-size:18px }
+    .menu .pixel + .pixel { margin-left:0 }
+    .scene { max-width:62vh }
+  }
+  @media (max-height:540px) and (min-width:530px) and (min-aspect-ratio:3/2) {
+    .stage { min-height:calc(290px + var(--top) + var(--bottom)); padding:var(--headroom) var(--gutter) calc(var(--bottom) + 10px) }
+    .masthead, #hint { width:100%; padding-bottom:10px }
+    .menu, #explore.menu { display:flex; width:95% }
+    .menu .pixel + .pixel { margin:8px 0 0 }
+    .scene { max-width:98vh }
+  }
+}
+@supports not (aspect-ratio:1) {
+  .pin { height:44px }
+  .pin::before { height:32px }
+}
+:root[data-platform="xhs"] { --top:56px; --bottom:16px }
