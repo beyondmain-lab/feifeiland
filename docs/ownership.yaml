@@ -23,7 +23,7 @@ modules:
 
   - id: harness
     status: active
-    paths: [docs/README.md, docs/harness-playbook.md, docs/ownership.yaml, docs/architecture-rules.yaml]
+    paths: [docs/README.md, docs/harness-playbook.md, docs/ownership.yaml, docs/architecture-rules.yaml, .github/workflows/auto-pr.yml]
     responsibility: 文档导航、流程与声明式工程规则
     manual_docs: [AGENTS.md, docs/README.md, docs/harness-playbook.md]
     generated_docs: []
