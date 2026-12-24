@@ -1,0 +1,58 @@
+# 路径相对仓库根目录，使用 /，区分大小写。** 匹配任意层级。
+# active 参与当前审查，planned 只表达意图。多条命中时取并集。
+# manual_docs 是需审查的文档。空列表表示目前没有关联项。
+version: 1
+modules:
+  - id: entry
+    status: active
+    paths: [AGENTS.md, CLAUDE.md, README.md, .gitignore]
+    responsibility: 协作入口、项目说明及版本控制范围
+    manual_docs: [AGENTS.md, README.md, docs/README.md, docs/harness-playbook.md]
+    generated_docs: []
+    tests: []
+    checks: [docs]
+
+  - id: design
+    status: active
+    paths: [CONTEXT.md, docs/roadmap.md]
+    responsibility: 已确认业务语义、待决事项与项目进度
+    manual_docs: [CONTEXT.md, docs/roadmap.md, README.md]
+    generated_docs: []
+    tests: []
+    checks: [docs]
+
+  - id: harness
+    status: active
+    paths: [docs/README.md, docs/harness-playbook.md, docs/ownership.yaml, docs/architecture-rules.yaml]
+    responsibility: 文档导航、流程与声明式工程规则
+    manual_docs: [AGENTS.md, docs/README.md, docs/harness-playbook.md]
+    generated_docs: []
+    tests: []
+    checks: [docs, mapping]
+
+  - id: core
+    status: planned
+    paths: ["src/core/**"]
+    responsibility: 纯游戏规则与状态计算
+    manual_docs: [CONTEXT.md, docs/gdd.md]
+    generated_docs: []
+    tests: ["tests/**"]
+    checks: [architecture, tests]
+
+  - id: view
+    status: planned
+    paths: ["src/view/**"]
+    responsibility: 渲染、输入转换和界面反馈
+    manual_docs: [docs/gdd.md]
+    generated_docs: []
+    tests: []
+    checks: [architecture, build]
+
+  - id: data
+    status: planned
+    paths: ["src/data/**"]
+    responsibility: 静态配置与游戏数值
+    manual_docs: [CONTEXT.md, docs/gdd.md]
+    generated_docs: []
+    tests: ["tests/**"]
+    checks: [architecture, config, tests]
