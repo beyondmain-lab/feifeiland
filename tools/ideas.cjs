@@ -1,4 +1,4 @@
-// 同一份转义过的正文供直接打开的首页和独立设计预览使用。
+// 本地首页和三个发布包使用同一份转义过的正文。
 const fs = require('node:fs')
 const path = require('node:path')
 const { collect, readSource, writeOutput } = require('./release.cjs')
@@ -36,8 +36,7 @@ function body(section) {
   }).join('\n')
 }
 
-const tab = '<button type="button" data-album="ideas" aria-pressed="false">文字脑洞</button>'
-function content(read) {
+function ideasScript(read = readSource) {
   const markdown = read(source).toString('utf8').replace(/\r\n/g,'\n')
   const chapters = markdown.split(/^## /m).slice(1)
   if (!chapters.length) throw Error('未找到文字脑洞章节')
@@ -45,33 +44,16 @@ function content(read) {
     const [title, ...lines] = chapter.trim().split('\n')
     return '<details><summary>' + text(title) + '</summary>' + body(lines.join('\n')) + '</details>'
   }).join('\n')
-  return '<div id="ideas"><p>设计草稿 · 玩法待定</p>' + notes + '</div>'
-}
-
-// file:// 无需网络或服务器。在相册绑定按钮前插入第四个页签。
-function localScript(read = readSource) {
   return [
     '// 由 node tools/ideas.cjs 从 ' + source + ' 生成，请勿手改。',
-    "document.getElementById('album-tabs').insertAdjacentHTML('beforeend', " + JSON.stringify(tab) + ')',
-    "document.getElementById('souvenirs').insertAdjacentHTML('beforebegin', " + JSON.stringify(content(read)) + ')',
+    "document.getElementById('ideas').insertAdjacentHTML('beforeend', " + JSON.stringify(notes) + ')',
     ''
   ].join('\n')
 }
 
-function preview(read = readSource) {
-  const page = read('index.html').toString('utf8')
-  const tabs = /<div id="album-tabs"[^>]*>[\s\S]*?(?=<\/div>)/
-  const script = '<script defer src="./src/view/ideas.generated.js" data-design-only></script>'
-  if (!tabs.test(page) || !page.includes(script)) throw Error('找不到档案入口')
-  const html = page.replace(script, '').replace(tabs, group => group + tab)
-    .replace('<div id="souvenirs">', marker => content(read) + '\n' + marker)
-  if (!html.includes('id="ideas"')) throw Error('找不到文字脑洞正文位置')
-  return collect(false, name => name === 'index.html' ? Buffer.from(html) : read(name), true)
-}
-
 if (require.main === module) {
-  writeOutput({ design:preview() })
-  fs.writeFileSync(path.join(__dirname, '../src/view/ideas.generated.js'), localScript())
-  console.log('根目录首页和 dist/design/index.html 已同步文字脑洞，草稿仅供本地预览。')
+  fs.writeFileSync(path.join(__dirname, '../src/view/ideas.generated.js'), ideasScript())
+  writeOutput({ design:collect() })
+  console.log('文字脑洞已生成，dist/design/index.html 使用与网页包相同的页面。')
 }
-module.exports = { preview, localScript }
+module.exports = { ideasScript }

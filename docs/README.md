@@ -14,7 +14,7 @@
 | 调整海岛和子页面 | [页面入口](../index.html) → [信笺样式与首页](../src/view/letter.css) → [探索与弹窗](../src/view/home.css) / [相册](../src/view/albums.css) / [文字脑洞](../src/view/ideas.css) → [像素素材源](../tools/island.cjs) |
 | 修改平台适配、资源路径或打包 | [三平台规范](release.md) → [命令与产物](../README.md#三平台打包) → [打包工具](../tools/release.cjs) → [代码测试](../tests/release.cjs) |
 | 继续开发 | [路线图](roadmap.md) → 对应执行计划 → Git 差异与实际文件 |
-| 查阅未定创意 | [需求池](roadmap.md#需求池) → [王一菲出道十周年像素游戏构思](ideas/anniversary.md)（仅供讨论） → [本地设计预览](../README.md#本地设计预览) |
+| 查阅未定创意 | [需求池](roadmap.md#需求池) → [王一菲出道十周年像素游戏构思](ideas/anniversary.md)（仅供讨论） → [文字脑洞](../README.md#文字脑洞) |
 | 讨论或修改玩法 | [业务上下文](../CONTEXT.md) → 已有 GDD → [影响映射](ownership.yaml) |
 | 修改实现或修复问题 | [操作手册](harness-playbook.md)中的变更表 → [影响映射](ownership.yaml) → 相关实现与测试 |
 | 调整模块边界 | [依赖规则](architecture-rules.yaml) → [影响映射](ownership.yaml) → 相关决策 |

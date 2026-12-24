@@ -19,11 +19,11 @@
 - [文档地图](docs/README.md)按任务指向设计、工程规范及计划。
 - [Agent 工作入口](AGENTS.md)适用于 Codex 和 Claude Code。
 
-## 本地设计预览
+## 文字脑洞
 
-直接打开[本地首页](index.html)，进入「纪念档案 → 文字脑洞」，点标题展开正文。独立设计预览 `dist/design/index.html` 也提供相同内容。三平台交付包只保留纪念物、场景相册和人物相册。
+在[首页](index.html)进入「纪念档案 → 文字脑洞」，点标题展开正文。所有访客都可直接阅读，无需解锁。本地首页、GitHub Pages、itch.io 和小红书小工具共用同一份内容。
 
-只在[候选构思](docs/ideas/anniversary.md)中修改原稿。执行 `node tools/ideas.cjs` 同步首页离线资源 `src/view/ideas.generated.js` 和独立预览。离线资源随原稿维护，禁止手改。修改界面后也需重新生成独立预览。用 `node tests/ideas.cjs` 核对两处正文与正式包隔离。
+只在[候选构思](docs/ideas/anniversary.md)中修改原稿，二级标题及其正文会公开展示。执行 `node tools/ideas.cjs` 生成 `src/view/ideas.generated.js` 并刷新本地预览 `dist/design/index.html`。生成脚本随原稿提交，禁止手改。用 `node tests/ideas.cjs` 核对章节、页签与打包内容。
 
 ## 开发与验证
 
