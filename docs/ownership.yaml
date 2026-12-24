@@ -5,16 +5,16 @@ version: 1
 modules:
   - id: entry
     status: active
-    paths: [AGENTS.md, CLAUDE.md, README.md, .gitignore]
-    responsibility: 协作入口、项目说明及版本控制范围
-    manual_docs: [AGENTS.md, README.md, docs/README.md, docs/harness-playbook.md]
+    paths: [AGENTS.md, CLAUDE.md, README.md, CHANGELOG.md, .gitignore]
+    responsibility: 协作入口、项目说明、开发变更日志及版本控制范围
+    manual_docs: [AGENTS.md, README.md, CHANGELOG.md, docs/README.md, docs/harness-playbook.md]
     generated_docs: []
     tests: []
     checks: [docs]
 
   - id: design
     status: active
-    paths: [CONTEXT.md, docs/roadmap.md]
+    paths: [CONTEXT.md, docs/roadmap.md, "docs/plans/**", "docs/ideas/**"]
     responsibility: 已确认业务语义、待决事项与项目进度
     manual_docs: [CONTEXT.md, docs/roadmap.md, README.md]
     generated_docs: []
@@ -30,6 +30,15 @@ modules:
     tests: []
     checks: [docs, mapping]
 
+  - id: ideas_preview
+    status: active
+    paths: [docs/ideas/anniversary.md, index.html, src/view/albums.js, src/view/ideas.css, tools/ideas.cjs, tools/release.cjs, tests/ideas.cjs]
+    responsibility: 从候选构思生成仅本地可见的文字脑洞，核对正式包不含草稿
+    manual_docs: [README.md, docs/ideas/anniversary.md, docs/release.md]
+    generated_docs: []
+    tests: [tests/ideas.cjs]
+    checks: [static, docs, tests, build]
+
   - id: core
     status: planned
     paths: ["src/core/**"]
@@ -39,14 +48,41 @@ modules:
     tests: ["tests/**"]
     checks: [architecture, tests]
 
-  - id: view
-    status: planned
-    paths: ["src/view/**"]
-    responsibility: 渲染、输入转换和界面反馈
-    manual_docs: [docs/gdd.md]
+  - id: pixel_art
+    status: active
+    paths: [docs/pixel-scenes.md, docs/pixel-motion.md, "art-source/pixel/**", "assets/pixel/**", tools/pixels.cjs, tools/scenes.cjs, tools/albums.cjs, tests/albums.cjs, "src/view/albums.*"]
+    responsibility: 像素角色源数据、动效制作、导出素材与场景搭建流程
+    manual_docs: [docs/pixel-scenes.md, docs/pixel-motion.md, docs/README.md, README.md]
     generated_docs: []
-    tests: []
-    checks: [architecture, build]
+    tests: [tests/albums.cjs, tests/release.cjs]
+    checks: [config, docs, tests, build]
+
+  - id: view
+    status: active
+    paths: [index.html, "src/view/**", "assets/island/**", tools/island.cjs]
+    responsibility: 渲染、输入转换和界面反馈
+    manual_docs: [README.md, docs/roadmap.md, docs/pixel-scenes.md, docs/release.md]
+    generated_docs: []
+    tests: [tests/release.cjs]
+    checks: [static, config, docs, tests, build]
+
+  - id: platform
+    status: active
+    paths: ["src/platform/**"]
+    responsibility: 宿主存储、嵌入全屏策略与窗口安全区
+    manual_docs: [docs/release.md, docs/architecture-rules.yaml]
+    generated_docs: []
+    tests: [tests/release.cjs]
+    checks: [architecture, static, tests, build]
+
+  - id: release
+    status: active
+    paths: [tools/release.cjs, tools/zip.cjs, tests/release.cjs, .github/workflows/pages.yml, docs/release.md]
+    responsibility: 静态预检、三平台打包和可选 Pages 部署
+    manual_docs: [README.md, docs/release.md, docs/harness-playbook.md]
+    generated_docs: []
+    tests: [tests/release.cjs, tests/albums.cjs, tests/ideas.cjs]
+    checks: [static, config, tests, build, docs]
 
   - id: data
     status: planned

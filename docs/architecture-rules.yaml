@@ -1,5 +1,5 @@
 # 仅规划模块间直接依赖，路径统一从 ownership.yaml 读取。
-# 只有列出的模块参与本规则。未来入口文件的装配职责单独审查。
+# 只有列出的模块参与本规则。入口文件的装配职责单独审查。
 version: 1
 status: planned
 module_source: docs/ownership.yaml
@@ -8,10 +8,13 @@ allow_cycles: false
 modules:
   core:
     allow: [data]
-    deny: [view]
+    deny: [view, platform]
   view:
-    allow: [core]
+    allow: [core, platform]
     deny: [data]
+  platform:
+    allow: []
+    deny: [core, view, data]
   data:
     allow: []
-    deny: [core, view]
+    deny: [core, view, platform]

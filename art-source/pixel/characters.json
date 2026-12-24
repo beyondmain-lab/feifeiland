@@ -1,0 +1,192 @@
+{
+  "width": 33,
+  "height": 33,
+  "coordinateSystem": "top-left, zero-based, x right, y down",
+  "anchor": {
+    "centerColumn": 16,
+    "lastOccupiedRow": 26
+  },
+  "palette": {
+    ".": "transparent",
+    "O": "#FFFFFF",
+    "W": "#F7F7F7",
+    "A": "#DEDEDE",
+    "F": "#FCEFE7",
+    "H": "#444444",
+    "C": "#290B0B",
+    "R": "#B22E39",
+    "K": "#2B2B2B",
+    "D": "#7B2228",
+    "P": "#FEE8EA",
+    "B": "#FFD9D8",
+    "X": "#000000",
+    "S": "#1A1A1A",
+    "L": "#949E2D",
+    "G": "#163D10",
+    "T": "#181818",
+    "V": "#D9D9D9",
+    "M": "#E6B5B8"
+  },
+  "characters": [
+    {
+      "name": "姒婴",
+      "rows": [
+        ".................................",
+        "................C................",
+        "...............C.C...............",
+        "...........C.CC.C.CC.C...........",
+        "............C.ACCCA.C............",
+        "............ACCWCWCCA............",
+        "...........AWCWCWCWCWA...........",
+        "..........AWWWCWCWCWWWA..........",
+        ".........AWWWWWWWWWWWWWA.........",
+        "........AWWWWWWWWWWWWWWWA........",
+        "........AWWWWWWWWWWWWWWWA........",
+        ".......AWWWAWWWWWWWWWAWWWA.......",
+        ".......AWWAWWWWAWAWWWWAWWA.......",
+        ".......AWWAWWWWFAFWWWWAWWA.......",
+        ".......AWWWWWWFFFFFWWWWWWA.......",
+        ".......AWWWWWFFFFFFFWWWWWA.......",
+        "........AWAWHHHFFFHHHWAWA........",
+        "........AWPWFKKFFFKKFWPWA........",
+        "........AWFWPKKFFFKKPWFWA........",
+        "........AWWWBBPFFFPBBWWWA........",
+        "........AWWAHHHFFFHHHAWWA........",
+        "........AWWAAHRFFFRHAAWWA........",
+        "........AWWAHRRRRRRRHAWWA........",
+        "........AWWAKHDDDDDHKAWWA........",
+        "........AWWAHHDDDDDHHAWWA........",
+        "........AWWAAHRRRRRHAAWWA........",
+        ".........WWAAHRRRRRHAAWW.........",
+        ".................................",
+        ".................................",
+        ".................................",
+        ".................................",
+        ".................................",
+        "................................."
+      ],
+      "sampledRgbOverrides": [
+        {
+          "x": 16,
+          "y": 1,
+          "rgb": "#280C0B"
+        },
+        {
+          "x": 16,
+          "y": 2,
+          "rgb": "#FFFFFE"
+        },
+        {
+          "x": 21,
+          "y": 3,
+          "rgb": "#2A0C0B"
+        }
+      ]
+    },
+    {
+      "name": "霍染",
+      "rows": [
+        ".................................",
+        ".................................",
+        "..............XXXXX..............",
+        "............XXKKKKKXX............",
+        "...........XKKSSSSSKKX...........",
+        "..........XKSSKKKKKSSKX..........",
+        "..........XSKKSSKSSKKSX..........",
+        "..........XKKKKKSKKKKKX..........",
+        ".........XHKKKKKKKKKKKHX.........",
+        "........XKKHHKKKKKKKHHKKX........",
+        "........XKKKKKKHHHKKKKKKX........",
+        ".......XKKKKKKKKKKKKKKKKKX.......",
+        ".......XKKKKKKKKKKKKKKKKKX.......",
+        ".......XKKKKKSFFFFFSKKKKKX.......",
+        ".......XKKKKSFFFFFFFSKKKKX.......",
+        ".......XKKKKFFFFFFFFFKKKKX.......",
+        "........XKSKXXXFFFXXXKSKX........",
+        "........XKPKFSSFFFSSFKPKX........",
+        ".........XFXPHHFFFHHPXFX.........",
+        "..........GXBBPFFFPBBXG..........",
+        "..........G.XXXLFLXXX.G..........",
+        ".............XGLGLGX.............",
+        "............XLLGLLLLX............",
+        "...........XHXLLLGLXHX...........",
+        "............XXGGLLLXX............",
+        ".............XLLLGLX.............",
+        ".............XGLLLLX.............",
+        ".................................",
+        ".................................",
+        ".................................",
+        ".................................",
+        ".................................",
+        "................................."
+      ],
+      "sampledRgbOverrides": [
+        {
+          "x": 22,
+          "y": 17,
+          "rgb": "#FFE8E9"
+        },
+        {
+          "x": 20,
+          "y": 21,
+          "rgb": "#FEFEFE"
+        },
+        {
+          "x": 21,
+          "y": 23,
+          "rgb": "#010101"
+        }
+      ]
+    },
+    {
+      "name": "穗禾",
+      "rows": [
+        "..............XXXXX..............",
+        ".............XKKVKKX.............",
+        ".............VKVKVKV.............",
+        "............VKVKVKVKV............",
+        "...........VKVTTTTTVKV...........",
+        "..........VKTTKKKKKTTKV..........",
+        "...........XKKTTKTTKKX...........",
+        "..........XHKKKKTKKKKHX..........",
+        ".........XKKHHKKKKKHHKKX.........",
+        "........XKKKKKKHHHKKKKKKX........",
+        "........XKKTKKKKKKKKKTKKX........",
+        ".......XKKTKKKKKKKKKKKTKKX.......",
+        ".......XKKTKKKKKKKKKKKTKKX.......",
+        ".......XKKKKKTFFFFFTKKKKKX.......",
+        ".......XKKKKTFFFFFFFTKKKKX.......",
+        ".......XKKKKFFFFFFFFFKKKKX.......",
+        "........XKTKXXXFFFXXXKTKX........",
+        "........XKPKFTTFFFTTFKPKX........",
+        ".........XFXPHHFFFHHPXFX.........",
+        "..........VXBBPFFFPBBXV..........",
+        "..........V.XXXFFFXXX.V..........",
+        ".............XOFFFOX.............",
+        "............XOMOOOMOX............",
+        "...........XOXOMRMOXOX...........",
+        "............XXMOROMXX............",
+        ".............XOMRMOX.............",
+        ".............XMOROMX.............",
+        ".................................",
+        ".................................",
+        ".................................",
+        ".................................",
+        ".................................",
+        "................................."
+      ],
+      "sampledRgbOverrides": [
+        {
+          "x": 18,
+          "y": 22,
+          "rgb": "#E5B5B8"
+        },
+        {
+          "x": 20,
+          "y": 22,
+          "rgb": "#010101"
+        }
+      ]
+    }
+  ]
+}

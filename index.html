@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#50bde5">
+  <title>菲来岛上看看</title>
+  <link rel="icon" href="./assets/island/heart-orange.png">
+  <link rel="stylesheet" href="./src/view/home.css">
+  <link rel="stylesheet" href="./src/view/albums.css">
+  <script defer src="./src/platform/web.js"></script>
+  <script defer src="./src/view/home.js"></script>
+  <script defer src="./src/view/albums.js"></script>
+</head>
+<body>
+  <main class="stage">
+    <div class="world" aria-hidden="true">
+      <div class="sky"></div>
+      <div class="clouds"></div>
+      <div class="sea"></div>
+      <div id="sparkles"></div>
+      <img class="gulls" src="./assets/island/gulls.png" alt="">
+      <img class="sailboat" src="./assets/island/boat.png" alt="">
+      <img class="far-boat" src="./assets/island/boat.png" alt="">
+    </div>
+    <header class="masthead">
+      <h1><img src="./assets/island/title.png" alt="菲来岛上看看"></h1>
+      <p>十年潮汐，一座自由的岛</p>
+    </header>
+    <div class="scene-slot">
+      <div class="scene">
+        <img class="island" width="300" height="164" src="./assets/island/island.png" alt="海岛上的红白灯塔、露天放映机和向日葵花田，由一条木栈道相连。">
+        <i class="light" aria-hidden="true"></i>
+        <img class="heart" src="./assets/island/heart-orange.png" alt="">
+        <div id="spots" hidden>
+          <button type="button" class="pin" data-place="0" aria-label="探访灯塔"></button>
+          <button type="button" class="pin" data-place="1" aria-label="探访放映机"></button>
+          <button type="button" class="pin" data-place="2" aria-label="探访花田"></button>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pixel icon" id="time" aria-label="切换到夜晚" title="切换到夜晚"></button>
+      <button class="pixel icon" id="fullscreen" aria-label="全屏" title="全屏" hidden></button>
+    </div>
+    <nav class="menu" id="home-menu" aria-label="首页菜单">
+      <button class="pixel primary" id="start"><img src="./assets/island/sail.png" alt="">开始航行</button>
+      <button class="pixel" id="archives"><img src="./assets/island/album.png" alt="">纪念档案</button>
+      <button class="pixel" id="prefs"><img src="./assets/island/gear.png" alt="">设置</button>
+    </nav>
+    <p id="hint" role="status" hidden></p>
+    <nav class="menu" id="explore" aria-label="岛上菜单" hidden>
+      <button class="pixel" id="home">返回首页</button>
+      <button class="pixel primary" id="collection">纪念档案</button>
+    </nav>
+    <noscript>请启用 JavaScript 来探索小岛。</noscript>
+  </main>
+
+  <dialog id="panel" aria-labelledby="heading">
+    <button class="pixel close" aria-label="关闭" title="关闭">×</button>
+    <h2 id="heading"></h2>
+    <section id="settings" hidden>
+      <label>夜间景色<input id="night" type="checkbox" role="switch"></label>
+      <label>减少动态效果<input id="still" type="checkbox" role="switch"></label>
+      <p class="note">设置和收集进度仅保留在当前设备。</p>
+    </section>
+    <section id="book" hidden>
+      <div id="album-tabs" role="group" aria-label="档案分类">
+        <button type="button" data-album="souvenirs" aria-pressed="true">纪念物</button>
+        <button type="button" data-album="scenes" aria-pressed="false">场景相册</button>
+        <button type="button" data-album="people" aria-pressed="false">人物相册</button>
+      </div>
+      <div id="souvenirs">
+        <p id="count"></p>
+        <div id="cards"></div>
+        <p id="guide"></p>
+        <button class="pixel primary" id="go">去岛上看看</button>
+      </div>
+      <div id="album" hidden>
+        <button type="button" id="zoom" class="pixel" aria-pressed="false" hidden>放大</button>
+        <button type="button" id="motion-pause" class="pixel" aria-controls="actor" hidden>暂停</button>
+        <div id="scene-frame" hidden>
+          <button type="button" id="scene-preview" aria-label="放大场景">
+            <img id="scene-art" alt="" width="192" height="108">
+          </button>
+        </div>
+        <button type="button" id="actor" hidden>
+          <span class="portrait" aria-hidden="true"></span>
+          <span id="actor-hint"></span>
+        </button>
+        <div id="motions" role="group" aria-label="人物动作" hidden>
+          <button type="button" data-motion="all" aria-pressed="true">连播</button>
+          <button type="button" data-motion="blink" aria-pressed="false">眨眼</button>
+          <button type="button" data-motion="breathe" aria-pressed="false">呼吸</button>
+          <button type="button" data-motion="sway" aria-pressed="false">轻摆</button>
+          <button type="button" data-motion="jump" aria-pressed="false">跳跃</button>
+          <button type="button" data-motion="walk" aria-pressed="false">行走</button>
+          <button type="button" data-motion="turn" aria-pressed="false">转身</button>
+        </div>
+        <div class="album-controls">
+          <button type="button" class="pixel" id="previous-item" aria-label="上一张">‹</button>
+          <div aria-live="polite" aria-atomic="true">
+            <strong id="item-title"></strong>
+            <span id="item-number"></span>
+          </div>
+          <button type="button" class="pixel" id="next-item" aria-label="下一张">›</button>
+        </div>
+        <div id="thumbnails" role="group" aria-label="相册缩略图"></div>
+      </div>
+    </section>
+    <section id="memory" hidden>
+      <div class="photo"><img id="keepsake" alt=""></div>
+      <p id="caption"></p>
+      <button class="pixel primary" id="next"></button>
+    </section>
+    <p id="storage-message" class="note" hidden>当前环境无法保存，离开此页后进度可能丢失。</p>
+  </dialog>
+</body>
+</html>
