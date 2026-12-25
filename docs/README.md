@@ -11,11 +11,12 @@
 | 制作素材或搭建场景 | [像素场景指南](pixel-scenes.md) → [角色矩阵](../art-source/pixel/characters.json) 或 [海岛绘制源](../tools/island.cjs) → [验证步骤](../README.md#开发与验证) |
 | 导入新人物并制作动效 | [角色原画与锚点](pixel-scenes.md) → [角色动效制作指南](pixel-motion.md) → [角色矩阵](../art-source/pixel/characters.json) |
 | 修改纪念档案双相册 | [相册素材清单](pixel-scenes.md#相册素材清单) → [相册显示与动作时序](../src/view/albums.js) → [验证步骤](../README.md#三平台打包) |
+| 调整登岛地图 | [地图计划](plans/active/0005-island-map.md) → [路网](../src/core/trails.js) → [像素绘制](../tools/map.cjs) → [镜头与行走](../src/view/map.js) → [地图测试](../tests/map.cjs) |
 | 调整海岛和子页面 | [页面入口](../index.html) → [信笺样式与首页](../src/view/letter.css) → [探索与弹窗](../src/view/home.css) / [相册](../src/view/albums.css) / [文字脑洞](../src/view/ideas.css) → [像素素材源](../tools/island.cjs) |
 | 修改平台适配、资源路径或打包 | [三平台规范](release.md) → [命令与产物](../README.md#三平台打包) → [打包工具](../tools/release.cjs) → [代码测试](../tests/release.cjs) |
 | 继续开发 | [路线图](roadmap.md) → 对应执行计划 → Git 差异与实际文件 |
 | 查阅未定创意 | [需求池](roadmap.md#需求池) → [王一菲出道十周年像素游戏构思](ideas/anniversary.md)（仅供讨论） → [文字脑洞](../README.md#文字脑洞) |
-| 讨论或修改玩法 | [业务上下文](../CONTEXT.md) → 已有 GDD → [影响映射](ownership.yaml) |
+| 讨论或修改玩法 | [业务上下文](../CONTEXT.md) → [角色剧场试玩设计](gdd.md) → [核心规则](../src/core/reels.js) → [影响映射](ownership.yaml) |
 | 修改实现或修复问题 | [操作手册](harness-playbook.md)中的变更表 → [影响映射](ownership.yaml) → 相关实现与测试 |
 | 调整模块边界 | [依赖规则](architecture-rules.yaml) → [影响映射](ownership.yaml) → 相关决策 |
 | 修改协作流程 | [Agent 入口](../AGENTS.md) → [操作手册](harness-playbook.md) → 受影响配置 |
@@ -38,7 +39,6 @@
 
 | 路径 | 创建时机与职责 |
 | --- | --- |
-| `docs/gdd.md` | 有具体玩法后记录详细规则、交互流程和美术规范，引用统一术语 |
 | `docs/decisions.md` | 首个重要决策时开始记录精简 ADR，保留原因、代价和替代关系 |
 | `docs/plans/active/` | 复杂任务的当前进度与接续步骤 |
 | `docs/plans/completed/` | 已验收计划的历史记录 |

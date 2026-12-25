@@ -1,0 +1,159 @@
+/* 角色剧场：选片像一张场刊，放映时将画面和操作台并排。 */
+#home-menu #showtime img { height:1.2em; object-fit:contain }
+#local-reel { margin:16px auto 0; background:#234d64; color:#fff6dc }
+@media (max-height:540px) {
+  #memory #local-reel { margin:4px auto 0 }
+}
+#theatre {
+  width:94vw; max-width:980px; padding:0; text-align:left;
+  max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 20px);
+  width:min(980px,100vw - 2 * var(--side) - 20px);
+  background:#fff6df; background:var(--stationery); border:3px solid #ffedbd;
+  border-radius:10px; box-shadow:0 5px #c39868,0 18px 65px #13283c80;
+  overscroll-behavior:contain; user-select:none; -webkit-user-select:none;
+}
+#theatre::backdrop { background:#091e34c7 }
+#theatre button { min-height:44px }
+.reel-top,.reel-foot { display:flex; align-items:center; padding:13px 21px }
+.reel-top { color:#fff5d6; background:#16384f; border-bottom:4px solid #e9b85c }
+.reel-top small,#reel-stats,.reel-no {
+  font:700 12px/1.3 "Courier New",monospace; letter-spacing:.12em;
+}
+.reel-top small { display:block; color:#fbd184; margin-bottom:2px }
+#reel-title { display:block; margin:0; font:800 26px/1.2 var(--serif); letter-spacing:.09em }
+#reel-title::before,#reel-title::after { display:none }
+#film-count { margin-left:auto; font-size:14px; background:#0e2d41; padding:5px 10px; border:1px dashed #82a9b4; border-radius:4px }
+#reel-back { padding:0 12px 0 0; margin-right:14px; border-right:1px dashed #7fa4b3; color:#ffe2a7 }
+#reel-close { width:44px; margin-left:12px; font:500 28px/1 system-ui }
+#theatre button:focus-visible { outline:3px solid #ef952a; outline-offset:1px }
+#posters {
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-gap:16px;
+  padding:22px 24px 16px;
+}
+.poster {
+  position:relative; grid-column:span 2; min-width:0; overflow:hidden; text-align:left;
+  border-radius:5px; padding:5px; border:1px solid #cfb890; box-shadow:0 3px #cead7d;
+  background:#fffcef; color:var(--navy);
+}
+.poster:nth-child(-n+2) { grid-column:span 3 }
+.still-frame { display:block; position:relative; overflow:hidden; background:#174358 }
+.still-frame img { width:100%; height:155px; height:clamp(95px,19vh,182px); object-fit:cover }
+.cast-photo {
+  position:absolute; bottom:-11px; right:10%; width:66px; height:88px; image-rendering:pixelated;
+  background:url(../../assets/pixel/characters/motion.png) no-repeat; background-size:2100% auto;
+  filter:drop-shadow(2px 3px #2516375e);
+}
+.reel-no,.stamped { position:absolute; padding:3px 7px; color:#fff5d3; background:#18364c }
+.reel-no { left:5px; top:5px; border-radius:3px }
+.stamped { right:4px; bottom:5px; font-size:12px; background:#146a5d; border:1px solid #fff0c2; transform:rotate(-5deg) }
+.film-label { display:block; padding:9px 25px 8px 10px }
+.film-label strong { display:block; font:800 20px/1.25 var(--serif); letter-spacing:.06em }
+.film-label small { color:#96603d; font-size:13px; display:block; margin-bottom:3px }
+.film-label::after { content:"›"; position:absolute; right:16px; bottom:13px; color:var(--accent); font:700 30px/1 system-ui }
+.reel-foot { border-top:1px dashed #c6ae86; padding:10px 23px; color:#506574; font-size:14px }
+#reel-note { flex:1 }
+#replay { margin-left:10px; color:var(--accent); padding:0 3px }
+#screening {
+  display:grid; grid-template-columns:minmax(0,1.8fr) minmax(276px,1fr); align-items:center;
+  grid-gap:20px; padding:22px;
+}
+.film-gate {
+  position:relative; min-width:0; padding:15px 6px; border-radius:5px;
+  background:#102838; box-shadow:0 4px #9f8b68;
+}
+.film-gate::before,.film-gate::after {
+  content:""; position:absolute; top:5px; left:7px; right:7px; height:5px;
+  background:repeating-linear-gradient(90deg,#f9edd4 0,#f9edd4 7px,transparent 7px,transparent 14px);
+}
+.film-gate::after { top:auto; bottom:5px }
+.picture { position:relative; width:100% }
+#film-art { display:block; image-rendering:pixelated; width:100%; height:auto }
+#objects { position:absolute; top:0; bottom:0; left:0; right:0; pointer-events:none }
+#theatre[data-reel="cloud"]:not(.collected) canvas { cursor:crosshair; touch-action:manipulation }
+.film-stamp {
+  position:absolute; right:4%; bottom:9%; padding:5px 12px; font:800 16px/1.5 var(--serif);
+  color:#9a3928; background:#fff3c8; border:3px double #a13925; box-shadow:2px 3px #45283c77;
+  transform:rotate(-7deg); animation:stamp-in .35s steps(5) both;
+}
+@keyframes stamp-in {
+  from { transform:translateY(-16px) rotate(-14deg) scale(1.3); opacity:0 }
+  to { transform:rotate(-7deg); opacity:1 }
+}
+#objects .prop {
+  position:absolute; transform:translate(-50%,-50%); pointer-events:auto;
+  display:flex; justify-content:center; align-items:center; border-radius:50%; width:44px; height:44px;
+  color:#542e23; background:radial-gradient(circle,#fff5bf 0 33%,#d26c32 35% 41%,#ffefb790 43% 53%,transparent 55%);
+  font:900 15px/1 system-ui;
+}
+#objects .inspected { color:white; background:radial-gradient(circle,#237b63 0 34%,#fff9ce 36% 40%,transparent 42%) }
+#objects .glow { background:radial-gradient(circle,#ffce42 0 40%,white 42% 50%,#ffe67965 51% 66%,transparent 68%) }
+#reel-stats { color:#ab452c; font-size:14px; letter-spacing:.04em; margin-bottom:10px }
+#mission { display:block; font:800 21px/1.45 var(--serif); min-height:2.9em }
+#commands { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-gap:10px; margin:18px 0 12px }
+#commands button {
+  background:#fffcf1; border-radius:5px; color:#23465d; font-size:15px;
+  border:1px solid #ae9770; box-shadow:0 3px #c6b08e; padding:5px 2px;
+}
+#commands button.major { color:#fffbea; background:#bb462e; border-color:#b84331; box-shadow:0 3px #842f29 }
+#commands button:disabled { opacity:.48; cursor:default }
+#commands .wide { grid-column:1 / -1 }
+#commands.keypad { grid-template-columns:repeat(3,1fr); grid-gap:7px }
+#commands.cloud-pad { grid-template-columns:1fr 1fr 1.5fr; touch-action:none }
+#commands.cloud-pad button { min-height:60px; touch-action:none; -webkit-touch-callout:none; font-size:19px }
+#commands button:not(:disabled):active,.poster:active { transform:translateY(2px); box-shadow:none }
+.lights { display:flex; text-align:center }
+.lights span { padding:3px; font-size:13px; flex:1; color:white; background:#315866; border-radius:3px; margin:0 2px }
+.lights span.lit { color:#703820; background:#ffcb64 }
+.lights span:first-child { outline:2px solid #863826; outline-offset:1px }
+#cue { font-size:14px; min-height:3em; color:#546b74; line-height:1.5 }
+@media (hover:hover) {
+  .poster:hover { border-color:var(--accent); background:#ffedc5 }
+  #commands button:not(:disabled):hover { filter:brightness(.94) }
+  #objects .prop:hover { background-color:#ffda7788 }
+}
+@media (max-width:740px) and (orientation:portrait), (max-width:569px) {
+  .reel-top,.reel-foot { padding:9px 12px }
+  #reel-title { font-size:20px }
+  #reel-kicker { font-size:10px; letter-spacing:.06em }
+  #film-count { font-size:12px; padding:4px 6px }
+  #reel-back { font-size:13px; padding-right:6px; margin-right:7px }
+  #reel-close { margin:0 -6px 0 1px; width:38px }
+  #posters { display:flex; flex-direction:column; padding:10px 12px; grid-gap:0 }
+  .poster { display:flex; align-items:center; padding:4px; margin-bottom:9px; flex:none }
+  .still-frame { width:38%; flex:none }
+  .still-frame img { height:80px; height:clamp(60px,10vh,110px) }
+  .cast-photo { right:5%; bottom:-12px }
+  .film-label { padding:4px 10px }
+  .film-label small { font-size:12px }
+  .film-label strong { font-size:17px }
+  .film-label::after { right:9px; top:50%; transform:translateY(-50%); height:30px }
+  #screening { grid-template-columns:100%; padding:12px; grid-gap:18px }
+  #reel-stats { margin-bottom:5px }
+  #mission { font-size:18px; min-height:0 }
+  #commands { margin:10px 0 }
+  #cue { min-height:1.5em }
+  .reel-foot { font-size:12px }
+}
+@media (max-width:355px) {
+  #theatre:not([data-reel="menu"]) #film-count,.film-label::after { display:none }
+  .film-label small { font-size:11px }
+  .film-label { padding:4px 6px }
+}
+@media (max-height:540px) and (min-width:570px) {
+  .reel-top { padding:2px 10px }
+  .reel-foot { padding:2px 10px; font-size:12px }
+  #reel-title { font-size:18px }
+  #reel-kicker { font-size:10px }
+  #screening { padding:10px; grid-gap:12px; grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr) }
+  #mission { font-size:16px; min-height:0 }
+  #commands { grid-gap:6px; margin:8px 0 }
+  #commands button { font-size:13px }
+  #reel-stats { margin-bottom:4px; font-size:12px }
+  #cue { font-size:12px; min-height:1.5em }
+  #posters { padding:12px; grid-gap:10px }
+  .film-label { padding:4px 6px }
+  .film-label strong { font-size:16px }
+  .film-label small { font-size:11px }
+  .film-gate { width:100%; max-width:calc(162 * var(--unit) - 180px); justify-self:center }
+  #reel-desk { align-self:start }
+}

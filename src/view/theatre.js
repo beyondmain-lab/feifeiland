@@ -1,0 +1,358 @@
+function createTheatre(state,store) {
+  'use strict'
+  const $=id=>document.getElementById(id)
+  const {ids,fresh,act,fly,orders,colors,handles,charms,patrol,waves}=ReelRules
+  const titles={
+    cover:['韩雪','封面截稿日','寻物 · 封面','editor','studio',3,'第一期杂志，留给六月的海。'],
+    cloud:['穗禾','云上拾羽','平台跳跃','forest','forest',2,'云会散，羽毛会记得风的方向。'],
+    escape:['霍染','深宅破晓','密室 · 潜行','bedroom','house',1,'天快亮了。她亲手打开了那扇门。'],
+    duel:['姒婴','赤伞破阵','回合攻防','river','square',0,'伞收起时，天边还留着一线光。'],
+    bag:['陆筱杉','海边小包店','手作 · 接单','shop','shop',null,'小店打烊，三个包包各自装着一份心愿。']
+  }
+  const files={
+    people:'./assets/pixel/characters/motion.png',heart:'./assets/island/heart-orange.png',
+    boat:'./assets/island/boat.png',editor:'./assets/pixel/scenes/editor.png',
+    forest:'./assets/pixel/scenes/forest.png',bedroom:'./assets/pixel/scenes/bedroom.png',
+    corridor:'./assets/pixel/scenes/corridor.png',river:'./assets/pixel/scenes/river.png',
+    city:'./assets/pixel/scenes/city.png',palace:'./assets/pixel/scenes/palace.png',
+    shop:'./assets/pixel/scenes/shop.png',stage:'./assets/pixel/scenes/stage.png'
+  }
+  const film=$('theatre'), canvas=$('film-art'), shelf=$('posters'), desk=$('commands')
+  const objects=$('objects'), mission=$('mission'), cue=$('cue'), stats=$('reel-stats')
+  const art={}, {paint,pins}=createReelPainter(canvas,art)
+  let loading, session, frame=0, last=0, effect=0, linked
+  const held=new Map()
+  function preload() {
+    if (!loading) loading=Promise.all(Object.keys(files).map(k=>new Promise((resolve,reject)=>{
+      const image=new Image()
+      image.onload=()=>{art[k]=image;resolve()}
+      image.onerror=reject
+      image.src=files[k]
+    })))
+    return loading
+  }
+  function element(tag,parent,cls,text) {
+    const el=document.createElement(tag)
+    el.className=cls
+    el.textContent=text || ''
+    parent.appendChild(el)
+    return el
+  }
+  function cleanup() {
+    cancelAnimationFrame(frame)
+    held.clear()
+    last=effect=0
+    session=null
+  }
+  function count() {
+    $('film-count').textContent='胶片 '+state.films.length+' / '+ids.length
+  }
+  function menu() {
+    cleanup()
+    film.classList.remove('collected')
+    count()
+    film.dataset.reel='menu'
+    shelf.hidden=false
+    $('screening').hidden=$('reel-back').hidden=$('replay').hidden=true
+    $('reel-title').textContent='角色剧场'
+    $('reel-kicker').textContent='FEIFEILAND CINEMA'
+    $('reel-note').textContent=state.films.length===ids.length?'五张胶片已收齐，随时可以重映。':'任选一幕，完成后收藏一张菲光胶片。'
+    shelf.textContent=''
+    ids.forEach((id,i)=>{
+      const [who,name,kind,pic,,row]=titles[id]
+      const b=element('button',shelf,'poster')
+      const shot=element('span',b,'still-frame')
+      element('img',shot,'').src=files[pic]
+      if(row!==null) {
+        const face=element('i',shot,'cast-photo')
+        face.style.backgroundPosition='0 '+(-row*88)+'px'
+      }
+      const caption=element('span',b,'film-label')
+      element('small',caption,'',who+' · '+kind)
+      element('strong',caption,'',name)
+      element('span',shot,'reel-no','0'+(i+1))
+      if (state.films.includes(id)) element('span',shot,'stamped','已收藏')
+      b.addEventListener('click',()=>start(id))
+    })
+    film.scrollTop=0
+    if (film.open) shelf.firstChild.focus({preventScroll:true})
+  }
+  function open(id) {
+    menu()
+    film.showModal()
+    if (id) start(id)
+  }
+  function link(place) {
+    linked=ids.find(id=>titles[id][4]===place)
+    $('local-reel').hidden=!linked
+    if (linked) $('local-reel').textContent='开演 · '+titles[linked][1]
+  }
+  $('showtime').addEventListener('click',()=>open())
+  $('local-reel').addEventListener('click',()=>{
+    $('panel').close()
+    open(linked)
+  })
+  $('reel-close').addEventListener('click',()=>film.close())
+  $('reel-back').addEventListener('click',menu)
+  $('replay').addEventListener('click',()=>{if (session) start(session.id)})
+  film.addEventListener('close',()=>{if (!film.open) cleanup()})
+  async function start(id) {
+    cleanup()
+    film.classList.remove('collected')
+    const s=session=fresh(id)
+    const [who,name,kind]=titles[id]
+    film.dataset.reel=id
+    $('reel-title').textContent=name
+    $('reel-kicker').textContent=who+'   /   '+kind
+    $('screening').hidden=$('reel-back').hidden=$('replay').hidden=false
+    shelf.hidden=true
+    $('reel-note').textContent=id==='cloud'?'点画面向落点跳，或按住方向再跳。键盘用左右键和空格。':'返回选片会结束本局，已收藏的胶片保留。'
+    desk.textContent=objects.textContent=stats.textContent=cue.textContent=''
+    mission.textContent='装入胶片…'
+    canvas.getContext('2d').clearRect(0,0,192,108)
+    canvas.setAttribute('aria-label',who+' · '+name)
+    film.scrollTop=0
+    $('reel-back').focus({preventScroll:true})
+    try {await preload()} catch(error) {
+      loading=null
+      if (session===s) mission.textContent='场景未能载入，请点重新开始。'
+      return
+    }
+    if (session!==s || !film.open) return
+    s.ready=true
+    render()
+    if (id==='cloud') frame=requestAnimationFrame(animate)
+  }
+  function press(key) {
+    const s=session
+    if (!s || !s.ready || s.done) return
+    act(s,key)
+    if (s.id==='cloud') return
+    if (s.id==='duel' && !state.still && !s.done) {
+      cancelAnimationFrame(frame)
+      effect=performance.now()+350
+      frame=requestAnimationFrame(animate)
+    }
+    render()
+  }
+  function action(key,text,cls='',parent=desk) {
+    const b=element('button',parent,cls,text)
+    b.dataset.action=key
+    b.addEventListener('click',()=>press(key))
+    return b
+  }
+  function spot(key,name,x,y,found=false) {
+    const b=action(key,found?'✓':'+','prop'+(found?' inspected':''),objects)
+    b.title=name
+    b.setAttribute('aria-label',name)
+    b.style.left=100*x/192+'%'
+    b.style.top=100*y/108+'%'
+    return b
+  }
+  function cover(s) {
+    if(s.phase==='desk') {
+      stats.textContent='线索  '+(Number(s.day)+Number(s.month))+' / 2'
+      mission.textContent='在编辑部找齐拍摄日期，打开底片柜。'
+      spot('cup','粉色水杯',51,42,s.month)
+      spot('camera','相机',154,42,s.day)
+      spot('drawer','底片柜',121,73)
+      action('cup',s.month?'六月 ✓':'看水杯')
+      action('camera',s.day?'14 日 ✓':'看相机')
+      action('drawer','打开底片柜','major wide')
+    } else if (s.phase==='lock') {
+      stats.textContent='底片柜  /  '+s.code.padEnd(4,'＿')
+      mission.textContent='按月、日的顺序，输入四位数。'
+      desk.className='keypad'
+      for (const digit of '123456789') action(digit,digit)
+      action('look','回看');action('0','0');action('clear','清空')
+    } else {
+      stats.textContent='六月刊  /  封面校样'
+      mission.textContent='让晴空蓝的刊头，配上一艘海上的帆船。'
+      action('photo','底片 · '+['森林','帆船','舞台'][s.photo])
+      action('color','刊头 · '+colors[s.color])
+      action('print','确认付印','major wide')
+    }
+  }
+  function escape(s) {
+    if(s.phase==='room') {
+      stats.textContent='第一幕  /  卧房'
+      mission.textContent='找到转动座钟的东西和开锁时辰。'
+      spot('note','枕下纸条',28,49,s.note);spot('key','妆镜底座',151,59,s.key);spot('clock','座钟',109,31)
+      action('note',s.note?'字条 ✓':'看枕下')
+      action('key',s.key?'铜扣 ✓':'看妆镜')
+      action('clock','检查座钟','major wide')
+    } else if (s.phase==='clock') {
+      stats.textContent='铜扣嵌合  /  '+s.hour+' 点'
+      mission.textContent=s.note?'字条写着「子夜十二点，暗格方启」。':'还记得卧房里时辰的提示吗？'
+      action('earlier','− 一小时');action('later','＋ 一小时')
+      action('look','回卧房');action('open','转动铜扣','major')
+    } else {
+      const lit=patrol[s.turn%patrol.length]
+      stats.textContent='第二幕  /  回廊 '+s.step+' / 5'
+      mission.textContent=lit?'灯光扫过前方，屏风后有暗处。':'灯光转向远处，前方是暗处。'
+      const track=element('div',desk,'lights wide')
+      for(let i=0;i<4;i++) element('span',track,patrol[(s.turn+i)%patrol.length]?'lit':'',i===0?'现在':'＋'+i)
+      action('wait','藏身');action('step','前进','major')
+      $('reel-note').textContent='巡灯预告：金色有光，蓝色安全。每次行动过去一拍。'
+    }
+  }
+  function duel(s) {
+    const pattern=waves[s.wave], attack=pattern[s.turn%pattern.length]
+    stats.textContent=['枯河','荒城','大殿'][s.wave]+' · 体力 '+s.hp+' / 4 · 魔气 '+s.enemy
+    if(!s.hp) {
+      mission.textContent='先歇口气，调整招式。'
+      action('retry','重试本幕','major wide')
+      return
+    }
+    mission.textContent='敌方将用「'+attack+'」'
+    action('sword','细剑 · 斩近身');action('umbrella','赤伞 · 返飞焰')
+    action('evade','闪身 · 避重击')
+    action('burst','旱魃 '+s.energy+'/3','major').disabled=s.energy<3
+    $('reel-note').textContent='每回合选一招。应对成功蓄力，旱魃可破三层魔气。'
+  }
+  function bag(s) {
+    const order=orders[s.order]
+    const [c,h,k]=order.parts
+    stats.textContent='订单 '+(s.order+1)+' / 3  ·  '+s.coins+' 枚金币'
+    mission.textContent=colors[c]+'布料 · '+handles[h]+' · '+charms[k]
+    spot('pet','给小狗铺一张布垫',21,55,s.pet)
+    if(s.phase==='cut') {
+      const [color,handle,charm]=s.parts
+      action('fabric','布料 · '+colors[color])
+      action('handle',handles[handle])
+      action('charm','挂件 · '+charms[charm])
+      action('sew','开始缝制','major')
+      cue.textContent=order.note+' '+(s.tip || '点按钮更换材料。')
+    } else if(s.phase==='sew') {
+      pins.forEach(([x,y],i)=>{
+        const b=spot('pin'+i,'第 '+(i+1)+' 针',x,y,i<s.needle)
+        if(i===s.needle) b.classList.add('glow')
+        if(i>=s.needle) b.textContent=i+1
+      })
+      mission.textContent='点包上的针脚，按 1 至 4 缝完一圈。'
+      action('pin'+s.needle,'缝第 '+(s.needle+1)+' 针','wide')
+    } else action('sell','交付成品  ＋'+order.price+' 金币','major wide')
+  }
+  function resetInput() {
+    held.clear()
+    last=0
+    if (session && session.id==='cloud') {session.buffer=0;session.aim=null}
+  }
+  // 单指或鼠标可直接指定水平方向的落点，仍使用同一套跳跃高度与碰撞规则。
+  canvas.addEventListener('click',e=>{
+    const s=session
+    if(!s || s.id!=='cloud' || !s.ready || s.done || s.ground<0) return
+    const b=canvas.getBoundingClientRect()
+    const x=ReelRules.camera(s.x)+(e.clientX-b.left)*192/b.width
+    const landing=ReelRules.platforms.find(([a,b])=>x>=a && x<=b)
+    s.aim=landing ? Math.max(landing[0]+3,Math.min(landing[1]-3,x)) : x
+    press('jump')
+  })
+  function cloud(s) {
+    mission.textContent='向右跳上云台，拾齐三根羽毛后抵达金旗。'
+    desk.className='cloud-pad'
+    for (const [key,label] of [['left','◀'],['right','▶'],['jump','跳跃']]) {
+      const b=element('button',desk,key==='jump'?'major':'',label)
+      b.setAttribute('aria-label',{left:'向左',right:'向右',jump:'跳跃'}[key])
+      b.addEventListener('pointerdown',e=>{
+        if (e.button!==0) return
+        e.preventDefault()
+        b.setPointerCapture(e.pointerId)
+        if (key==='jump') press('jump')
+        else {s.aim=null;held.set(e.pointerId,key)}
+      })
+      for (const event of ['pointerup','pointercancel','lostpointercapture'])
+        b.addEventListener(event,e=>held.delete(e.pointerId))
+      b.addEventListener('contextmenu',e=>e.preventDefault())
+      if (key==='jump') b.addEventListener('click',e=>{if (e.detail===0) press('jump')})
+    }
+    cloudStats(s)
+  }
+  function cloudStats(s) {
+    const value='金羽 '+s.taken.length+' / 3  ·  落脚点 '+(s.check+1)
+    if (value!==stats.textContent) stats.textContent=value
+    if (cue.textContent!==s.tip) cue.textContent=s.tip
+  }
+  function keyboard(e) {
+    if (!film.open || !session || session.id!=='cloud' || session.done || !session.ready) return
+    const key={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',KeyA:'left',KeyD:'right',Space:'jump'}[e.code]
+    if (!key || e.altKey || e.ctrlKey || e.metaKey) return
+    e.preventDefault()
+    if (e.type==='keyup') held.delete(e.code)
+    else if (!e.repeat) {
+      if (key==='jump') press('jump')
+      else {session.aim=null;held.set(e.code,key)}
+    }
+  }
+  film.addEventListener('keydown',keyboard)
+  film.addEventListener('keyup',keyboard)
+  window.addEventListener('blur',resetInput)
+  document.addEventListener('visibilitychange',resetInput)
+  function animate(now) {
+    const s=session
+    if(!s || !film.open || s.done) return
+    if (s.id==='duel') {
+      const fx=Math.max(0,(effect-now)/350)
+      paint(s,Math.min(1,fx))
+      if(fx) frame=requestAnimationFrame(animate)
+      return
+    }
+    const keys=Array.from(held.values())
+    let dir=Number(keys.includes('right'))-Number(keys.includes('left'))
+    const dt=last?(now-last)/1000:0
+    last=now
+    if(s.aim!=null) {
+      if(Math.abs(s.aim-s.x)<=Math.max(1,Math.min(.1,dt)*64)) s.aim=null
+      else dir=Math.sign(s.aim-s.x)
+    }
+    if(!document.hidden && (dir || s.ground<0 || s.buffer>0 || s.moving)) {
+      s.moving=!!dir && !state.still
+      fly(s,dir,dt)
+      if(s.ground>=0 && !s.buffer && s.aim!=null) {
+        const [start,end]=ReelRules.platforms[s.ground]
+        if(s.aim<start || s.aim>end) s.aim=null
+      }
+      if(s.done) {render();return}
+      paint(s)
+      cloudStats(s)
+    }
+    frame=requestAnimationFrame(animate)
+  }
+  function finish(s) {
+    held.clear()
+    const first=!state.films.includes(s.id)
+    if (first) { state.films.push(s.id);store() }
+    count()
+    film.classList.add('collected')
+    element('span',objects,'film-stamp','菲光胶片  0'+(ids.indexOf(s.id)+1))
+    $('replay').hidden=true
+    stats.textContent=first?'菲光胶片 · 已收藏':'重映结束 · 已收藏'
+    mission.textContent=s.id==='bag' && s.pet?'小店打烊，窗边多了一位毛茸茸的常客。':titles[s.id][6]
+    cue.textContent=s.id==='bag'?'今日收入 '+s.coins+' 枚金币。':''
+    const more=ids.find(id=>!state.films.includes(id))
+    const again=element('button',desk,'','再玩一次')
+    again.addEventListener('click',()=>start(s.id))
+    const next=element('button',desk,'major',more?'下一幕':'回选片')
+    next.addEventListener('click',()=>more?start(more):menu())
+    $('reel-note').textContent=!$('storage-message').hidden?'存储不可用，仅本次打开有效。':
+      more?'还可以体验「'+titles[more][1]+'」。':'这一辑的五张菲光胶片都收齐了。'
+    next.focus({preventScroll:true})
+  }
+  function render() {
+    const s=session
+    const focused=document.activeElement
+    const old=focused && focused.dataset.action
+    desk.className=''
+    desk.textContent=objects.textContent=''
+    cue.textContent=s.tip
+    paint(s)
+    if(s.done) {finish(s);return}
+    const drawPanel={cover,escape,cloud,duel,bag}
+    drawPanel[s.id](s)
+    if(old) {
+      const b=film.querySelector('[data-action="'+old+'"]') || desk.querySelector('button')
+      if(b) b.focus({preventScroll:true})
+    }
+  }
+  return {open,link}
+}

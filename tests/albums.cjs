@@ -1,15 +1,20 @@
 // 只核对源数据、离线绘图结果与静态包，不启动首页。
 const assert = require('node:assert/strict')
 const zlib = require('node:zlib')
-const {cast, poses, images, pose} = require('../tools/albums.cjs')
+const {cast, poses, images, pose, portraits} = require('../tools/albums.cjs')
 const {png, pngChunk} = require('../tools/pixels.cjs')
 const {collect, readSource} = require('../tools/release.cjs')
 const library = require('../art-source/pixel/characters.json')
 const web = collect(), xhs = collect(true)
 const exported = new Map(images())
 const sheet = exported.get('characters/motion')
-assert.deepEqual([sheet.w,sheet.h],[693,132])
-assert(web.get('src/view/albums.css').toString().includes('background-size:2100% 300%'),'图集缩放比例不符')
+assert.deepEqual(cast.map(actor=>actor.name),['姒婴','霍染','穗禾','韩雪','阮苏','知鹤','林兮','卿瑶','肖宝丽','柳如烟','郑异','路云溪',
+  '乌潋紫','黎雯','红鸾','林茹','琴姬','迦耶'])
+assert.deepEqual(library.characters.map(c=>c.name),cast.map(actor=>actor.name))
+assert.deepEqual([sheet.w,sheet.h],[693,792])
+for (const id of ['albums','map','theatre']) {
+  assert(web.get('src/view/'+id+'.css').toString().includes('background-size:2100% auto'),id+' 图集缩放比例不符')
+}
 const viewer = web.get('src/view/albums.js').toString()
 const people = viewer.match(/people:\s*\[([^\]]+)\]/)
 assert(people,'缺少人物清单')
@@ -39,6 +44,16 @@ assert.deepEqual([...columns].sort((a,b)=>a-b),poses.map((_,i)=>i),'连播须覆
 for (const [i,actor] of cast.entries()) {
   const source = library.characters.find(c=>c.name===actor.name)
   const still = pose(actor,0)
+  if (actor.name==='韩雪') {
+    const sway = pose(actor,4)
+    for(let y=0;y<44;y++) for(let x=0;x<33;x++) {
+      const offset=y*33+x
+      const changed=still.p[offset]!==sway.p[offset]
+      const edge=y===36 ? 6 : 7
+      assert.equal(changed,y>=34 && y<=36 && [edge,edge+1].includes(Math.abs(x-16)),
+        '韩雪轻摆应只改变两侧发梢 '+x+','+y)
+    }
+  }
   const added = poses.slice(10).map((_,n)=>pose(actor,n+10).p)
   for (let n=0;n<added.length;n++) {
     for (let k=0;k<n;k++) assert.notDeepEqual(added[n],added[k],actor.name+' 新姿势重复')
@@ -48,10 +63,24 @@ for (const [i,actor] of cast.entries()) {
   for (let view=0;view<3;view++) {
     const right=added[4+view], left=added[10-view]
     for (let y=0;y<44;y++) for (let x=0;x<33;x++) {
+      // 单侧饰品分别按朝向核对，其他像素仍须严格镜像。
+      if (['阮苏','黎雯'].includes(actor.name) && y===30 && x===[13,17][view]) {
+        assert.equal(right[y*33+x],actor.name==='阮苏' ? 0xf7e5b7 : 0xdfc087)
+        assert.equal(left[y*33+32-x],actor.name==='阮苏' ? 0x2b2b2b : 0x522d03)
+        continue
+      }
+      if (actor.name==='知鹤' && y>=13 && y<=18) {
+        const row=source.rows[y-11]
+        const color=k=>k==='.' ? -1 : parseInt(library.palette[k].slice(1),16)
+        const key=row[x+(view ? 1 : 0)] || '.'
+        assert.equal(right[y*33+x],color(view && x>=21 && 'de'.includes(key) ? '.' : key))
+        assert.equal(left[y*33+32-x],color(view ? key : row[32-x]))
+        continue
+      }
       assert.equal(right[y*33+x],left[y*33+32-x],actor.name+' 左右转身不对称')
     }
   }
-  for (const key of ['F','P','B']) {
+  for (const key of ['F','P','B','Y']) {
     assert(!added[7].includes(parseInt(library.palette[key].slice(1),16)),actor.name+' 背面残留面部像素')
   }
   for(let y=0;y<44;y++) for(let x=0;x<33;x++) {
@@ -84,6 +113,11 @@ function normalizePng(file,img,id) {
   assert.equal(engine.bytesWritten,length,id+' 压缩流尾部存在额外数据')
   assert.equal(buffer.length,size,id+' 像素数据长度异常')
   return Buffer.concat([file.subarray(0,start),pngChunk('IDAT',zlib.deflateSync(buffer)),file.subarray(end)])
+}
+// 首批四张单图保留原编码。新角色和完整横排图按矩阵逐格重建。
+for (const [id,img] of portraits().slice(4)) {
+  const file=readSource('assets/pixel/characters/'+id+'.png')
+  assert(png(img).equals(normalizePng(file,img,id)),id+' 静态原画需重新导出')
 }
 for (const [id,img] of exported) {
   if(id.startsWith('scenes/')) {

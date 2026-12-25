@@ -60,7 +60,7 @@ function collect(xhs = false, read = readSource) {
   for (const name of pending) {
     const asset = xhs ? 'critical/' : 'assets/'
     const image = name.startsWith(asset) && /\.png$/.test(name)
-    if (!image && name !== 'index.html' && name !== (xhs ? xhsAdapter : webAdapter) &&
+    if (!image && name !== 'index.html' && name !== 'src/core/trails.js' && name !== 'src/core/reels.js' && name !== (xhs ? xhsAdapter : webAdapter) &&
         !/^src\/view\/[\w/-]+\.(?:js|generated\.js|css)$/.test(name)) throw Error('非运行文件 ' + name)
     const original = image ? 'assets/' + name.slice(asset.length) : name
     let data = read(original)

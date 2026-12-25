@@ -6,7 +6,7 @@
 
 ## 改动边界
 
-- 共享入口为 [index.html](../index.html)，页面和交互放在 [view](../src/view/)，由页面按顺序加载一个平台适配器和首页。平台差异只放在 [platform](../src/platform/)。不要复制三份页面，也不要在业务逻辑里按域名或 UA 分流。
+- 共享入口为 [index.html](../index.html)，先加载平台适配器和核心规则，再加载剧场、地图与首页。打包器在核心目录仅允许[路径计算](../src/core/trails.js)与[角色小游戏](../src/core/reels.js)。页面和交互放在 [view](../src/view/)，平台差异只放在 [platform](../src/platform/)。不要复制三份页面，也不要在业务逻辑里按域名或 UA 分流。
 - `window.islandPlatform.connect(onInsets)` 返回 Promise。连接成功后提供 `fullscreen`、异步 `read(key)` 和 `write(key, data)`。数据为 JSON 字符串，无记录返回 `null`。安全区变化通过回调传入逻辑像素。存储读写失败时提示用户，仅保留本次会话，不覆盖未成功读出的记录。不同平台、来源和设备间不共享进度。
 - 面向触屏和鼠标，窄屏保留操作面积和弹窗滚动。不要依赖悬停、全屏或横屏。共享脚本按 ES2017 编写，面向 Android WebView 61 保留基础布局，高级 CSS 作为增强。当前没有转译步骤。
 - 所有资源随包提供，路径区分大小写。HTML 与脚本设置的图片地址相对入口，CSS 的 `url()` 相对样式表。脚本用外部本地文件，事件用 `addEventListener`。不使用 CDN、网络请求、内联脚本、动态执行、Worker、WebAssembly 或内嵌外站。
@@ -26,5 +26,5 @@
 
 1. 变更入口、素材引用、适配器或打包工具后，执行首页列出的测试和打包。路径缺失、越界、常见禁用接口、脚本语法错误、适配器测试失败或打包失败均阻断交付。静态扫描只覆盖约定写法，不能证明所有语法都兼容旧内核。
 2. `dist/` 由工具生成，不手改、不提交。工具发现输出树中有多余文件或链接会停止，先核实并移走旧产物后重建。构建失败时不要沿用上一次产物。
-3. [GitHub 工作流](../.github/workflows/pages.yml)在面向 main 的 PR 和 main 更新时依次运行平台、相册及文字脑洞一致性测试，通过后再打包。PR 无部署步骤。默认不上传产物、不部署。它不会修改远程已有的 Pages 设置。
+3. [GitHub 工作流](../.github/workflows/pages.yml)在面向 main 的 PR 和 main 更新时依次运行平台、相册、文字脑洞、路网和角色剧场测试，通过后再打包。PR 无部署步骤。默认不上传产物、不部署。它不会修改远程已有的 Pages 设置。
 4. 将来获得发布授权后，管理员核对 Pages 来源为 GitHub Actions，并将仓库变量 `ENABLE_PAGES_DEPLOY` 设为 `true`。之后 main 更新且检查成功时才会上传 `dist/web/` 并部署。删除该变量可停止后续工作流部署，已发布内容不会自动下线。itch.io 和小红书均未接入自动上传。

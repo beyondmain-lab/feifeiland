@@ -19,6 +19,8 @@ jobs:
       - run: node tests/release.cjs
       - run: node tests/albums.cjs
       - run: node tests/ideas.cjs
+      - run: node tests/map.cjs
+      - run: node tests/reels.cjs
       - run: node tools/release.cjs
       - name: 仅在明确启用后上传网页
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_PAGES_DEPLOY == 'true'

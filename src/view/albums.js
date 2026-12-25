@@ -31,7 +31,22 @@
     people: [
       { name:'姒婴', paper:'#efa38c', sway:'发梢' },
       { name:'霍染', paper:'#a5d7c5', sway:'耳坠' },
-      { name:'穗禾', paper:'#efbad3', sway:'耳坠' }
+      { name:'穗禾', paper:'#efbad3', sway:'耳坠' },
+      { name:'韩雪', paper:'#a9d5ed', sway:'发梢' },
+      { name:'阮苏', paper:'#efd1a0', sway:'卷发' },
+      { name:'知鹤', paper:'#9abed4', sway:'流苏' },
+      { name:'林兮', paper:'#efb3b6', sway:'双辫' },
+      { name:'卿瑶', paper:'#cbbce6', sway:'坠绳' },
+      { name:'肖宝丽', paper:'#efbd98', sway:'发梢' },
+      { name:'柳如烟', paper:'#a9d8be', sway:'发梢' },
+      { name:'郑异', paper:'#afccd8', sway:'鬓发' },
+      { name:'路云溪', paper:'#a3c5df', sway:'发带' },
+      { name:'乌潋紫', paper:'#dbb4bb', sway:'长发' },
+      { name:'黎雯', paper:'#dfbe9d', sway:'卷发' },
+      { name:'红鸾', paper:'#baa6d2', sway:'耳坠' },
+      { name:'林茹', paper:'#e5b49c', sway:'发梢' },
+      { name:'琴姬', paper:'#93c1d4', sway:'耳坠' },
+      { name:'迦耶', paper:'#e6a5a0', sway:'金饰' }
     ]
   }
   const position = { scenes:0, people:0 }
