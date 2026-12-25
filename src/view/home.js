@@ -5,12 +5,12 @@
   const stage = $('.stage')
   const panel = $('#panel')
   const places = [
-    { name: '灯塔', title: '引航灯', image: './assets/island/lighthouse.png', text: '白塔的灯转过海面，照亮了一行小字。\n「晚一点回来也没关系。」' },
-    { name: '放映机', title: '旧胶片', image: './assets/island/projector.png', text: '胶片里只有几秒的夏天。风吹动了窗帘，镜头外有人笑出了声。' },
-    { name: '花田', title: '向日葵', image: './assets/island/flowers.png', text: '栈道旁夹着一枚压平的花瓣。背面写着，明年花开时，再来这里见。' }
+    { id: 'light', title: '引航灯', image: './assets/island/lighthouse.png', text: '白塔的灯转过海面，照亮了一行小字。\n「晚一点回来也没关系。」' },
+    { id: 'square', title: '旧胶片', image: './assets/island/projector.png', text: '胶片里只有几秒的夏天。风吹动了窗帘，镜头外有人笑出了声。' },
+    { id: 'field', title: '向日葵', image: './assets/island/flowers.png', text: '栈道旁夹着一枚压平的花瓣。背面写着，明年花开时，再来这里见。' }
   ]
   const key = 'feifeiland.island-demo.v1'
-  const state = { night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, found: [] }
+  const state = { night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, found: [], films:[] }
   let platform
   let canWrite = false
   let pending = Promise.resolve()
@@ -27,6 +27,7 @@
     const saved = JSON.parse(await platform.read(key))
     if (saved) {
       state.night = saved.night === true
+      state.films = ReelRules.collection(saved.films)
       if (typeof saved.still === 'boolean') state.still = saved.still
       if (Array.isArray(saved.found)) state.found = places.map((_,i) => i).filter(i => saved.found.includes(i))
     }
@@ -83,25 +84,36 @@
     $('#sparkles').append(star)
   }
 
-  const pins = [...document.querySelectorAll('.pin')]
-  function updateIsland() {
-    pins.forEach((pin,i) => {
-      const found = state.found.includes(i)
-      pin.classList.toggle('found',found)
-      pin.setAttribute('aria-label', (found ? '重温' : '探访') + places[i].name)
-    })
-    const n = state.found.length
-    $('#hint').textContent = n < places.length
-      ? '点亮岛上的标记　' + n + ' / ' + places.length
-      : '岛上的纪念物收集齐了！'
+  // 旧存档的三件纪念物保留原顺序，不把路线顺序当作存档编号。
+  const previews = {
+    dock:['./assets/island/boat.png','船已经靠岸。沿着金色小路往西走，第一站是向日葵田。'],
+    studio:['./assets/pixel/scenes/studio.png','场记板靠在门边，下一场戏还没开拍。往北走就能看见深宅的屋檐。'],
+    house:['./assets/pixel/scenes/corridor.png','廊下的灯笼亮了。沿北岸往西，远处的舞台也亮起了一圈灯。'],
+    stage:['./assets/pixel/scenes/stage.png','走到北岸了。舞台面朝大海，回头还能沿原路去逛逛。'],
+    forest:['./assets/pixel/scenes/forest.png','薄雾停在树梢，像一小片落下来的云。沿小径走回去就是灯塔。'],
+    lake:['./assets/island/boat.png','栈台到这里就结束了。坐下来，看风把湖面吹出一道道波纹。'],
+    shop:['./assets/pixel/scenes/shop.png','小铺的橱窗里陈列着一排彩色手袋，门边的风铃轻轻响了一声。']
   }
+  const theatre = createTheatre(state,store)
+  const map = createIslandMap(state, places, stop => {
+    theatre.link(stop.id)
+    const i = places.findIndex(place => place.id === stop.id)
+    if (i>=0) return memory(i,false)
+    const [image,text] = previews[stop.id]
+    $('#keepsake').src = image
+    $('#caption').textContent = text
+    $('#next').textContent = '回到地图'
+    afterMemory = () => panel.close()
+    openPanel('memory',stop.name)
+  })
   function explore(active) {
     if (panel.open) panel.close()
+    if (stage.classList.contains('exploring') === active) return
+    if (!active) map.leave()
     stage.classList.toggle('exploring',active)
-    $('#hint').hidden = $('#spots').hidden = $('#explore').hidden = !active
-    updateIsland()
-    const first = pins.find((_,i) => !state.found.includes(i)) || pins[0]
-    ;(active ? first : $('#start')).focus({preventScroll:true})
+    $('#map-prefs').hidden = $('#explore').hidden = !active
+    if (active) map.enter()
+    ;(active ? $('#onward') : $('#start')).focus({preventScroll:true})
   }
   function openPanel(id,heading) {
     for (const section of panel.querySelectorAll('section')) section.hidden = section.id !== id
@@ -124,7 +136,7 @@
       card.addEventListener('click', () => memory(i,true))
       $('#cards').append(card)
     })
-    $('#guide').textContent = n === places.length ? '选一件纪念物，重温岛上的片刻。' : '探访灯塔、放映机与花田，留下三份纪念。'
+    $('#guide').textContent = n === places.length ? '选一件纪念物，重温岛上的片刻。' : '探访向日葵田、岬角灯塔和放映广场，留下三份纪念。'
     $('#go').textContent = stage.classList.contains('exploring') ? '回到岛上' : '去岛上看看'
     openPanel('book','纪念档案')
   }
@@ -132,23 +144,22 @@
   $('#next').addEventListener('click', () => afterMemory())
   function memory(i,fromBook) {
     const place = places[i]
+    if (fromBook) theatre.link(null)
     if (!state.found.includes(i)) {
       state.found.push(i)
-      updateIsland()
+      map.refresh()
       store()
     }
     $('#keepsake').src = place.image
     $('#caption').textContent = place.text
-    const showBook = fromBook || state.found.length === places.length
-    $('#next').textContent = showBook ? '查看纪念档案' : '继续探索'
-    afterMemory = showBook ? archive : () => panel.close()
+    $('#next').textContent = fromBook ? '查看纪念档案' : '回到地图'
+    afterMemory = fromBook ? archive : () => panel.close()
     openPanel('memory',place.title)
   }
-  pins.forEach(pin => pin.addEventListener('click', () => memory(Number(pin.dataset.place),false)))
   for (const id of ['#start','#go']) $(id).addEventListener('click', () => explore(true))
   $('#home').addEventListener('click', () => explore(false))
   for (const id of ['#collection','#archives']) $(id).addEventListener('click', archive)
-  $('#prefs').addEventListener('click', () => openPanel('settings','设置'))
+  for (const id of ['#prefs','#map-prefs']) $(id).addEventListener('click', () => openPanel('settings','设置'))
   $('.close').addEventListener('click', () => panel.close())
   panel.addEventListener('click',event => {
     if (event.target !== panel) return
@@ -156,6 +167,7 @@
     if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) panel.close()
   })
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !panel.open && stage.classList.contains('exploring')) explore(false)
+    if (event.key === 'Escape' && !panel.open && !$('#theatre').open && stage.classList.contains('exploring')) explore(false)
   })
+  if (location.hash==='#theatre') theatre.open()
 })()

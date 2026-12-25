@@ -2,12 +2,16 @@
 
 长期开发的纯前端网页小游戏，无后端。仓库按可供多人协作的方式组织，游戏正式名称待决。
 
-当前有一个[海岛首页 Demo](index.html)。从「开始航行」进入小岛，探访三个标记，在「纪念档案」回看纪念物。标题、文案和互动仅为演示。
+**试玩角色小游戏**　打开 [首页](index.html)，点「角色剧场」即可自选韩雪、穗禾、霍染、姒婴或陆筱杉的小游戏。入口地址加上 `#theatre` 可以直接打开选片页。五段均可重玩，首次完成会收藏胶片。操作与地点入口见[试玩设计](docs/gdd.md)。
+
+打开[海岛首页 Demo](index.html)，点「登上小岛」从南岸码头出发。点地面、建筑或地名，人物会沿路行走。也可以按底部提示逐站前进，途中能停下或改道。到达选定地点才打开预览，路过不会打断行走。
+
+拖动地图查看远处，点「归位」回到人物，点「全岛」查看路线。竖屏默认近看。开启「减少动态效果」后直接抵达。探访花田、灯塔和广场可以收集纪念物，在「纪念档案」回看。位置只在当前页面保留，刷新后从码头出发。
 
 从首页进入「纪念档案」即可打开两个相册，无需解锁，也不影响收集进度。
 
 - **场景相册**支持缩略图、翻页按钮和左右方向键切换，点图放大。
-- **人物相册**默认连播眨眼、呼吸、发梢或耳坠轻摆、跳跃、原地行走和转身。选择一个动作可单独循环，切换角色时保留动作。播放时点人物可跳一次，暂停后点人物可逐帧查看。开启「减少动态效果」时默认展示原画，只能手动换帧。
+- **人物相册**可滚动切换 18 位人物，默认连播眨眼、呼吸、发饰或发梢轻摆、跳跃、原地行走和转身。选择一个动作可单独循环，切换角色时保留动作。播放时点人物可跳一次，暂停后点人物可逐帧查看。开启「减少动态效果」时默认展示原画，只能手动换帧。
 
 ## 从这里开始
 
@@ -27,13 +31,13 @@
 
 ## 开发与验证
 
-开发者可直接用浏览器打开 `index.html`。页面从 `src/view/`、`src/platform/`、`assets/island/` 和 `assets/pixel/` 加载本地文件，无需安装依赖、构建或启动服务器。设置与收集进度尽量保存在当前环境，存储不可用时仅在本次打开期间保留。
+开发者可直接用浏览器打开 `index.html`。页面从 `src/core/`、`src/view/`、`src/platform/`、`assets/island/` 和 `assets/pixel/` 加载本地文件，无需安装依赖、构建或启动服务器。设置与收集进度尽量保存在当前环境，存储不可用时仅在本次打开期间保留。
 
-海岛素材的权威来源是 [tools/island.cjs](tools/island.cjs)。修改绘制规则后在仓库根目录执行 `node tools/island.cjs`，一并提交重新生成的 `assets/island/*.png`，不要手改 PNG。页面运行不需要 Node。
+首页海岛由 [tools/island.cjs](tools/island.cjs) 绘制，执行 `node tools/island.cjs`。修改[漫游路线](src/core/trails.js)或[地图绘制源](tools/map.cjs)后执行 `node tools/map.cjs`，同步更新 `assets/island/` 下的地图和海水。不要手改 PNG。页面运行不需要 Node。
 
-相册的[场景图块](tools/scenes.cjs)和[角色动作](tools/albums.cjs)共用[像素画布](tools/pixels.cjs)。修改后执行 `node tools/albums.cjs`，同步交付 `assets/pixel/scenes/` 和 `assets/pixel/characters/motion.png`。改公共画布时同时复核海岛。素材清单与分层建议见[场景指南](docs/pixel-scenes.md#相册素材清单)。
+相册的[场景图块](tools/scenes.cjs)和[角色动作](tools/albums.cjs)共用[像素画布](tools/pixels.cjs)。修改后执行 `node tools/albums.cjs`，同步交付 `assets/pixel/scenes/` 和 `assets/pixel/characters/` 中的单图、静态横排图与动作图集。改公共画布时同时复核海岛。素材清单与分层建议见[场景指南](docs/pixel-scenes.md#相册素材清单)。
 
-静态验证可执行 `node --check src/view/home.js` 与 `node --check tools/island.cjs`。由开发者检查横竖屏、航行与返回、档案、昼夜切换和减少动效。
+静态验证可执行 `node --check src/view/home.js` 与 `node --check tools/island.cjs`。由开发者检查横竖屏、登岛与返回、档案、昼夜切换和减少动效。
 
 ## 三平台打包
 
@@ -45,5 +49,8 @@
 | `node tools/release.cjs --check` | 只做内存预检，不写文件 |
 | `node tests/release.cjs` | 检查适配器、异常处理及打包规则，不加载游戏 |
 | `node tests/albums.cjs` | 核对静止原画、动作与图集覆盖、落点、场景尺寸和包内素材，不加载页面 |
+| `node tests/map.cjs` | 核对主路与支路、任意两站间的路径、建筑落点及打包素材 |
+| `node tests/reels.cjs` | 核对五组角色规则、胶片兼容和剧场资源引用 |
+| `node tests/ideas.cjs` | 核对文字脑洞、页签与三平台资源 |
 
 GitHub Pages 使用 `dist/web/`，itch.io 使用相同内容的 `dist/itch.zip`。小红书小工具使用 `dist/xhs.zip`，解包内容也保留在 `dist/xhs/` 便于核对。产物不纳入 Git。部署默认关闭，平台限制、开发者验收与后续启用方式见[三平台适配与交付](docs/release.md)。

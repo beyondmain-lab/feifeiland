@@ -40,13 +40,31 @@ modules:
     checks: [static, docs, tests, build]
 
   - id: core
-    status: planned
+    status: active
     paths: ["src/core/**"]
-    responsibility: 纯游戏规则与状态计算
-    manual_docs: [CONTEXT.md, docs/gdd.md]
+    responsibility: 独立于页面的路网、路径计算、角色小游戏规则和胶片记录校验
+    manual_docs: [CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0005-island-map.md]
     generated_docs: []
-    tests: ["tests/**"]
+    tests: [tests/map.cjs, tests/reels.cjs]
     checks: [architecture, tests]
+
+  - id: theatre
+    status: active
+    paths: [index.html, src/core/reels.js, src/view/home.js, src/view/theatre.js, src/view/theatre.css, src/view/reel-art.js, tests/reels.cjs, docs/gdd.md, "assets/pixel/**"]
+    responsibility: 角色选片、场景画面、小游戏与收藏回看
+    manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/plans/active/0006-role-theatre.md]
+    generated_docs: []
+    tests: [tests/reels.cjs, tests/release.cjs, tests/albums.cjs]
+    checks: [static, docs, tests, build]
+
+  - id: island_map
+    status: active
+    paths: [index.html, src/core/trails.js, src/view/home.js, src/view/map.js, src/view/map.css, tools/map.cjs, tools/pixels.cjs, tests/map.cjs, assets/island/trail-map.png, assets/island/open-sea.png, assets/pixel/characters/motion.png]
+    responsibility: 地图素材、漫游镜头、地标与位置反馈
+    manual_docs: [README.md, docs/pixel-scenes.md, docs/plans/active/0005-island-map.md]
+    generated_docs: []
+    tests: [tests/map.cjs, tests/release.cjs]
+    checks: [static, docs, tests, build]
 
   - id: pixel_art
     status: active
@@ -81,7 +99,7 @@ modules:
     responsibility: 静态预检、三平台打包和可选 Pages 部署
     manual_docs: [README.md, docs/release.md, docs/harness-playbook.md]
     generated_docs: []
-    tests: [tests/release.cjs, tests/albums.cjs, tests/ideas.cjs]
+    tests: [tests/release.cjs, tests/albums.cjs, tests/ideas.cjs, tests/map.cjs, tests/reels.cjs]
     checks: [static, config, tests, build, docs]
 
   - id: data

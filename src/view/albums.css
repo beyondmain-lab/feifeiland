@@ -74,7 +74,7 @@
 #motions button[aria-pressed="true"]::before { width:2.5em }
 #motions button:active { transform:translateY(1px) }
 .portrait {
-  display:block; flex:none; background-repeat:no-repeat; background-size:2100% 300%;
+  display:block; flex:none; background-repeat:no-repeat; background-size:2100% auto;
   image-rendering:pixelated; pointer-events:none;
 }
 .album-controls {
@@ -98,9 +98,8 @@
 }
 #thumbnails button:focus-visible { outline:3px solid #1967a0; outline-offset:-4px; box-shadow:none }
 #thumbnails img { width:80px; height:45px; border-radius:1px }
-#actor:not([hidden]) ~ #thumbnails { justify-content:center }
 #actor:not([hidden]) ~ #thumbnails button {
-  flex:1 1 0; min-width:0; max-width:132px; display:flex; align-items:center;
+  min-width:96px; white-space:nowrap; display:flex; align-items:center;
   justify-content:center; font-size:15px;
 }
 #thumbnails .portrait { margin-right:4px }
@@ -113,7 +112,7 @@
   #actor-hint { letter-spacing:0 }
   #thumbnails img { width:72px; height:auto }
   #thumbnails button + button { margin-left:5px }
-  #actor:not([hidden]) ~ #thumbnails button { flex-direction:column; font-size:14px }
+  #actor:not([hidden]) ~ #thumbnails button { flex-direction:column; min-width:62px; font-size:14px }
   #thumbnails .portrait { margin:0 }
   .album-controls strong { font-size:16px }
 }
@@ -161,7 +160,8 @@
   }
   #thumbnails button + button { margin:6px 0 0 }
   #thumbnails img { width:100%; height:auto }
-  #actor:not([hidden]) ~ #thumbnails button { min-height:48px; max-height:84px }
+  /* 四个缩略图超出矮屏时从顶部开始滚动，避免首位角色被裁掉。 */
+  #actor:not([hidden]) ~ #thumbnails button { min-width:0; min-height:54px; max-height:84px }
   /* 放大时把翻页按钮也移到两侧，竖向空间留给完整画面。 */
   #panel.enlarged { max-width:none }
   #panel.enlarged #scene-frame { max-height:none; width:calc(100% - 112px); margin:auto }

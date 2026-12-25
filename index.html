@@ -10,7 +10,14 @@
   <link rel="stylesheet" href="./src/view/letter.css">
   <link rel="stylesheet" href="./src/view/albums.css">
   <link rel="stylesheet" href="./src/view/ideas.css">
+  <link rel="stylesheet" href="./src/view/map.css">
+  <link rel="stylesheet" href="./src/view/theatre.css">
   <script defer src="./src/platform/web.js"></script>
+  <script defer src="./src/core/trails.js"></script>
+  <script defer src="./src/core/reels.js"></script>
+  <script defer src="./src/view/reel-art.js"></script>
+  <script defer src="./src/view/theatre.js"></script>
+  <script defer src="./src/view/map.js"></script>
   <script defer src="./src/view/home.js"></script>
   <script defer src="./src/view/ideas.generated.js"></script>
   <script defer src="./src/view/albums.js"></script>
@@ -46,14 +53,10 @@
         <img class="island" width="300" height="164" src="./assets/island/island.png" alt="海岛上的红白灯塔、露天放映机和向日葵花田，由一条木栈道相连。">
         <i class="light" aria-hidden="true"></i>
         <img class="heart" src="./assets/island/heart-orange.png" alt="">
-        <div id="spots" hidden>
-          <button type="button" class="pin" data-place="0" aria-label="探访灯塔"></button>
-          <button type="button" class="pin" data-place="1" aria-label="探访放映机"></button>
-          <button type="button" class="pin" data-place="2" aria-label="探访花田"></button>
-        </div>
       </div>
     </div>
     <div class="top-actions">
+      <button class="pixel icon" id="map-prefs" aria-label="设置" title="设置" hidden></button>
       <button class="pixel icon" id="time" aria-label="切换到夜晚" title="切换到夜晚"></button>
       <button class="pixel icon" id="fullscreen" aria-label="全屏" title="全屏" hidden></button>
     </div>
@@ -73,7 +76,8 @@
           </g>
         </svg>
       </div>
-      <button id="start"><img src="./assets/island/sail.png" alt=""><span>开始航行</span></button>
+      <button id="start"><img src="./assets/island/sail.png" alt=""><span>登上小岛</span></button>
+      <button id="showtime"><img src="./assets/island/projector.png" alt=""><span>角色剧场</span></button>
       <button id="archives"><img src="./assets/island/album.png" alt=""><span>纪念档案</span></button>
       <button id="prefs"><img src="./assets/island/gear.png" alt=""><span>设置</span></button>
       <div class="ticket-foot" aria-hidden="true">
@@ -85,11 +89,33 @@
       </div>
       <i class="tape" aria-hidden="true"></i>
     </nav>
-    <p id="hint" role="status" hidden></p>
-    <nav class="menu" id="explore" aria-label="岛上菜单" hidden>
-      <button class="pixel" id="home">返回首页</button>
-      <button class="pixel primary" id="collection">纪念档案</button>
-    </nav>
+    <section id="explore" aria-label="菲来岛漫游地图" hidden>
+      <div id="viewport" role="group" aria-label="点选地面或地点沿路行走，拖动查看地图">
+        <div id="terrain">
+          <img src="./assets/island/trail-map.png" alt="从南岸码头沿金色小路经花田、灯塔、广场、工坊和深宅抵达北岸舞台">
+          <span id="destination" hidden></span>
+          <span id="traveler" aria-hidden="true"></span>
+        </div>
+      </div>
+      <nav class="island-nav" aria-label="岛上菜单">
+        <button id="home" aria-label="返回首页">‹ <span>首页</span></button>
+        <button id="collection"><img src="./assets/island/album.png" alt="">纪念档案</button>
+      </nav>
+      <div class="camera-tools">
+        <button id="overview" aria-pressed="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15"/></svg>
+          <span>全岛</span>
+        </button>
+        <button id="locate" aria-label="回到人物">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v5M12 19v5M0 12h5M19 12h5"/></svg>
+          归位
+        </button>
+      </div>
+      <div class="travel-note">
+        <div role="status"><strong id="here"></strong><small id="directions"></small></div>
+        <button id="onward"></button>
+      </div>
+    </section>
     <noscript>请启用 JavaScript 来探索小岛。</noscript>
   </main>
 
@@ -150,9 +176,37 @@
     <section id="memory" hidden>
       <div class="photo"><img id="keepsake" alt=""></div>
       <p id="caption"></p>
+      <button class="pixel" id="local-reel" hidden></button>
       <button class="pixel primary" id="next"></button>
     </section>
     <p id="storage-message" class="note" hidden>当前环境无法保存，离开此页后进度可能丢失。</p>
+  </dialog>
+  <dialog id="theatre" aria-labelledby="reel-title">
+    <header class="reel-top">
+      <button id="reel-back" hidden>‹ 选片</button>
+      <div><small id="reel-kicker" lang="en">FEIFEILAND CINEMA</small><h2 id="reel-title">角色剧场</h2></div>
+      <span id="film-count"></span>
+      <button id="reel-close" aria-label="关闭角色剧场">×</button>
+    </header>
+    <div id="posters"></div>
+    <div id="screening" hidden>
+      <div class="film-gate">
+        <div class="picture">
+          <canvas id="film-art" width="384" height="216" role="img" aria-label="像素场景"></canvas>
+          <div id="objects"></div>
+        </div>
+      </div>
+      <div id="reel-desk">
+        <div id="reel-stats"></div>
+        <strong id="mission"></strong>
+        <div id="commands"></div>
+        <div id="cue" role="status"></div>
+      </div>
+    </div>
+    <footer class="reel-foot">
+      <span id="reel-note"></span>
+      <button id="replay" hidden>重新开始</button>
+    </footer>
   </dialog>
 </body>
 </html>
