@@ -46,9 +46,15 @@
       { name:'红鸾', paper:'#baa6d2', sway:'耳坠' },
       { name:'林茹', paper:'#e5b49c', sway:'发梢' },
       { name:'琴姬', paper:'#93c1d4', sway:'耳坠' },
-      { name:'迦耶', paper:'#e6a5a0', sway:'金饰' }
+      { name:'迦耶', paper:'#e6a5a0', sway:'金饰' },
+      { name:'王一菲', paper:'#a7d9d1', sway:'恐龙帽', first:true }
     ]
   }
+  // 先记录图集行号，再调整相册顺序。缩略图和动作始终读取同一行。
+  const people = albums.people
+  people.forEach((person,row) => { person.row = row })
+  const first = people.findIndex(person => person.first)
+  if (first > 0) people.unshift(people.splice(first,1)[0])
   const position = { scenes:0, people:0 }
   let category = 'souvenirs'
   let enlarged = false
@@ -96,7 +102,7 @@
     const person = albums.people[position.people]
     const scale = Math.max(1, Math.floor(Math.min(actor.clientWidth / 33, (actor.clientHeight - 26) / 44)))
     const [column, duration] = clips[jumping ? 'jump' : motion][step]
-    draw(portrait, position.people, column, scale)
+    draw(portrait, person.row, column, scale)
     pause.hidden = still
     pause.textContent = paused ? '继续' : '暂停'
     const pose = column === 4 ? person.sway + '轻摆' : poses[column]
@@ -195,7 +201,7 @@
     } else {
       const cell = document.createElement('span')
       cell.className = 'portrait'
-      draw(cell, index, 0, 1)
+      draw(cell, item.row, 0, 1)
       button.append(cell, item.name)
     }
     button.addEventListener('click', () => show(index))

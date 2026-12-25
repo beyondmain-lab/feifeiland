@@ -9,9 +9,9 @@ const web = collect(), xhs = collect(true)
 const exported = new Map(images())
 const sheet = exported.get('characters/motion')
 assert.deepEqual(cast.map(actor=>actor.name),['姒婴','霍染','穗禾','韩雪','阮苏','知鹤','林兮','卿瑶','肖宝丽','柳如烟','郑异','路云溪',
-  '乌潋紫','黎雯','红鸾','林茹','琴姬','迦耶'])
+  '乌潋紫','黎雯','红鸾','林茹','琴姬','迦耶','王一菲'])
 assert.deepEqual(library.characters.map(c=>c.name),cast.map(actor=>actor.name))
-assert.deepEqual([sheet.w,sheet.h],[693,792])
+assert.deepEqual([sheet.w,sheet.h],[693,836])
 for (const id of ['albums','map','theatre']) {
   assert(web.get('src/view/'+id+'.css').toString().includes('background-size:2100% auto'),id+' 图集缩放比例不符')
 }
@@ -20,6 +20,10 @@ const people = viewer.match(/people:\s*\[([^\]]+)\]/)
 assert(people,'缺少人物清单')
 assert.deepEqual([...people[1].matchAll(/name:\s*['"]([^'"]+)['"]/g)].map(m=>m[1]),
   cast.map(actor=>actor.name),'请核对相册清单与图集行序')
+const featured = [...people[1].matchAll(/name:\s*'([^']+)'[^}]*?first:\s*true/g)]
+assert.deepEqual(featured.map(m=>m[1]),['王一菲'],'王一菲应为唯一置顶人物')
+assert(viewer.includes('draw(portrait, person.row, column, scale)') &&
+  viewer.includes('draw(cell, item.row, 0, 1)'),'动作和缩略图须读取人物图集行号')
 // 仅读取动作数据，确认各按钮可选且连播覆盖整行图集，不执行页面代码。
 const html = web.get('index.html').toString()
 const buttons = [...html.matchAll(/data-motion="(\w+)"/g)].map(m=>m[1])
@@ -44,6 +48,26 @@ assert.deepEqual([...columns].sort((a,b)=>a-b),poses.map((_,i)=>i),'连播须覆
 for (const [i,actor] of cast.entries()) {
   const source = library.characters.find(c=>c.name===actor.name)
   const still = pose(actor,0)
+  if (actor.name==='王一菲') {
+    // 还原整体跳高后核对帽子、笑眼及其余像素。回落时帽子归位。
+    for (const [column,lift,hat] of [[4,0,1],[6,5,1],[7,8,1],[8,4,0]]) {
+      const frame=pose(actor,column)
+      for (let y=0;y<44-lift;y++) {
+        const src=y+lift
+        const row=src<23 ? src+hat : src
+        const expected=still.p.slice(row*33,row*33+33)
+        if (lift && src>=27 && src<=29) {
+          const smile=['FFF','FXF','XFX'][src-27]
+          for (const x of [12,18]) expected.set([...smile].map(k=>parseInt(library.palette[k].slice(1),16)),x)
+        }
+        assert.deepEqual(frame.p.subarray(y*33,y*33+33),expected,
+          '恐龙帽位移或发际线错误，姿势 '+column+' 第 '+y+' 行')
+      }
+    }
+    const rear=pose(actor,17)
+    assert(!rear.p.includes(parseInt(library.palette['}'].slice(1),16)),'背面不应出现恐龙帽腮红')
+    assert.equal(rear.p[30*33+16],parseInt(library.palette[']'].slice(1),16),'背面骨架应连续')
+  }
   if (actor.name==='韩雪') {
     const sway = pose(actor,4)
     for(let y=0;y<44;y++) for(let x=0;x<33;x++) {
