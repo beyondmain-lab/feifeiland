@@ -1,307 +1,542 @@
-// 以两倍地图网格绘制。透明海岸叠在可重复的海水上，镜头移动时不露白边。
-const fs = require('node:fs')
-const path = require('node:path')
-const {draw,rect,dot,line,oval,box,png} = require('./pixels.cjs')
-const {size,roads,stops,main} = require('../src/core/trails.js')
-const [W,H]=size.map(v=>v*2)
-const {round,sin,cos,hypot,abs,min,max,floor}=Math
-const ink=0x294863, cream=0xfff4cc, red=0xd75340, sun=0xffb737
-function random(seed) {
-  return n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0; return floor(seed/4294967296*n)}
+// 地图、海面与茶话会使用同一套格点笔刷。路面和主线地标只从路网取坐标。
+const fs=require('node:fs'), files=require('node:path')
+const {draw,rect:r,dot:d,line:l,path,oval:o,box:b,put,png}=require('./pixels.cjs')
+const {size,roads,stops,main}=require('../src/core/trails.js')
+const cast=require('../art-source/pixel/characters.json')
+const {floor:F,round:R,abs:A,sin,min,max}=Math
+let seed=823,rand=n=>F((seed=(seed*16807)%2147483647)/2147483647*n)
+const col=s=>s.split(' ').map(c=>parseInt(c,16))
+const [ink,milk,wood,chest,honey,red,pink,white,cyan]=col('26304b fff4cf 905039 c57b4c ffc354 d7434b fa8287 fffef0 86f1e0')
+let night,grass,water,leaf,road,wall,pane,woodSet,light
+function theme(n){
+night=n
+grass=col(n?'256067 286a69 36927c 213f55 35927f 48a98c':'96d46c a3dc70 d6ee80 50975e 67b562 b4e876')
+water=col(n?'203568 23508b 22739c 34a2bc 84e1de':'2891c0 37b4d0 5ad6da 97ebe1 e8fff4')
+leaf=col(n?'162541 183653 24566b 277475 4a9a86 97c498':'234d4b 217054 35935b 65b650 97d553 d7e87c')
+road=col(n?'344467 536086 657095 8089a9 414f76':'bc8345 f6c675 ffd98a ffe7a7 eaaa5e')
+woodSet=col(n?'283054 573e59 96605c c78262':'55353b 925433 d18a4c f7bd6c')
+wall=col(n?'3f3658 985463 e59770 ffd092':'8d5340 e8a25c ffda93 fff2c5')
+pane=col(n?'d76044 ffad46 fff298':'38638a 5ab4c7 c4f9ec')
+light=n?0xffe580:milk
 }
-function water() {
-  const r=random(71)
-  return draw(128,128,()=>{
-    rect(0,0,128,128,0x399fc6)
-    for(let i=0;i<78;i++) {
-      const x=r(115), y=r(125)
-      rect(x,y,3+r(10),1,[0x53bad6,0x2e96bc,0x66cada][r(3)])
-      if(i%5===0) rect(x+4,y+2,3,1,0x90dede)
-      if(i%12===0){rect(x+4,y,1,5,0xa2edee);rect(x+2,y+2,5,1,0xc1fcf2)}
-    }
-  })
+const masks={
+ tree:['.......aaa.......','.....aafffaa.....','....affeeefea....','...aefeeeedeaa...','...aeedeedddca...','..affeddeedccca..','.afeedeeedeedcca.','.aedddeeedddecca.','affdceddcedddcbba','aeeeddccccecccbba','aeddedccdcccccbaa','acdddcccccbbcbbaa','.acccbccbcbbbbba.','..aabbbbabbabaa..','....aaaa.aaaa....','......aghga......','......aghga......','.....aagghaa.....','.....aaaaaaa.....'],
+ pine:['......a......','.....afa.....','.....aeea....','....afeda....','...afeedca...','..afeddccca..','..aeddcccba..','...aeedcca...','..afedddcca..','.aefeedcccba.','afedddddccbba','acccccbcccbba','.abbbbbbbaaa.','..aeedddcca..','.afeddddccba.','aeedddccccbba','acccccbbbbbaa','.aabbbbbbbaa.','...aagghaa...','....aggha....','....aaaaa....'],
+ heart:['.rr.rr.','rwwrrrr','rwrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],
+ boat:['.......a.......','......wa.......','.....wwaw......','....wwwaww.....','...wwwwawww....','..wwwwwawwww...','.wwwwwwarrrrr..','.......a.......','aaaaaaaaaaaaaaa','.awwwwwwwwwwa..','..arrrrrrrra...','...aaaaaaaa....'],
+ note:['.....aa','....aaa','...aa.a','...a...','...a...','.aaa...','aaaa...','.aa....']
 }
-function mapArt() {
-  const r=random(1025), pick=arr=>arr[r(arr.length)]
-  // 多个不规则岬角拼成海岸；湖和海分别生成水深色带。
-  const shapes=[[180,120,142,90],[100,123,73,79],[63,124,33,46],[85,169,45,30],
-    [247,130,71,79],[291,122,40,45],[261,79,38,39],[181,198,38,18],[182,52,44,27],
-    [276,170,32,26],[104,68,39,30]]
-  function coast(x,y) {
-    let d=100
-    for(const [a,b,w,h] of shapes) d=min(d,(hypot((x-a)/w,(y-b)/h)-1)*min(w,h))
-    return d+1.4*sin(x*.24+y*.12)+1.1*sin(y*.37-x*.11)+.48*cos(x*.65+y*.46)+.45*sin(y*.79)
+function sprite(arr,x,y,colors){
+ arr.forEach((s,j)=>[...s].forEach((c,i)=>{if(c!=='.' && c!==' ')d(x+i,y+j,colors[c])}))
+}
+const digits=['75557','26227','71747','71717','55711','74717','74757','71111','75757','75717','11244']
+function num(s,x,y,color,scale=1){
+ for(let c of s){if(c!==' ')digits[c==='/'?10:+c].split('').forEach((row,j)=>{for(let i=0;i<3;i++)if(+row&(4>>i))r(x+i*scale,y+j*scale,scale,scale,color)});x+=4*scale}
+}
+function tree(x,y,type=0){
+ const t=type===2?col(night?'28203f 593354 923c69 c15980 ec7e9d ffc7ab':'73405a b84a63 e97489 fa9a9e ffbbac ffe7bc'):leaf
+ o(x,y-1,8,2,grass[3])
+ const [a,b,c,d,e,f]=t
+ sprite(type===1?masks.pine:masks.tree,x-(type===1?6:8),y-(type===1?20:18),{a,b,c,d,e,f,g:wood,h:chest})
+}
+function fence(x,y,count){
+ const [a,q,p,t]=woodSet
+ r(x,y-5,count*8,4,a);r(x,y-4,count*8,2,p);r(x,y-4,count*8,1,t)
+ for(let i=0;i<=count;i++){const X=x+i*8;b(X-2,y-8,5,10,q,a);r(X-1,y-7,3,2,t);r(X-1,y-5,1,5,p)}
+}
+function waterBase(w,h){
+ r(0,0,w,h,water[1])
+ for(let j=0;j<h;j+=8)for(let i=-8;i<w;i+=16){
+ const x=i+(j%16?8:0),y=j+rand(5)
+ r(x,y,6+rand(6),1,water[rand(2)?0:2])
+ if(!rand(3)){r(x+2,y+1,4,1,water[3]);r(x+7,y,2,1,water[3])}
+ if(!rand(7)){r(x+8,y,1,3,water[4]);r(x+7,y+1,3,1,water[4])}
+ }
+}
+function flower(x,y,c){
+ r(x,y-1,1,3,grass[3]);r(x+1,y,2,1,grass[3])
+ r(x-1,y-2,3,1,c);r(x,y-3,1,3,c);d(x,y-2,honey)
+}
+function dock(x,y){
+ const [a,q,p,t]=woodSet
+ b(x-10,y,21,38,q,a)
+ for(let j=1;j<35;j+=4){r(x-9,y+j,19,3,p);r(x-9,y+j,19,1,t);r(x-7+rand(8),y+j+1,4,1,q)}
+ for(let xx of [x-10,x+10])for(let yy=y;yy<=y+36;yy+=12){b(xx-2,yy-5,5,9,q,a);r(xx-1,yy-4,3,3,t)}
+}
+function bulb(x,y){
+ r(x-1,y-15,3,16,ink);r(x,y-13,1,13,woodSet[2]);r(x-3,y-1,7,2,ink)
+ b(x-3,y-19,7,8,honey,ink);r(x-1,y-18,3,5,0xfff3a2);r(x-4,y-19,9,1,ink);r(x-2,y-21,5,2,ink);d(x,y-22,honey)
+}
+function lantern(x,y){
+ r(x,y,1,12,ink);b(x-3,y+2,7,8,red,ink);r(x-1,y+3,3,5,0xff783e);r(x,y+3,1,4,light);r(x,y+10,1,3,honey)
+}
+function windowAt(x,y){
+ b(x-4,y-9,9,10,pane[0],ink);r(x-3,y-8,7,6,pane[1]);r(x-3,y-8,2,4,pane[2]);r(x,y-8,1,8,ink);r(x-3,y-5,7,1,ink);r(x-5,y+1,11,1,wood)
+}
+function house(x,y,id){
+ const [sh,mid,hi]=col(id==='cover'?'c7483c f47b4d ffb264':id==='neon'?'b64467 eb6687 ffadb2':'38485b 637580 91a3a4'), W=id==='escape'?15:20
+ r(x-W+2,y-2,W*2,5,grass[3]);b(x-W+2,y-20,2*W-3,21,wall[2],ink)
+ r(x-W+3,y-18,2*W-5,5,wall[0]);r(x-W+3,y-13,2*W-5,2,wall[1])
+ for(let a of [-1,1]){r(x+a*(W-4)-1,y-14,3,14,wall[0]);r(x+a*(W-4)-1,y-13,1,13,wall[1])}
+ r(x-W+3,y-2,2*W-5,2,wall[0])
+ b(x-5,y-12,11,13,wood,ink);r(x-3,y-10,7,9,ink);r(x-2,y-9,5,5,pane[1]);r(x,y-9,1,5,ink);d(x+2,y-3,milk)
+ if(id!=='escape')for(let a of [-1,1])windowAt(x+a*(W-10),y-4)
+ r(x-7,y,15,2,ink);r(x-6,y,13,1,wall[3]);r(x-8,y+2,17,1,woodSet[1])
+ for(let i=0;i<15;i++){const h=W-F((14-i)/2)
+ r(x-h-1,y-29+i,h*2+3,1,ink);r(x-h,y-29+i,2*h+1,1,i%4===3?sh:mid)
+ for(let j=-h+1;j<h;j+=5)r(x+j,y-29+i,1,1,i%4===3?ink:hi)}
+ r(x-W-1,y-14,W*2+3,2,ink);r(x-W,y-14,W*2+1,1,sh)
+ r(x-W+5,y-31,W*2-9,3,ink);r(x-W+6,y-30,W*2-11,1,hi)
+ if(id==='cover'||id==='neon'){
+ r(x-18,y-16,37,6,ink)
+ for(let i=-17;i<18;i++){const z=F((i+17)/5)%2;r(x+i,y-15,1,4,z?milk:hi);if((i+17)%5!==4)r(x+i,y-11,1,2,z?wall[1]:mid)}
+ if(id==='cover'){b(x-8,y-26,17,10,milk,ink);r(x,y-25,1,8,chest);for(const a of [-6,2])for(let j=0;j<3;j++)r(x+a,y-24+j*2,5,1,wood)}
+ else{for(let a of [-1,1]){b(x+(a<0?-9:1),y-28,9,9,hi,ink);r(x+a*5-1,y-26,3,4,sh)}b(x-2,y-26,5,6,pink,ink)}
+ }
+ if(id==='cover'){r(x-14,y-40,2,13,ink);r(x-13,y-39,8,5,red);r(x-13,y-38,5,1,milk)}
+ if(id==='neon'){for(let i=0;i<2;i++){r(x-19+36*i,y-6,4,5,wood);o(x-17+i*36,y-8,3,3,leaf[2]);flower(x-17+i*36,y-8,0xff8fa1)}}
+ if(id==='escape'){b(x-10,y-36,21,23,wall[1],ink);o(x,y-25,8,8,ink);o(x,y-25,7,7,milk);l(x,y-25,x,y-30,ink);l(x,y-25,x+4,y-24,ink)
+ for(let j=0;j<9;j++){let w=2+j;r(x-w-1,y-45+j,w*2+3,1,ink);r(x-w,y-45+j,w*2+1,1,j%3===2?sh:mid)}
+ r(x,y-49,1,4,ink);r(x+1,y-49,6,3,red)
+ }
+}
+function chevron(x,y,dir){
+ for(let i=0;i<4;i++){
+  let dx=[1,0,-1,0][dir],dy=[0,1,0,-1][dir]
+  for(let a of [-1,1])r(x+i*dx+a*(3-i)*dy,y+i*dy+a*(3-i)*dx,2,2,night?0xffc978:0xb47945)
+ }
+}
+function boat(x,y){
+ r(x-10,y+1,19,1,water[3]);r(x-6,y+3,14,1,water[2]);sprite(masks.boat,x-7,y-10,{a:ink,w:milk,r:red})
+}
+function school(x,y,dance){
+ let shade=dance?0x995064:0x455376,mid=dance?0xe18474:0x5693a9,trim=dance?0xffc797:0xabcbd1
+ o(x,y,37,4,grass[3]);b(x-31,y-26,63,26,0xe7a970,ink)
+ for(let i=-3;i<=3;i++){
+  let q=x+i*9;b(q-3,y-23,7,20,ink,wood)
+  for(let j=0;j<2;j++){
+   r(q-2,y-22+j*10,5,8,mid);r(q-2,y-22+j*10,2,7,0xc9f8f2);r(q-2,y-19+j*10,5,1,ink)
   }
-  const lake=(x,y)=>(hypot((x-180)/46,(y-99)/25)-1)*25+1.5*sin(x*.27+y*.14)+.7*cos(y*.64)
-  const mask=new Uint8Array(W*H)
-  return draw(W,H,()=>{
-    for(let j=0;j<H;j++) for(let i=0;i<W;i++) {
-      const x=i/2,y=j/2,d=coast(x,y),l=lake(x,y)
-      if(d>16) continue
-      let c
-      if(d>12) {if(d>13 || r(3))continue; c=0x78dcd7}
-      else if(d>9) c=0x46bcd1
-      else if(d>6) c=0x59d5d6
-      else if(d>3) c=0x80e8d9
-      else if(d>1.9) c=0xfffee1
-      else if(d>1) c=0xffdf92
-      else if(d>-3.5) c=r(28)?0xffe6a4:0xefbc72
-      else if(d>-5) c=0xeab56b
-      else if(d>-7.5) c=[0xb97950,0xc98952,0xdf9c55,0xb06a4b][floor((i+sin(j*.23)*2+10)/6)%4]
-      else if(d>-8.4) c=0x477f58
-      else if(d>-10) c=0xd2ed80
-      else if(l<0) c=l>-1?0xdef6c2:l>-3?0x76daca:l>-6?0x48c1bd:l>-12?0x38adc1:0x3599b5
-      else if(l<2) c=l<1?0x438875:0xffdc87
-      else {
-        const t=sin(x*.16+y*.07)+sin(y*.29-x*.03)+.55*cos(x*.4-y*.35)+r(7)*.07
-        c=t<-.9?0x83c668:t<1.1?0x97d56a:t<2.1?0xa6db6b:0xb3df75
-        mask[j*W+i]=1
-      }
-      dot(i,j,c)
-    }
-    for(let i=0;i<3200;i++) {
-      const x=r(W),y=r(H)
-      if(mask[y*W+x]) {
-        const c=pick([0xd9f184,0x6db865,0x7ac363,0xc6e77a])
-        rect(x,y,2+r(3),1,c)
-        if(i%3===0) {dot(x+1,y-1,c);dot(x+3,y-2,c)}
-        if(i%8===0) {rect(x,y,1,3,0x48925c);rect(x-1,y-1,3,2,pick([cream,0xff9273,0xffdc43]))}
-      } else if(lake(x/2,y/2)<-2 || (coast(x/2,y/2)>4 && coast(x/2,y/2)<9)) {
-        rect(x,y,2+r(7),1,pick([0x8ee3db,0xc5f6d7,0x5bc7d1]))
-      }
-    }
-    for(let i=0;i<45;i++) {
-      const x=278+r(166),y=154+r(87)
-      if(abs(360-x)>24 && lake(x/2,y/2)<-1 && lake(x/2,y/2)>-9) {
-        oval(x,y,4,2,0x267e79);oval(x,y-1,3,1,0x8cca58)
-        if(i%2) {rect(x-1,y-4,3,2,0xff95ad);dot(x,y-5,cream)}
-      }
-    }
-    function stones(x,y) {
-      for(const [dx,dy,s] of [[0,0,8],[-11,5,4],[9,6,3]]) {
-        oval(x+dx,y+dy+1,s+2,3,0xbaede0)
-        oval(x+dx,y+dy-1,s,round(s*.7),0x375574)
-        oval(x+dx-1,y+dy-3,s-2,round(s*.5),0x63849a)
-        rect(x+dx-3,y+dy-round(s*.6)-2,s-1,2,0xb4c4bb)
-      }
-    }
-    for(const [x,y] of [[52,168],[124,102],[30,264],[83,360],[250,442],[472,426],[624,370],[668,185],[554,60],[289,61],[397,474]]) stones(x,y)
-    // 先铺路床，再用同一中心线压出金色主路和浅色支路。
-    function stroke(a,b,width,c) {
-      const n=Math.ceil(2*hypot(b.x-a.x,b.y-a.y))
-      for(let i=0;i<=n;i++) {
-        const x=round(2*(a.x+(b.x-a.x)*i/n)),y=round(2*(a.y+(b.y-a.y)*i/n))
-        oval(x,y,width,width,c)
-        for(let j=-width;j<=width;j++) mask.fill(2,(y+j)*W+x-width,(y+j)*W+x+width+1)
-      }
-    }
-    for(const road of [...roads].reverse()) {
-      const w=road===main?8:4
-      for(const [width,c] of [[w+2,0x8da451],[w+1,0xd2964d],[w,road===main?0xffcd65:0xffedaf],[w-2,road===main?0xffdd7d:0xffefb8]]) {
-        road.vertices.slice(1).forEach((b,i)=>stroke(road.vertices[i],b,width,c))
-      }
-    }
-    for(let i=0;i<2000;i++) {
-      const x=r(W),y=r(H)
-      if(mask[y*W+x]===2) rect(x,y,2+r(3),1,pick([0xf6b95a,cream,0xf3bd60]))
-    }
-    // 避开路面和建筑，按纵坐标排树，形成前后遮挡。
-    const trees=[]
-    for(let i=0;i<3100;i++) {
-      const x=32+r(652),y=62+r(356)
-      if(mask[y*W+x]!==1 || coast(x/2,y/2)>-12 || lake(x/2,y/2)<4) continue
-      if(stops.some(v=>abs(v.x*2-x)<(v.id==='field'?46:37) && y>v.y*2-62 && y<v.y*2+27))continue
-      const h=19+r(13)
-      let clear=true
-      for(let u=x-11;u<=x+11;u+=3) for(let v=y-h;v<=y+4;v+=3) if(mask[v*W+u]===2)clear=false
-      if(!clear || trees.some(a=>hypot(a.x-x,a.y-y)<16))continue
-      if(sin(x/29)+cos(y/20)<-.5 && r(5))continue
-      trees.push({x,y,h})
-    }
-    function tree(x,y,h,pink=false) {
-      const palette=pink?[0x88485a,0xc46a7b,0xf28699,0xffadab,0xffdfbf]:
-        pick([[0x215559,0x227663,0x319659,0x6abf56,0xc1dc5c],[0x295958,0x287d62,0x38a968,0x78cf64,0xc3e87f],[0x27595a,0x267264,0x339665,0x5bb755,0xa6d951]])
-      const [edge,shade,mid,lit,tip]=palette
-      oval(x+2,y,11,4,0x6aaf57);box(x-3,y-10,7,12,0x965f3e,0x594537)
-      rect(x-1,y-5,2,5,0xe5a052)
-      const w=round(h*.38)
-      for(const [dx,dy,s] of [[0,0,w],[-w+4,1,6],[w-4,2,6],[0,-6,w-2]]) {
-        const a=x+dx,b=y-h+12+dy
-        oval(a,b,s,s,edge);oval(a,b-1,s-1,s-2,shade)
-        oval(a-1,b-3,s-2,s-3,mid);oval(a-2,b-4,s-3,s-4,lit)
-        rect(a-3,b-s+1,4,2,tip); dot(a+2,b-3,tip)
-      }
-    }
-    trees.sort((a,b)=>a.y-b.y).forEach(({x,y,h})=>tree(x,y,h,x>428 && y<167 && r(3)===0))
-    function deck(cx,top,bottom,w) {
-      box(cx-w,top,w*2+1,bottom-top,0x92593b,0x603f36)
-      for(let y=top+2;y<bottom-2;y+=5) {
-        rect(cx-w+2,y,w*2-3,4,pick([0xe8a456,0xf2b568,0xf9c578]))
-        rect(cx-w+2,y,w*2-3,1,0xffdd93);rect(cx-w+4+r(w),y+2,5,1,0xd68f4d)
-      }
-      for(const x of [cx-w,cx+w]) for(let y=top+5;y<=bottom;y+=13) {
-        box(x-2,y-6,5,10,0x996240,0x573e3a);rect(x-1,y-5,3,3,cream)
-      }
-    }
-    deck(360,195,255,7);deck(360,191,211,21)
-    deck(360,383,444,14);deck(360,415,435,28)
-    function flag(x,y) {
-      rect(x,y-23,2,23,ink);rect(x,y-23,1,22,cream)
-      for(let i=0;i<9;i++) rect(x+2,y-22+i,14-abs(4-i)*2,1,i<5?0xff7052:red)
-      rect(x+3,y-20,3,2,cream)
-    }
-    function boat(x,y) {
-      oval(x,y+3,19,4,0x267ea4);rect(x-17,y+5,11,1,cream)
-      for(let i=0;i<7;i++)rect(x-17+i,y-5+i,35-i*2,1,[ink,cream,cream,red,red,0x983e32,ink][i])
-      rect(x-1,y-35,2,31,ink)
-      for(let i=0;i<24;i++) {
-        rect(x-2-floor(i*.58),y-31+i,1+floor(i*.58),1,i<21?0xfff8d8:0xecd5a4)
-        if(i>5)rect(x+2,y-31+i,floor((i-4)*.61),1,i<18?0xffe6b3:0xf38955)
-      }
-      rect(x,y-36,8,4,red)
-    }
-    boat(406,461);boat(61,120);boat(666,342);flag(345,401)
-    // 道旁路牌，箭头只指示主路方向。
-    function sign(x,y,dx,dy) {
-      rect(x-1,y-7,3,9,0x754634);box(x-7,y-16,15,12,0xa4603b,0x704039)
-      rect(x-5,y-15,10,1,0xe4a869)
-      line(x-4*dx,y-10-4*dy,x+3*dx,y-10+3*dy,cream,2)
-      for(const k of [-1,1])line(x+3*dx,y-10+3*dy,x-3*dy*k,y-10+3*dx*k,cream,2)
-    }
-    for(const s of [[307,368,-1,0],[117,308,0,-1],[161,251,1,0],[267,268,1,0],[438,301,1,0],[592,290,0,-1],[570,200,0,-1],[450,102,-1,0]])sign(...s)
-    // 建筑与路面落点留出距离，让人物站在门前。
-    function bunting(x,y,w) {
-      for(let i=0;i<=w;i++) {
-        const top=y+round(sin(i/w*Math.PI)*5)
-        dot(x+i,top,ink)
-        const h=4-abs(i%8-4)
-        if(h)rect(x+i,top+1,1,h,[red,cream,0x3697b1,sun][floor(i/8)%4])
-      }
-    }
-    function windowPane(x,y) {
-      box(x,y,9,11,0x407a99);rect(x+1,y+1,3,4,0x86d5d9)
-      rect(x+4,y+1,1,9,cream);rect(x+1,y+5,7,1,cream);rect(x-1,y+10,11,2,0x995138)
-    }
-    function house(x,y,w,color,roof,temple=false) {
-      oval(x,y+1,w+4,5,0x669953)
-      box(x-w+4,y-24,w*2-7,26,color)
-      for(const dx of [-w+6,w-8,-6,5])rect(x+dx,y-22,3,22,0x8f4940)
-      box(x-5,y-15,11,17,0x643e36);rect(x-3,y-12,7,5,0xffcb69)
-      for(const dx of [-w+10,w-18])windowPane(x+dx,y-15)
-      for(let i=0;i<14;i++) {
-        const half=w-13+i
-        rect(x-half-2,y-35+i,half*2+5,3,ink)
-        rect(x-half,y-35+i,half*2+1,2,i%4===0?roof[1]:roof[0])
-        if(i%4===0)for(let u=x-half+1;u<x+half;u+=6)rect(u,y-35+i,2,1,roof[2])
-      }
-      rect(x-w-1,y-21,w*2+3,2,ink);rect(x-w+9,y-36,w*2-17,2,roof[2])
-      if(temple)for(const k of [-1,1]) {
-        line(x+k*w,y-21,x+k*(w+4),y-26,ink,3)
-        box(x+k*(w-5)-3,y-19,7,10,red,0x833737);rect(x+k*(w-5)-1,y-17,2,6,sun)
-        rect(x+k*(w-5),y-9,1,3,red)
-      }
-      rect(x-9,y+1,19,2,0xffdfab);rect(x-11,y+3,23,2,0xaf7655)
-    }
-    function reel(x,y,s) {
-      oval(x+1,y+1,s+1,s+1,ink);oval(x,y,s,s,0xffdda1);oval(x,y,s-2,s-2,0xbd6e40)
-      for(let i=0;i<5;i++) {
-        const a=i*1.257
-        oval(round(x+sin(a)*s*.57),round(y-cos(a)*s*.57),2,2,ink)
-      }
-      oval(x,y,1,1,cream)
-    }
-    function flower(x,y) {
-      line(x,y,x,y-8,0x467637,2)
-      oval(x-2,y-3,2,1,0x589943);oval(x+3,y-4,2,1,0x376b37)
-      oval(x,y-9,4,3,0xe88527);oval(x,y-10,3,4,0xffd52a)
-      oval(x,y-10,4,2,0xffdf42);oval(x,y-10,2,2,0x833d26);dot(x-1,y-11,0xce7135)
-    }
-    function fence(x,y,n) {
-      rect(x,y-5,n*10,4,0x914f37);rect(x,y-5,n*10,2,0xffdc89)
-      for(let i=0;i<=n;i++){box(x+i*10-2,y-9,5,11,0xc9814c,0x805037);rect(x+i*10-1,y-8,3,3,cream)}
-    }
-    for(const v of stops) {
-      const x=v.artX*2,y=v.y*2-11
-      switch(v.id) {
-        case 'field':
-          fence(x-36,y-23,7)
-          for(let j=0;j<4;j++)for(let i=0;i<7;i++)flower(x-30+i*10+r(3),y-24+8*j+r(4))
-          fence(x-36,y+1,2);fence(x+14,y+1,2)
-          break
-        case 'light':
-          oval(x,y,19,5,0x507c59);box(x-14,y-5,29,8,0x9a7961)
-          for(let i=0;i<35;i++){
-            const w=7+floor(i/8),stripe=i>9 && i<19
-            rect(x-w-2,y-38+i,2*w+5,1,ink);rect(x-w,y-38+i,2*w+1,1,stripe?red:cream)
-            rect(x+w-4,y-38+i,5,1,stripe?0xad373a:0xe2b896)
-          }
-          box(x-4,y-15,9,12,0x704542);box(x-3,y-33,7,8,0x4885a3)
-          box(x-10,y-53,21,15,0xffad32);rect(x-7,y-51,12,10,0xfffa9b)
-          for(let k=-1;k<=1;k++)rect(x+k*7,y-51,2,12,ink)
-          for(let i=0;i<9;i++){rect(x-i-3,y-62+i,2*i+7,1,ink);rect(x-i-1,y-62+i,2*i+3,1,i<6?0xff6c49:red)}
-          box(x-14,y-40,29,5,0x496781);flag(x,y-61)
-          break
-        case 'square':
-          oval(x,y+5,36,13,0xe4af65);oval(x,y+4,34,11,0xffdf97)
-          for(const k of [-1,1])rect(x+18*k,y-20,3,24,0x7a4a39)
-          box(x-24,y-31,49,28,0x77443d);box(x-22,y-29,45,24,cream)
-          rect(x-19,y-26,39,18,0x80d6dc);oval(x+10,y-21,4,4,0xffe270)
-          oval(x-9,y-12,10,4,0x409585);rect(x-19,y-12,39,5,0x479aba)
-          reel(x-25,y-14,8);reel(x-9,y-14,8)
-          box(x-27,y-7,22,13,red);rect(x-22,y-4,10,6,cream);box(x-6,y-6,8,9,0x5887a3)
-          break
-        case 'studio':
-          box(x+12,y-48,10,28,0xb86049);box(x+10,y-48,14,5,0x804739)
-          house(x,y,29,0xf6bc75,[0xd85c3e,0xf58244,0xffce71])
-          reel(x-7,y-37,10);reel(x+9,y-36,8);bunting(x-29,y-24,58)
-          break
-        case 'house':
-          tree(x-32,y-12,30,true);tree(x+33,y-11,27,true)
-          house(x,y-12,20,cream,[0x395978,0x587797,0x85a8ac],true)
-          house(x,y,27,0xf6d7a9,[0x344662,0x445d80,0x7294a0],true)
-          break
-        case 'stage':
-          box(x-31,y-32,63,33,0x732f49);box(x-23,y-28,47,24,0x334e7b)
-          for(const k of [-1,1]) {
-            for(let j=0;j<4;j++)rect(x+k*(21+j*3)-1,y-29,3,28,j%2?red:0xf16a43)
-            for(let j=0;j<4;j++)oval(x+k*16,y-25+j*6,1,1,0xffcf57)
-            flag(x+k*32,y-27)
-          }
-          box(x-35,y-36,71,9,red);box(x-36,y-3,73,7,0xd57735)
-          for(let j=-30;j<=30;j+=6)oval(x+j,y-32,1,1,cream)
-          for(let j=0;j<4;j++)rect(x-12-j,y+2+j*2,25+2*j,2,j%2?0xc35036:0xffc060)
-          rect(x-9,y-21,4,14,0xffdb64);rect(x-12,y-20,4,3,cream)
-          box(x-2,y-22,12,16,0xffdb64);rect(x+2,y-18,4,8,0x334e7b)
-          break
-        case 'forest':
-          for(const k of [-2,-1,0,1,2])tree(x+k*11,y-abs(k)*3,35+r(7))
-          for(const k of [-1,1])for(let i=0;i<3;i++) {
-            const a=x+k*(12+i*8),b=y-16-r(5)
-            oval(a,b,9,5,0xa1d8db);oval(a,b-2,8,5,0xfffadc)
-          }
-          box(x-6,y-19,13,21,0x754f41);oval(x,y-17,5,5,0x8e5036);rect(x-2,y-11,5,6,sun)
-          break
-        case 'shop':
-          house(x,y,22,0xffdd93,[0x1d8d93,0x30ada6,0x8ee2d4])
-          for(let j=0;j<8;j++) {
-            const a=x-20+j*5,c=j%2?cream:0xf26750
-            rect(a,y-21,5,8,c);oval(a+2,y-14,2,2,c)
-          }
-          box(x-5,y-31,11,11,0xffd05f);box(x-3,y-35,7,6,0x8ce0cd)
-          break
-        case 'lake':flag(x+18,y+9);break
-        case 'dock':
-          box(x-11,y-30,23,20,0xffe0a5);windowPane(x-4,y-26)
-          box(x-15,y-35,31,9,0x307e9e);rect(x-13,y-34,26,3,0x65c7ce)
-          bunting(x-43,y-11,32)
-          break
-      }
-    }
-  })
+ }
+ b(x-33,y-28,67,5,shade,ink);r(x-32,y-27,65,1,trim)
+ if(dance){
+  for(let a of [-1,1]){
+   for(let i=0;i<8;i++)r(x-32+i,y-27-i,65-i*2,1,i==7?ink:i%3?mid:shade)
+   b(x+a*28-2,y-25,5,26,milk,ink)
+  }
+  for(let i=0;i<13;i++){let q=i+4;r(x-q,y-40+i,2*q+1,1,ink);r(x-q+2,y-40+i,2*q-3,1,0xffe1b7)}
+  for(let i=-1;i<=1;i++)b(x+7*i-2,y-32,5,5,shade,ink)
+  for(let a of [-1,1]){b(x+a*12-2,y-24,5,25,milk,ink)}
+  b(x-10,y-23,21,22,shade,ink);shoes(x,y-8)
+ }else{
+  b(x-14,y-35,29,36,shade,ink);b(x-16,y-37,33,4,trim,ink)
+  for(let j=0;j<3;j++)r(x-13,y-30+j*4,27,2,0x63829d)
+  b(x-21,y-24,43,7,0x9e393b,ink)
+  for(let j=-18;j<20;j+=4)r(x+j,y-22,2,2,milk)
+  for(let a of [-1,1]){b(x+a*17-2,y-17,5,18,trim,ink)}
+  slate(x,y-23)
+  for(let i=-1;i<=1;i++)b(x+i*8-3,y-15,7,16,0x264261,ink);for(let i=-1;i<=1;i++){r(x+i*8-2,y-14,4,9,mid);r(x+i*8-2,y-14,1,8,trim)}
+ }
+ for(let j=0;j<3;j++)r(x-15-j,y+j,31+2*j,1,j%2?wood:milk)
+ for(let a of [-1,1]){o(x+a*29,y-2,6,4,leaf[1]);o(x+a*29,y-4,5,3,leaf[3]);flower(x+a*29,y-4,pink)}
 }
-function images(){return [['trail-map',mapArt()],['open-sea',water()]]}
+function cloud(x,y){
+ for(let [q,c] of [[2,0x305375],[1,0x72c5e0],[0,0xdffaff]]){
+  for(let [u,v,s] of [[-15,-5,7],[-7,-9,9],[4,-10,11],[15,-6,7]])o(x+u,y+v,s+q,s-2+q,c)
+  r(x-15,y-7,31,8+q,c)
+ }
+ o(x-8,y-9,6,4,white);o(x+3,y-14,7,4,white);r(x-12,y-4,24,2,0xa0dcf1)
+}
+function landmark(x,y,id){
+ if(id==='cover'||id==='neon'||id==='escape'){house(x,y,id);return}
+ o(x,y,23,4,grass[3])
+ if(id==='cloud'){
+  cloud(x,y);cloud(x-10,y-7)
+  for(let i=0;i<23;i++){let w=min(6,i+1,24-i);r(x+12-i-w,y-36+i,2*w+1,1,0x905329);r(x+13-i-w,y-36+i,2*w-1,1,i%4?white:0xffdd90)}
+  l(x-13,y-11,x+10,y-34,chest,2);l(x-13,y-11,x+10,y-34,honey)
+  for(let [u,v] of [[-17,-34],[19,-18],[24,-29]]){r(x+u-2,y+v,5,1,milk);r(x+u,y+v-2,1,5,milk)}
+ }
+ if(id==='lantern'){
+  o(x,y-5,22,8,0x724255);o(x,y-7,21,7,0xe9b37b)
+  for(let a of [-1,1]){b(x+a*19-2,y-31,5,32,0xb24238,ink);b(x+a*19-3,y-5,7,6,0x415067,ink)}
+  for(let i=-24;i<=24;i++){let h=R(i*i*.01);r(x+i,y-28-h,1,5,ink);r(x+i,y-27-h,1,2,0x59698a)}
+  for(let i=-2;i<=2;i++)lantern(x+i*8,y-24-i*i)
+  for(let i=-1;i<=1;i++){let q=x+i*11,v=y-8+A(i)*3;o(q,v,5,3,0xc84c60);o(q,v-1,4,2,pink);o(q,v-2,2,2,honey);d(q,v-3,milk)}
+ }
+ if(id==='curtain'){
+  b(x-26,y-3,53,7,wood,ink);r(x-25,y-2,51,3,0xf3af54)
+  b(x-24,y-34,49,32,0x412545,ink)
+  for(let a of [-1,1])for(let i=0;i<10;i++){
+   let u=x+a*(22-i);r(u,y-29,1,27,i%3?0xc33849:0x852142)
+   if(i>4)r(u,y-25+i,1,19-i,0x412545)
+   if(i<6)r(u,y-11,1,2,honey)
+  }
+  for(let i=-23;i<=23;i++){let q=R(3*Math.cos(i*.24));r(x+i,y-33,1,7+q,ink);r(x+i,y-32,1,5+q,red);d(x+i,y-27+q,honey)}
+  r(x-24,y-34,49,1,ink);for(let j=-20;j<=20;j+=4)r(x+j,y-32,2,2,milk)
+  for(let j=-21;j<=21;j+=6)r(x+j,y,2,2,milk)
+  l(x-6,y-22,x-1,y-22,honey,2);sprite(masks.note,x-4,y-20,{a:honey})
+  for(let j=0;j<3;j++)r(x-9-j,y+3+j*2,19+j*2,2,j%2?0xb93c39:red)
+ }
+ if(id==='hongluan'){
+  // 桃树夹着蒸笼，中央的五瓣糕点是这处食铺的招牌。
+  tree(x-19,y-1,2);tree(x+19,y-1,2)
+  b(x-15,y-15,31,16,wall[1],ink)
+  for(let j=-12;j<=12;j+=4)r(x+j,y-13,2,12,wall[2])
+  for(let j of [-13,-5])r(x-14,y+j,29,2,wood)
+  o(x,y-16,17,6,ink);o(x,y-16,16,5,wood);o(x,y-16,14,4,milk)
+  for(let j=0;j<5;j++){
+   const px=x+R(7*sin(j*1.257)),py=y-24-R(7*Math.cos(j*1.257))
+   o(px,py,6,6,0x973e5d);o(px,py,5,5,pink);o(px,py-1,4,3,0xffdddc)
+  }
+  o(x,y-24,4,4,red);o(x,y-24,3,3,honey)
+  for(const a of [-1,1])path([x+a*18,y-19,x+a*16,y-23,x+a*19,y-27,x+a*17,y-30],milk,2)
+ }
+ if(id==='duel'){
+  for(let i=0;i<3;i++){o(x,y-i*3,22-i*4,6-i,ink);o(x,y-i*3-1,21-i*4,5-i,0x706286)}
+  l(x-10,y-5,x+6,y-28,ink,3);l(x-9,y-5,x+7,y-28,milk)
+  for(let j=0;j<13;j++){
+   let w=F(20*Math.sqrt(1-((j-12)/13)**2))
+   r(x+6-w,y-37+j,w*2+1,1,ink);r(x+8-w,y-37+j,w*2-3,1,j%4===3?0xbd2746:0xf34c43)
+   for(let a of [-1,0,1])d(x+6+R(w*.54*a),y-37+j,0xffaa85)
+  }
+  r(x-14,y-24,41,2,ink);r(x-13,y-24,39,1,honey);b(x+5,y-39,3,4,honey,ink)
+  for(let i=0;i<5;i++)flower(x-21+i*9,y-1,pink)
+ }
+ if(id==='qin'){
+  for(let a of [-1,1]){b(x+a*14-2,y-11,5,12,wood,ink)}
+  b(x-21,y-19,43,12,wood,ink);r(x-19,y-17,39,9,chest)
+  for(let i=0;i<4;i++)r(x-17,y-16+i*2,35,1,milk)
+  for(let i=0;i<6;i++)r(x+11-i*4,y-16+i,1,3,ink)
+  sprite(masks.note,x-12,y-31,{a:ink});sprite(masks.note,x+4,y-36,{a:ink});sprite(masks.note,x+12,y-29,{a:wood})
+ }
+}
+
+
+// 岛岸、湖泊、路面、植被、地标依次叠放。外海透明，避免平移接缝。
+function bay(){
+const [W,H]=size
+return draw(W,H,()=>{
+  // 透明外海交给重复平铺的海水。
+  const ell=(x,y,a,q,w,h)=>(Math.hypot((x-a)/w,(y-q)/h)-1)*min(w,h)
+  const shapes=[[445,102,32,32],[163,275,70,46],[269,273,79,49],[221,286,36,53],[240,155,168,121],[142,194,101,70],[92,172,50,49],[222,265,54,28],[135,109,66,49],[83,97,43,34],[66,111,35,23],[237,70,83,48],[330,104,102,70],[389,93,64,50],[387,192,73,43],[409,164,54,44],[245,82,60,36],[156,227,59,34],[96,164,48,43],[296,71,55,37],[325,211,70,56],[364,132,48,78],[54,58,16,12],[476,255,13,10],[44,290,22,13]]
+  const coast=(x,y)=>max(min(...shapes.map(v=>ell(x,y,...v))),-ell(x,y,65,124,27,19),-ell(x,y,478,127,50,17),-ell(x,y,377,40,21,20),-ell(x,y,140,47,25,25))
+  const lake=(x,y)=>min(ell(x,y,223,119,48,29),ell(x,y,251,131,29,23),ell(x,y,205,137,24,20))
+  function shore(x,y){const u=F(x/2)*2,v=F(y/2)*2;return coast(u,v)+1.6*sin(.18*u+.07*v)+2*sin(.16*v-.12*u)+.8*sin(.33*u-.24*v)}
+  const land=new Uint8Array(W*H)
+  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){
+   const z=shore(x,y),k=lake(x,y)+sin(.23*y+.07*x)*1.7+sin(x*.23)*1.2
+   if(z>12)continue
+   const sandy=y>210||x<101||x>403
+   let c=z>8?water[2]:z>4?water[3]:z>2?water[4]:z>-1?0xffe4a2:z>-(sandy?8:3)?0xffd481:z>-(sandy?10:5)?0xe49455:z>-(sandy?11:6)?0xa96341:z>-(sandy?12:7)?grass[3]:z>-(sandy?14:9)?grass[2]:null
+   if(c===null){
+   c=k<-8?water[1]:k<-4?water[2]:k<0?water[3]:k<2?0xffe8ab:k<4?grass[3]:null
+   }
+   if(c===null){
+    c=(sin(F(x/6)*.9)+sin(F(y/5)*.7)+sin(.11*F((x+y)/2)))>1?grass[1]:grass[0]
+    for(let a=0;a<2;a++)for(let j=0;j<2;j++)land[(y+a)*W+x+j]=1
+   }
+   r(x,y,2,2,c)
+   if(z>4 && !rand(22))r(x,y,rand(5)+2,1,water[4])
+   if(z<0 && z>-5 &&!rand(12))d(x,y,0xeea359)
+  }
+  const nodes=stops.filter(v=>v.road===main && v.id!=='dock')
+  const lines=roads.map(line=>line.vertices.map(({x,y})=>[x,y]))
+  const site=id=>stops.find(v=>v.id===id)
+  const near=(x,y,ps,range)=>ps.some(([u,v],i)=>{
+   if(!i)return false
+   const [a,q]=ps[i-1];return x>=min(u,a)-range&&x<=max(u,a)+range&&y>=min(q,v)-range&&y<=max(q,v)+range})
+  for(let j=0;j<1900;j++){
+   const x=rand(W),y=rand(H)
+   if(!land[y*W+x])continue
+   if(rand(9)){r(x,y,3,1,grass[rand(2)?4:5]);d(x+2,y-1,grass[5])}
+   else flower(x,y,[milk,pink,0xffdc31][rand(3)])
+  }
+  function strokeRoad(ps,w,s){
+   for(let a=0;a<ps.length-1;a++){
+   const [x,y]=ps[a],[u,v]=ps[a+1]
+   const n=max(A(x-u),A(y-v))
+   for(let j=0;j<=n;j++)o(R(x+(u-x)*j/n),R(y+(v-y)*j/n),w,w,s)
+   }
+  }
+  for(const [index,ps] of lines.entries()){
+   const w=roads[index].radius
+   strokeRoad(ps,w+1,w===3?0xb69754:0xc28a48)
+   strokeRoad(ps,w,w===3?0xffe7aa:road[1]);strokeRoad(ps,w-1,w===3?0xffe7aa:road[2])
+   for(let i=1;i<ps.length;i++){
+   const [x,y]=ps[i-1],[X,Y]=ps[i]
+   for(let j=0;j<14;j++){let q=rand(100)/100;r(x+(X-x)*q+rand(w)-2,y+(Y-y)*q+rand(w)-2,2,1,rand(2)?road[1]:milk)}
+   }}
+  dock(site('dock').x,site('dock').y-5)
+
+  for(let i=0;i<140;i++){
+   const x=176+rand(100),y=95+rand(58)
+   if(lake(x,y)<-7)r(x,y,rand(5)+2,1,water[2])
+  }
+  for(let i=0;i<8;i++){let x=189+rand(72),y=112+rand(24);o(x,y,3,2,leaf[2]);r(x-2,y-1,4,1,leaf[4]);if(i%3===0)flower(x,y,pink)}
+  const jetty=site('lake')
+  dock(jetty.x,jetty.y-12)
+  b(189,130,11,8,0x45516a,ink);r(190,131,9,2,milk);r(192,128,5,2,ink);o(194,134,3,3,ink);o(194,134,1,1,cyan);d(198,131,red)
+  b(187,143,15,8,0xa33a38,ink);r(188,142,6,7,white);r(195,142,6,7,milk);r(194,143,1,7,0xd68849)
+  for(let j=0;j<3;j++){r(189,143+j*2,4,1,0xb49874);r(196,143+j*2,4,1,0xb49874)}
+  const trees=[]
+  for(let k=0;k<1300;k++){
+   const x=rand(W),y=rand(H)
+   if(!land[y*W+x]||!land[(y-5)*W+x-6]||!land[(y-6)*W+x+6])continue
+   if(nodes.some(({x:a,y:q})=>A(a-x)<26&&y<q+16&&y>q-37))continue
+   if(lines.some(ps=>near(x,y-6,ps,13)))continue
+   if(near(x,y-16,lines[0],8))continue
+   if(x>410 && y<126)continue
+   if(A(x-99)<19&&A(y-91)<23 || A(x-327)<23&&A(y-158)<24)continue
+   if(trees.some(([u,v])=>Math.hypot(u-x,v-y)<13))continue
+   if(x>176&&x<277&&y>195&&y<=245||x<142&&y<226&&y>=205)continue
+   trees.push([x,y,((x>258&&x<337&&y<126)||(x<160&&y<122))?rand(2)*2:rand(2)])
+  }
+  trees.sort((a,c)=>a[1]-c[1]).forEach(t=>t[1]<248&&tree(...t))
+  function lighthouse(x,y){
+   b(x-10,y,21,4,0x637384,ink)
+   for(let j=0;j<22;j++){let w=4+F(j/6);r(x-w-1,y-21+j,2*w+3,1,ink);r(x-w,y-21+j,2*w+1,1,j>6 && j<13?red:milk)}
+   b(x-7,y-31,15,11,honey,ink);r(x-8,y-22,17,2,ink);r(x-2,y-30,5,8,milk)
+   for(let i=1;i<7;i++)r(x-i,y-37+i,2*i+1,1,ink)
+   r(x-2,y-6,5,7,ink)
+  }
+  for(const [x,y,n] of [[51,55,1],[45,290,0],[475,257,1],[111,199,2],[129,197,2],[145,199,0],[182,203,0],[197,211,0],[254,230,2],[265,242,2],[293,183,1],[278,189,1],[370,227,0],[386,228,0],[420,217,2],[237,55,1],[66,149,0],[148,87,2],[161,92,2],[322,99,2],[336,90,2],[356,92,0]])tree(x,y,n)
+  const tea=site('light')
+  lighthouse(tea.x+31,tea.y-6)
+  const tx=tea.x-2,ty=tea.y-9
+  o(tx,ty+3,14,3,grass[3])
+  r(tx-1,ty-20,3,24,ink)
+  parasol(tx,ty-14,4)
+  b(tx-12,ty-3,25,5,pink,ink)
+  for(let i=-10;i<=10;i+=5)r(tx+i,ty-2,3,2,milk)
+  b(tx-7,ty-9,6,7,white,ink);b(tx-9,ty-8,3,4,milk,ink)
+  o(tx+6,ty-5,4,2,ink);o(tx+6,ty-6,3,2,honey)
+  sprite(masks.heart,tx-18,ty-26,{r:red,w:white})
+
+  for(let j=0;j<3;j++)for(let i=0;i<6;i++)flower(183+i*7,218+j*7,[0xffe451,milk,honey][rand(3)])
+  fence(181,239,5);fence(239,239,3);for(let [x,y] of [[115,280],[122,294],[106,292],[315,282],[325,277],[320,300],[203,283],[244,277]])tree(x,y,x%3);school(site('academy').x,site('academy').y-12,false);school(site('dance').x,site('dance').y-12,true)
+  for(let j=0;j<2;j++)for(let i=0;i<4;i++)flower(112+i*8,206+j*8,pink)
+  for(const [x,y] of [[122,218],[173,232],[248,231],[235,314],[209,314],[345,189],[378,198],[132,153],[279,237],[180,71],[278,71],[70,210]])bulb(x,y)
+  // 赤伞以东的双人长椅，椅背上方是两颗心。
+  const {x:bx,y:by}=site('detour')
+  o(bx,by-9,19,4,grass[3])
+  for(const a of [-1,1]){
+   b(bx+a*12-2,by-24,5,17,wood,ink)
+   sprite(masks.heart,bx+a*5-3,by-35+(a===1?3:0),{r:a===1?pink:red,w:white})
+   flower(bx+a*17,by-11,pink)
+  }
+  for(const j of [23,18,13]){
+   b(bx-15,by-j,31,5,chest,ink)
+   r(bx-14,by-j+1,29,1,wall[2])
+  }
+  for(const {id,x,y} of nodes){
+   landmark(x,y-13,id)
+   if(id!=='curtain'){r(x-4,y-10,9,6,road[2]);r(x-3,y-9,6,1,road[1])}
+
+  }
+  const {x:sx,y:sy}=site('shop')
+  b(sx-14,sy-18,29,14,wall[2],ink)
+  b(sx-18,sy-22,37,8,milk,ink)
+  for(let i=0;i<7;i+=2)r(sx-17+i*5,sy-21,5,7,0x3c9999)
+  r(sx-16,sy-9,33,3,chest)
+  r(sx-9,sy-12,4,3,red)
+  r(sx,sy-12,5,3,0x599469)
+  for(const [x,y] of [[35,180],[443,232],[475,109],[467,99],[18,119],[279,19]]){
+   o(x,y,8,3,water[3]);o(x,y-1,6,4,ink);o(x,y-2,5,3,0x527995);r(x-3,y-5,5,2,0x86adc1);o(x+5,y,3,2,0x476680);r(x-8,y+2,13,1,milk)
+  }
+  for(let [x,y] of [[35,267],[476,196],[107,40],[265,345],[477,135]])boat(x,y)
+  for(const [x,y] of [[126,51],[142,42],[157,52],[390,269],[407,264],[30,104]]){
+   path([x-5,y-2,x-2,y-2,x,y,x+2,y-2,x+5,y-2],milk,2)
+  }
+  for(let [x,y,i] of [[178,251,2],[86,203,3],[144,148,3],[185,173,0],[262,208,0],[364,207,0],[375,120,3],[347,106,2],[275,92,3],[261,81,2]])chevron(x,y,i)
+
+
+})
+}
+
+
+function parasol(x,y,n){
+ const w=n*4
+ for(let i=-w;i<=w;i++){
+  const h=R(n*(1.45-1.1*(i/w)**2)), fringe=R(n*.32)
+  const orange=R(i/n)%2===0
+  r(x+i,y-h,1,h+fringe,ink)
+  if(A(i)!==w){
+   r(x+i,y-h+1,1,h-1,orange?0xff9047:milk)
+   r(x+i,y,1,fringe,orange?0xd55435:0xf0c17b)
+  }
+ }
+ for(let i=-w+n/2;i<w;i+=n){
+  const orange=R(i/n)%2!==0
+  o(i+x,y+R(.25*n),n/2,R(.3*n),ink)
+  o(i+x,y+R(.25*n)-1,n/2-1,R(.3*n),orange?0xfc743d:milk)
+ }
+}
+function shoes(x,y){
+ for(let a of [-1,1]){
+  path([x,y-16,x+6*a,y-13,x+4*a,y-7],ink,2)
+  path([x,y-16,x+6*a,y-13,x+4*a,y-7],milk)
+  b(x+4*a-3,y-10,7,12,pink,ink)
+  r(x+4*a-1,y-9,3,6,0xb44a66);r(x+4*a-2,y-2,5,2,milk)
+  l(x+4*a-2,y-5,x+4*a+2,y-8,milk);l(x+4*a+2,y-5,x+4*a-2,y-8,milk)
+ }
+}
+function slate(x,y){
+ b(x-9,y-12,19,14,ink,0x182033)
+ for(let i=0;i<18;i++){let h=F(i/4);r(x-9+i,y-14-h,1,4,F(i/3)%2?ink:milk);r(x-9+i,y-11,1,2,F(i/3)%2?milk:ink)}
+ num('2013',x-7,y-6,milk)
+}
+// 德文卷毛猫。耳根放低到眼角，额头与前爪用浅色短波纹表现卷毛。
+function devonRex(x,y){
+ const half=[
+  '..####..................',
+  '.#ffff###...............',
+  '#ffpppfff##.............',
+  '#fpprrrppff##...........',
+  '#fprrrrppppff#..........',
+  '#fprrpppppppff#.........',
+  '#fprpppppppppf#...###..#',
+  '#fpprppppppppff###fff##f',
+  '.#fprppppppppt#fftttffft',
+  '.#fprrppppppp#fttfffTTTf',
+  '.#fppprrppppt#ftTTTfffff',
+  '..#fppprrppp#fffffftfftt',
+  '..#tfppprppt#ftfffttTTff',
+  '...#tfppprp#ftttTTffffff',
+  '....#tffppp#tffffffffffw',
+  '.....#tttffftffttffffwww',
+  '......###ttff######ffwww',
+  '.........#ff#dddddd#fwww',
+  '.........#ff#dwwdddd#www',
+  '.........#fw#gwwdddd#www',
+  '........#ffw#gdddddg#www',
+  '........#ffww#ggggg#wwww',
+  '........#fpppw#####wwwwr',
+  '.........#fpppwwwwwwww#r',
+  '..........#ffwwwwwwwwww#',
+  '...........#ffwwwww#ww#w',
+  '............##fwwwww##ww',
+  '..............#tfwwwwwww',
+  '............####fttwwwww',
+  '...........#wwww##fttwww',
+  '..........#wfftfww#ff###',
+  '..........#wtffftw#tt#..',
+  '..........#wwwwwww###...',
+  '...........#wtwtw#......',
+  '............#####.......'
+ ]
+ const fur={'#':0x56343e,f:0xffe6bc,w:white,t:0xf4bc8b,T:0xd99061,
+  p:0xffaca1,r:0xd96969,d:0x30243b,g:0x54b7a3}
+ sprite(half.map(row=>row+[...row].reverse().join('')),x-24,y,fur)
+ for(const side of [-1,1]){
+  const cheek=x+(side===1?13:-14)
+  l(cheek,y+23,cheek+side*5,y+22,0x804850)
+  l(cheek-side,y+24,cheek+side*4,y+26,0x804850)
+ }
+}
+
+// 茶桌、帽子、杯子与小猫的位置对应 map.css 内的触点。
+function teaScene(dark){
+ theme(dark)
+ return draw(208,120,()=>{
+  r(0,0,208,60,dark?0x24345e:0x82d7ed)
+  r(0,32,208,28,dark?0x354e80:0xb2ebf2)
+  o(179,17,9,9,light)
+  if(dark){
+   o(175,14,8,8,0x24345e)
+   for(let i=0;i<40;i++)d(rand(208),rand(47),milk)
+  }
+  for(const [x,y] of [[12,20],[44,38],[157,31],[199,40]]){
+   const c=dark?0x546799:white
+   o(x,y,19,3,c);o(x-6,y-3,8,5,c);o(x+3,y-5,6,6,c)
+  }
+  put(draw(208,65,()=>waterBase(208,65)),0,55)
+  o(27,57,24,4,ink);o(27,55,21,3,leaf[3])
+  b(22,33,11,22,milk,ink);r(23,40,9,6,red);b(20,25,15,10,honey,ink)
+  r(24,26,6,7,light);r(18,33,19,2,ink)
+  for(let i=1;i<=7;i++)r(27-i,18+i,1+2*i,1,ink)
+  boat(196,69)
+  for(let i=0;i<10;i++)r(170+rand(12),56+rand(11),3+rand(5),1,light)
+  // 从两侧拉起彩旗。
+  for(const side of [-1,1])for(let i=0;i<60;i++){
+   const x=104+(45+i)*side,y=F(5+8*sin(i/19))
+   if(i%12===6) for(let j=0;j<7;j++)r(x-3+F(j/2),y+j,7-2*F(j/2),1,[pink,milk,honey,cyan,milk][F(i/12)])
+   d(x,y,wood)
+  }
+  b(101,0,7,85,chest,ink)
+  parasol(104,22,14)
+  for(const x of [6,44,86,125,166,201])b(x,71,7,49,woodSet[2],woodSet[0])
+  b(0,77,208,7,woodSet[2],woodSet[0]);r(0,78,208,2,woodSet[3])
+  const rows=cast.characters.find(a=>a.name==='王一菲').rows
+  rows.forEach((s,j)=>[...s].forEach((c,i)=>{
+   if(c!=='.')r(71+i*2,30+j*2,2,2,parseInt(cast.palette[c].slice(1),16))
+  }))
+  // 奶油格子桌布与小碟。
+  o(104,112,103,32,wood);o(104,111,101,30,0xf59286)
+  for(let j=0;j<40;j++)for(let i=0;i<208;i++){
+   if(((i-104)/100)**2+((j-28)/27)**2<=1)
+    d(i,80+j,[0xfff2d9,0xffceae,0xfda892][(F(i/10)%2)+(F(j/6)%2)])
+  }
+  for(const [y,w,h,c] of [[99,23,7,0xd5816c],[97,23,7,wood],[97,22,6,white],[97,17,4,0xf2c891],[98,16,3,milk]])o(104,y,w,h,c)
+  o(162,89,16,2,0xd5816c)
+  devonRex(162,56)
+  const cocoa=0x58313a
+  // 桃心热茶。
+  o(52,97,19,4,0xcd7863);o(52,96,19,3,white)
+  o(38,86,6,6,cocoa);o(38,86,5,5,white);o(39,86,4,3,woodSet[2])
+  o(52,90,12,7,cocoa);o(52,89,11,7,milk)
+  r(40,79,25,11,cocoa);r(41,79,23,11,white)
+  o(52,79,12,4,cocoa);o(52,79,11,3,white);o(52,80,10,2,chest)
+  sprite(masks.heart,49,85,{r:0xef5b59,w:white})
+  for(const x of [47,54])path([x,72,x+2,69,x,66,x+2,63],milk,2)
+  for(const a of [-1,1])for(let i=0;i<6;i++){
+   const x=104+a*(73+i*6),y=119-i*4
+   o(x,y,10,9,leaf[1]);o(x,y,8,8,leaf[3])
+   o(x-4*a,y,2,4,leaf[4])
+  }
+  for(const a of [-1,1])for(let i=0;i<3;i++){
+   const x=104+a*(76+i*11),y=[116,110,101][i]
+   for(const [u,v] of [[0,2],[0,-2],[2,0],[-2,0]])o(x+u,y+v,2,2,i%2?pink:white)
+   o(x,y,1,1,honey)
+  }
+ })
+}
+
+// 从左到右每格 24 × 24，菜单和投喂共用同一帧。
+function snacks(){
+ return draw(72,24,()=>{
+  b(3,6,18,15,0xc36330,0x783632);b(3,3,18,15,honey,0x783632)
+  b(5,5,14,11,0xe78933,0xffe993)
+  sprite(masks.heart,9,7,{r:milk,w:white})
+  o(36,13,10,8,0x8f4759);o(36,13,9,7,0xf08299);o(36,11,8,6,0xffc6ca)
+  r(30,9,4,2,white);o(36,6,4,2,0x417856);l(36,5,42,3,0x68aa57,2)
+  o(60,13,10,9,0x934033);o(60,13,9,8,0xe36522);o(59,12,8,7,0xff9a23)
+  o(64,4,4,2,0x447347);l(60,6,66,3,0x79b549);r(54,10,3,2,milk)
+  for(const x of [36,60]){r(x-4,13,1,2,wood);r(x+4,13,1,2,wood);r(x-1,15,3,1,wood)}
+ })
+}
+
+// 两处校园纪念照复用地图上的造型，前景保留门牌和花丛。
+function campus(dance){
+ return draw(128,72,()=>{
+  r(0,0,128,72,0xa6dfef)
+  r(0,23,128,18,0xc9eff3)
+  r(0,41,128,31,grass[0])
+  r(49,55,30,17,road[2])
+  for(const x of [7,20,34,94,108,120])tree(x,48,x%3)
+  school(64,54,dance)
+  for(const x of [16,112])bulb(x,61)
+  for(let i=0;i<8;i++)for(const a of [-1,1])flower(64+a*(20+i*6),64+i%3*3,dance?pink:milk)
+ })
+}
+function images(){
+ seed=202612
+ theme(false)
+ const map=bay()
+ const sea=draw(64,64,()=>waterBase(64,64))
+ return [['trail-map',map],['open-sea',sea],['academy',campus(false)],['dance',campus(true)],['tea-day',teaScene(false)],['tea-night',teaScene(true)],['tea-snacks',snacks()]]
+}
 if(require.main===module)for(const [name,img] of images()){
-  fs.writeFileSync(path.join(__dirname,'../assets/island',name+'.png'),png(img))
-  console.log(name,img.w,img.h)
+ fs.writeFileSync(files.join(__dirname,'../assets/island',name+'.png'),png(img))
+ console.log(name,img.w,img.h)
 }
 module.exports={images}

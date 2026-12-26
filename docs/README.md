@@ -12,7 +12,7 @@
 | 导入新人物并制作动效 | [角色原画与锚点](pixel-scenes.md) → [角色动效制作指南](pixel-motion.md) → [角色矩阵](../art-source/pixel/characters.json) |
 | 修改纪念档案双相册 | [相册素材清单](pixel-scenes.md#相册素材清单) → [相册显示与动作时序](../src/view/albums.js) → [验证步骤](../README.md#三平台打包) |
 | 调整全局横竖屏 | [方向规则](gdd.md#横屏操作) → [窗口与坐标](../src/view/viewport.js) → [方向样式](../src/view/viewport.css) → [地图测试](../tests/map.cjs)和[剧场测试](../tests/reels.cjs) |
-| 调整登岛地图 | [地图计划](plans/active/0005-island-map.md) → [路网](../src/core/trails.js) → [像素绘制](../tools/map.cjs) → [镜头与行走](../src/view/map.js) → [地图测试](../tests/map.cjs) |
+| 调整登岛地图 | [地图计划](plans/active/0018-island-landmarks.md) → [路网](../src/core/trails.js) → [像素绘制](../tools/map.cjs) → [镜头与行走](../src/view/map.js) → [地图测试](../tests/map.cjs) |
 | 调整海岛和子页面 | [页面入口](../index.html) → [信笺样式与首页](../src/view/letter.css) → [探索与弹窗](../src/view/home.css) / [相册](../src/view/albums.css) / [文字脑洞](../src/view/ideas.css) → [像素素材源](../tools/island.cjs) |
 | 修改平台适配、资源路径或打包 | [三平台规范](release.md) → [命令与产物](../README.md#三平台打包) → [打包工具](../tools/release.cjs) → [代码测试](../tests/release.cjs) |
 | 继续开发 | [路线图](roadmap.md) → 对应执行计划 → Git 差异与实际文件 |
@@ -22,7 +22,7 @@
 | 调整穗羽扇 | [关卡设计](gdd.md#穗羽扇) → [云桥规则](../src/core/reels.js) → [绘制](../src/view/cloud-art.js)与[交互](../src/view/theatre.js) → [计划](plans/active/0008-suiyu-fan.md) |
 | 调整萧府灯俗志 | [灯会设计](gdd.md#萧府灯俗志) → [规则](../src/core/lantern.js) → [绘制](../src/view/lantern-art.js)和[界面与声音](../src/view/lantern.js) → [计划](plans/active/0009-lanterns.md) |
 | 调整幕布大冒险 | [谢幕与收集](gdd.md#幕布大冒险) → [舞台规则](../src/core/curtain.js) → [像素绘制](../src/view/curtain-art.js)与[交互](../src/view/curtain.js) → [计划](plans/active/0010-curtain.md) |
-| 调整山路偶遇 | [相遇设计](gdd.md#山路偶遇) → [对话表](../src/core/reels.js) → [山道绘制](../src/view/yunxi-art.js)与[剧场](../src/view/theatre.js) → [计划](plans/active/0011-yunxi.md) |
+| 调整红鸾的桃花糕 | [食铺设计](gdd.md#红鸾的桃花糕) → [制作规则](../src/core/hongluan.js) → [画面](../src/view/hongluan-art.js)与[操作](../src/view/hongluan.js) → [计划](plans/active/0019-hongluan.md) |
 | 调整赤伞破阵 | [玩法](gdd.md#赤伞破阵) → [战斗规则](../src/core/siying.js) → [绘制](../src/view/siying-art.js)与[输入](../src/view/siying.js) → [计划](plans/active/0012-siying.md) |
 | 调整霓虹衣橱 | [换装和收藏](gdd.md#霓虹衣橱) → [主题与存档](../src/core/neon.js) → [立绘与海报](../src/view/neon-art.js)和[交互](../src/view/neon.js) → [计划](plans/active/0013-neon.md) |
 | 调整霍染射击 | [三幕设计](gdd.md#云城狙影) → [规则](../src/core/huo.js) → [画面](../src/view/huo-art.js)与[操作](../src/view/huo.js) → [计划](plans/active/0016-huo.md) |

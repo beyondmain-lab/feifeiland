@@ -1,33 +1,38 @@
 // 地图单位与图像分辨率分开。渲染、离线绘制、测试共用这棵无环路网。
 const IslandTrails = (() => {
   'use strict'
-  const size = [360,260]
+  const size = [512,372]
   const distance = (a,b) => Math.hypot(b.x-a.x,b.y-a.y)
   const stops = []
-  // 放映幕和码头小屋在路边，点击建筑仍应走到门前的路面上。
-  const offset = { square:-17,dock:14 }
+  // 节点的坐标是脚下的落点，点击范围向上覆盖地标本体。
+  const widths = {academy:33,dance:33,lake:12,light:32,dock:12,detour:19,shop:19}
   function road(points, junction) {
-    const line = { vertices:[], length:0, junction }
+    const line = { vertices:[], length:0, junction, radius:junction?3:6 }
     for (const [x,y,id,name] of points) {
       const last = line.vertices[line.vertices.length-1]
       if (last) line.length += distance(last,{x,y})
       const v = { x,y,s:line.length,road:line,id,name }
       line.vertices.push(v)
       if (name) {
-        v.artX=x+(offset[id] || 0)
+        v.artX=id==='light'?x+13:x
+        v.width=widths[id] || 24
+        v.height=({dock:6,lake:13,shop:24,detour:44,light:45,escape:63})[id] || 53
         stops.push(v)
       }
     }
     return line
   }
+  // 正片和特演沿用剧场 ID。仅带 id 的中间折点是岔口，不作为到站地点。
   const main = road([
-    [180,206,'dock','登岛码头'],[180,195],[173,189],[148,189],[135,183],[112,183],
-    [100,177],[91,177,'field','向日葵田'],[77,177],[66,169],[66,156],[51,143],
-    [51,120,'light','岬角灯塔'],[66,120],[81,132],[105,132],[119,140],[144,140],
-    [154,144],[180,144,'square','放映广场'],[197,144],[217,155],[228,155],
-    [242,169],[257,177],[269,177,'studio','电影工坊'],[282,177],[289,168],
-    [289,146],[280,136],[280,120,'fork'],[280,101],[270,92],[270,78],
-    [260,69,'house','月下深宅'],[243,69],[228,57],[213,57],[204,54],[180,54,'stage','纪念舞台']
+    [221,318,'dock','登岛码头'],[221,299,'school'],[221,258],[214,251],[170,251],
+    [154,235,'cover','时尚编辑部'],[116,235],[86,214],[86,185,'cloud','穗羽云桥'],
+    [107,171],[144,157],[144,129,'lantern','萧府灯阵'],[150,129],[163,142],
+    [163,158],[178,173],[182,173,'pier'],[202,173],[218,190],[233,190,'curtain','露天剧场'],
+    [244,190],[264,210],[278,210],[301,231],[320,231,'hongluan','桃林食铺'],
+    [332,231],[355,208],[389,208],[403,194],[403,181,'neon','霓虹衣橱'],
+    [389,181],[376,168],[361,149,'fork'],[361,130],[390,106,'duel','赤伞破阵'],
+    [341,106],[320,127],[320,139],[302,139,'qin','湖畔琴台'],[281,139],
+    [281,106],[275,100],[275,81],[228,81,'escape','云城钟楼']
   ])
   const trunk = id => main.vertices.find(v => v.id === id)
   function spur(id,points) {
@@ -35,9 +40,12 @@ const IslandTrails = (() => {
     return road([[start.x,start.y],...points],start)
   }
   const roads = [main,
-    spur('light',[[65,107],[65,95],[81,80],[91,80],[101,69,'forest','云上森林']]),
-    spur('square',[[180,100,'lake','湖畔栈台']]),
-    spur('fork',[[294,120],[301,124],[308,120,'shop','海边小铺']])
+    spur('school',[[157,299,'academy','北京电影学院']]),
+    spur('school',[[274,299,'dance','北舞附中']]),
+    spur('lantern',[[120,129],[99,116],[99,104],[68,104,'light','肥肥茶话会']]),
+    spur('pier',[[194,161],[194,141,'lake','湖畔栈台']]),
+    spur('fork',[[345,165],[327,165,'shop','海边小铺']]),
+    spur('duel',[[415,106],[427,116],[448,116,'detour','番外三 · 顺路而已']])
   ]
   function interpolate(a,b,t) {
     return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,road:a.road,s:a.s+(b.s-a.s)*t}
@@ -64,17 +72,24 @@ const IslandTrails = (() => {
     return best
   }
   function destination(point,scale) {
+    const foot=nearest(point)
+    const gap=distance(point,foot)
+    const station=stops.find(v=>distance(v,foot)<5)
+    // 北影的屋顶、琴台周围的留白等与路面相交。先认路面，再给地标扩展触控范围。
+    // 南岸栈桥本身就是码头，包含连接主路的第一截木板。
+    const dock=stops[0]
+    if (Math.abs(point.x-dock.x)<=12 && point.y>=dock.y-10 && point.y<=dock.y+32) return dock
+    if (gap<=foot.road.radius) return station || foot
     let best, min=Infinity
     for (const v of stops) {
-      const h=v.id==='light'?36:v.id==='lake'?5:21
-      const dx=point.x-v.artX, dy=point.y-v.y
-      const d=Math.min(distance(v,point),Math.hypot(dx,dy-Math.max(-h,Math.min(-5,dy))))
+      const dx=Math.max(0,Math.abs(point.x-v.artX)-v.width)
+      const dy=point.y-v.y
+      const d=Math.min(distance(v,point),Math.hypot(dx,dy-Math.max(-v.height,Math.min(-6,dy))))
       if (d<min) {min=d;best=v}
     }
-    if (min<=Math.max(14,18/scale)) return best
-    const foot=nearest(point)
-    if (distance(point,foot)>35) return null
-    return stops.find(v=>distance(v,foot)<5) || foot
+    if (min<=Math.max(4,7/scale)) return best
+    if (gap>35) return null
+    return foot
   }
   // 每段只在同一条折线上按里程移动，换路必须先到该支路的唯一连接点。
   function route(from,to) {
@@ -102,8 +117,12 @@ const IslandTrails = (() => {
   }
   function forward(point) {
     if (point.road!==main) return point.road.junction
-    return stops.find(v => v.road===main && v.s>point.s+0.01) || trunk('house')
+    return stops.find(v => v.road===main && v.s>point.s+0.01) || trunk('qin')
   }
-  return {size,main,roads,stops,nearest,destination,route,at,distance,forward}
+  // 行走提示和按钮动作使用同一份结果。小径返程只走回路口，避免再弹一次片目。
+  function onward(point) {
+    return {next:forward(point),returning:!!point.road.junction}
+  }
+  return {size,main,roads,stops,nearest,destination,route,at,distance,forward,onward}
 })()
 if (typeof module !== 'undefined') module.exports = IslandTrails

@@ -43,27 +43,27 @@ modules:
     status: active
     paths: ["src/core/**"]
     responsibility: 独立于页面的路网、路径计算、角色小游戏规则和胶片记录校验
-    manual_docs: [CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0005-island-map.md]
+    manual_docs: [CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0018-island-landmarks.md]
     generated_docs: []
     tests: [tests/map.cjs, tests/reels.cjs]
     checks: [architecture, tests]
 
   - id: theatre
     status: active
-    paths: [index.html, src/core/reels.js, src/core/huo.js, "src/view/huo*.js", src/view/huo.css, src/core/editor.js, src/core/lantern.js, src/core/curtain.js, src/core/siying.js, src/core/neon.js, src/core/heart.js, src/core/detour.js, "src/view/detour*.js", src/view/detour.css, src/core/qin.js, "src/view/qin*.js", src/view/qin.css, "src/view/heart*.js", src/view/heart.css, "src/view/neon*.js", src/view/neon.css, "src/view/siying*.js", src/view/siying.css, "src/view/curtain*.js", src/view/curtain.css, "assets/curtain/**", "assets/neon/**", "src/view/lantern*.js", src/view/lantern.css, "assets/lantern/**", src/view/home.js, src/view/theatre.js, src/view/theatre.css, src/view/reel-art.js, src/view/cloud-art.js, src/view/yunxi-art.js, "src/view/editor*.js", src/view/editor.css, tests/reels.cjs, docs/gdd.md, "assets/pixel/**"]
+    paths: [index.html, src/core/reels.js, src/core/huo.js, "src/view/huo*.js", src/view/huo.css, src/core/editor.js, src/core/lantern.js, src/core/curtain.js, src/core/siying.js, src/core/neon.js, src/core/heart.js, src/core/detour.js, "src/view/detour*.js", src/view/detour.css, src/core/qin.js, "src/view/qin*.js", src/view/qin.css, "src/view/heart*.js", src/view/heart.css, "src/view/neon*.js", src/view/neon.css, "src/view/siying*.js", src/view/siying.css, "src/view/curtain*.js", src/view/curtain.css, "assets/curtain/**", "assets/neon/**", "src/view/lantern*.js", src/view/lantern.css, "assets/lantern/**", src/view/home.js, src/view/theatre.js, src/view/theatre.css, src/view/reel-art.js, src/view/cloud-art.js, src/core/hongluan.js, "src/view/hongluan*.js", src/view/hongluan.css, "src/view/editor*.js", src/view/editor.css, tests/reels.cjs, docs/gdd.md, "assets/pixel/**"]
     responsibility: 角色选片、场景画面、小游戏与收藏回看
-    manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0006-role-theatre.md, docs/plans/active/0007-editor.md, docs/plans/active/0008-suiyu-fan.md, docs/plans/active/0009-lanterns.md, docs/plans/active/0010-curtain.md, docs/plans/active/0011-yunxi.md, docs/plans/active/0012-siying.md, docs/plans/active/0013-neon.md, docs/plans/active/0014-heart.md, docs/plans/active/0017-detour.md, docs/plans/active/0016-huo.md, docs/plans/active/0015-qin.md, docs/release.md]
+    manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0006-role-theatre.md, docs/plans/active/0007-editor.md, docs/plans/active/0008-suiyu-fan.md, docs/plans/active/0009-lanterns.md, docs/plans/active/0010-curtain.md, docs/plans/active/0019-hongluan.md, docs/plans/active/0012-siying.md, docs/plans/active/0013-neon.md, docs/plans/active/0014-heart.md, docs/plans/active/0017-detour.md, docs/plans/active/0016-huo.md, docs/plans/active/0015-qin.md, docs/release.md]
     generated_docs: []
     tests: [tests/reels.cjs, tests/release.cjs, tests/albums.cjs]
     checks: [static, docs, tests, build]
 
   - id: island_map
     status: active
-    paths: [index.html, src/core/trails.js, src/view/home.js, src/view/map.js, src/view/map.css, tools/map.cjs, tools/pixels.cjs, tests/map.cjs, assets/island/trail-map.png, assets/island/open-sea.png, assets/pixel/characters/motion.png]
+    paths: [index.html, src/core/trails.js, src/view/home.js, src/view/map.js, src/view/map.css, tools/map.cjs, tools/pixels.cjs, tests/map.cjs, assets/island/trail-map.png, assets/island/open-sea.png, assets/island/tea-day.png, assets/island/tea-night.png, assets/island/tea-snacks.png, assets/island/academy.png, assets/island/dance.png, assets/pixel/characters/motion.png, art-source/pixel/characters.json, src/view/theatre.js, src/core/reels.js, src/platform/web.js]
     responsibility: 地图素材、漫游镜头、地标与位置反馈
-    manual_docs: [README.md, docs/pixel-scenes.md, docs/plans/active/0005-island-map.md]
+    manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/release.md, docs/plans/active/0018-island-landmarks.md]
     generated_docs: []
-    tests: [tests/map.cjs, tests/release.cjs]
+    tests: [tests/map.cjs, tests/reels.cjs, tests/release.cjs]
     checks: [static, docs, tests, build]
 
   - id: pixel_art

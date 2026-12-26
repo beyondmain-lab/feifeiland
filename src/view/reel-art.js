@@ -50,7 +50,7 @@ function createReelPainter(canvas,art) {
   }
   const lantern=createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine})
   const curtain=createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine})
-  const yunxi=createYunxiPainter({rect,box,disk,line,glyph,hero})
+  const peach=createPeachPainter({rect,box,disk,line,hero,shine})
   const cloud=createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine})
   const escape=createHuoPainter(g,{rect,box,line,disk,shine,hero})
   function demon(x,y,wave) {
@@ -103,7 +103,7 @@ function createReelPainter(canvas,art) {
     if (s.id==='cover') return drawEditor(canvas,art.people,s,fx)
     if (s.id==='lantern') return lantern(s,fx)
     if (s.id==='curtain') return curtain(s)
-    if (s.id==='yunxi') return yunxi(s,fx)
+    if (s.id==='hongluan') return peach(s)
     if (s.id==='neon') return drawNeon(canvas,s,fx)
     if (s.id==='cloud') return cloud(s,fx)
     const paints={escape,duel}

@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="./src/view/detour.css">
   <link rel="stylesheet" href="./src/view/qin.css">
   <link rel="stylesheet" href="./src/view/viewport.css">
+  <link rel="stylesheet" href="./src/view/hongluan.css">
   <script defer src="./src/platform/web.js"></script>
   <script defer src="./src/core/trails.js"></script>
   <script defer src="./src/core/editor.js"></script>
@@ -33,6 +34,7 @@
   <script defer src="./src/core/detour.js"></script>
   <script defer src="./src/core/qin.js"></script>
   <script defer src="./src/core/huo.js"></script>
+  <script defer src="./src/core/hongluan.js"></script>
   <script defer src="./src/core/reels.js"></script>
   <script defer src="./src/view/viewport.js"></script>
   <script defer src="./src/view/editor-art.js"></script>
@@ -42,7 +44,8 @@
   <script defer src="./src/view/lantern.js"></script>
   <script defer src="./src/view/curtain-art.js"></script>
   <script defer src="./src/view/curtain.js"></script>
-  <script defer src="./src/view/yunxi-art.js"></script>
+  <script defer src="./src/view/hongluan-art.js"></script>
+  <script defer src="./src/view/hongluan.js"></script>
   <script defer src="./src/view/siying-art.js"></script>
   <script defer src="./src/view/siying.js"></script>
   <script defer src="./src/view/neon-art.js"></script>
@@ -134,7 +137,7 @@
     <section id="explore" aria-label="菲来岛漫游地图" hidden>
       <div id="viewport" role="group" aria-label="点选地面或地点沿路行走，拖动查看地图">
         <div id="terrain">
-          <img src="./assets/island/trail-map.png" alt="从南岸码头沿金色小路经花田、灯塔、广场、工坊和深宅抵达北岸舞台">
+          <img src="./assets/island/trail-map.png" alt="从南岸码头经九处角色地标到北岸钟楼，赤伞东侧的爱心长椅通往番外三">
           <span id="destination" hidden></span>
           <span id="traveler" aria-hidden="true"></span>
         </div>
@@ -153,7 +156,14 @@
           归位
         </button>
       </div>
-      <div class="travel-note">
+      <div id="arrival" role="region" aria-label="到站片目" hidden>
+        <button id="arrival-side" hidden></button>
+        <span id="arrival-art" aria-hidden="true"></span>
+        <div aria-live="polite"><small id="arrival-cast"></small><strong id="arrival-title"></strong></div>
+        <button id="arrival-play">▶ 开演</button>
+        <button id="arrival-hide" aria-label="收起片目">⌄</button>
+      </div>
+      <div class="travel-note" id="journey">
         <div role="status"><strong id="here"></strong><small id="directions"></small></div>
         <button id="onward"></button>
       </div>
@@ -165,6 +175,23 @@
     <button class="rotate-view" type="button" hidden>横屏</button>
     <button class="pixel close" aria-label="关闭" title="关闭">×</button>
     <h2 id="heading"></h2>
+    <section id="tea" hidden>
+      <div class="tea-picture">
+        <button data-tea="hat" aria-label="摸摸恐龙帽"></button>
+        <button data-tea="cup" aria-label="碰个杯"></button>
+        <button data-tea="cat" aria-label="摸摸德文卷毛猫"></button>
+        <div id="tea-pop" aria-hidden="true"></div>
+      </div>
+      <div class="tea-menu">
+        <p id="tea-line" role="status"></p>
+        <div class="tea-snacks" role="group" aria-label="选一样点心喂给肥肥">
+          <button data-tea="cake"><i></i>仙豆糕</button>
+          <button data-tea="mochi"><i></i>糯米团</button>
+          <button data-tea="orange"><i></i>小橘子</button>
+        </div>
+        <small>点点恐龙帽、茶杯和小猫吧</small>
+      </div>
+    </section>
     <section id="settings" hidden>
       <label>夜间景色<input id="night" type="checkbox" role="switch"></label>
       <label>减少动态效果<input id="still" type="checkbox" role="switch"></label>
@@ -219,7 +246,6 @@
     <section id="memory" hidden>
       <div class="photo"><img id="keepsake" alt=""></div>
       <p id="caption"></p>
-      <button class="pixel" id="local-reel" hidden></button>
       <button class="pixel primary" id="next"></button>
     </section>
     <p id="storage-message" class="note" hidden>当前环境无法保存，离开此页后进度可能丢失。</p>
