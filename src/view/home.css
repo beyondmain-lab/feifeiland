@@ -103,7 +103,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 .still * { transition: none !important; animation: none !important }
 
 dialog {
-  width:min(460px,100vw - 2 * var(--gutter));
+  width:calc(var(--view-width) - 2 * var(--gutter)); max-width:460px;
   max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 32px);
   top:var(--top); bottom:var(--bottom); overflow:auto; overscroll-behavior:contain;
   color:var(--navy); text-align:center; padding:24px 24px 28px;
@@ -213,21 +213,19 @@ dialog .primary { margin:16px auto 0; font-size:18px; min-height:48px }
   .gulls { left:45%; top:9%; width:10vw }
   .sailboat,.far-boat { display:none }
 }
-@media (max-height:540px) {
-  dialog { padding:18px 18px 20px; max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 22px) }
-  dialog h2 { margin:0 35px 14px; font-size:21px }
-  dialog p { margin:8px 0; font-size:14px }
-  dialog .primary { margin-top:12px; min-height:44px }
-  #cards img { height:clamp(36px,13vh,64px); margin-bottom:4px }
-  #cards button { padding:6px 3px }
-  #memory:not([hidden]) {
-    display:grid; grid-template-columns: 32% minmax(0,1fr); align-items:center; column-gap:12px;
-  }
-  .photo { grid-row:span 3; width:100% }
-  #memory button { grid-column:2; margin-top:6px; font-size:15px }
-  #caption { margin:6px 0; font-size:15px; line-height:1.65 }
-  .photo img { height:min(24vh,90px) }
+.compact dialog { padding:18px 18px 20px; max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 22px) }
+.compact dialog h2 { margin:0 35px 14px; font-size:21px }
+.compact dialog p { margin:8px 0; font-size:14px }
+.compact dialog .primary { margin-top:12px; min-height:44px }
+.compact #cards img { height:clamp(36px,13 * var(--unit),64px); margin-bottom:4px }
+.compact #cards button { padding:6px 3px }
+.compact #memory:not([hidden]) {
+  display:grid; grid-template-columns: 32% minmax(0,1fr); align-items:center; column-gap:12px;
 }
+.compact .photo { grid-row:span 3; width:100% }
+.compact #memory button { grid-column:2; margin-top:6px; font-size:15px }
+.compact #caption { margin:6px 0; font-size:15px; line-height:1.65 }
+.compact .photo img { height:min(24 * var(--unit),90px) }
 @media (max-width:420px) {
   dialog { padding-inline:14px }
   dialog h2 { font-size:21px; margin-inline:36px }
@@ -252,7 +250,7 @@ dialog .primary { margin:16px auto 0; font-size:18px; min-height:48px }
   .gulls { width:12vw }
   .top-actions { flex-direction:row }
   .icon + .icon { margin-left:8px }
-  dialog { width:90%; max-width:460px }
+  dialog { max-width:460px }
   .photo img { height:24vh; max-height:150px }
   #cards { grid-gap:5px }
   @media (max-width:600px) {

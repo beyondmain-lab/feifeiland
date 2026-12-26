@@ -8,6 +8,7 @@ function createIslandMap(state, places, visit) {
   const clamp = (x,min,max) => Math.max(min,Math.min(x,max))
   let position = stops[0], target = null, gesture = null
   let scale = 1, x = 0, y = 0, follow = true, full = false
+  let lastWidth=0, lastHeight=0
   let frame = 0, last = 0, traveled = 0, path, returning = false
   const visible = () => !$('explore').hidden
   const signs = stops.map(stop => {
@@ -57,6 +58,10 @@ function createIslandMap(state, places, visit) {
   function layout() {
     if (!visible()) return
     const w=view.clientWidth,h=view.clientHeight
+    // 拖到远处后转屏，以原镜头中心为锚点重新计算偏移。
+    const focusX=(lastWidth/2-x)/scale, focusY=(lastHeight/2-y)/scale
+    lastWidth=w
+    lastHeight=h
     const fit=Math.min((w-12)/344,Math.max(140,h-114)/226)
     scale=full ? fit : Math.max(3,Math.round(Math.max(w/248,h/215)))
     plane.style.width=size[0]*scale+'px'
@@ -73,6 +78,7 @@ function createIslandMap(state, places, visit) {
     overview.querySelector('span').textContent=full?'近看':'全岛'
     draw(0)
     if (full) center()
+    else if (!follow) camera(w/2-focusX*scale,h/2-focusY*scale)
   }
   function mode(all) {
     full=all
@@ -136,7 +142,8 @@ function createIslandMap(state, places, visit) {
   }
   function pick(event) {
     const bounds=view.getBoundingClientRect()
-    const point={x:(event.clientX-bounds.left-x)/scale,y:(event.clientY-bounds.top-y)/scale}
+    const local=IslandViewport.point(bounds,event.clientX,event.clientY,IslandViewport.current.turned)
+    const point={x:(local.x-x)/scale,y:(local.y-y)/scale}
     // 同时接受建筑本体和脚下的落点。空地投影到最近路段，海面远处不触发行走。
     const end=destination(point,scale)
     if (end) go(end)
@@ -150,7 +157,7 @@ function createIslandMap(state, places, visit) {
   })
   function pan(event) {
     if (!gesture || gesture.id!==event.pointerId) return
-    const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y
+    const {x:dx,y:dy}=IslandViewport.delta(event.clientX-gesture.x,event.clientY-gesture.y,IslandViewport.current.turned)
     if (!gesture.drag && Math.hypot(dx,dy)<7) return
     gesture.drag=true
     if (!full) {
@@ -174,7 +181,7 @@ function createIslandMap(state, places, visit) {
   $('onward').addEventListener('click',()=>target ? stop() : go(forward(position),position.road!==main))
   $('locate').addEventListener('click',()=>mode(false))
   overview.addEventListener('click',()=>mode(!full))
-  window.addEventListener('resize',layout)
+  window.addEventListener('islandlayout',()=>{gesture=null;layout()})
   if (typeof ResizeObserver!=='undefined') new ResizeObserver(layout).observe(view)
   return {
     enter() { mode(false); describe() },

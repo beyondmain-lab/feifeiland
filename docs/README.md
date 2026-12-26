@@ -11,6 +11,7 @@
 | 制作素材或搭建场景 | [像素场景指南](pixel-scenes.md) → [角色矩阵](../art-source/pixel/characters.json) 或 [海岛绘制源](../tools/island.cjs) → [验证步骤](../README.md#开发与验证) |
 | 导入新人物并制作动效 | [角色原画与锚点](pixel-scenes.md) → [角色动效制作指南](pixel-motion.md) → [角色矩阵](../art-source/pixel/characters.json) |
 | 修改纪念档案双相册 | [相册素材清单](pixel-scenes.md#相册素材清单) → [相册显示与动作时序](../src/view/albums.js) → [验证步骤](../README.md#三平台打包) |
+| 调整全局横竖屏 | [方向规则](gdd.md#横屏操作) → [窗口与坐标](../src/view/viewport.js) → [方向样式](../src/view/viewport.css) → [地图测试](../tests/map.cjs)和[剧场测试](../tests/reels.cjs) |
 | 调整登岛地图 | [地图计划](plans/active/0005-island-map.md) → [路网](../src/core/trails.js) → [像素绘制](../tools/map.cjs) → [镜头与行走](../src/view/map.js) → [地图测试](../tests/map.cjs) |
 | 调整海岛和子页面 | [页面入口](../index.html) → [信笺样式与首页](../src/view/letter.css) → [探索与弹窗](../src/view/home.css) / [相册](../src/view/albums.css) / [文字脑洞](../src/view/ideas.css) → [像素素材源](../tools/island.cjs) |
 | 修改平台适配、资源路径或打包 | [三平台规范](release.md) → [命令与产物](../README.md#三平台打包) → [打包工具](../tools/release.cjs) → [代码测试](../tests/release.cjs) |

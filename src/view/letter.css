@@ -153,85 +153,75 @@
 .ticket-foot svg { width:31%; color:#79a6b1 }
 
 /* 短横屏收紧信头，留足全屏键与船票之间的间隔。 */
-@media (max-height:520px) {
-  #home-menu { margin-top:58px; padding:2.55em 2.1em 2.15em }
-  .ticket-head { height:7em; margin-bottom:.85em }
-  .postage { width:6.2em; height:7em; top:0 }
-  .postmark { top:2.4em; width:10em }
-  .masthead p { margin-top:4px; letter-spacing:.08em }
-  .anniversary { font-size:10px; margin-bottom:4px }
-  .stage:not(.exploring) .scene { max-width:96vh }
+.compact #home-menu { margin-top:58px; padding:2.55em 2.1em 2.15em }
+.compact .ticket-head { height:7em; margin-bottom:.85em }
+.compact .postage { width:6.2em; height:7em; top:0 }
+.compact .postmark { top:2.4em; width:10em }
+.compact .masthead p { margin-top:4px; letter-spacing:.08em }
+.compact .anniversary { font-size:10px; margin-bottom:4px }
+.compact .stage:not(.exploring) .scene { max-width:96vh }
+.low .stage:not(.exploring) {
+  min-height:calc(348px + var(--top) + var(--bottom));
+  padding-top:calc(var(--top) + 4px); padding-bottom:calc(var(--bottom) + 8px);
 }
-@media (max-height:400px) {
-  .stage:not(.exploring) {
-    min-height:calc(348px + var(--top) + var(--bottom));
-    padding-top:calc(var(--top) + 4px); padding-bottom:calc(var(--bottom) + 8px);
-  }
-  .stage:not(.exploring) .top-actions { top:calc(var(--top) + 4px) }
-  .ticket-foot { display:none }
-  #home-menu { padding-bottom:2.25em }
-  .stage:not(.exploring) .gulls { display:none }
-  .air-route { width:18% }
-}
+.low .stage:not(.exploring) .top-actions { top:calc(var(--top) + 4px) }
+.low .ticket-foot { display:none }
+.low #home-menu { padding-bottom:2.25em }
+.low .stage:not(.exploring) .gulls { display:none }
+.low .air-route { width:18% }
 
 /* 竖屏从上到下排列。安全区和操作区先占位，海岛在剩余高度内等比缩放。 */
-@media (orientation:portrait), (max-width:479px) {
-  .stage:not(.exploring) {
-    --horizon:36%;
-    min-height:calc(526px + var(--top) + var(--bottom));
-    grid-template:auto minmax(0,1fr) auto / minmax(0,1fr);
-    padding:calc(var(--top) + var(--toolbar) + 4vh) var(--side) calc(var(--bottom) + 5vh);
-    grid-row-gap:2vh;
-  }
-  .stage:not(.exploring) .top-actions { top:calc(var(--top) + 1.5vh) }
-  .stage:not(.exploring) .clouds { height:20% }
-  .stage:not(.exploring) .sailboat,.stage:not(.exploring) .gulls { display:none }
-  .stage:not(.exploring) .scene { width:98%; max-width:62vh }
-  @supports (width:1cqh) {
-    .stage:not(.exploring) .scene { width:min(98cqw,100cqh * 300 / 164); max-width:none }
-  }
-  .masthead { width:78%; max-width:51vh; justify-self:center; margin:0; padding:0 }
-  .masthead p { font-size:3.45vw; font-size:clamp(13px,3.45vw,2.4vh); margin-top:1.5vw }
-  .anniversary {
-    position:absolute; left:4%; top:calc(var(--top) + 1.5vh); line-height:var(--toolbar);
-    font-size:2.15vw; font-size:clamp(9px,2.15vw,16px); letter-spacing:.12em;
-  }
-  .air-route { width:21%; top:23%; left:76% }
-  #home-menu {
-    grid-area:3 / 1; margin:0; width:83%; max-width:50em; padding:2.75em 3.8em 2em;
-    font-size:1.65vw; font-size:clamp(6px,1.65vw,1vh); transform:rotate(-1.65deg);
-  }
-  .ticket-head { height:7.6em; margin-bottom:.7em }
-  .ticket-head > div:first-child { font-size:3.2em }
-  .ticket-head small { font-size:.44em }
-  .postage { width:8.8em; height:9.7em; right:-1em; top:-.8em }
-  .postmark { top:1.55em; right:1.25em; width:15.75em }
-  #home-menu button { height:2.4em; min-height:44px; padding:0 .65em; font-size:3em }
-  #home-menu button img { margin-right:.86em }
-  .ticket-foot { height:3.6em; margin-top:.85em }
-  .ticket-foot span { font-size:1.5em }
-  .tape { width:26%; top:-1.25em; left:9% }
+.stacked .stage:not(.exploring) {
+  --horizon:36%;
+  min-height:calc(526px + var(--top) + var(--bottom));
+  grid-template:auto minmax(0,1fr) auto / minmax(0,1fr);
+  padding:calc(var(--top) + var(--toolbar) + 4vh) var(--side) calc(var(--bottom) + 5vh);
+  grid-row-gap:2vh;
 }
+.stacked .stage:not(.exploring) .top-actions { top:calc(var(--top) + 1.5vh) }
+.stacked .stage:not(.exploring) .clouds { height:20% }
+.stacked .stage:not(.exploring) .sailboat, .stacked .stage:not(.exploring) .gulls { display:none }
+.stacked .stage:not(.exploring) .scene { width:98%; max-width:62vh }
+@supports (width:1cqh) {
+  .stacked .stage:not(.exploring) .scene { width:min(98cqw,100cqh * 300 / 164); max-width:none }
+}
+.stacked .masthead { width:78%; max-width:51vh; justify-self:center; margin:0; padding:0 }
+.stacked .masthead p { font-size:3.45vw; font-size:clamp(13px,3.45vw,2.4vh); margin-top:1.5vw }
+.stacked .anniversary {
+  position:absolute; left:4%; top:calc(var(--top) + 1.5vh); line-height:var(--toolbar);
+  font-size:2.15vw; font-size:clamp(9px,2.15vw,16px); letter-spacing:.12em;
+}
+.stacked .air-route { width:21%; top:23%; left:76% }
+.stacked #home-menu {
+  grid-area:3 / 1; margin:0; width:83%; max-width:50em; padding:2.75em 3.8em 2em;
+  font-size:1.65vw; font-size:clamp(6px,1.65vw,1vh); transform:rotate(-1.65deg);
+}
+.stacked .ticket-head { height:7.6em; margin-bottom:.7em }
+.stacked .ticket-head > div:first-child { font-size:3.2em }
+.stacked .ticket-head small { font-size:.44em }
+.stacked .postage { width:8.8em; height:9.7em; right:-1em; top:-.8em }
+.stacked .postmark { top:1.55em; right:1.25em; width:15.75em }
+.stacked #home-menu button { height:2.4em; min-height:44px; padding:0 .65em; font-size:3em }
+.stacked #home-menu button img { margin-right:.86em }
+.stacked .ticket-foot { height:3.6em; margin-top:.85em }
+.stacked .ticket-foot span { font-size:1.5em }
+.stacked .tape { width:26%; top:-1.25em; left:9% }
 /* 较矮的竖屏给主岛留出高度，仍保留四行独立触控区。 */
-@media (orientation:portrait) and (max-height:640px), (max-width:479px) and (max-height:640px) {
-  .stage:not(.exploring) {
-    padding-top:calc(var(--top) + var(--toolbar) + 17px);
-    padding-bottom:calc(var(--bottom) + 16px);
-    grid-row-gap:10px;
-  }
-  .ticket-foot { display:none }
-  .air-route { display:none }
-  #home-menu { font-size:6px; padding-top:2.2em; padding-bottom:2.4em }
-  .ticket-head { margin-bottom:0 }
-  .stage:not(.exploring) .scene { max-width:48vh }
+.stacked.short .stage:not(.exploring) {
+  padding-top:calc(var(--top) + var(--toolbar) + 17px);
+  padding-bottom:calc(var(--bottom) + 16px);
+  grid-row-gap:10px;
 }
+.stacked.short .ticket-foot { display:none }
+.stacked.short .air-route { display:none }
+.stacked.short #home-menu { font-size:6px; padding-top:2.2em; padding-bottom:2.4em }
+.stacked.short .ticket-head { margin-bottom:0 }
+.stacked.short .stage:not(.exploring) .scene { max-width:48vh }
 @supports not (width:clamp(1px,2px,3px)) {
   #home-menu { background:#fff7df; font-size:7px }
   #home-menu button { font-size:16px }
   .ticket-foot span { font-size:10px }
-  @media (orientation:portrait), (max-width:479px) {
-    #home-menu { font-size:6px }
-    #home-menu button { font-size:18px }
-    .stage:not(.exploring) .scene { max-width:48vh }
-  }
+  .stacked #home-menu { font-size:6px }
+  .stacked #home-menu button { font-size:18px }
+  .stacked .stage:not(.exploring) .scene { max-width:48vh }
 }

@@ -2,6 +2,18 @@
 const assert=require('node:assert/strict')
 const {ids,fresh,collection,act,fly,camera,platforms,orders,patrol}=require('../src/core/reels.js')
 const {collect}=require('../tools/release.cjs')
+const {measure,canvasX}=require('../src/view/viewport.js')
+// 只核对窗口尺寸、方向和画布几何，不加载 DOM。
+assert.deepEqual(measure(390,844,false),{canTurn:true,turned:false,width:390,height:844,landscape:false,compact:false})
+assert.deepEqual(measure(390,844,true),{canTurn:true,turned:true,width:844,height:390,landscape:true,compact:true})
+assert.deepEqual(measure(844,390,true),{canTurn:false,turned:false,width:844,height:390,landscape:true,compact:true})
+assert.equal(measure(568,320,false).compact,true)
+assert.equal(measure(1280,720,false).compact,false)
+assert.equal(measure(320,440,true).turned,false)
+for (const n of [0,.25,.5,.75,1]) {
+  assert.equal(canvasX({left:36,top:84,width:448,height:252},36+448*n,194,false),192*n)
+  assert.equal(canvasX({left:36,top:84,width:252,height:448},194,84+448*n,true),192*n)
+}
 function transition(id,given,key) {
   const s=Object.assign(fresh(id),given)
   act(s,key)
@@ -69,6 +81,9 @@ for(const xhs of [false,true]) {
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/home.js'))
   }
   const code=files.get('src/view/theatre.js').toString()
+  assert.equal((html.match(/\brotate-view\b/g)||[]).length,3,'首页与地图、档案与设置、剧场各一个方向开关')
+  assert(files.has('src/view/viewport.js') && html.indexOf('src/view/viewport.js')<html.indexOf('src/view/theatre.js'))
+  assert(files.get('src/view/viewport.css').toString().includes('rotate(90deg)'))
   const sprite=files.get((xhs?'critical/':'assets/')+'pixel/characters/motion.png')
   assert.equal(sprite.readUInt32BE(16),21*33)
   assert(sprite.readUInt32BE(20)>=4*44 && sprite.readUInt32BE(20)%44===0)
@@ -76,4 +91,4 @@ for(const xhs of [false,true]) {
   for (const id of ids) assert(code.includes(id+':['),'选片页缺少 '+id)
   for (const m of code.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
 }
-console.log('剧场检查通过：五组小游戏规则、胶片兼容、资源与入口。')
+console.log('剧场检查通过：五组小游戏规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')

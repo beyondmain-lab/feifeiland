@@ -79,9 +79,9 @@ modules:
     status: active
     paths: [index.html, "src/view/**", "assets/island/**", tools/island.cjs]
     responsibility: 渲染、输入转换和界面反馈
-    manual_docs: [README.md, docs/roadmap.md, docs/pixel-scenes.md, docs/release.md]
+    manual_docs: [README.md, docs/roadmap.md, docs/pixel-scenes.md, docs/release.md, docs/gdd.md]
     generated_docs: []
-    tests: [tests/release.cjs]
+    tests: [tests/release.cjs, tests/map.cjs, tests/reels.cjs]
     checks: [static, config, docs, tests, build]
 
   - id: platform

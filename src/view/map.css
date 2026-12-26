@@ -93,16 +93,14 @@
   #directions { font-size:11px }
   #onward { padding:0 8px; font-size:14px; margin-left:4px }
 }
-@media (max-height:500px) {
-  .stage.exploring { --map-y:calc(var(--top) + 6px) }
-  .travel-note { bottom:calc(var(--bottom) + 11px); min-width:0; padding:4px 6px 4px 12px; background:var(--stationery) }
-  #here { font-size:16px }
-  #directions { display:none }
-  .camera-tools { bottom:calc(var(--bottom) + 12px) }
-  .camera-tools button { height:44px; width:44px }
-}
+.compact .stage.exploring { --map-y:calc(var(--top) + 6px) }
+.compact .travel-note { bottom:calc(var(--bottom) + 11px); min-width:0; padding:4px 6px 4px 12px; background:var(--stationery) }
+.compact #here { font-size:16px }
+.compact #directions { display:none }
+.compact .camera-tools { bottom:calc(var(--bottom) + 12px) }
+.compact .camera-tools button { height:44px; width:44px }
 @media (max-width:580px) and (max-height:500px) {
-  .camera-tools { bottom:calc(var(--bottom) + 76px) }
+  .compact .camera-tools { bottom:calc(var(--bottom) + 76px) }
 }
 @media (max-width:355px) {
   #collection img { display:none }

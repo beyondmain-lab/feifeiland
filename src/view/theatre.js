@@ -22,6 +22,17 @@ function createTheatre(state,store) {
   const art={}, {paint,pins}=createReelPainter(canvas,art)
   let loading, session, frame=0, last=0, effect=0, linked
   const held=new Map()
+  let previous=IslandViewport.current
+  function layout() {
+    const view=IslandViewport.current
+    film.classList.toggle('wide-play',!!session && view.compact)
+    if (previous.turned!==view.turned || previous.landscape!==view.landscape) {
+      resetInput()
+      film.scrollTop=$('reel-desk').scrollTop=0
+    }
+    previous=view
+  }
+  window.addEventListener('islandlayout',layout)
   function preload() {
     if (!loading) loading=Promise.all(Object.keys(files).map(k=>new Promise((resolve,reject)=>{
       const image=new Image()
@@ -52,6 +63,7 @@ function createTheatre(state,store) {
     film.classList.remove('collected')
     count()
     film.dataset.reel='menu'
+    layout()
     shelf.hidden=false
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=true
     $('reel-title').textContent='角色剧场'
@@ -102,6 +114,7 @@ function createTheatre(state,store) {
     const s=session=fresh(id)
     const [who,name,kind]=titles[id]
     film.dataset.reel=id
+    layout()
     $('reel-title').textContent=name
     $('reel-kicker').textContent=who+'   /   '+kind
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=false
@@ -111,7 +124,7 @@ function createTheatre(state,store) {
     mission.textContent='装入胶片…'
     canvas.getContext('2d').clearRect(0,0,192,108)
     canvas.setAttribute('aria-label',who+' · '+name)
-    film.scrollTop=0
+    film.scrollTop=$('reel-desk').scrollTop=0
     $('reel-back').focus({preventScroll:true})
     try {await preload()} catch(error) {
       loading=null
@@ -243,7 +256,7 @@ function createTheatre(state,store) {
     const s=session
     if(!s || s.id!=='cloud' || !s.ready || s.done || s.ground<0) return
     const b=canvas.getBoundingClientRect()
-    const x=ReelRules.camera(s.x)+(e.clientX-b.left)*192/b.width
+    const x=ReelRules.camera(s.x)+IslandViewport.canvasX(b,e.clientX,e.clientY,IslandViewport.current.turned)
     const landing=ReelRules.platforms.find(([a,b])=>x>=a && x<=b)
     s.aim=landing ? Math.max(landing[0]+3,Math.min(landing[1]-3,x)) : x
     press('jump')
