@@ -95,7 +95,8 @@ function createHuoPainter(g,{rect:r,box,line,disk,shine,hero}){
     }
     for(let i=-1;i<=1;i+=2)line(x+i*6*k,y-11*k,x+i*4*k,y,ink,3*k)
     if(s.done)return
-    const a=x+3*k,b=y-9*k
+    const kick=s.still || large?0:Math.max(0,s.flash-.12)*5
+    const a=x+3*k-3*kick,b=y-9*k-2*kick
     line(a-4*k,b+4*k,a+19*k,b-2*k,ink,k*3)
     line(a-4*k,b+4*k,a+12*k,b,'#99502e',k*2)
     line(a+10*k,b,a+28*k,b-5*k,ink,k*2)
@@ -103,7 +104,13 @@ function createHuoPainter(g,{rect:r,box,line,disk,shine,hero}){
     r(a+7*k,b-4*k,2*k,6*k,ink);box(a+3*k,b-6*k,11*k,3*k,'#a87746')
     r(a+13*k,b-6*k,k,3*k,gold);r(a+26*k,b-5*k,k,2*k,gold)
     r(a+2*k,b+2*k,3*k,2*k,'#f7dac1');r(a+13*k,b,3*k,2*k,'#f7dac1')
-    if(s.flash>.13 && !s.still)shine(a+29*k,b-5*k,gold)
+    if(kick>.55)shine(a+29*k,b-5*k,gold)
+    if(s.eject && !s.still){
+      const u=1-s.eject/.46
+      const ex=32+18*u,ey=83+18*u-19*Math.sin(Math.PI*u)
+      line(ex,ey,ex+2,ey+Math.sin(14*u)*2,gold,2)
+      r(ex,ey,1,1,pearl)
+    }
   }
   function target(t,s){
     const {x,y}=t
@@ -137,9 +144,28 @@ function createHuoPainter(g,{rect:r,box,line,disk,shine,hero}){
     }
     r(x,y,1,1,c)
   }
+  function impact(s){
+    const {x,y,hit,perfect}=s.result
+    const u=1-s.flash/.32
+    const c=perfect?gold:hit?pearl:red
+    if(hit){
+      shine(x,y,c)
+      if(!s.still){
+        const chip=['#d89e60','#83eae7','#ffc465'][s.chapter]
+        for(let i=0;i<9;i++){
+          const a=i*2.4,d=4+u*(9+i%4*3)
+          r(x+d*Math.cos(a),y+d*Math.sin(a)+10*u*u,1+i%2,2,i%3?chip:pearl)
+        }
+      }
+    }
+    const gap=s.still?3:2+u*4
+    for(const i of [-1,1])for(const j of [-1,1])
+      line(x+i*gap,y+j*gap,x+i*(gap+3),y+j*(gap+3),c)
+  }
   return function draw(s){
     const large=s.phase==='brief'||s.done
     const lens=s.scope
+    const center=HuoRules.sight(s)
     const n=s.done?3:large?2:s.chapter
     // 在无变换的画布上缓存底图，避免将上一帧的准星带入镜内。
     city(n)
@@ -153,10 +179,15 @@ function createHuoPainter(g,{rect:r,box,line,disk,shine,hero}){
     }
     g.save()
     try{
+      if(!s.still && s.flash>.16){
+        const recoil=Math.round((s.flash-.16)*15)
+        g.translate(0,recoil)
+        g.drawImage(backdrop,0,0,192,108)
+      }
       if(lens){
         r(0,0,192,108,ink)
         g.beginPath();g.arc(96,54,50,0,Math.PI*2);g.clip()
-        g.translate(96,54);g.scale(2,2);g.translate(-s.aim.x,-s.aim.y)
+        g.translate(96,54);g.scale(2,2);g.translate(-center.x,-center.y)
         g.drawImage(backdrop,0,0,192,108)
       }
       if(n===1){
@@ -174,25 +205,45 @@ function createHuoPainter(g,{rect:r,box,line,disk,shine,hero}){
       }
       if(!lens)huo(s,false)
       for(const t of s.targets)target(t,s)
-      if(s.flash && s.result){
-        const {x,y,hit}=s.result
-        if(hit)shine(x,y,gold)
-        for(const i of [-1,1])for(const j of [-1,1])line(x+i*3,y+j*3,x+i*6,y+j*6,hit?pearl:red)
-      }
+      if(s.flash && s.result)impact(s)
     }finally{g.restore()}
     if(lens){
       for(let i=0;i<64;i++)r(96+50*Math.cos(i*Math.PI/32),54+50*Math.sin(i*Math.PI/32),1,1,gold)
       r(46,54,43,1,ink);r(103,54,43,1,ink);r(96,4,1,43,ink);r(96,61,1,43,ink)
+      for(let i=-4;i<=4;i++)if(i){
+        r(96+i*10,52,1,5,gold);r(94,54+i*10,5,1,gold)
+      }
+      if(s.chapter===2 && s.holding && !s.easy){
+        const steady=HuoRules.steady(s)
+        const d=s.still?16:34-20*steady
+        for(let i=0;i<32;i++){
+          const a=i*Math.PI/16
+          r(96+d*Math.cos(a),54+d*Math.sin(a),1,1,i<32*steady?gold:jade)
+        }
+      }
     }
-    if(!s.covered)cross(lens?96:s.aim.x,lens?54:s.aim.y,'#96ffee')
-    else{r(0,77,192,31,ink);r(0,77,192,2,teal)}
+    if(!s.covered){
+      const kick=s.still?0:Math.max(0,s.flash-.14)*21
+      cross(lens?96:center.x,(lens?54:center.y)-kick,s.bolt?gold:'#96ffee')
+    }else{
+      r(0,79,192,29,ink);r(0,79,192,2,teal)
+      for(let i=0;i<6;i++)r(1+32*i,83,30,10,'#203842')
+    }
     if(s.chapter && s.phase==='play'){
       r(0,0,192,3,ink)
       r(0,0,192*s.age/HuoRules.chapters[n].period,3,s.covered?teal:red)
     }
-    for(let i=0;i<5;i++)r(163+5*i,97,3,7,i<s.ammo?gold:jade)
-    if(s.reload)r(163,105,23*(1-s.reload/.85),1,pearl)
-    for(let i=0;i<3;i++)disk(9+i*8,101,3,i<s.stones?pearl:jade)
+    box(65,94,62,13,ink,'#977149')
+    for(let i=0;i<5;i++){
+      const c=i<s.ammo?gold:jade
+      r(99+5*i,98,3,6,c);r(100+5*i,97,1,2,c)
+    }
+    if(s.reload)r(99,105,23*(1-s.reload/.85),1,pearl)
+    for(let i=0;i<3;i++)disk(72+i*8,100,3,i<s.stones?pearl:jade)
+    if(s.bolt){
+      r(97,95,28,10,ink);r(102,99,17,2,gold);disk(119,100,3,pearl)
+      line(98,100,102,96,gold);line(98,100,102,104,gold)
+    }
     if(s.hurt){r(0,0,3,108,red);r(189,0,3,108,red)}
     if(s.phase==='pause'){r(0,0,192,108,'#10182abd');r(88,44,6,20,pearl);r(98,44,6,20,pearl)}
   }

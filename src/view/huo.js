@@ -1,77 +1,127 @@
 'use strict'
 function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,render}){
   const rules=HuoRules
-  let current,frame,last,drag,buttons,sound,muted=false
+  let current,frame,last,drag,buttons,sound,muted=false,peek,trigger
   const keys=new Set()
-  function stop(){
+  function reset(){
     cancelAnimationFrame(frame)
     keys.clear()
-    current=drag=buttons=null
+    drag=peek=trigger=null
+    last=0
+  }
+  function stop(){
+    reset()
+    current=buttons=null
     film.classList.remove('huo-play')
     mission.classList.remove('huo-danger')
     if(sound && sound.close)Promise.resolve(sound.close()).catch(()=>{})
     sound=null
   }
-  // 短促的噪声脉冲，宿主禁用声音时仍可玩。
-  function shot(hit){
+  // 瞬态噪声、低频回响和金属余音，均由本地生成。首个按下事件解锁声音。
+  function audio(){
     if(muted)return
+    const Audio=window.AudioContext || window.webkitAudioContext
+    if(!Audio)return
+    if(!sound)sound=new Audio()
+    if(sound.state==='suspended')sound.resume().catch(()=>{})
+    return sound
+  }
+  function effect(kind){
     try{
-      const Audio=window.AudioContext || window.webkitAudioContext
-      if(!Audio)return
-      if(!sound)sound=new Audio()
-      if(sound.state==='suspended')sound.resume().catch(()=>{})
-      const clip=sound.createBuffer(1,Math.floor(sound.sampleRate*.18),sound.sampleRate)
+      const ctx=audio()
+      if(!ctx || !kind)return
+      const shot=kind==='hit' || kind==='miss'
+      const clip=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*(shot ? .46 : .27)),ctx.sampleRate)
       const samples=clip.getChannelData(0)
       for(let i=0;i<samples.length;i++){
-        const t=i/sound.sampleRate
-        samples[i]=.28*(Math.random()-.5)*Math.exp(-35*t)+(hit ? .08*Math.sin(t*7540)*Math.exp(-16*t):0)
+        const t=i/ctx.sampleRate,noise=Math.random()*2-1
+        if(shot){
+          samples[i]=(.36*noise+.19*Math.sin(530*t))*Math.exp(-28*t)
+          if(t>.11)samples[i]+=.06*noise*Math.exp(-17*(t-.11))
+          if(kind==='hit' && t>.055)samples[i]+=.075*Math.sin(7800*t)*Math.exp(-19*(t-.055))
+        }else{
+          const d=t<.13?t:t-.13
+          samples[i]=(.12*noise+.08*Math.sin(3900*d))*Math.exp(-85*d)
+          if(t>.13)samples[i]+=.04*Math.sin(12200*d)*Math.exp(-26*d)
+        }
       }
-      const src=sound.createBufferSource()
-      src.buffer=clip;src.connect(sound.destination);src.start()
+      const src=ctx.createBufferSource()
+      src.buffer=clip;src.connect(ctx.destination);src.start()
     }catch(e){muted=true}
   }
   function button(key,label,cls=''){
     const b=element('button',desk,cls,label)
-    b.addEventListener('click',()=>command(key))
+    b.dataset.huo=key
     buttons[key]=b
+    if(key!=='fire' && key!=='peek')b.addEventListener('click',()=>command(key))
     return b
   }
   function command(key){
     const s=current
-    if(!s || !film.open)return
-    if(key==='mute'){muted=!muted;sync(s);return}
-    const before=s.phase,shots=s.shots
+    if(!s || !film.open || s.done || (s.phase==='clear' && key!=='next'))return
+    if(key==='mute'){
+      muted=!muted
+      if(!muted)effect()
+      sync(s);return
+    }
+    const before=s.phase,shots=s.shots,bolt=s.bolt,reloading=s.reload
     rules.act(s,key)
-    if(key==='fire' && shots!==s.shots)shot(s.result.hit)
-    if(before!==s.phase)render()
-    else if(s.phase==='play')sync(s)
+    if(key==='start'||key==='easy'||key==='hold')effect()
+    if(s.shots>shots)effect(s.result.hit?'hit':'miss')
+    else if((key==='reload' && bolt && !s.bolt) || (!reloading && s.reload))effect('bolt')
+    if(before!==s.phase){
+      if(s.phase==='clear' && !s.still){
+        reset()
+        // 只重绘命中反馈，不推进本幕计时或提前显示结算。
+        const start=performance.now()
+        const end=Object.assign({},s,{done:false,reload:0})
+        text(mission,s.tip)
+        function impact(now){
+          if(current!==s || !film.open)return
+          const dt=(now-start)/1000
+          if(dt>=.46){s.flash=s.eject=0;render();return}
+          end.flash=Math.max(0,s.flash-dt)
+          end.eject=Math.max(0,s.eject-dt)
+          paint(end)
+          frame=requestAnimationFrame(impact)
+        }
+        impact(start)
+      }else render()
+    }else if(s.phase==='play')sync(s)
   }
   function pause(){
-    if(current && current.phase==='play')command('pause')
+    if(playing())command('pause')
   }
   function text(el,value){
     if(el.textContent!==value)el.textContent=value
   }
+  function dock(s){return s.chapter===1 && !s.easy}
   function sync(s){
     const scene=rules.chapters[s.chapter], left=scene.period-s.age
     const danger=s.chapter && left<2 && !s.covered && !s.easy
+    const stable=s.holding && s.chapter===2 && !s.easy
     text(stats,scene.name+'  '+s.hits+'/'+scene.goal+'  ·  '+(s.easy || !s.chapter?s.score+' 分':'♥'.repeat(s.hp)))
-    text(mission,s.covered?'已掩护 · 等待警讯解除':danger?'警讯！击破或掩护':s.slow?'执棋 · '+Math.ceil(s.slow)+' 秒':
-      ['击中红靶','击碎移动信号灯','只打实心红菱'][s.chapter])
+    const goal=s.easy?['点射红靶','点射信号灯','点射实心红菱'][s.chapter]:
+      ['按住瞄准，松手开枪','松手退回掩体','按住红菱，等金环收紧'][s.chapter]
+    text(mission,s.reload?'正在换弹':s.bolt?'点按或左滑拉栓':danger?(dock(s)?'警讯！松开探身':'警讯！击破或掩护'):
+      s.covered?(dock(s)?'按住信号灯，松手射击':'已掩护，等警讯解除'):
+      stable?(rules.steady(s)===1?'已屏息，松手射击':'稳住准星…'):s.holding?'松手射击':goal)
     mission.classList.toggle('huo-danger',!!danger)
-    text(buttons.scope,s.scope?'收镜':'开镜 ×2')
-    text(buttons.cover,s.covered?'起身':'掩护')
-    buttons.cover.disabled=!s.chapter || s.easy
-    buttons.scope.disabled=buttons.fire.disabled=s.covered
-    text(buttons.fire,s.reload?'换弹中':'射击 · '+s.ammo)
-    text(buttons.focus,s.slow?'落子无悔':'执棋 '+s.stones+'/3')
+    text(buttons.fire,s.bolt?'◀ 拉栓':s.reload?'换弹中':s.holding?'松手射击':'射击 · '+s.ammo)
+    buttons.fire.classList.toggle('huo-bolt',s.bolt)
+    if(buttons.peek){
+      text(buttons.peek,s.covered?'按住探身':'松开躲避')
+      buttons.peek.classList.toggle('huo-up',!s.covered)
+    }
+    if(buttons.cover)text(buttons.cover,s.covered?'起身':'掩护')
+    text(buttons.focus,s.slow?'执棋 '+Math.ceil(s.slow)+'s':'执棋 '+s.stones+'/3')
     buttons.focus.disabled=s.stones<3 || !!s.slow
-    text(buttons.mute,muted?'音效关':'音效开')
-    text(cue,s.scope?'拖动镜头，点镜内或按射击。':s.tip || (s.easy?'自动掩护已开启。':'三连中可发动执棋，放慢时间。'))
+    text(buttons.mute,muted?'静音':'音效')
+    text(cue,s.flash?s.tip:s.slow?'落子，无悔。':s.scope?'拖动微调 · 松手击发':'')
   }
   function update(now){
     const s=current
-    if(!s || !film.open || s.phase!=='play')return
+    if(!playing())return
     const dt=last?Math.min(.1,(now-last)/1000):0
     last=now
     const speed=dt*(s.scope?45:92)
@@ -92,43 +142,45 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     canvas.setAttribute('aria-label','破晓，霍染带着密函归来。')
   }
   function show(s){
-    cancelAnimationFrame(frame)
-    keys.clear()
-    last=0;drag=null;current=s;buttons={}
+    reset()
+    current=s;buttons={}
     film.classList.toggle('huo-play',s.phase==='play')
     mission.classList.remove('huo-danger')
-    desk.parentNode.scrollTop=0
+    desk.parentNode.scrollTop=film.scrollTop=0
     const chapter=rules.chapters[s.chapter]
     stats.textContent='霍家密令   /   0'+(s.chapter+1)
     canvas.setAttribute('aria-label','霍染 · '+chapter.name+' · '+chapter.order)
-    note.textContent='点按射击 · 拖动瞄准 · 右键开镜 · 空格掩护 · Q 执棋 · P 暂停'
+    note.textContent='方向键瞄准 · 按住 J 松手射击 · R 拉栓或换弹 · 空格探身或掩护 · Q 执棋 · P 暂停'
     let active
     if(s.phase==='brief'){
       stats.textContent='云城  /  霍家密令'
       mission.textContent='午夜之前，取回密函。'
-      cue.textContent='霍染「'+s.tip+'」'
+      cue.textContent=chapter.order
       element('div',desk,'huo-route wide',rules.chapters.map(c=>c.name).join('  ›  '))
       active=button('start','接令 · 出发','major')
-      button('easy','休闲 · 自动掩护')
+      button('easy','休闲 · 单指点射')
     }else if(s.phase==='pause'){
       mission.textContent='行动暂停'
-      cue.textContent=chapter.order
+      cue.textContent=s.easy?'直接点射，自动拉栓和掩护。':chapter.order
       active=button('pause','继续行动','major wide')
-      note.textContent='方向键瞄准 · J 射击 · E 开镜 · R 换弹 · 空格掩护 · Q 执棋 · P 继续'
     }else if(s.phase==='lost'){
       mission.textContent='行踪暴露'
-      cue.textContent='已完成的任务保留。看到红圈就及时掩护。'
+      cue.textContent='前一幕已保留。红圈合拢前退回掩体。'
       active=button('retry','重试本幕','major wide')
     }else if(s.phase==='clear'){
       stats.textContent=chapter.name+' · 完成'
       mission.textContent=s.tip
-      cue.textContent=rules.chapters[s.chapter+1].order
+      cue.textContent=s.easy?'单指点射，自动掩护。':rules.chapters[s.chapter+1].order
       element('div',desk,'huo-route wide',score([s.records[s.chapter]]))
       active=button('next','前往'+rules.chapters[s.chapter+1].name,'major wide')
     }else{
+      if(dock(s))bindPeek(button('peek','按住探身'))
+      else if(s.chapter===2 && !s.easy)button('cover','掩护')
+      button('focus','执棋')
+      button('mute','音效')
+      button('pause','暂停')
       active=button('fire','射击','major')
-      button('scope','开镜');button('cover','掩护');button('focus','执棋')
-      button('reload','换弹');button('pause','暂停');button('mute','音效开','wide')
+      bindFire(active)
       sync(s)
       frame=requestAnimationFrame(update)
     }
@@ -142,45 +194,127 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     const p=IslandViewport.point(rect,e.clientX,e.clientY,turned)
     return {x:p.x*192/(turned?rect.height:rect.width),y:p.y*108/(turned?rect.width:rect.height)}
   }
+  function raise(id){
+    if(!playing() || !dock(current) || peek!=null)return
+    peek=id;command('peek')
+  }
+  function duck(id){
+    if(peek!==id)return
+    peek=null
+    if(trigger!=null){trigger=drag=null}
+    if(playing())command('hide')
+  }
+  function pull(id){
+    if(!playing() || trigger!=null)return
+    const s=current
+    if(s.bolt)return
+    if(dock(s) && peek==null)command('peek')
+    command('hold')
+    if(s.holding)trigger=id
+    else if(dock(s) && peek==null)command('hide')
+  }
+  function letGo(id,cancel=false){
+    if(!playing() || trigger!==id)return
+    trigger=null
+    command(cancel?'cancel':'release')
+    if(!playing() || !dock(current))return
+    if(peek==null)command('hide')
+    else if(cancel)command('peek')
+  }
+  function bindPeek(b){
+    b.addEventListener('pointerdown',e=>{
+      if(e.button!==0 || peek!=null)return
+      e.preventDefault();b.setPointerCapture(e.pointerId);raise(e.pointerId)
+    })
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])
+      b.addEventListener(event,e=>duck(e.pointerId))
+    b.addEventListener('contextmenu',e=>e.preventDefault())
+  }
+  function bindFire(b){
+    let bolt=null
+    b.addEventListener('pointerdown',e=>{
+      if(!playing() || e.button!==0 || trigger!=null || bolt!=null)return
+      e.preventDefault();b.setPointerCapture(e.pointerId)
+      if(current.bolt)bolt={id:e.pointerId,x:e.clientX,y:e.clientY}
+      else pull(e.pointerId)
+    })
+    b.addEventListener('pointerup',e=>{
+      if(bolt && bolt.id===e.pointerId){
+        const d=IslandViewport.delta(e.clientX-bolt.x,e.clientY-bolt.y,IslandViewport.current.turned)
+        bolt=null
+        if(Math.abs(d.y)<34 && d.x<14)command('reload')
+      }else letGo(e.pointerId)
+    })
+    for(const event of ['pointercancel','lostpointercapture'])
+      b.addEventListener(event,e=>{
+        if(bolt && bolt.id===e.pointerId)bolt=null
+        letGo(e.pointerId,true)
+      })
+    b.addEventListener('contextmenu',e=>e.preventDefault())
+    b.addEventListener('click',e=>{
+      if(e.detail!==0 || !playing())return
+      if(current.bolt)command('reload')
+      else{pull('button');letGo('button')}
+    })
+  }
+  function track(e){
+    const p=point(e)
+    if(!drag || drag.id!==e.pointerId)return
+    if(current.scope){
+      rules.aim(current,drag.origin.x+(p.x-drag.start.x)/2,drag.origin.y+(p.y-drag.start.y)/2)
+    }else rules.aim(current,p.x,p.y)
+    drag.start=p;drag.origin=current.aim
+  }
   canvas.addEventListener('pointerdown',e=>{
-    if(!playing() || !e.isPrimary)return
+    if(!playing() || drag || trigger!=null)return
     if(e.button===2){command('scope');return}
-    if(e.button!==0)return
+    if(e.button!==0 || current.bolt)return
     e.preventDefault()
+    const p=point(e)
+    const world=rules.project(current,p.x,p.y)
+    if(!world)return
+    rules.aim(current,world.x,world.y)
+    pull(e.pointerId)
+    if(trigger!==e.pointerId)return
     canvas.setPointerCapture(e.pointerId)
-    drag={id:e.pointerId,start:point(e),origin:current.aim,moved:false}
-    if(!current.scope)rules.aim(current,drag.start.x,drag.start.y)
+    drag={id:e.pointerId,start:p,origin:current.aim}
   })
   canvas.addEventListener('pointermove',e=>{
-    if(!playing() || !e.isPrimary)return
-    const p=point(e)
-    if(drag && drag.id===e.pointerId){
-      const dx=p.x-drag.start.x,dy=p.y-drag.start.y
-      if(Math.hypot(dx,dy)>3)drag.moved=true
-      if(!current.scope)rules.aim(current,p.x,p.y)
-      else if(drag.moved)rules.aim(current,drag.origin.x-dx/2,drag.origin.y-dy/2)
-    }else if(!current.scope && e.pointerType==='mouse')rules.aim(current,p.x,p.y)
+    if(!playing())return
+    if(drag)track(e)
+    else if(!current.scope && e.pointerType==='mouse'){
+      const p=point(e)
+      rules.aim(current,p.x,p.y)
+    }
   })
   canvas.addEventListener('pointerup',e=>{
     if(!playing() || !drag || drag.id!==e.pointerId)return
-    const moved=drag.moved
+    track(e)
+    const p=drag.start
     drag=null
-    if(moved)return
-    const p=point(e),world=rules.project(current,p.x,p.y)
-    if(!world)return
-    rules.aim(current,world.x,world.y)
-    command('fire')
+    letGo(e.pointerId,p.x<0 || p.y<0 || p.x>192 || p.y>108)
   })
   for(const event of ['pointercancel','lostpointercapture'])
-    canvas.addEventListener(event,e=>{if(drag && drag.id===e.pointerId)drag=null})
+    canvas.addEventListener(event,e=>{
+      if(drag && drag.id===e.pointerId){drag=null;letGo(e.pointerId,true)}
+    })
   canvas.addEventListener('contextmenu',e=>{if(playing())e.preventDefault()})
   film.addEventListener('keydown',e=>{
     if(!current || !film.open || e.altKey || e.metaKey || e.ctrlKey)return
     if(!playing() && !(current.phase==='pause' && e.code==='KeyP'))return
     if(e.code.startsWith('Arrow')){e.preventDefault();keys.add(e.code);return}
-    const key={KeyJ:'fire',KeyR:'reload',KeyE:'scope',KeyQ:'focus',Space:'cover',KeyP:'pause'}[e.code]
-    if(key){e.preventDefault();if(!e.repeat)command(key)}
+    const key={KeyJ:'hold',KeyR:'reload',KeyE:'scope',KeyQ:'focus',Space:'cover',KeyP:'pause'}[e.code]
+    if(!key)return
+    e.preventDefault()
+    if(e.repeat)return
+    if(key==='hold')pull('key')
+    else if(key==='cover' && dock(current))raise('space')
+    else command(key)
   })
-  film.addEventListener('keyup',e=>keys.delete(e.code))
+  film.addEventListener('keyup',e=>{
+    keys.delete(e.code)
+    if(e.code==='Space')duck('space')
+    if(e.code==='KeyJ')letGo('key')
+  })
   return {show,report,stop,pause}
 }

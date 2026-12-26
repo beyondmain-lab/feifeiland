@@ -20,17 +20,72 @@
   color:#efcb8d; font-size:14px; line-height:1.65; font-weight:700;
 }
 #theatre.huo-play #film-art { cursor:crosshair; touch-action:none; -webkit-touch-callout:none }
-.huo-play #commands { grid-gap:7px; margin:10px 0 }
-.huo-play #commands button:last-child { min-height:34px; font-size:13px }
-.huo-play #commands button:nth-child(4):enabled { background:#821e39; border-color:#f4b970 }
-.stacked .huo-play #reel-stats { margin:0 0 4px }
-.stacked .huo-play #commands { grid-template-columns:repeat(3,minmax(0,1fr)) }
-.stacked .huo-play #commands button { font-size:14px }
-.wide-play.huo-play #mission { font-size:15px }
-.wide-play.huo-play #commands { margin:5px 0; grid-gap:5px }
-.wide-play.huo-play #commands button { min-height:37px; font-size:13px }
-.wide-play.huo-play #reel-stats { font-size:13px; margin:0 }
-.wide-play.huo-play #cue { font-size:12px }
-.low .wide-play.huo-play #commands { grid-template-columns:repeat(3,minmax(0,1fr)) }
-.low .wide-play.huo-play #commands button { font-size:12px; line-height:1.15 }
-.low .wide-play.huo-play #cue { display:none }
+/* 作战时释放右侧栏，操作层只有按钮接收事件，镜内区域仍可拖动。 */
+#theatre.huo-play #screening {
+  position:relative; padding:0; grid-gap:0; grid-template-columns:minmax(0,1fr);
+  background:#07151e; isolation:isolate;
+}
+.huo-play .film-gate {
+  grid-area:1/1; justify-self:center; width:100%; padding:0; border-radius:0;
+  max-width:calc((100 * var(--unit) - var(--top) - var(--bottom) - 176px) * 16 / 9);
+}
+.huo-play .film-gate::before,.huo-play .film-gate::after { display:none }
+.huo-play #reel-desk {
+  position:absolute; top:0; left:0; right:0; bottom:0; padding:0; pointer-events:none;
+  overflow:visible; max-height:none;
+}
+.huo-play #reel-stats,.huo-play #mission,.huo-play #cue {
+  position:absolute; margin:0; min-height:0; text-align:center; border-radius:4px;
+  padding:4px 9px; background:rgba(5,21,30,.87); font-variant-numeric:tabular-nums;
+}
+#theatre.huo-play #reel-stats { left:10px; top:12px; font-size:14px }
+#theatre.huo-play #mission {
+  top:10px; left:50%; transform:translateX(-50%); font-size:15px; white-space:nowrap;
+}
+#theatre.huo-play #cue {
+  bottom:15%; left:50%; transform:translateX(-50%); font-size:14px; color:#ffdf9f;
+}
+#theatre.huo-play #cue:empty { visibility:hidden }
+#theatre.huo-play #commands { margin:0; display:flex; align-items:center; justify-content:center }
+#theatre.huo-play #commands button {
+  position:absolute; min-height:44px; border-radius:6px; pointer-events:auto;
+  touch-action:none; -webkit-touch-callout:none; padding:4px 10px; font-size:14px;
+  background:rgba(12,48,53,.92); color:#ffebbe; border:1px solid #d7b575;
+  box-shadow:0 2px #06141c,inset 0 0 0 2px #152e34;
+}
+#theatre.huo-play #commands [data-huo="fire"] {
+  right:12px; bottom:10px; min-width:98px; background:#893143; font-size:16px;
+  border-color:#ffc678; min-height:52px;
+}
+#theatre.huo-play #commands [data-huo="fire"].huo-bolt {
+  background:#ffcd75; color:#362326; box-shadow:inset 0 -5px #b8763d;
+}
+#theatre.huo-play #commands [data-huo="focus"] { bottom:10px; left:12px }
+#theatre.huo-play #commands button:first-child:not([data-huo="focus"]) {
+  min-height:52px; left:12px; bottom:10px; font-size:16px;
+}
+#theatre.huo-play #commands button + [data-huo="focus"] { left:116px }
+#theatre.huo-play #commands button.huo-up { background:#8b3d31 }
+#theatre.huo-play #commands [data-huo="mute"] { top:6px; right:68px }
+#theatre.huo-play #commands [data-huo="pause"] { top:6px; right:10px }
+#theatre.huo-play #commands button:enabled:active { filter:brightness(1.25) }
+#theatre.huo-play.wide-play[open] { grid-template-rows:46px minmax(0,1fr) }
+.huo-play.wide-play .reel-foot { display:none }
+.huo-play.wide-play .film-gate { max-width:calc((var(--play-h) - 52px) * 16 / 9) }
+#theatre.huo-play.wide-play #cue { display:none }
+#theatre.huo-play.wide-play #commands button + [data-huo="focus"] { left:12px; bottom:72px }
+#theatre.huo-play.wide-play #commands button { font-size:13px; padding:3px 8px }
+#theatre.huo-play.wide-play #mission { font-size:13px }
+#theatre.huo-play.wide-play #reel-stats { font-size:12px }
+.stacked #theatre.huo-play .film-gate { max-width:none }
+.stacked #theatre.huo-play #reel-desk {
+  position:relative; grid-area:2/1; padding:10px; text-align:center; background:#112a31;
+}
+.stacked #theatre.huo-play #reel-stats,.stacked #theatre.huo-play #mission,.stacked #theatre.huo-play #cue {
+  position:static; transform:none; background:none; padding:3px; font-size:14px;
+}
+.stacked #theatre.huo-play #commands { flex-wrap:wrap; margin:4px 0 }
+.stacked #theatre.huo-play #commands button { position:static; margin:3px; flex:auto }
+.stacked #theatre.huo-play #commands [data-huo="fire"] { order:-1 }
+.stacked #theatre.huo-play #cue { display:block; height:24px; font-size:12px }
+.stacked #theatre.huo-play .reel-foot { display:none }

@@ -19,13 +19,15 @@ function createTheatre(state,store) {
     city:'./assets/pixel/scenes/city.png',palace:'./assets/pixel/scenes/palace.png',
   }
   const film=$('theatre'), canvas=$('film-art'), shelf=$('posters'), desk=$('commands')
-  const extras={kiss:['陆筱杉 × 黎雯','偷偷心动','长按 · 偷吻'],date:['陆筱杉 × 黎雯','今天约会去','三消 · 约会']}
+  const extras={kiss:['陆筱杉 × 黎雯','偷偷心动','长按 · 偷吻'],date:['陆筱杉 × 黎雯','今天约会去','三消 · 约会'],
+    detour:['陆筱杉 × 黎雯','顺路而已','三消 · 都市小剧场']}
   const objects=$('objects'), mission=$('mission'), cue=$('cue'), stats=$('reel-stats')
   const art={}, {paint}=createReelPainter(canvas,art)
   let loading, session, frame=0, last=0, effect=0, linked
   const held=new Map()
+  const detour=createDetourView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu})
   const heart=createHeartView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu})
-  const qin=createQinView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu,addNext})
+  const qin=createQinView({film,canvas,art,objects,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu,addNext})
   const huo=createHuoView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,paint,render})
   const editor=createEditorView({canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,press})
   const lantern=createLanternView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,paint,state,start,render})
@@ -81,6 +83,7 @@ function createTheatre(state,store) {
   function cleanup() {
     qin.stop()
     heart.stop()
+    detour.stop()
     huo.stop()
     lantern.stop()
     curtain.stop()
@@ -114,28 +117,26 @@ function createTheatre(state,store) {
       if(!pic) {
         const preview=element('canvas',shot,'editor-poster')
         preview.width=384;preview.height=216
-        if(id==='qin'){
-          resetReelCanvas(preview)
-          QinArt.draw(preview,null,0,true,state.qin && state.qin.full)
-        }else{
-          const portrait=new Image()
-          portrait.onload=()=>{
-            if(id==='cover')drawEditor(preview,portrait,fresh('cover'))
-            else if(id==='neon')drawNeon(preview,fresh(id))
-            else if(id==='escape' || id==='curtain' || id==='yunxi')createReelPainter(preview,{people:portrait}).paint(fresh(id))
-            else if(id==='lantern'){
-              const poster=fresh('lantern')
-              poster.done=true;poster.ending=0
-              createReelPainter(preview,{people:portrait}).paint(poster)
-            }else {
-              const cover=fresh('cloud')
-              cover.done=true
-              cover.taken=ReelRules.feathers.filter(f=>!state.fan || state.fan.includes(f.key)).map(f=>f.cloud)
-              createReelPainter(preview,{people:portrait}).paint(cover)
-            }
+        const portrait=new Image()
+        portrait.onload=()=>{
+          if(id==='qin'){
+            resetReelCanvas(preview)
+            QinArt.draw(preview,portrait,null,0,true,state.qin && state.qin.full)
+          }else if(id==='cover')drawEditor(preview,portrait,fresh('cover'))
+          else if(id==='neon')drawNeon(preview,fresh(id))
+          else if(id==='escape' || id==='curtain' || id==='yunxi')createReelPainter(preview,{people:portrait}).paint(fresh(id))
+          else if(id==='lantern'){
+            const poster=fresh('lantern')
+            poster.done=true;poster.ending=0
+            createReelPainter(preview,{people:portrait}).paint(poster)
+          }else {
+            const cover=fresh('cloud')
+            cover.done=true
+            cover.taken=ReelRules.feathers.filter(f=>!state.fan || state.fan.includes(f.key)).map(f=>f.cloud)
+            createReelPainter(preview,{people:portrait}).paint(cover)
           }
-          portrait.src=files.people
         }
+        portrait.src=files.people
       } else element('img',shot,'').src=files[pic]
       if(pic && row!==null) {
         const face=element('i',shot,'cast-photo')
@@ -158,10 +159,13 @@ function createTheatre(state,store) {
       const shot=element('span',b,'still-frame')
       const preview=element('canvas',shot,'editor-poster')
       preview.width=384;preview.height=216
-      covers.push(()=>HeartArt.draw(preview,portrait,id==='kiss'?4:8,id==='kiss'?1:.72))
+      if(id==='detour'){
+        b.classList.add('detour-card')
+        covers.push(()=>DetourArt.draw(preview,portrait,7,1))
+      }else covers.push(()=>HeartArt.draw(preview,portrait,id==='kiss'?4:8,id==='kiss'?1:.72))
       const caption=element('span',b,'film-label')
-      const count=id==='kiss'?state.heart.scenes:state.heart.gifts.filter(n=>n===HeartRules.goal).length
-      element('small',caption,'',kind+'  ·  '+count+'/'+(id==='kiss'?HeartRules.places:HeartRules.dates).length)
+      const count=id==='detour'?state.detour.seen:id==='kiss'?state.heart.scenes:state.heart.gifts.filter(n=>n===HeartRules.goal).length
+      element('small',caption,'',kind+'  ·  '+count+'/'+(id==='detour'?DetourRules.chapters:id==='kiss'?HeartRules.places:HeartRules.dates).length)
       element('strong',caption,'',name)
       b.addEventListener('click',()=>start(id))
     }
@@ -231,14 +235,15 @@ function createTheatre(state,store) {
     canvas.setAttribute('aria-label',who+' · '+name)
     film.scrollTop=$('reel-desk').scrollTop=0
     $('reel-back').focus({preventScroll:true})
-    if(id==='qin')return qin.show()
     try {await preload()} catch(error) {
       loading=null
       if (session===s) mission.textContent='场景未能载入，请点重新开始。'
       return
     }
     if (session!==s || !film.open) return
+    if(id==='qin')return qin.show()
     s.ready=true
+    if(id==='detour')return detour.show(art.people)
     if(extras[id])return heart.show(id,art.people)
     render()
     if (id==='cloud' && !s.done) frame=requestAnimationFrame(animate)
@@ -317,6 +322,7 @@ function createTheatre(state,store) {
     qin.pause()
     huo.pause()
     heart.release()
+    detour.release()
     held.clear()
     last=0
     if (session && session.id==='cloud') {session.buffer=0;session.lift=0;session.aim=null}
