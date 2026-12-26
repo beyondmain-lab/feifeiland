@@ -270,5 +270,5 @@
     centerSelection()
   }
   document.addEventListener('visibilitychange', refresh)
-  window.addEventListener('resize', refresh)
+  window.addEventListener('islandlayout', refresh)
 })()

@@ -4,6 +4,7 @@
   const root = document.documentElement
   const stage = $('.stage')
   const panel = $('#panel')
+  IslandViewport.init()
   const places = [
     { id: 'light', title: '引航灯', image: './assets/island/lighthouse.png', text: '白塔的灯转过海面，照亮了一行小字。\n「晚一点回来也没关系。」' },
     { id: 'square', title: '旧胶片', image: './assets/island/projector.png', text: '胶片里只有几秒的夏天。风吹动了窗帘，镜头外有人笑出了声。' },
@@ -170,4 +171,5 @@
     if (event.key === 'Escape' && !panel.open && !$('#theatre').open && stage.classList.contains('exploring')) explore(false)
   })
   if (location.hash==='#theatre') theatre.open()
+  if (location.hash==='#editor') theatre.open('cover')
 })()

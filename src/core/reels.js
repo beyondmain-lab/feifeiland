@@ -1,6 +1,7 @@
 // 一局只保留内存状态。时间、移动方向由视图传入，规则不访问页面和存储。
 const ReelRules = (() => {
   'use strict'
+  const editor=typeof module!=='undefined'?require('./editor.js'):EditorRules
   const ids = ['cover','cloud','escape','duel','bag']
   const collection = saved => ids.filter(id=>Array.isArray(saved) && saved.includes(id))
   const platforms = [[0,48,93],[61,97,77],[112,149,62],[164,203,81],
@@ -25,43 +26,13 @@ const ReelRules = (() => {
   const verb = {sword:'细剑',umbrella:'赤伞',evade:'闪身',burst:'旱魃'}
   function fresh(id) {
     const start = {
-      cover:{phase:'desk',month:false,day:false,code:'',color:1,photo:0},
+      cover:editor.fresh(),
       cloud:{x:19,y:93,vy:0,ground:0,check:0,taken:[],grace:0,buffer:0,facing:1},
       escape:{phase:'room',note:false,key:false,hour:8,turn:0,step:0},
       duel:{wave:0,turn:0,hp:4,enemy:4,energy:0,move:'',hit:false},
       bag:{order:0,parts:[0,0,0],needle:0,coins:0,phase:'cut',pet:false}
     }
     return Object.assign({id,done:false,tip:''},start[id])
-  }
-  function cover(s,a) {
-    if (s.phase==='desk') {
-      if (a==='cup') { s.month=true; s.tip='杯垫背面写着「六月」。记下月份 06。' }
-      if (a==='camera') { s.day=true; s.tip='底片袋上盖着「14 日」的红章。' }
-      if (a==='drawer') {
-        if (s.month && s.day) { s.phase='lock'; s.tip='' }
-        else s.tip='两张便签不见了。看看桌上的粉色水杯和拍摄区。'
-      }
-    } else if (s.phase==='lock') {
-      if (a==='clear') { s.code=''; s.tip='' }
-      if (a==='look') {s.phase='desk';s.code='';s.tip=''}
-      if (/^[0-9]$/.test(a)) {
-        s.code+=a
-        s.tip=''
-        if (s.code.length===4) {
-          if (s.code==='0614') { s.phase='print'; s.tip='拿到封面底片了！选照片和刊头颜色。' }
-          else { s.code=''; s.tip='锁没开。月份在前，日期在后，各占两位。' }
-        }
-      }
-    } else {
-      if (a==='color') s.color=(s.color+1)%3
-      if (a==='photo') s.photo=(s.photo+1)%3
-      s.tip=''
-      if (a==='print') {
-        if (s.photo!==1) s.tip='来稿要求有海面和帆船。再换一张底片吧。'
-        else if (s.color!==0) s.tip='刊头要和晴空一样蓝。'
-        else s.done=true
-      }
-    }
   }
   function escape(s,a) {
     if (s.phase==='room') {
@@ -174,7 +145,7 @@ const ReelRules = (() => {
   function act(s,a) {
     if (s.done) return
     if (s.id==='cloud') {if (a==='jump') s.buffer=.13;return}
-    const rules={cover,escape,duel,bag}
+    const rules={cover:editor.act,escape,duel,bag}
     rules[s.id](s,a)
   }
   return {ids,collection,fresh,act,fly,camera,platforms,feathers,colors,handles,charms,orders,patrol,waves,verb}

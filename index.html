@@ -12,9 +12,15 @@
   <link rel="stylesheet" href="./src/view/ideas.css">
   <link rel="stylesheet" href="./src/view/map.css">
   <link rel="stylesheet" href="./src/view/theatre.css">
+  <link rel="stylesheet" href="./src/view/editor.css">
+  <link rel="stylesheet" href="./src/view/viewport.css">
   <script defer src="./src/platform/web.js"></script>
   <script defer src="./src/core/trails.js"></script>
+  <script defer src="./src/core/editor.js"></script>
   <script defer src="./src/core/reels.js"></script>
+  <script defer src="./src/view/viewport.js"></script>
+  <script defer src="./src/view/editor-art.js"></script>
+  <script defer src="./src/view/editor.js"></script>
   <script defer src="./src/view/reel-art.js"></script>
   <script defer src="./src/view/theatre.js"></script>
   <script defer src="./src/view/map.js"></script>
@@ -57,6 +63,7 @@
     </div>
     <div class="top-actions">
       <button class="pixel icon" id="map-prefs" aria-label="设置" title="设置" hidden></button>
+      <button class="pixel icon rotate-view" type="button" hidden>横屏</button>
       <button class="pixel icon" id="time" aria-label="切换到夜晚" title="切换到夜晚"></button>
       <button class="pixel icon" id="fullscreen" aria-label="全屏" title="全屏" hidden></button>
     </div>
@@ -120,6 +127,7 @@
   </main>
 
   <dialog id="panel" aria-labelledby="heading">
+    <button class="rotate-view" type="button" hidden>横屏</button>
     <button class="pixel close" aria-label="关闭" title="关闭">×</button>
     <h2 id="heading"></h2>
     <section id="settings" hidden>
@@ -186,6 +194,7 @@
       <button id="reel-back" hidden>‹ 选片</button>
       <div><small id="reel-kicker" lang="en">FEIFEILAND CINEMA</small><h2 id="reel-title">角色剧场</h2></div>
       <span id="film-count"></span>
+      <button class="rotate-view" type="button" hidden>横屏</button>
       <button id="reel-close" aria-label="关闭角色剧场">×</button>
     </header>
     <div id="posters"></div>

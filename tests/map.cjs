@@ -46,6 +46,13 @@ const mid=nearest({x:180,y:115})
 assert.equal(route(mid,named('shop')).legs.length,3)
 assert.equal(route(mid,named('lake')).length,15)
 const web=collect(),xhs=collect(true)
+// 同一地标在原窗口和旋转后的窗口中位置一致，拖拽的两个轴也要同步转换。
+const {point,delta}=require('../src/view/viewport.js')
+const local={x:173,y:60}
+assert.deepEqual(point({left:12,top:8,width:780},185,68,false),local)
+assert.deepEqual(point({left:12,top:8,width:360},312,181,true),local)
+assert.deepEqual(delta(24,-12,false),{x:24,y:-12})
+assert.deepEqual(delta(12,24,true),{x:24,y:-12})
 for (const files of [web,xhs]) {
   const html=files.get('index.html').toString()
   assert(html.indexOf('src/core/trails.js')>0)

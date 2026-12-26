@@ -1,7 +1,7 @@
 /* 正文使用原生折叠控件，不接入存档或动作播放。 */
 #album-tabs { grid-template-columns:repeat(4,minmax(0,1fr)) }
 #album-tabs button { min-width:0; padding:0; font-size:15px }
-#panel[data-archive="ideas"] { width:calc(100vw - 2 * var(--gutter)); max-width:680px }
+#panel[data-archive="ideas"] { width:calc(var(--view-width) - 2 * var(--gutter)); max-width:680px }
 #panel[data-archive="ideas"] #storage-message { display:none }
 #ideas { display:none }
 #panel[data-archive="ideas"] #ideas {
@@ -41,9 +41,7 @@
   #album-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) }
   #panel[data-archive="ideas"] #ideas { max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 262px) }
 }
-@media (max-height:500px) and (min-width:530px) {
-  #panel[data-archive="ideas"] { padding:14px 14px 16px }
-  #panel[data-archive="ideas"] #heading { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
-  #panel[data-archive="ideas"] #album-tabs { margin-right:54px }
-  #panel[data-archive="ideas"] #ideas { max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 120px) }
-}
+.compact #panel[data-archive="ideas"] { padding:14px 14px 16px }
+.compact #panel[data-archive="ideas"] #heading { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
+.compact #panel[data-archive="ideas"] #album-tabs { margin-right:54px }
+.compact #panel[data-archive="ideas"] #ideas { max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 120px) }

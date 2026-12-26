@@ -3,7 +3,7 @@ function createTheatre(state,store) {
   const $=id=>document.getElementById(id)
   const {ids,fresh,act,fly,orders,colors,handles,charms,patrol,waves}=ReelRules
   const titles={
-    cover:['韩雪','封面截稿日','寻物 · 封面','editor','studio',3,'第一期杂志，留给六月的海。'],
+    cover:['韩雪','今天也想准时下班','时尚编辑部',null,'studio',3],
     cloud:['穗禾','云上拾羽','平台跳跃','forest','forest',2,'云会散，羽毛会记得风的方向。'],
     escape:['霍染','深宅破晓','密室 · 潜行','bedroom','house',1,'天快亮了。她亲手打开了那扇门。'],
     duel:['姒婴','赤伞破阵','回合攻防','river','square',0,'伞收起时，天边还留着一线光。'],
@@ -11,17 +11,47 @@ function createTheatre(state,store) {
   }
   const files={
     people:'./assets/pixel/characters/motion.png',heart:'./assets/island/heart-orange.png',
-    boat:'./assets/island/boat.png',editor:'./assets/pixel/scenes/editor.png',
     forest:'./assets/pixel/scenes/forest.png',bedroom:'./assets/pixel/scenes/bedroom.png',
     corridor:'./assets/pixel/scenes/corridor.png',river:'./assets/pixel/scenes/river.png',
     city:'./assets/pixel/scenes/city.png',palace:'./assets/pixel/scenes/palace.png',
-    shop:'./assets/pixel/scenes/shop.png',stage:'./assets/pixel/scenes/stage.png'
+    shop:'./assets/pixel/scenes/shop.png'
   }
   const film=$('theatre'), canvas=$('film-art'), shelf=$('posters'), desk=$('commands')
   const objects=$('objects'), mission=$('mission'), cue=$('cue'), stats=$('reel-stats')
   const art={}, {paint,pins}=createReelPainter(canvas,art)
   let loading, session, frame=0, last=0, effect=0, linked
   const held=new Map()
+  const editor=createEditorView({canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,press})
+  let idle
+  function editorMotion(s) {
+    clearTimeout(idle)
+    if(!s.desk || s.done || state.still) return
+    const beats=[[1,90],[2,100],[1,80],[0,2900],[3,440],[0,3000],[4,1500],[0,3200]]
+    let i=0
+    function pulse() {
+      if(s!==session || !film.open) return
+      const [pose,ms]=beats[i++%beats.length]
+      if(!document.hidden)paint(s,pose)
+      idle=setTimeout(pulse,ms)
+    }
+    idle=setTimeout(()=>{
+      if(s!==session || !film.open) return
+      s.reaction=''
+      paint(s)
+      idle=setTimeout(pulse,1900)
+    },s.reaction?1500:600)
+  }
+  let previous=IslandViewport.current
+  function layout() {
+    const view=IslandViewport.current
+    film.classList.toggle('wide-play',!!session && view.compact)
+    if (previous.turned!==view.turned || previous.landscape!==view.landscape) {
+      resetInput()
+      film.scrollTop=$('reel-desk').scrollTop=0
+    }
+    previous=view
+  }
+  window.addEventListener('islandlayout',layout)
   function preload() {
     if (!loading) loading=Promise.all(Object.keys(files).map(k=>new Promise((resolve,reject)=>{
       const image=new Image()
@@ -39,6 +69,7 @@ function createTheatre(state,store) {
     return el
   }
   function cleanup() {
+    clearTimeout(idle)
     cancelAnimationFrame(frame)
     held.clear()
     last=effect=0
@@ -52,6 +83,7 @@ function createTheatre(state,store) {
     film.classList.remove('collected')
     count()
     film.dataset.reel='menu'
+    layout()
     shelf.hidden=false
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=true
     $('reel-title').textContent='角色剧场'
@@ -62,8 +94,14 @@ function createTheatre(state,store) {
       const [who,name,kind,pic,,row]=titles[id]
       const b=element('button',shelf,'poster')
       const shot=element('span',b,'still-frame')
-      element('img',shot,'').src=files[pic]
-      if(row!==null) {
+      if(id==='cover') {
+        const preview=element('canvas',shot,'editor-poster')
+        preview.width=384;preview.height=216
+        const portrait=new Image()
+        portrait.onload=()=>drawEditor(preview,portrait,fresh('cover'))
+        portrait.src=files.people
+      } else element('img',shot,'').src=files[pic]
+      if(pic && row!==null) {
         const face=element('i',shot,'cast-photo')
         face.style.backgroundPosition='0 '+(-row*88)+'px'
       }
@@ -102,6 +140,7 @@ function createTheatre(state,store) {
     const s=session=fresh(id)
     const [who,name,kind]=titles[id]
     film.dataset.reel=id
+    layout()
     $('reel-title').textContent=name
     $('reel-kicker').textContent=who+'   /   '+kind
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=false
@@ -111,7 +150,7 @@ function createTheatre(state,store) {
     mission.textContent='装入胶片…'
     canvas.getContext('2d').clearRect(0,0,192,108)
     canvas.setAttribute('aria-label',who+' · '+name)
-    film.scrollTop=0
+    film.scrollTop=$('reel-desk').scrollTop=0
     $('reel-back').focus({preventScroll:true})
     try {await preload()} catch(error) {
       loading=null
@@ -127,6 +166,9 @@ function createTheatre(state,store) {
     const s=session
     if (!s || !s.ready || s.done) return
     act(s,key)
+    if(s.id==='cover' && (key==='next' || key==='desk')) {
+      film.scrollTop=$('reel-desk').scrollTop=0
+    }
     if (s.id==='cloud') return
     if (s.id==='duel' && !state.still && !s.done) {
       cancelAnimationFrame(frame)
@@ -150,28 +192,8 @@ function createTheatre(state,store) {
     return b
   }
   function cover(s) {
-    if(s.phase==='desk') {
-      stats.textContent='线索  '+(Number(s.day)+Number(s.month))+' / 2'
-      mission.textContent='在编辑部找齐拍摄日期，打开底片柜。'
-      spot('cup','粉色水杯',51,42,s.month)
-      spot('camera','相机',154,42,s.day)
-      spot('drawer','底片柜',121,73)
-      action('cup',s.month?'六月 ✓':'看水杯')
-      action('camera',s.day?'14 日 ✓':'看相机')
-      action('drawer','打开底片柜','major wide')
-    } else if (s.phase==='lock') {
-      stats.textContent='底片柜  /  '+s.code.padEnd(4,'＿')
-      mission.textContent='按月、日的顺序，输入四位数。'
-      desk.className='keypad'
-      for (const digit of '123456789') action(digit,digit)
-      action('look','回看');action('0','0');action('clear','清空')
-    } else {
-      stats.textContent='六月刊  /  封面校样'
-      mission.textContent='让晴空蓝的刊头，配上一艘海上的帆船。'
-      action('photo','底片 · '+['森林','帆船','舞台'][s.photo])
-      action('color','刊头 · '+colors[s.color])
-      action('print','确认付印','major wide')
-    }
+    editor.render(s)
+    editorMotion(s)
   }
   function escape(s) {
     if(s.phase==='room') {
@@ -243,7 +265,7 @@ function createTheatre(state,store) {
     const s=session
     if(!s || s.id!=='cloud' || !s.ready || s.done || s.ground<0) return
     const b=canvas.getBoundingClientRect()
-    const x=ReelRules.camera(s.x)+(e.clientX-b.left)*192/b.width
+    const x=ReelRules.camera(s.x)+IslandViewport.canvasX(b,e.clientX,e.clientY,IslandViewport.current.turned)
     const landing=ReelRules.platforms.find(([a,b])=>x>=a && x<=b)
     s.aim=landing ? Math.max(landing[0]+3,Math.min(landing[1]-3,x)) : x
     press('jump')
@@ -327,7 +349,7 @@ function createTheatre(state,store) {
     element('span',objects,'film-stamp','菲光胶片  0'+(ids.indexOf(s.id)+1))
     $('replay').hidden=true
     stats.textContent=first?'菲光胶片 · 已收藏':'重映结束 · 已收藏'
-    mission.textContent=s.id==='bag' && s.pet?'小店打烊，窗边多了一位毛茸茸的常客。':titles[s.id][6]
+    mission.textContent=s.id==='cover'?'今日工作日报':s.id==='bag' && s.pet?'小店打烊，窗边多了一位毛茸茸的常客。':titles[s.id][6]
     cue.textContent=s.id==='bag'?'今日收入 '+s.coins+' 枚金币。':''
     const more=ids.find(id=>!state.films.includes(id))
     const again=element('button',desk,'','再玩一次')
@@ -336,10 +358,12 @@ function createTheatre(state,store) {
     next.addEventListener('click',()=>more?start(more):menu())
     $('reel-note').textContent=!$('storage-message').hidden?'存储不可用，仅本次打开有效。':
       more?'还可以体验「'+titles[more][1]+'」。':'这一辑的五张菲光胶片都收齐了。'
+    if(s.id==='cover')editor.report(s)
     next.focus({preventScroll:true})
   }
   function render() {
     const s=session
+    if(s.id==='cover')clearTimeout(idle)
     const focused=document.activeElement
     const old=focused && focused.dataset.action
     desk.className=''

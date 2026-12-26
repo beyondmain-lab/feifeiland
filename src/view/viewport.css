@@ -1,0 +1,67 @@
+/* 先在根节点用宿主的物理边距计算可用区域，子元素再使用转向后的宽高。 */
+:root {
+  --view-width:100vw;
+  --free-length:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  --center-y:calc(50 * var(--unit) + (var(--top) - var(--bottom)) / 2);
+  --edge:var(--side);
+}
+.turned, .turned body { overflow:hidden }
+.turned body {
+  --unit:1vw; --view-width:var(--free-length);
+  --top:var(--edge); --bottom:var(--edge); --side:0px; --gutter:12px;
+}
+/* showModal 的弹窗独立于首页，二者围绕同一个中心旋转。 */
+.turned .stage, .turned dialog[open] {
+  position:fixed; top:var(--center-y); left:50%; right:auto; bottom:auto; margin:0;
+  transform:translate(-50%,-50%) rotate(90deg);
+}
+.turned .stage { width:var(--view-width) }
+.turned .stage:not(.exploring) {
+  min-height:0; padding:calc(var(--top) + 8px) 3% calc(var(--bottom) + 10px) 2%;
+  grid-column-gap:12px; overflow:auto;
+}
+.turned .stage:not(.exploring) .top-actions { top:calc(var(--top) + 6px); right:12px }
+.turned .masthead { max-width:75vw }
+.turned .air-route { max-width:38vw }
+.turned .stage:not(.exploring) .scene { max-width:96vw }
+.turned #home-menu { font-size:6px; font-size:clamp(6px,1.5vw,10px) }
+.low #home-menu { margin-top:52px; font-size:6px }
+.low #home-menu button { height:44px }
+.low .ticket-head { height:6em }
+.low .postage { height:6em }
+.low .stage:not(.exploring) { min-height:0 }
+@media (max-width:350px) {
+  .turned .ticket-head { display:none }
+  .stacked .anniversary { font-size:8px; letter-spacing:0 }
+}
+
+/* 首页和地图共用工具栏，弹窗内部保留相同的切换入口。 */
+.rotate-view { flex:none; min-height:44px; min-width:44px; font-size:14px; white-space:nowrap }
+.stage .rotate-view { font:700 14px/1 var(--serif); letter-spacing:0; color:var(--navy) }
+.reel-top .rotate-view { margin-left:12px; padding:0 6px; color:#ffe2a7 }
+#panel .rotate-view { position:absolute; right:56px; top:13px; color:var(--accent) }
+#panel .rotate-view:not([hidden]) ~ #heading { margin-right:82px }
+.turned #panel.album-open:not(.enlarged) #album-tabs {
+  width:calc(100% - 154px); margin-left:58px; margin-right:96px;
+}
+.turned #panel[data-archive="ideas"] #album-tabs { margin-right:90px }
+.turned #actor:not([hidden]) ~ #thumbnails button { flex-direction:row }
+.turned .travel-note { width:auto; max-width:none }
+@media (max-width:540px) {
+  .stacked #theatre:not([data-reel="menu"]) #film-count { display:none }
+  .stacked #theatre:not([data-reel="menu"]) .rotate-view { margin-left:auto }
+  .stacked #theatre:not([data-reel="menu"]) .rotate-view[hidden] + #reel-close { margin-left:auto }
+  .stacked #reel-title { font-size:18px }
+  .stacked #panel.album-open #heading { font-size:18px }
+}
+@media (max-width:380px) {
+  .stacked #panel.album-open #heading::before, .stacked #panel.album-open #heading::after { display:none }
+  .stacked .reel-top .rotate-view { margin-left:4px }
+  .stacked #film-count { font-size:11px; padding:4px }
+}
+@media (max-width:350px) {
+  .stacked .exploring #time {
+    position:absolute; right:0; top:56px; background-color:#fff9e7;
+    box-shadow:0 3px #c2a77e;
+  }
+}
