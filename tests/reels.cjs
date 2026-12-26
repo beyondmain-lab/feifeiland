@@ -21,7 +21,9 @@ function transition(id,given,key) {
 }
 assert.deepEqual(collection(undefined),[])
 assert.deepEqual(collection(['cloud','cloud','bad',null,'cover']),['cover','cloud'])
-assert.equal(new Set(ids).size,5)
+assert.equal(new Set(ids).size,6)
+assert.equal(ids[2],'lantern')
+assert.deepEqual(collection(['cover','cloud','escape','duel','bag']),['cover','cloud','escape','duel','bag'])
 assert.equal(camera(19),0)
 assert.equal(camera(416),230)
 // 编辑部替换旧的日期锁。直接设置单个阶段的边界，不运行页面。
@@ -68,6 +70,62 @@ for (const [i,given] of [{},{rests:3},{rests:4,snacks},{kept:true,rests:5}].entr
   assert.equal(collection([end.id,'cover']).length,1)
 }
 assert.equal(transition('escape',{},'clock').phase,'room')
+// 萧府只测规则状态，不加载页面。旧档中霍染的 escape 不会误解锁新第三幕。
+const lamps=require('../src/core/lantern.js')
+const manor=(given,key)=>transition('lantern',Object.assign({mode:'explore'},given),key)
+assert.equal(lamps.places.length,5)
+assert.equal(fresh('lantern').mode,'intro')
+for(const [area,p] of lamps.places.entries()){
+  assert.equal(p.objects.length,p.clues.length)
+  assert.deepEqual(manor({area},'inspect:'+p.page).pages,[area])
+  assert.deepEqual(manor({area,pages:[area]},'inspect:'+p.page).pages,[area])
+  assert.deepEqual(manor({area},'inspect:'+((p.page+1)%p.objects.length)).pages,[])
+}
+assert.equal(manor({},'make').mode,'explore')
+assert.equal(manor({pages:[0]},'make').mode,'make')
+for(let stage=0;stage<5;stage++){
+  assert.equal(manor({mode:'make',stage},'step:'+stage).stage,stage+1)
+  assert.equal(manor({mode:'make',stage},'step:'+((stage+1)%5)).stage,stage)
+}
+assert.equal(manor({area:1,pages:[1],stage:4},'guess').mode,'explore')
+assert.equal(manor({area:1,pages:[1],stage:5},'guess').mode,'guess')
+for(let riddle=0;riddle<3;riddle++){
+  assert.deepEqual(manor({mode:'guess',riddle},'answer:'+riddle).solved,[riddle])
+  assert.deepEqual(manor({mode:'guess',riddle},'answer:'+((riddle+1)%3)).solved,[])
+}
+const ready={area:2,pages:[0,1,2,3],stage:5,solved:[0,1,2]}
+assert.equal(manor(ready,'array').mode,'array')
+assert.equal(manor(Object.assign({},ready,{pages:[0,1,2]}),'array').mode,'explore')
+assert.deepEqual(lamps.symbols,['月','水','花','风','星'])
+assert.deepEqual(manor({mode:'array',placed:[0]},'symbol:2').placed,[0])
+assert.equal(manor({mode:'array',placed:[0,1,2,3]},'symbol:4').mode,'explore')
+const litManor=Object.assign({},ready,{placed:[0,1,2,3,4]})
+assert(!manor(ready,'light').done)
+const illuminated=manor(litManor,'light')
+assert.equal(illuminated.ending,0)
+lamps.resume(illuminated)
+assert(!illuminated.done && lamps.lit(illuminated))
+assert(!manor(litManor,'pass').done)
+assert(!manor({area:3},'inspect:1').note)
+assert(manor(Object.assign({},litManor,{area:3}),'inspect:1').note)
+assert.equal(manor(Object.assign({},litManor,{note:true}),'pass').ending,2)
+const shore=Object.assign({},litManor,{area:4})
+assert.equal(manor(shore,'wish').mode,'explore')
+assert.equal(manor(Object.assign({},shore,{pages:[0,1,2,3,4]}),'wish').mode,'wish')
+for(let i=0;i<3;i++){
+  const wish=manor({area:4,mode:'wish'},'release:'+i)
+  assert.equal(wish.ending,1)
+  assert.equal(wish.wish,i)
+}
+assert.deepEqual(lamps.collection([1,1,7,0,'2']),[0,1])
+assert.deepEqual(lamps.collection(null),[])
+const visit=lamps.freeVisit([1])
+assert.equal(visit.skin,2)
+assert(!manor(visit,'light').done)
+assert.equal(manor(visit,'day').day,0)
+assert.equal(manor(visit,'slot:4').walker,4)
+assert.equal(manor(Object.assign({},visit,{tool:2}),'slot:0').decor[0],2)
+assert(!manor(Object.assign({},visit,{area:4,mode:'wish'}),'release:1').done)
 assert.equal(transition('escape',{phase:'clock',hour:1},'earlier').hour,12)
 assert.equal(transition('escape',{phase:'clock',hour:12},'later').hour,1)
 assert.equal(transition('escape',{phase:'clock',hour:12,key:true},'open').phase,'hall')
@@ -171,6 +229,14 @@ for(const xhs of [false,true]) {
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/home.js'))
   }
   const code=files.get('src/view/theatre.js').toString()
+  for(const path of ['src/core/lantern.js','src/view/lantern-art.js','src/view/lantern.js','src/view/lantern.css'])
+    assert(files.has(path) && html.indexOf(path)>0 && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
+  assert(html.indexOf('src/core/lantern.js')<html.indexOf('src/core/reels.js'))
+  assert(files.get('src/view/home.js').toString().includes("'#lantern'"))
+  for(const clip of ['night','ding','page','river','final']){
+    const sound=files.get((xhs?'critical/':'assets/')+'lantern/'+clip+'.wav')
+    assert(sound && sound.readUInt32LE(40)===sound.length-44)
+  }
   assert.equal((html.match(/\brotate-view\b/g)||[]).length,3,'首页与地图、档案与设置、剧场各一个方向开关')
   assert(files.has('src/view/viewport.js') && html.indexOf('src/view/viewport.js')<html.indexOf('src/view/theatre.js'))
   assert(files.get('src/view/viewport.css').toString().includes('rotate(90deg)'))
@@ -190,4 +256,4 @@ for(const xhs of [false,true]) {
   for (const id of ids) assert(code.includes(id+':['),'选片页缺少 '+id)
   for (const m of code.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
 }
-console.log('剧场检查通过：五组小游戏规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')
+console.log('剧场检查通过：六组小游戏规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')

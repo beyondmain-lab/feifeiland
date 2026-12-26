@@ -88,6 +88,8 @@ function testPackages() {
   corrupt('index.html', './assets/', 'https://example.org/', /外部地址/)
   corrupt('src/view/home.css', 'clouds.png', 'missing.png', /缺失/)
   corrupt('src/view/home.js', 'flowers.png', 'missing.png', /缺失/)
+  corrupt('src/view/lantern.js', 'river.wav', 'missing.wav', /非运行文件/)
+  corrupt('assets/lantern/page.wav', 'RIFF', 'BAD!', /无效灯会 WAV/)
   corrupt('src/view/home.js', 'use strict', 'use strict\'; fetch("x");\'', /联网/)
   corrupt('src/platform/xhs.js', 'window.xhs', 'window.localStorage', /浏览器存储/)
 }

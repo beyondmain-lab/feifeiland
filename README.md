@@ -2,9 +2,11 @@
 
 长期开发的纯前端网页小游戏，无后端。仓库按可供多人协作的方式组织，游戏正式名称待决。
 
-**试玩角色小游戏**　打开 [首页](index.html)，点「角色剧场」即可自选韩雪、穗禾、霍染、姒婴或陆筱杉的小游戏。入口地址加上 `#theatre` 可以直接打开选片页。五段均可重玩，首次完成会收藏胶片。操作与地点入口见[试玩设计](docs/gdd.md)。
+**试玩角色小游戏**　打开 [首页](index.html)，点「角色剧场」即可自选韩雪、穗禾、萧情、霍染、姒婴或陆筱杉的小游戏。入口地址加上 `#theatre` 可以直接打开选片页。六段均可重玩，首次完成会收藏胶片。操作与地点入口见[试玩设计](docs/gdd.md)。
 
 **试玩韩雪的时尚编辑部**　[直接进入工位](index.html#editor)，也可以从「角色剧场」选择《今天也想准时下班》。整理和试色可以拖动，也可以分两次点选。下班前随时能回工位歇一会儿。
+
+**试玩萧府灯俗志**　[直接进入萧府](index.html#lantern)，也可从地图的湖畔栈台进入。点金色标记寻页，翻阅灯俗志解谜。通关后可继续寻访、回看结局或自在游府。声音可关闭。
 
 **试玩穗羽扇**　[直接进入云桥](index.html#cloud)，左右移动，长按跳得更高。到扇架即可通关，集齐白、金、粉三色可获得完整穗羽扇。选片页可以回看收藏。
 
@@ -37,7 +39,7 @@
 
 ## 开发与验证
 
-开发者可直接用浏览器打开 `index.html`。页面从 `src/core/`、`src/view/`、`src/platform/`、`assets/island/` 和 `assets/pixel/` 加载本地文件，无需安装依赖、构建或启动服务器。设置与收集进度尽量保存在当前环境，存储不可用时仅在本次打开期间保留。
+开发者可直接用浏览器打开 `index.html`。页面从 `src/core/`、`src/view/`、`src/platform/`、`assets/island/`、`assets/lantern/` 和 `assets/pixel/` 加载本地文件，无需安装依赖、构建或启动服务器。设置与收集进度尽量保存在当前环境，存储不可用时仅在本次打开期间保留。
 
 首页海岛由 [tools/island.cjs](tools/island.cjs) 绘制，执行 `node tools/island.cjs`。修改[漫游路线](src/core/trails.js)或[地图绘制源](tools/map.cjs)后执行 `node tools/map.cjs`，同步更新 `assets/island/` 下的地图和海水。不要手改 PNG。页面运行不需要 Node。
 
@@ -56,7 +58,7 @@
 | `node tests/release.cjs` | 检查适配器、异常处理及打包规则，不加载游戏 |
 | `node tests/albums.cjs` | 核对静止原画、动作与图集覆盖、落点、场景尺寸和包内素材，不加载页面 |
 | `node tests/map.cjs` | 核对主路与支路、任意两站间的路径、建筑落点、横竖屏坐标与拖动方向及打包素材 |
-| `node tests/reels.cjs` | 核对五组角色规则、横竖屏布局选择与落点换算、胶片兼容和剧场资源引用 |
+| `node tests/reels.cjs` | 核对六组角色规则、横竖屏布局选择与落点换算、胶片兼容和剧场资源引用 |
 | `node tests/ideas.cjs` | 核对文字脑洞、页签与三平台资源 |
 
 GitHub Pages 使用 `dist/web/`，itch.io 使用相同内容的 `dist/itch.zip`。小红书小工具使用 `dist/xhs.zip`，解包内容也保留在 `dist/xhs/` 便于核对。产物不纳入 Git。部署默认关闭，平台限制、开发者验收与后续启用方式见[三平台适配与交付](docs/release.md)。

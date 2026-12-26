@@ -5,6 +5,7 @@ function createTheatre(state,store) {
   const titles={
     cover:['韩雪','今天也想准时下班','时尚编辑部',null,'studio',3],
     cloud:['穗禾','穗羽扇','云桥跑酷',null,'forest',2,'穗羽扇，完成！'],
+    lantern:['萧情','萧府灯俗志','民俗探秘',null,'lake',21,'灯会重明'],
     escape:['霍染','深宅破晓','密室 · 潜行','bedroom','house',1,'天快亮了。她亲手打开了那扇门。'],
     duel:['姒婴','赤伞破阵','回合攻防','river','square',0,'伞收起时，天边还留着一线光。'],
     bag:['陆筱杉','海边小包店','手作 · 接单','shop','shop',null,'小店打烊，三个包包各自装着一份心愿。']
@@ -22,6 +23,7 @@ function createTheatre(state,store) {
   let loading, session, frame=0, last=0, effect=0, linked
   const held=new Map()
   const editor=createEditorView({canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,press})
+  const lantern=createLanternView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,paint,state,start,render})
   let idle
   function editorMotion(s) {
     clearTimeout(idle)
@@ -69,6 +71,7 @@ function createTheatre(state,store) {
     return el
   }
   function cleanup() {
+    lantern.stop()
     clearTimeout(idle)
     cancelAnimationFrame(frame)
     held.clear()
@@ -88,19 +91,23 @@ function createTheatre(state,store) {
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=true
     $('reel-title').textContent='角色剧场'
     $('reel-kicker').textContent='FEIFEILAND CINEMA'
-    $('reel-note').textContent=state.films.length===ids.length?'五张胶片已收齐，随时可以重映。':'任选一幕，完成后收藏一张菲光胶片。'
+    $('reel-note').textContent=state.films.length===ids.length?'六张胶片已收齐，随时可以重映。':'任选一幕，完成后收藏一张菲光胶片。'
     shelf.textContent=''
     ids.forEach((id,i)=>{
       const [who,name,kind,pic,,row]=titles[id]
       const b=element('button',shelf,'poster')
       const shot=element('span',b,'still-frame')
-      if(id==='cover' || id==='cloud') {
+      if(id==='cover' || id==='cloud' || id==='lantern') {
         const preview=element('canvas',shot,'editor-poster')
         preview.width=384;preview.height=216
         const portrait=new Image()
         portrait.onload=()=>{
           if(id==='cover')drawEditor(preview,portrait,fresh('cover'))
-          else {
+          else if(id==='lantern'){
+            const poster=fresh('lantern')
+            poster.done=true;poster.ending=0
+            createReelPainter(preview,{people:portrait}).paint(poster)
+          }else {
             const cover=fresh('cloud')
             cover.done=true;cover.skin=state.fan!==null
             cover.taken=ReelRules.feathers.filter(f=>!state.fan || state.fan.includes(f.name)).map(f=>f.cloud)
@@ -146,10 +153,15 @@ function createTheatre(state,store) {
   $('reel-back').addEventListener('click',menu)
   $('replay').addEventListener('click',()=>{if (session) start(session.id)})
   film.addEventListener('close',()=>{if (!film.open) cleanup()})
-  async function start(id,review=false) {
+  async function start(id,review=false,ending=-1) {
     cleanup()
     film.classList.remove('collected')
     const s=session=fresh(id)
+    if(id==='lantern'){
+      if(review && state.festival.length)Object.assign(s,LanternRules.freeVisit(state.festival))
+      if(state.festival.includes(ending))Object.assign(s,{done:true,review:true,mode:'end',ending,
+        sound:ending===1?'river':'final',skin:ending===1?2:ending===0?1:0})
+    }
     if(id==='cloud') {
       s.still=state.still
       s.skin=state.fan!==null
@@ -185,7 +197,17 @@ function createTheatre(state,store) {
   function press(key) {
     const s=session
     if (!s || !s.ready || s.done) return
+    const from=s.walker
+    const oldMode=s.mode
+    if(s.id==='lantern')lantern.before()
     act(s,key)
+    if(s.id==='lantern'){
+      if(s.done)s.skin=s.ending===1?2:s.ending===0?1:0
+      if(s.mode!==oldMode || key.startsWith('go:'))film.scrollTop=$('reel-desk').scrollTop=0
+      render()
+      lantern.after(s,from)
+      return
+    }
     if(s.id==='cover' && (key==='next' || key==='desk')) {
       film.scrollTop=$('reel-desk').scrollTop=0
     }
@@ -399,7 +421,9 @@ function createTheatre(state,store) {
     if (first) state.films.push(s.id)
     const previous=state.fan
     if(s.id==='cloud' && !s.review)state.fan=ReelRules.bestFan(previous,ReelRules.fanColors(s.taken))
-    if(first || previous!==state.fan)store()
+    const newEnding=s.id==='lantern' && !state.festival.includes(s.ending)
+    if(newEnding)state.festival.push(s.ending)
+    if(first || previous!==state.fan || newEnding)store()
     count()
     film.classList.add('collected')
     if(s.id!=='cloud')element('span',objects,'film-stamp','菲光胶片  0'+(ids.indexOf(s.id)+1))
@@ -413,9 +437,10 @@ function createTheatre(state,store) {
     const next=element('button',desk,'major',more?'下一幕':'回选片')
     next.addEventListener('click',()=>more?start(more):menu())
     $('reel-note').textContent=!$('storage-message').hidden?'存储不可用，仅本次打开有效。':
-      more?'还可以体验「'+titles[more][1]+'」。':'这一辑的五张菲光胶片都收齐了。'
+      more?'还可以体验「'+titles[more][1]+'」。':'这一辑的六张菲光胶片都收齐了。'
     if(s.id==='cover')editor.report(s)
     if(s.id==='cloud')fanReport(s)
+    if(s.id==='lantern')lantern.report(s)
     next.focus({preventScroll:true})
   }
   function render() {
@@ -428,7 +453,7 @@ function createTheatre(state,store) {
     cue.textContent=s.tip
     paint(s)
     if(s.done) {finish(s);return}
-    const drawPanel={cover,escape,cloud,duel,bag}
+    const drawPanel={cover,escape,cloud,duel,bag,lantern:lantern.show}
     drawPanel[s.id](s)
     if(old) {
       const b=film.querySelector('[data-action="'+old+'"]') || desk.querySelector('button')

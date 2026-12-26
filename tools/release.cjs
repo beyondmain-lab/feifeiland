@@ -60,12 +60,18 @@ function collect(xhs = false, read = readSource) {
   for (const name of pending) {
     const asset = xhs ? 'critical/' : 'assets/'
     const image = name.startsWith(asset) && /\.png$/.test(name)
-    if (!image && name !== 'index.html' && !/^src\/core\/(trails|reels|editor)\.js$/.test(name) && name !== (xhs ? xhsAdapter : webAdapter) &&
+    const audio = name.startsWith(asset) && /^lantern\/(night|page|ding|river|final)\.wav$/.test(name.slice(asset.length))
+    if (!image && !audio && name !== 'index.html' && !/^src\/core\/(trails|reels|editor|lantern)\.js$/.test(name) && name !== (xhs ? xhsAdapter : webAdapter) &&
         !/^src\/view\/[\w/-]+\.(?:js|generated\.js|css)$/.test(name)) throw Error('非运行文件 ' + name)
-    const original = image ? 'assets/' + name.slice(asset.length) : name
+    const original = image || audio ? 'assets/' + name.slice(asset.length) : name
     let data = read(original)
     if (image) {
       if (data.length < 33 || data.toString('hex', 0, 8) !== '89504e470d0a1a0a') throw Error('无效 PNG ' + name)
+    } else if (audio) {
+      if (data.length<=44 || data.toString('ascii',0,4)!=='RIFF' || data.toString('ascii',8,16)!=='WAVEfmt ' ||
+          data.readUInt32LE(4)!==data.length-8 || data.readUInt16LE(20)!==1 || data.readUInt16LE(22)!==1 ||
+          data.readUInt32LE(24)!==16000 || data.readUInt16LE(34)!==16 || data.toString('ascii',36,40)!=='data' ||
+          data.readUInt32LE(40)!==data.length-44) throw Error('无效灯会 WAV ' + name)
     } else {
       let source = data.toString('utf8').replace(/\r\n/g, '\n')
       if (xhs) {
