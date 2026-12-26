@@ -70,7 +70,7 @@ for (const [i,actor] of cast.entries()) {
     }
   }
   if (actor.name==='王一菲') {
-    // 还原整体跳高后核对帽子、笑眼及其余像素。回落时帽子归位。
+    // 还原整体跳高后核对帽子和人物笑眼。回落时帽子归位。
     for (const [column,lift,hat] of [[4,0,1],[6,5,1],[7,8,1],[8,4,0]]) {
       const frame=pose(actor,column)
       for (let y=0;y<44-lift;y++) {
@@ -85,15 +85,21 @@ for (const [i,actor] of cast.entries()) {
           '恐龙帽位移或发际线错误，姿势 '+column+' 第 '+y+' 行')
       }
     }
-    // 头套笑眼和人物眨眼分开。正面两只、侧面一只、背面不见。
+    // B 版的帽子没有表情，白齿只在帽檐。按每帧帽顶定位，兼容抬帽与跳跃。
     const color=key=>parseInt(library.palette[key].slice(1),16)
     for (const col of poses.keys()) {
-      const count = col<14 ? 2 : [2,1,0,0,0,1,2][col-14]
       const frame=pose(actor,col)
-      assert.equal(frame.p.filter(c=>c===color('|')).length,3*count,poses[col]+' 头套笑眼')
-      assert.equal(frame.p.filter(c=>c===color('$')).length,2*count,poses[col]+' 头套腮红')
+      const top=Math.floor(frame.p.findIndex(c=>c!==-1)/33)
+      const ridge=frame.p.subarray((top+2)*33,(top+3)*33)
+      const peak=frame.p.subarray(top*33,(top+1)*33).indexOf(color('<'))
+      assert.equal(ridge.filter(c=>c!==-1).length,5,poses[col]+' 帽顶两侧不留尖角')
+      assert.deepEqual([...ridge.slice(peak-2,peak+3)],[...'<;;;<'].map(color),poses[col]+' 只保留中央背棘')
+      assert(!frame.p.includes(color('|')) && !frame.p.includes(color('$')),poses[col]+' 帽子不带眼睛和腮红')
+      const brim=frame.p.subarray((top+11)*33,(top+13)*33)
+      assert.equal(brim.includes(color('O')),col<16 || col>18,poses[col]+' 帽檐白齿朝向')
+      assert(!frame.p.subarray((top+13)*33).includes(color('O')),poses[col]+' 下巴不露齿')
     }
-    for (let x=11;x<=21;x++) assert.equal(still.p[20*33+x],color(';'),'吻部应为连续浅色')
+    for(let x=12;x<=20;x++)assert.equal(still.p[31*33+x],color('F'),'脸颊下方应为连续肤色')
     const rear=pose(actor,17)
     for(let y=6;y<=25;y++) assert.equal(rear.p[(11+y)*33+16],color(';'),'背面骨架应连续')
   }

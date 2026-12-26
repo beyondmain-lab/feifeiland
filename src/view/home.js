@@ -33,6 +33,7 @@
       state.films = ReelRules.collection(saved.films)
       state.neon=NeonRules.read(saved.neon)
       state.heart=HeartRules.read(saved.heart)
+      state.qin=QinScore.read(saved.qin)
       if(state.films.includes('duel') && Number.isSafeInteger(saved.siyingBest) && saved.siyingBest>0)state.siyingBest=saved.siyingBest
       if(state.films.includes('lantern'))state.festival=LanternRules.collection(saved.festival)
       state.curtain=state.films.includes('curtain') && saved.curtain===true
@@ -182,8 +183,10 @@
   if (location.hash==='#editor') theatre.open('cover')
   if (location.hash==='#lantern') theatre.open('lantern')
   if (location.hash==='#curtain') theatre.open('curtain')
+  if (location.hash==='#huo') theatre.open('escape')
   if (location.hash==='#siying') theatre.open('duel')
   if (location.hash==='#yunxi') theatre.open('yunxi')
   if (location.hash==='#neon') theatre.open('neon')
+  if (location.hash==='#qin') theatre.open('qin')
   if (location.hash==='#cloud') theatre.open('cloud')
 })()

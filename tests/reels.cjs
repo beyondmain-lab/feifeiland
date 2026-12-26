@@ -1,6 +1,6 @@
 // 只测纯规则的前置条件、边界值和静态资源，不加载页面，也不驱动试玩。
 const assert=require('node:assert/strict')
-const {ids,fresh,collection,act,fly,camera,platforms,orders,patrol}=require('../src/core/reels.js')
+const {ids,fresh,collection,act,fly,camera,platforms,program,nextReel}=require('../src/core/reels.js')
 const {collect}=require('../tools/release.cjs')
 const {measure,canvasX}=require('../src/view/viewport.js')
 // 只核对窗口尺寸、方向和画布几何，不加载 DOM。
@@ -21,13 +21,19 @@ function transition(id,given,key) {
 }
 assert.deepEqual(collection(undefined),[])
 assert.deepEqual(collection(['cloud','cloud','bad',null,'cover']),['cover','cloud'])
-assert.equal(new Set(ids).size,9)
-assert.deepEqual(ids.slice(0,6),['cover','cloud','lantern','escape','duel','bag'])
-assert.equal(ids[6],'curtain')
-assert.equal(ids[7],'yunxi')
-assert.equal(ids.length,9)
-assert.equal(ids[8],'neon')
-assert.deepEqual(collection(ids.slice(0,8)),ids.slice(0,8))
+const lineup=['cover','cloud','lantern','curtain','yunxi','neon','duel','qin','escape']
+assert.deepEqual(program.map(item=>item.id),lineup)
+assert.deepEqual(program.map(item=>item.year),lineup.map((_,i)=>2017+i))
+assert.deepEqual(program.map(item=>item.film),['01','02','03','07','08','09','05',undefined,'04'])
+assert.deepEqual(ids,lineup.filter(id=>id!=='qin'))
+for(let i=0;i<lineup.length-1;i++)assert.equal(nextReel(lineup[i],[],null),lineup[i+1])
+assert.equal(nextReel('duel',[],{score:0}),'escape')
+assert.equal(nextReel('escape',['cover','escape'],{}),'cloud')
+assert.equal(nextReel('duel',ids,null),'qin')
+assert.equal(nextReel('qin',ids,{score:0}),undefined)
+// 旧档只剔除已下架的手作关，保留其余胶片并去重。
+assert.deepEqual(collection(['bag']),[])
+assert.deepEqual(collection([...ids,'bag','curtain']),ids)
 assert.deepEqual(collection(['neon','neon']),['neon'])
 // 衣橱只测试造型条件、单次规则转换、存档格式和边界。
 const closet=require('../src/core/neon.js')
@@ -166,7 +172,7 @@ function leadsTo(from,to,seen=[]){
 }
 assert(leadsTo('meet','fruit') && leadsTo('fruit','wish') && leadsTo('wish','name') && leadsTo('name','leave'))
 assert.equal(ids[2],'lantern')
-assert.deepEqual(collection(['cover','cloud','escape','duel','bag']),['cover','cloud','escape','duel','bag'])
+assert.deepEqual(collection(['cover','cloud','escape','duel','bag']),['cover','cloud','duel','escape'])
 assert.equal(camera(19),0)
 assert.equal(camera(416),230)
 // 编辑部替换旧的日期锁。直接设置单个阶段的边界，不运行页面。
@@ -212,7 +218,8 @@ for (const [i,given] of [{},{rests:3},{rests:4,snacks},{kept:true,rests:5}].entr
   assert(end.done && end.ending===i)
   assert.equal(collection([end.id,'cover']).length,1)
 }
-assert.equal(transition('escape',{},'clock').phase,'room')
+assert.equal(fresh('escape').phase,'brief')
+assert.deepEqual(collection(['escape','escape']),['escape'])
 // 幕布关按独立状态断言规则，不创建页面，不驱动试玩。
 const play=require('../src/core/curtain.js')
 const stageAt=(given,key)=>transition('curtain',Object.assign({phase:'walk'},given),key)
@@ -226,7 +233,7 @@ const scriptAndTickets=allProps.filter(i=>play.props[i][2]<2)
 assert.deepEqual(play.items.map((_,k)=>play.count({taken:allProps},k)),[6,3,1,1,1])
 assert.equal(play.rooms.length,5)
 assert.equal(play.camera({x:play.gate}),576)
-assert(!collection(ids.slice(0,6)).includes('curtain'))
+assert(!collection(['cover','cloud','lantern','escape','duel','bag']).includes('curtain'))
 assert.deepEqual(collection(['curtain','curtain']),['curtain'])
 for(const [i,[x,y]] of play.props.entries()){
   assert(x>12 && x<play.gate && y>=45 && y<=play.ground)
@@ -357,12 +364,48 @@ assert(!drift.done)
 assert.equal(drift.flow,1)
 assert.equal(drift.wish,'万家灯火')
 assert.deepEqual(lamps.memories(drift),[])
-assert.equal(transition('escape',{phase:'clock',hour:1},'earlier').hour,12)
-assert.equal(transition('escape',{phase:'clock',hour:12},'later').hour,1)
-assert.equal(transition('escape',{phase:'clock',hour:12,key:true},'open').phase,'hall')
-assert.equal(transition('escape',{phase:'hall',turn:patrol.length+1,step:3},'step').step,2)
-assert.equal(transition('escape',{phase:'hall',turn:1,step:0},'step').step,0)
-assert(transition('escape',{phase:'hall',step:4},'step').done)
+// 霍染保留胶片 04。只检查独立规则快照，不加载游戏。
+{
+  const huo=require('../src/core/huo.js')
+  assert.deepEqual(huo.chapters.map(c=>c.goal),[6,8,5])
+  const range=transition('escape',{},'start')
+  assert.equal(range.targets.length,2)
+  const p=range.targets[0]
+  assert.equal(huo.targetAt(range,p.x+10,p.y),p)
+  assert.equal(huo.targetAt(range,p.x+11,p.y),undefined)
+  const scope={...range,scope:true,aim:p}
+  assert.deepEqual(huo.project(scope,100,50),{x:p.x+2,y:p.y-2})
+  assert.equal(huo.project(scope,0,0),null)
+  const hit=transition('escape',{...range,aim:p,ammo:1,stones:2},'fire')
+  assert.equal(hit.hits,1)
+  assert.equal(hit.stones,3)
+  assert(hit.reload>0 && hit.ammo===0)
+  const slow=transition('escape',hit,'focus')
+  huo.tick(slow,.1)
+  assert(slow.time<.1 && slow.stones===0)
+  const frozen=transition('escape',hit,'pause')
+  huo.tick(frozen,.1)
+  assert.equal(frozen.time,0)
+  const dock=transition('escape',{phase:'clear',chapter:0},'next')
+  assert.equal(dock.chapter,1)
+  const saved=transition('escape',{...dock,age:4.79,aim:dock.targets[0]},'fire')
+  huo.tick(saved,.05)
+  assert.equal(saved.hp,3)
+  assert.equal(saved.targets.length,1)
+  assert.equal(saved.age,.05)
+  for(const protectedBy of ['easy','covered','none']){
+    const s={...dock,age:4.79,hp:1,[protectedBy]:true}
+    huo.tick(s,.05)
+    assert.equal(s.phase,protectedBy==='none'?'lost':'play')
+    if(s.phase==='lost')assert.equal(transition('escape',s,'retry').chapter,1)
+  }
+  const tower=transition('escape',{phase:'clear',chapter:1},'next')
+  const falseHit=transition('escape',{...tower,aim:tower.targets[1]},'fire')
+  assert(!falseHit.done && falseHit.hits===0 && falseHit.ammo===4)
+  const end=transition('escape',{...tower,hits:4,shots:4,aim:tower.targets[0]},'fire')
+  assert(end.done && end.records.length===1)
+  assert.equal(huo.totals(end.records).rank,'S')
+}
 // 姒婴实时版只检查独立规则边界。原回合练习继续走原断言。
 const fight=require('../src/core/siying.js')
 function combat(fields,key,guard=false){
@@ -419,17 +462,6 @@ assert.equal(transition('duel',{hp:1},'umbrella').hp,0)
 assert.equal(transition('duel',{wave:1,hp:0},'retry').wave,1)
 assert.equal(transition('duel',{wave:0,enemy:1},'sword').wave,1)
 assert(transition('duel',{wave:2,enemy:3,energy:3},'burst').done)
-for(const [order,job] of orders.entries()) {
-  assert.equal(transition('bag',{order,parts:job.parts},'sew').phase,'sew')
-  assert.equal(transition('bag',{order,phase:'sew'},'sell').coins,0)
-}
-assert.equal(transition('bag',{},'sew').phase,'cut')
-assert.equal(transition('bag',{phase:'sew'},'pin3').needle,0)
-assert.equal(transition('bag',{phase:'sew',needle:3},'pin3').phase,'sell')
-const sold=transition('bag',{phase:'sell',order:2,coins:30},'sell')
-assert(sold.done)
-act(sold,'sell')
-assert.equal(sold.coins,54)
 // 只取单步边界状态，验证云桥落点、空中拾羽、风团与不同完成度的结算。
 const {feathers,winds,windAt,plumeAt,readFan,bestFan,fanColors,rack,
   jumpSpeed,gravity,speed}=require('../src/core/reels.js')
@@ -509,7 +541,7 @@ for (let i=1;i<platforms.length;i++) {
 // 番外不挤占正片编号。只核对规则快照，不启动剧场。
 {
   const heart=require('../src/core/heart.js')
-  assert.deepEqual(collection(['kiss','date','bag']),['bag'])
+  assert.deepEqual(collection(['kiss','date','bag','neon']),['neon'])
   assert.deepEqual(heart.read(),{scenes:0,gifts:[0,0,0,0,0]})
   assert.deepEqual(heart.read({scenes:10,gifts:[-1,3,'5',999,3.5,4]}),
     {scenes:5,gifts:[0,3,0,6,0]})
@@ -552,8 +584,68 @@ for (let i=1;i<platforms.length;i++) {
     assert(pair && heart.swap(board,...pair,gifts,()=>.7))
   }
 }
+// 单曲的谱面、时值、判定与存档。只检查纯数据和规则，不驱动页面。
+{
+  const q=require('../src/core/qin.js')
+  assert(!ids.includes('qin'))
+  assert.equal(q.read(),null)
+  assert.equal(q.read({score:1001}),null)
+  assert.deepEqual(q.read({score:713,full:true}),{score:713,full:true})
+  assert(q.end>89 && q.end<91 && q.notes.length>75)
+  assert(q.backing.length>100 && q.backing.every(n=>n.at<q.end && Number.isFinite(n.pitch)))
+  assert(q.notes.some(n=>n.slide) && q.notes.some(n=>n.hold))
+  assert(q.notes.some((n,i)=>i && n.at===q.notes[i-1].at))
+  for(const [i,n] of q.notes.entries()){
+    assert(Number.isFinite(n.pitch) && n.lane>=0 && n.lane<4)
+    assert(n.lane+n.slide>=0 && n.lane+n.slide<4 && n.at+n.hold<q.end)
+    if(i)assert(q.notes[i-1].at<=n.at)
+    const next=q.notes.slice(i+1).find(m=>m.lane===n.lane)
+    if(next)assert(next.at>n.at+n.hold+.18)
+  }
+  const isolated=n=>Object.assign(q.fresh(),{notes:[Object.assign({status:'new'},n)]})
+  const first=q.notes[0], on=isolated(first)
+  assert.equal(q.press(on,first.lane,first.at-.3,0),null)
+  assert.equal(q.press(on,first.lane,first.at,0),first.pitch)
+  assert.equal(q.press(on,first.lane,first.at,0),null)
+  assert.equal(on.perfect,1)
+  const hold=q.notes.find(n=>n.hold), hit=isolated(hold)
+  q.press(hit,hold.lane,hold.at+.12,1)
+  q.release(hit,0,hold.at+.14)
+  q.advance(hit,hold.at+hold.hold)
+  assert.equal(hit.good,1)
+  const early=isolated(hold)
+  q.press(early,hold.lane,hold.at,1)
+  q.release(early,1,hold.at+.03)
+  assert.equal(early.miss,1)
+  const slide=q.notes.find(n=>n.slide), move=isolated(slide)
+  q.press(move,slide.lane,slide.at,1)
+  assert.equal(q.rewindHeld(move,slide.at+.05),slide.at)
+  q.press(move,slide.lane,slide.at,2)
+  assert.equal(q.glide(move,1,slide.lane+slide.slide,slide.at+.2),null)
+  assert.equal(q.glide(move,2,slide.lane+slide.slide,slide.at+.2),slide.to)
+  assert.equal(move.perfect,1)
+  const empty=q.fresh()
+  q.advance(empty,q.end)
+  assert.equal(empty.miss,q.notes.length)
+  assert.equal(q.result(empty).score,0)
+  assert.deepEqual(q.result({perfect:q.notes.length,good:0,best:q.notes.length}),
+    {score:1000,full:true,title:'天籁之音'})
+}
 for(const xhs of [false,true]) {
   const files=collect(xhs), html=files.get('index.html').toString()
+  for(const name of ['src/core/qin.js','src/view/qin-art.js','src/view/qin-tone.js','src/view/qin.css','src/view/qin.js'])
+    assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
+  const tone=files.get('src/view/qin-tone.js').toString().match(/const QinTone='([A-Za-z0-9_=-]+)'/)
+  assert(tone && Buffer.from(tone[1],'base64').length===80000)
+  assert(files.get('src/view/home.js').toString().includes("'#qin'"))
+  for(const path of ['src/core/huo.js','src/view/huo-art.js','src/view/huo.js','src/view/huo.css'])
+    assert(files.has(path) && html.indexOf(path)>0 && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
+  assert(html.indexOf('src/core/huo.js')<html.indexOf('src/core/reels.js'))
+  assert(html.indexOf('src/view/huo-art.js')<html.indexOf('src/view/reel-art.js'))
+  const painter=files.get('src/view/reel-art.js').toString()
+  for(const name of ['Huo','Lantern','Curtain','Yunxi','Cloud','Siying'])
+    assert(painter.includes('create'+name+'Painter('),'剧场缺少绘制入口 '+name)
+  assert(files.get('src/view/home.js').toString().includes("'#huo'"))
   for(const name of ['src/core/heart.js','src/view/heart.js','src/view/heart-art.js','src/view/heart.css'])
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
   for(const name of ['src/core/reels.js','src/view/reel-art.js','src/view/theatre.js','src/view/theatre.css']) {
@@ -609,6 +701,7 @@ for(const xhs of [false,true]) {
   assert(sprite.readUInt32BE(20)>=4*44 && sprite.readUInt32BE(20)%44===0)
   assert(files.get('src/view/theatre.css').toString().includes('background-size:2100% auto'))
   for (const id of ids) assert(code.includes(id+':['),'选片页缺少 '+id)
+  assert(!code.includes("bag:['陆筱杉'"),'已移除的手作关不能再分配地图入口')
   for (const m of code.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
 }
-console.log('剧场检查通过：九组角色互动与两部番外规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')
+console.log('剧场检查通过：正片、恋爱番外、古琴谱面与判定、横竖屏布局与落点换算、胶片兼容、资源与入口。')

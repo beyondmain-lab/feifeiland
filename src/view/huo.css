@@ -1,0 +1,36 @@
+#theatre[data-reel="escape"] {
+  background:#112a31; color:#fbefd0; border-color:#d5aa6c;
+  box-shadow:0 5px #70513a,0 18px 65px #08121ec9;
+}
+[data-reel="escape"] .reel-top { background:#0a1a24; border-color:#bf9054 }
+[data-reel="escape"] .film-gate { background:#0b1820; box-shadow:0 0 0 2px #9b754f }
+[data-reel="escape"] #reel-stats { color:#ffd686; letter-spacing:.04em; font-size:15px }
+[data-reel="escape"] #mission { color:#fff1ce; min-height:0; font-size:20px }
+[data-reel="escape"] #mission.huo-danger { color:#ff9375 }
+[data-reel="escape"] #cue,[data-reel="escape"] .reel-foot { color:#c2ddce }
+[data-reel="escape"] .reel-foot { border-color:#8e7049 }
+[data-reel="escape"] #replay { color:#ffd686 }
+[data-reel="escape"] #commands button {
+  color:#efedce; background:#235058; border-color:#628584; box-shadow:0 3px #091822;
+  font-weight:700; touch-action:manipulation;
+}
+[data-reel="escape"] #commands button.major { color:#361c1d; background:#f5bc70; border-color:#ffe6ab }
+[data-reel="escape"] .huo-route {
+  padding:10px 0; margin-bottom:4px; border-block:1px solid #a28150;
+  color:#efcb8d; font-size:14px; line-height:1.65; font-weight:700;
+}
+#theatre.huo-play #film-art { cursor:crosshair; touch-action:none; -webkit-touch-callout:none }
+.huo-play #commands { grid-gap:7px; margin:10px 0 }
+.huo-play #commands button:last-child { min-height:34px; font-size:13px }
+.huo-play #commands button:nth-child(4):enabled { background:#821e39; border-color:#f4b970 }
+.stacked .huo-play #reel-stats { margin:0 0 4px }
+.stacked .huo-play #commands { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.stacked .huo-play #commands button { font-size:14px }
+.wide-play.huo-play #mission { font-size:15px }
+.wide-play.huo-play #commands { margin:5px 0; grid-gap:5px }
+.wide-play.huo-play #commands button { min-height:37px; font-size:13px }
+.wide-play.huo-play #reel-stats { font-size:13px; margin:0 }
+.wide-play.huo-play #cue { font-size:12px }
+.low .wide-play.huo-play #commands { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.low .wide-play.huo-play #commands button { font-size:12px; line-height:1.15 }
+.low .wide-play.huo-play #cue { display:none }

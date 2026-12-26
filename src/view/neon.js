@@ -1,5 +1,5 @@
 'use strict'
-function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element,paint,state,render,store,count}){
+function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element,paint,state,render,store,count,addNext}){
   const R=NeonRules
   const sounds={jazz:'./assets/neon/jazz.wav',shutter:'./assets/neon/shutter.wav',pearls:'./assets/neon/pearls.wav',cloth:'./assets/curtain/cloth.wav'}
   const tracks={}
@@ -202,6 +202,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     if(R.cleared(book))button(desk,'穿上这套','wear','wide')
     if(book.looks[4])button(desk,'查看隐藏海报','bonus','wide')
     button(desk,'导出图片','export','wide')
+    if(R.cleared(book) && !s.confirm)addNext('neon')
     button(desk,s.confirm?'确认移除这张海报':'移除这张','remove','wide')
     if(s.confirm)button(desk,'取消移除','page:'+s.index,'wide')
     const next=book.looks.findIndex((o,i)=>!o&&(i<4||R.hidden(book)))
