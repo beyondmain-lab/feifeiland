@@ -158,7 +158,8 @@ function createTheatre(state,store) {
     film.classList.remove('collected')
     const s=session=fresh(id)
     if(id==='lantern'){
-      if(review && state.festival.length)Object.assign(s,LanternRules.freeVisit(state.festival))
+      if(review==='extra' && state.festival.includes(1))Object.assign(s,LanternRules.epilogue())
+      if(review===true && state.festival.length)Object.assign(s,LanternRules.freeVisit(state.festival))
       if(state.festival.includes(ending))Object.assign(s,{done:true,review:true,mode:'end',ending,
         sound:ending===1?'river':'final',skin:ending===1?2:ending===0?1:0})
     }
@@ -416,9 +417,9 @@ function createTheatre(state,store) {
     if (first) state.films.push(s.id)
     const previous=state.fan
     if(s.id==='cloud' && !s.review)state.fan=ReelRules.bestFan(previous,ReelRules.fanColors(s.taken))
-    const newEnding=s.id==='lantern' && !state.festival.includes(s.ending)
-    if(newEnding)state.festival.push(s.ending)
-    if(first || previous!==state.fan || newEnding)store()
+    const earned=s.id==='lantern'?LanternRules.memories(s).filter(i=>!state.festival.includes(i)):[]
+    if(earned.length)state.festival.push(...earned)
+    if(first || previous!==state.fan || earned.length)store()
     count()
     film.classList.add('collected')
     if(s.id!=='cloud')element('span',objects,'film-stamp','菲光胶片  0'+(ids.indexOf(s.id)+1))
@@ -451,6 +452,10 @@ function createTheatre(state,store) {
     const drawPanel={cover,escape,cloud,duel,bag,lantern:lantern.show}
     drawPanel[s.id](s)
     if(old) {
+      if(s.id==='lantern' && s.mode==='wish'){
+        if(matchMedia('(pointer:fine)').matches)desk.querySelector('input').focus({preventScroll:true})
+        return
+      }
       const b=film.querySelector('[data-action="'+old+'"]') || desk.querySelector('button')
       if(b) b.focus({preventScroll:true})
     }

@@ -26,6 +26,7 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,note,acti
     Object.keys(tracks).forEach(k=>tracks[k].pause())
   }
   function stop(){
+    if(active)desk.textContent=objects.textContent=''
     active=false;nav.hidden=true;silence();cancelAnimationFrame(frame)
   }
   document.addEventListener('visibilitychange',()=>{
@@ -40,7 +41,9 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,note,acti
       if(muted)silence()
       else play('night')
     })
-    element('span',note,'',s.free?'自在游府 · 布置仅本次保留':s.done?'结局已收录 '+state.festival.length+' / 3':'萧府灯俗志  ·  '+s.pages.length+' / 5')
+    if(!s.done && s.mode!=='intro'){
+      action('book',s.mode==='book'?'合上线索册':'线索册 '+s.pages.length+'/5','lamp-book',note)
+    }else element('span',note,'',s.done?'已收录片段 '+state.festival.length+' / 3':'萧府灯俗志')
   }
   function mark(key,label,x,y,checked=false) {
     const el=action(key,'','lamp-spot'+(checked?' seen':''),objects)
@@ -60,45 +63,93 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,note,acti
   }
   function navigate(s) {
     nav.textContent=''
-    nav.hidden=s.mode==='intro'||s.done
+    nav.hidden=s.extra || ['intro','book','wish'].includes(s.mode) || s.done
     if(nav.hidden)return
-    places.forEach((p,i)=>{
+    rules.route.forEach(i=>{
       const b=action('go:'+i,['制灯坊','灯楼','庭院','藏书阁','河边'][i],'',nav)
-      b.title=p.name
-      if(i===s.area && s.mode!=='book')b.setAttribute('aria-current','page')
-      if(s.pages.includes(i) && !s.free)b.classList.add('found')
+      b.title=places[i].name
+      if(i===s.area)b.setAttribute('aria-current','page')
+      if(!s.free && rules.completed(s,i))b.classList.add('found')
+      if(!s.free && rules.destination(s)===i)b.classList.add('target')
     })
-    const book=action('book','灯俗志','',nav)
-    if(s.mode==='book')book.setAttribute('aria-current','page')
   }
   function explore(s) {
     const p=places[s.area]
-    mission.textContent=p.name
+    const target=rules.destination(s)
+    mission.textContent=s.pages.includes(s.area)?'残页已入册':'调查带金色标记的物件'
+    if(s.extra)mission.textContent='藏书阁 · 萧情手记'
+    else if(s.area===2 && lit(s))mission.textContent='灯会重明'
+    else if(target!==s.area)mission.textContent='正在探访 · '+p.name
+    if(s.extra && s.note)action('pass','接过小灯','wide major')
+    if(target!==s.area)action('go:'+target,'前往'+places[target].name+'  ›','wide major')
+    for(const [key,label] of [['make','依图制灯'],['guess','猜灯谜'],['array','布祈福灯阵'],['wish','写愿放灯']]){
+      if(rules.unlock(s,key))action(key,label+'  ›','wide major')
+    }
     p.objects.forEach((name,i)=>{
       const [x,y]=lanternSpots[s.area][i]
-      const seen=s.seen.includes(s.area+'-'+i) && !(s.area===3 && i===1 && lit(s) && !s.note)
+      const seen=s.seen.includes(s.area+'-'+i)
       mark('inspect:'+i,name,x,y,seen)
       action('inspect:'+i,(seen?'✓ ':'')+name)
     })
-    if(s.area===2 && lit(s)){
-      if(s.note)action('pass','接过小灯','wide major')
-      action('light','点亮祈福灯','wide major')
-      mark('light','点亮祈福灯',91,64)
+    if(target===s.area && !s.note && (s.extra || !s.pages.includes(s.area)))action('hint','提示')
+  }
+  function book(s) {
+    stats.textContent='萧府灯俗志 · 线索册'
+    mission.textContent='已寻得 '+s.pages.length+' / 5 页'
+    canvas.setAttribute('aria-label','摊开的灯俗志')
+    const entries=rules.route.filter(i=>s.pages.includes(i))
+    if(s.note)entries.push(5)
+    const names=['制灯图','祭灯记','迎灯记','布灯诗','放灯记','萧情手记']
+    const index=entries.indexOf(s.bookPage)
+    const page=element('div',objects,'lamp-page')
+    element('strong',page,'',index<0?'待寻访':names[s.bookPage])
+    const record=s.bookPage===5?rules.journal:places[s.bookPage].record
+    element('span',page,'',index<0?'在各处找到残页，就能在这里重读。':record.replace(/^.*? · /,''))
+    cue.textContent=index<0?'先看看制灯坊的灯纸吧。':'合上册子，接着做刚才的事吧。'
+    if(entries.length>1){
+      for(const [delta,label] of [[-1,'上一页'],[1,'下一页']]){
+        const to=entries[index+delta]
+        action('page:'+(to===undefined?s.bookPage:to),label).disabled=to===undefined
+      }
     }
-    for(const [key,label] of [['make','依图制灯'],['guess','猜灯谜'],['array','布祈福灯阵'],['wish','写祝福 · 放河灯']]){
-      if(rules.unlock(s,key))action(key,label+'  ›','wide major')
+    for(const i of entries)pick('page:'+i,names[i],s.bookPage===i)
+  }
+  function wishForm(s) {
+    mission.textContent='写下你的心愿'
+    cue.textContent=s.free?'再放一盏灯，把心愿送向远方。':'这是最后一站啦。写好心愿，放灯就圆满了。'
+    const input=element('input',desk,'lamp-input wide')
+    input.type='text';input.value=s.draft;input.autocomplete='off'
+    input.setAttribute('aria-label','写在莲花灯上的心愿')
+    input.setAttribute('aria-describedby','wish-count')
+    const count=element('span',desk,'lamp-count wide')
+    count.id='wish-count';count.setAttribute('aria-live','polite')
+    const preview=element('div',objects,'lamp-wish')
+    const send=action('release',s.free?'放河灯':'放河灯 · 完成灯会','major wide')
+    const presets=element('select',desk,'lamp-presets wide')
+    presets.setAttribute('aria-label','换一句祝福')
+    element('option',presets,'','换一句祝福…').disabled=true
+    wishes.forEach((w,i)=>element('option',presets,'',i===0?'恢复默认祝福':w).value=w)
+    presets.selectedIndex=0
+    let composing=false
+    function update(){
+      s.draft=input.value
+      const text=rules.wishText(s.draft)
+      const n=Array.from(s.draft.trim()).length
+      send.disabled=composing || !text
+      count.textContent=(text?'仅本局可见  ':n>rules.wishLimit?'请缩短心愿  ':'请写下心愿  ')+n+' / '+rules.wishLimit
+      preview.hidden=!text;preview.textContent=text
     }
-    action('hint','提示')
+    input.addEventListener('compositionstart',()=>{composing=true;update()})
+    input.addEventListener('compositionend',()=>{composing=false;update()})
+    input.addEventListener('input',update)
+    presets.addEventListener('change',()=>{
+      input.value=presets.value;presets.selectedIndex=0;update()
+    })
+    update()
   }
   function puzzles(s) {
     if(s.mode==='book'){
-      mission.textContent='萧府灯俗志'
-      cue.textContent=s.bookPage===5?rules.journal:s.pages.length?places[s.bookPage].record:'还没有入册的残页。试试翻看制灯坊的灯纸。'
-      places.forEach((p,i)=>{
-        const b=pick('page:'+i,s.pages.includes(i)?p.name:'未寻得',s.bookPage===i && s.pages.includes(i))
-        b.disabled=!s.pages.includes(i)
-      })
-      if(s.note)pick('page:5','萧情手记',s.bookPage===5)
+      book(s)
     }else if(s.mode==='make'){
       mission.textContent='制灯图 · '+s.stage+' / 5'
       for(const i of [2,0,3,1,4]){
@@ -127,10 +178,9 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,note,acti
         label.style.left=(44+i*26)*100/192+'%'
       })
     }else if(s.mode==='wish'){
-      mission.textContent='写在莲心的祝福'
-      wishes.forEach((w,i)=>action('release:'+i,w,'wide'))
+      wishForm(s)
     }
-    action('back',s.mode==='book'?'合上灯俗志':'返回场景','wide')
+    action('back',s.mode==='book'?'合上 · 继续刚才的事':'返回场景','wide')
   }
   function free(s) {
     mission.textContent=places[s.area].name
@@ -152,8 +202,10 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,note,acti
       lanternSlots.forEach((x,i)=>mark('slot:'+i,tools[s.tool]+' · 第'+(i+1)+'处',x,s.tool===0?83:46))
       action('paper','灯纸 · '+rules.papers[s.paper])
     }
-    if(s.area===4)action('wish','放一盏河灯','major wide')
-    if(s.area===3)action('book','翻阅灯俗志','wide')
+    if(s.area===4){
+      if(s.wish)element('div',objects,'lamp-wish',s.wish)
+      action('wish',s.wish?'再放一盏':'写愿放灯','major wide')
+    }
     if(s.area!==0 && s.area!==3)action('day','换时辰')
     const skins=[0]
     if(state.festival.includes(0))skins.push(1)
@@ -171,7 +223,8 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,note,acti
     if(s.mode==='intro'){
       stats.textContent='上元夜 · 萧府'
       mission.textContent='“萧府的灯会，是为了给归人留一盏灯。”'
-      action('begin','翻开旧册  ›','major wide')
+      action('begin','前往制灯坊  ›','major wide')
+      if(state.festival.includes(1) && !state.festival.includes(2))button('番外 · 萧情手记',()=>start('lantern','extra'))
       if(state.festival.length)button('自在游府  ›',()=>start('lantern',true))
       state.festival.forEach(i=>button('回看 · '+rules.endings[i][0],()=>start('lantern',false,i)))
     }else if(s.mode!=='explore')puzzles(s)
@@ -206,16 +259,13 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,note,acti
     active=true;nav.hidden=true;soundButton(s)
     const [title,words,rewards]=rules.endings[s.ending]
     stats.textContent='菲光胶片 03 · '+(s.review?'回看':'已收藏')
-    mission.textContent='《'+title+'》'
+    mission.textContent=(s.review?'':s.ending===1?'灯会圆满 · ':'番外 · ')+'《'+title+'》'
+    if(s.wish)element('div',objects,'lamp-wish',s.wish)
     cue.textContent=words
-    const badge=element('div',desk,'lamp-award wide',rewards)
+    const badge=element('div',desk,'lamp-award wide',!s.review && s.ending===1?'已收录《灯会重明》《河灯寄愿》':rewards)
     desk.insertBefore(badge,desk.firstChild)
-    if(!s.review)button('继续寻访',()=>{
-      before();rules.resume(s);film.classList.remove('collected')
-      document.getElementById('replay').hidden=false
-      render()
-    },'')
-    button('自在游府',()=>start('lantern',true),s.review?'wide':'')
+    if(s.ending===1)button('番外 · 萧情手记',()=>start('lantern','extra'))
+    button('自在游府',()=>start('lantern',true))
     cue.classList.toggle('lotus-frame',s.ending===1)
     if(s.review)after(s,s.walker)
   }
