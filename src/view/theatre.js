@@ -21,10 +21,12 @@ function createTheatre(state,store) {
     shop:'./assets/pixel/scenes/shop.png'
   }
   const film=$('theatre'), canvas=$('film-art'), shelf=$('posters'), desk=$('commands')
+  const extras={kiss:['陆筱杉 × 黎雯','偷偷心动','长按 · 偷吻'],date:['陆筱杉 × 黎雯','今天约会去','三消 · 约会']}
   const objects=$('objects'), mission=$('mission'), cue=$('cue'), stats=$('reel-stats')
   const art={}, {paint,pins}=createReelPainter(canvas,art)
   let loading, session, frame=0, last=0, effect=0, linked
   const held=new Map()
+  const heart=createHeartView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu})
   const editor=createEditorView({canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,press})
   const lantern=createLanternView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,paint,state,start,render})
   const curtain=createCurtainView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,paint,state,start,render})
@@ -77,6 +79,7 @@ function createTheatre(state,store) {
     return el
   }
   function cleanup() {
+    heart.stop()
     lantern.stop()
     curtain.stop()
     neon.stop()
@@ -138,6 +141,24 @@ function createTheatre(state,store) {
       if (state.films.includes(id)) element('span',shot,'stamped','已收藏')
       b.addEventListener('click',()=>start(id))
     })
+    element('strong',shelf,'heart-heading','恋爱番外  ·  陆筱杉 × 黎雯')
+    const portrait=new Image()
+    const covers=[]
+    for(const id of Object.keys(extras)){
+      const [,name,kind]=extras[id]
+      const b=element('button',shelf,'poster heart-poster')
+      const shot=element('span',b,'still-frame')
+      const preview=element('canvas',shot,'editor-poster')
+      preview.width=384;preview.height=216
+      covers.push(()=>HeartArt.draw(preview,portrait,id==='kiss'?4:8,id==='kiss'?1:.72))
+      const caption=element('span',b,'film-label')
+      const count=id==='kiss'?state.heart.scenes:state.heart.gifts.filter(n=>n===HeartRules.goal).length
+      element('small',caption,'',kind+'  ·  '+count+'/'+(id==='kiss'?HeartRules.places:HeartRules.dates).length)
+      element('strong',caption,'',name)
+      b.addEventListener('click',()=>start(id))
+    }
+    portrait.onload=()=>covers.forEach(draw=>draw())
+    portrait.src=files.people
     if(state.fan!==null) {
       const collection=element('button',shelf,'fan-gallery','穗羽扇 · 查看收藏  '+state.fan.length+' / 3')
       collection.addEventListener('click',()=>start('cloud',true))
@@ -167,7 +188,7 @@ function createTheatre(state,store) {
   async function start(id,review=false,ending=-1) {
     cleanup()
     film.classList.remove('collected')
-    const s=session=fresh(id)
+    const s=session=extras[id]?{id}:fresh(id)
     if(id==='neon')Object.assign(s,NeonRules.open(state.neon),{book:state.neon,badge:!!state.neon.looks[4]})
     if(id==='duel'){
       s.still=state.still
@@ -187,7 +208,7 @@ function createTheatre(state,store) {
         s.taken=ReelRules.feathers.filter(f=>state.fan.includes(f.key)).map(f=>f.cloud)
       }
     }
-    const [who,name,kind]=titles[id]
+    const [who,name,kind]=extras[id] || titles[id]
     film.dataset.reel=id
     layout()
     $('reel-title').textContent=name
@@ -208,6 +229,7 @@ function createTheatre(state,store) {
     }
     if (session!==s || !film.open) return
     s.ready=true
+    if(extras[id])return heart.show(id,art.people)
     render()
     if (id==='cloud' && !s.done) frame=requestAnimationFrame(animate)
   }
@@ -336,6 +358,7 @@ function createTheatre(state,store) {
     } else action('sell','交付成品  ＋'+order.price+' 金币','major wide')
   }
   function resetInput() {
+    heart.release()
     held.clear()
     last=0
     if (session && session.id==='cloud') {session.buffer=0;session.lift=0;session.aim=null}

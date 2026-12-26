@@ -1,0 +1,92 @@
+.heart-heading {
+  grid-column:1/-1; font:800 17px/1.5 var(--serif); letter-spacing:.08em;
+  color:#81304e; border-top:1px dashed #c79794; padding:12px 0 4px;
+}
+.heart-heading::before { content:"♥"; color:#c43d62; margin-right:.6em }
+.heart-poster { grid-column:span 3; border-color:#d89198; background:#fff3ec }
+.heart-poster .film-label small { color:#8e3b58 }
+#theatre.heart-play { background:#fff2e6; border-color:#ffdcac; --accent:#943854 }
+.heart-play .reel-top { background:#522947; border-color:#efaa83 }
+.heart-play .film-gate { background:#492542; box-shadow:0 4px #c9827c }
+.heart-play #film-count { display:none }
+.heart-play .rotate-view,.heart-play .rotate-view[hidden]+#reel-close { margin-left:auto }
+.heart-play #reel-stats { color:#983958; margin-bottom:4px }
+.heart-play #mission { color:#542b46; min-height:0; font-size:18px }
+.heart-play #cue { white-space:pre-line; color:#743758; line-height:1.65; min-height:0 }
+.heart-play #commands { margin:12px 0; grid-gap:9px }
+.heart-play #commands button { color:#74314b; border-color:#db9e94; box-shadow:0 2px #cf9489 }
+.heart-play #commands button.major { background:#a5315a; color:#fff9e5; border-color:#8f214f; box-shadow:0 3px #6c2544 }
+.heart-play #commands .heart-hold {
+  font-size:19px; min-height:60px; touch-action:none; -webkit-touch-callout:none;
+}
+.heart-play #commands .heart-hold.danger { background:#ffce6c; color:#6b2434 }
+.heart-meter { width:100%; height:13px; accent-color:#d64068; border:0; background:#f1cec3 }
+.heart-meter::-webkit-progress-bar { background:#f1cec3 }
+.heart-meter::-webkit-progress-value { background:#d64068 }
+.heart-recall { display:flex; flex-wrap:wrap; justify-content:center; margin:0 -3px }
+#commands .heart-recall button { flex:1 0 auto; padding:3px 6px; margin:3px; font-size:13px }
+#commands .heart-recall button[aria-current=true] { background:#ffdfb0; border-color:#bc6945 }
+.heart-match #screening {
+  grid-template-columns:minmax(0,1.45fr) minmax(255px,1fr);
+  grid-template-rows:auto auto; grid-gap:10px 18px;
+}
+.heart-match .film-gate { grid-row:1; grid-column:1; align-self:end; width:100% }
+.heart-match #reel-desk { grid-row:2; grid-column:1; align-self:start }
+.heart-puzzle {
+  width:100%; max-width:345px; justify-self:center;
+  grid-row:1/3; grid-column:2; padding:6px; background:#492542;
+  border:2px solid #cf816e; border-radius:8px; box-shadow:0 3px #9e5b61;
+}
+.heart-board,.heart-track { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-gap:3px }
+.heart-track { margin-bottom:5px; color:#fff7da; font:700 14px/1 monospace }
+.heart-track span { display:flex; align-items:center; justify-content:center }
+.heart-track .met { color:#93efd6 }
+.heart-icon { width:63%; height:auto; image-rendering:pixelated; pointer-events:none }
+.heart-track .heart-icon { width:22px; margin-right:2px }
+.heart-board { touch-action:none; -webkit-touch-callout:none }
+#theatre .heart-board button {
+  position:relative; width:100%; padding:0; min-height:0; background:#805075;
+  border-radius:5px; box-shadow:inset 0 -3px #240f294f,inset 0 2px #ffcab22e;
+}
+.heart-board button::before { content:""; display:block; padding-top:100% }
+.heart-board .heart-icon { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) }
+#theatre .heart-board button:nth-child(2n) { background:#684568 }
+#theatre .heart-board button[aria-pressed=true],#theatre .heart-board button.suggest {
+  box-shadow:inset 0 0 0 3px #ffde74; background:#ad526e;
+}
+#theatre .heart-board button.pop { background:#ffc198 }
+.heart-board .pop .heart-icon { animation:heart-pop .21s steps(4) both }
+@keyframes heart-pop {
+  40% { transform:translate(-50%,-50%) scale(1.28) }
+  to { transform:translate(-50%,-50%) scale(.25); opacity:.25 }
+}
+.stacked .heart-heading { margin:6px 0 10px }
+.stacked .heart-match #screening { display:flex; flex-direction:column; padding:10px; grid-gap:0 }
+.stacked .heart-match #screening>* { flex:none; width:100% }
+.stacked .heart-match .film-gate { align-self:center; max-width:300px }
+.stacked .heart-match #reel-desk { margin:10px 0; text-align:center }
+.stacked .heart-match #commands { margin:5px 0 }
+.stacked .heart-match #cue { font-size:12px }
+.stacked .heart-match #reel-stats { display:none }
+.wide-play.heart-match #screening {
+  grid-template-columns:minmax(0,1fr) minmax(204px,38%);
+  grid-template-rows:minmax(0,1.4fr) minmax(84px,1fr);
+  grid-gap:6px 10px; overflow:auto;
+}
+.wide-play.heart-match .film-gate {
+  max-width:calc((var(--play-h) - 147px) * .98 + 12px); align-self:center;
+}
+.wide-play.heart-match .heart-puzzle { max-width:calc(var(--play-h) - 141px); min-width:198px; padding:3px }
+.wide-play.heart-match #reel-desk { width:100%; text-align:center }
+.wide-play.heart-match #reel-stats { display:none }
+.wide-play.heart-match #commands { margin:4px 0 }
+.wide-play.heart-play #mission { font-size:15px }
+.wide-play.heart-play #cue { line-height:1.35 }
+.wide-play.heart-play #commands .heart-hold { min-height:49px }
+.low .wide-play.heart-match #screening { grid-template-rows:minmax(0,1fr) 86px }
+.low .wide-play.heart-match #cue { font-size:12px }
+.low .wide-play.heart-match .heart-track { margin-bottom:2px }
+.low .wide-play.heart-match .reel-foot { display:none }
+.low #theatre.wide-play.heart-match[open] { grid-template-rows:48px minmax(0,1fr) }
+.low .wide-play.heart-match .heart-puzzle { max-width:calc(var(--play-h) - 103px); align-self:center }
+.low .wide-play.heart-match .film-gate { max-width:calc((var(--play-h) - 187px) * 1.7 + 12px) }
