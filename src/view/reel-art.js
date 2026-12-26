@@ -45,35 +45,6 @@ function createReelPainter(canvas,art) {
   function card(x,y,w,h,c) {
     rect(x+2,y+3,w,h,'#29233c88');box(x,y,w,h,c);rect(x+2,y+2,w-4,1,paper)
   }
-  function cover(s) {
-    img('editor')
-    hero(3,0,86,98,1.5)
-    box(48,47,10,11,'#f898b7');box(56,49,5,6,'#f898b7');rect(50,48,6,2,paper)
-    if (s.phase==='lock') {
-      shade();card(47,21,98,67,'#b95b50');box(54,29,84,50,'#70374a')
-      for(let i=0;i<4;i++){
-        box(60+i*19,40,16,23,'#242d40')
-        g.fillStyle=paper;g.font="bold 14px monospace";g.fillText(s.code[i] || '·',64+i*19,56)
-      }
-      rect(82,69,28,3,gold)
-    }
-    if (s.phase!=='print') return
-    shade()
-    card(62,4,68,98,paper)
-    if(s.photo===1) {
-      rect(66,25,60,56,'#8fdce9');disk(110,36,7,'#ffe38f')
-      rect(66,49,60,32,'#319dc7')
-      for(let i=0;i<13;i++)rect(67+i*17%49,53+i*9%26,8,1,'#a9e8da')
-      img('boat',81,34,27,29)
-    } else {
-      g.drawImage(art[s.photo===0?'forest':'stage'],40,0,114,108,66,25,60,56)
-    }
-    rect(66,9,60,15,cloth[s.color])
-    g.fillStyle='white';g.font='bold 11px serif';g.fillText('F A Y E',74,20)
-    rect(66,84,31,3,ink);rect(66,90,23,2,cloth[s.color])
-    for(let i=0;i<10;i++)rect(105+2*i,86,i%3===0?2:1,9,ink)
-    shine(54,29);shine(137,77,gold)
-  }
   function escape(s) {
     if (s.phase==='hall') {
       img('corridor')
@@ -204,7 +175,8 @@ function createReelPainter(canvas,art) {
   }
   function paint(s,fx=0) {
     g.clearRect(0,0,192,108)
-    const paints={cover,cloud,escape,duel,bag}
+    if (s.id==='cover') return drawEditor(canvas,art.people,s,fx)
+    const paints={cloud,escape,duel,bag}
     paints[s.id](s,fx)
   }
   return {paint,pins}

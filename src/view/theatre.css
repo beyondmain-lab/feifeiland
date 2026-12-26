@@ -95,7 +95,6 @@
 #commands button.major { color:#fffbea; background:#bb462e; border-color:#b84331; box-shadow:0 3px #842f29 }
 #commands button:disabled { opacity:.48; cursor:default }
 #commands .wide { grid-column:1 / -1 }
-#commands.keypad { grid-template-columns:repeat(3,1fr); grid-gap:7px }
 #commands.cloud-pad { grid-template-columns:1fr 1fr 1.5fr; touch-action:none }
 #commands.cloud-pad button { min-height:60px; touch-action:none; -webkit-touch-callout:none; font-size:19px }
 #commands button:not(:disabled):active,.poster:active { transform:translateY(2px); box-shadow:none }
@@ -172,7 +171,6 @@
 .wide-play #reel-stats { margin-bottom:4px; font-size:13px }
 .wide-play #mission { font-size:16px; min-height:0 }
 .wide-play #commands { grid-gap:6px; margin:8px 0 }
-.wide-play #commands.keypad { grid-template-columns:repeat(4,1fr); grid-gap:4px }
 .wide-play #commands button { font-size:14px }
 .wide-play #cue { font-size:13px; min-height:0 }
 

@@ -1,0 +1,76 @@
+/* 韩雪的工位：薄荷桌沿、粉色页签和手账纸。 */
+.editor-poster {
+  display:block; width:100%; height:155px; height:clamp(95px,19 * var(--unit),182px);
+  object-fit:cover; object-position:50% 43%; image-rendering:pixelated;
+}
+.stacked .editor-poster { height:80px; height:clamp(60px,10vh,110px) }
+#theatre[data-reel="cover"] {
+  --accent:#9d3059; color:#513447; border-color:#fff0df;
+  background:repeating-linear-gradient(0deg,transparent 0,transparent 25px,#ad799515 25px,#ad799515 26px),#fff8ed;
+}
+[data-reel="cover"] .reel-top { background:#543548; border-bottom-color:#ffadb1 }
+[data-reel="cover"] #film-count { background:#382539; border-color:#cb96a7 }
+[data-reel="cover"] .film-gate { background:#365c61; box-shadow:0 4px #7da597 }
+[data-reel="cover"] .picture { background:#ffe1ac }
+[data-reel="cover"] #reel-desk { display:flex; flex-direction:column; min-width:0 }
+[data-reel="cover"] #reel-desk > * { flex:none }
+[data-reel="cover"] #reel-stats { color:#885239; letter-spacing:.015em }
+[data-reel="cover"] #mission { min-height:0 }
+[data-reel="cover"] #cue {
+  order:-1; margin:0 0 15px; padding:10px 12px; color:#73364e;
+  border-radius:6px; background:#ffe1da; position:relative; min-height:0;
+}
+[data-reel="cover"] #cue::after {
+  position:absolute; left:12px; bottom:-7px; content:""; border:8px solid transparent;
+  border-top-color:#ffe1da; border-bottom:0;
+}
+[data-reel="cover"] #cue::before { content:"韩雪  /  "; font-weight:800; color:#a42f57 }
+[data-reel="cover"] #cue:empty { display:none }
+[data-reel="cover"] #commands { margin-bottom:4px; grid-gap:8px }
+[data-reel="cover"] #commands button {
+  border-color:#cd9b8d; box-shadow:0 2px #c59e94; color:#693950; background:#fffdf6;
+}
+[data-reel="cover"] #commands button.major { color:white; background:#a8355b; border-color:#892644; box-shadow:0 2px #81213e }
+[data-reel="cover"] .tick {
+  font-size:15px; line-height:1.55; padding:3px 5px; border-bottom:1px dashed #d7b69a;
+}
+[data-reel="cover"] .tick.yes { color:#206954; background:#daefe2 }
+[data-reel="cover"] .editor-help { font-size:14px; color:#347064 }
+.editor-report { white-space:pre-line; line-height:1.9; font-size:14px; border-block:1px dashed #bc8984; padding:6px 0 }
+[data-reel="cover"] .reel-foot { color:#6b4b54; border-color:#d9aca3 }
+#theatre .editor-zone {
+  position:absolute; pointer-events:auto; border-radius:4px; min-height:0;
+  box-shadow:none; -webkit-touch-callout:none; background:transparent;
+}
+#theatre .editor-zone[data-action^="take:"] { touch-action:none; cursor:grab }
+#theatre .editor-zone.receiving,#theatre .editor-zone:focus-visible {
+  outline:2px dashed #fff8bc; outline-offset:-4px; box-shadow:inset 0 0 0 5px #ad446f;
+}
+#theatre .editor-zone.checked::after {
+  content:"✓"; position:absolute; top:0; right:0; width:17px; line-height:17px;
+  background:#15665a; color:white; font-size:12px; border-radius:50%;
+}
+@media (hover:hover) {
+  #theatre .editor-zone:hover { background:#fff7ab24; box-shadow:inset 0 0 0 2px #fff6b5 }
+}
+.editor-token {
+  position:absolute; z-index:1; transform:translate(-50%,-120%); pointer-events:none;
+  padding:5px 10px; background:#fff2b7; color:#572547; box-shadow:2px 3px #41233a65;
+  border:2px solid #872b48; border-radius:5px; font-weight:800; white-space:nowrap;
+}
+.stacked [data-reel="cover"] #reel-title { font-size:17px; letter-spacing:0 }
+.stacked [data-reel="cover"] #cue { padding:7px 9px; margin-bottom:12px }
+.stacked [data-reel="cover"] #commands { grid-template-columns:repeat(3,minmax(0,1fr)); grid-gap:6px }
+.stacked [data-reel="cover"] .tick { font-size:13px }
+.stacked [data-reel="cover"] #commands button { font-size:14px }
+.stacked [data-reel="cover"] #commands button.wide { grid-column:1/-1 }
+.stacked [data-reel="cover"].collected #commands { grid-template-columns:1fr 1fr }
+.compact [data-reel="cover"] #cue { padding:5px 8px; margin-bottom:9px }
+.compact [data-reel="cover"] #commands { grid-gap:4px; margin:5px 0 }
+.compact [data-reel="cover"] .tick { font-size:13px; padding:1px 3px }
+.compact [data-reel="cover"] #mission { font-size:15px }
+.compact [data-reel="cover"] #reel-stats { font-size:12px; margin-bottom:3px }
+@media (max-width:360px) {
+  .stacked [data-reel="cover"] #reel-title { font-size:15px }
+  .stacked [data-reel="cover"] #commands button { font-size:12px }
+}

@@ -6,7 +6,7 @@
 
 ## 改动边界
 
-- 共享入口为 [index.html](../index.html)，先加载平台适配器和核心规则，再加载剧场、地图与首页。打包器在核心目录仅允许[路径计算](../src/core/trails.js)与[角色小游戏](../src/core/reels.js)。页面和交互放在 [view](../src/view/)，平台差异只放在 [platform](../src/platform/)。不要复制三份页面，也不要在业务逻辑里按域名或 UA 分流。
+- 共享入口为 [index.html](../index.html)，先加载平台适配器和核心规则，再加载剧场、地图与首页。打包器在核心目录仅允许[路径计算](../src/core/trails.js)、[角色小游戏](../src/core/reels.js)与[编辑部规则](../src/core/editor.js)。页面和交互放在 [view](../src/view/)，平台差异只放在 [platform](../src/platform/)。不要复制三份页面，也不要在业务逻辑里按域名或 UA 分流。
 - `window.islandPlatform.connect(onInsets)` 返回 Promise。连接成功后提供 `fullscreen`、异步 `read(key)` 和 `write(key, data)`。数据为 JSON 字符串，无记录返回 `null`。安全区变化通过回调传入逻辑像素。存储读写失败时提示用户，仅保留本次会话，不覆盖未成功读出的记录。不同平台、来源和设备间不共享进度。
 - 面向触屏和鼠标，窄屏保留操作面积和弹窗滚动。不要依赖悬停、全屏或横屏。共享脚本按 ES2017 编写，面向 Android WebView 61 保留基础布局，高级 CSS 作为增强。当前没有转译步骤。
 - [全局横屏](gdd.md#横屏操作)使用页面内旋转，不依赖系统锁屏或全屏接口。验收时分别核对自然转屏和竖屏容器内手动切换，包括安全区、地图拖动、相册滚动、云台选点、双指操作与恢复方向。

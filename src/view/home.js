@@ -171,4 +171,5 @@
     if (event.key === 'Escape' && !panel.open && !$('#theatre').open && stage.classList.contains('exploring')) explore(false)
   })
   if (location.hash==='#theatre') theatre.open()
+  if (location.hash==='#editor') theatre.open('cover')
 })()
