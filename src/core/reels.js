@@ -4,7 +4,7 @@ const ReelRules = (() => {
   const editor=typeof module!=='undefined'?require('./editor.js'):EditorRules
   const festival=typeof module!=='undefined'?require('./lantern.js'):LanternRules
   const curtain=typeof module!=='undefined'?require('./curtain.js'):CurtainRules
-  const ids = ['cover','cloud','lantern','escape','duel','bag','curtain']
+  const ids = ['cover','cloud','lantern','escape','duel','bag','curtain','yunxi']
   const collection = saved => ids.filter(id=>Array.isArray(saved) && saved.includes(id))
   const platforms = [[0,48,93],[61,97,77],[112,149,87],[164,203,73],
     [218,250,89],[265,302,76],[316,353,90],[367,422,74]]
@@ -46,11 +46,49 @@ const ReelRules = (() => {
   ]
   const counter = {'近身':'sword','飞焰':'umbrella','重击':'evade'}
   const verb = {sword:'细剑',umbrella:'赤伞',evade:'闪身',burst:'旱魃'}
+  // 每句只接受当前行列出的回答。临别赠言随本局结束，不写入存档。
+  const ask=[['你来这里做什么？','fruit']]
+  const goodbye=[['一路平安，路云溪。','wish']]
+  const encounter={
+    meet:{line:'你也是要去莽荒森林的？',choices:[
+      ['是啊，你一个人吗？','alone'],
+      ['姑娘怎么独自在这里？','rest'],
+      ['（递给她一块仙豆糕）','cake']
+    ]},
+    alone:{line:'嗯。一个人赶路，想走便走，想歇便歇，倒也自在。',choices:ask},
+    rest:{line:'在这儿歇歇脚。怎么，难道我一个人便进不得这林子了？',choices:ask},
+    cake:{line:'多谢，我不饿。\n……是糯米馅的？',choices:[['嗯，还热着呢。','taste']]},
+    taste:{line:'那……我便尝一小块。',choices:ask},
+    fruit:{line:'从前做错了些事，来此赎罪。\n顺便，寻一颗扶桑果。',choices:[
+      ['很重要的人托你找的吗？','sister'],
+      ['那可不好找。','road'],
+      ['过去的事情，还放不下吗？','past']
+    ]},
+    sister:{line:'是给我妹妹的。她没开口要，是我欠她的。',choices:goodbye},
+    road:{line:'我知道。那年她一个人进了林子，我竟也没问过她，是怎么寻到的。',choices:goodbye},
+    past:{line:'有些事情，放下了便是放下了。\n可欠了旁人的，总该还回去。',choices:goodbye},
+    wish:{line:'一路平安，路云溪。',choices:[
+      ['愿你走过千般人生，依然自在如初。','name'],
+      ['愿你此去，既能了却心中事，也能得偿自己愿。','name'],
+      ['愿你往后所行之路，皆是自己心之所向。','name']
+    ]},
+    name:{line:'你认识我？',choices:[['嗯，认识你好久了。','leave']]},
+    leave:{line:'那便借你吉言。\n后会有期。',choices:[]}
+  }
+  function yunxi(s,key) {
+    const row=encounter[s.scene]
+    const answer=row.choices.find((_,i)=>key===s.scene+':'+i)
+    if(!answer)return
+    if(s.scene==='wish')s.blessing=answer[0]
+    s.scene=answer[1]
+    s.done=s.scene==='leave'
+  }
   function fresh(id) {
     const start = {
       cover:editor.fresh(),
       lantern:festival.fresh(),
       curtain:curtain.fresh(),
+      yunxi:{scene:'meet',blessing:''},
       cloud:{x:19,y:93,vy:0,ground:0,check:0,taken:[],grace:0,buffer:0,facing:1,
         time:0,lift:0,gust:0,shield:0,windLock:-1,notice:0},
       escape:{phase:'room',note:false,key:false,hour:8,turn:0,step:0},
@@ -202,10 +240,10 @@ const ReelRules = (() => {
   function act(s,a) {
     if (s.done) return
     if (s.id==='cloud') {if (a==='jump') s.buffer=.13;return}
-    const rules={cover:editor.act,lantern:festival.act,curtain:curtain.act,escape,duel,bag}
+    const rules={cover:editor.act,lantern:festival.act,curtain:curtain.act,escape,duel,bag,yunxi}
     rules[s.id](s,a)
   }
-  return {ids,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,
+  return {ids,collection,fresh,act,encounter,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,
     jumpSpeed,gravity,speed,colors,handles,charms,orders,patrol,waves,verb}
 })()
 if (typeof module!=='undefined') module.exports=ReelRules

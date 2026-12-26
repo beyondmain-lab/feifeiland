@@ -177,5 +177,6 @@
   if (location.hash==='#editor') theatre.open('cover')
   if (location.hash==='#lantern') theatre.open('lantern')
   if (location.hash==='#curtain') theatre.open('curtain')
+  if (location.hash==='#yunxi') theatre.open('yunxi')
   if (location.hash==='#cloud') theatre.open('cloud')
 })()

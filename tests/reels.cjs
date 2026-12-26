@@ -21,9 +21,40 @@ function transition(id,given,key) {
 }
 assert.deepEqual(collection(undefined),[])
 assert.deepEqual(collection(['cloud','cloud','bad',null,'cover']),['cover','cloud'])
-assert.equal(new Set(ids).size,7)
+assert.equal(new Set(ids).size,8)
 assert.deepEqual(ids.slice(0,6),['cover','cloud','lantern','escape','duel','bag'])
 assert.equal(ids[6],'curtain')
+assert.equal(ids[7],'yunxi')
+assert.equal(ids.length,8)
+assert.deepEqual(collection(ids.slice(0,7)),ids.slice(0,7))
+assert.deepEqual(collection(['yunxi','yunxi']),['yunxi'])
+// 路云溪只验证对话表和单次规则转换，不加载画面。
+const {encounter}=require('../src/core/reels.js')
+assert.equal(fresh('yunxi').scene,'meet')
+assert.equal(encounter.wish.line,'一路平安，路云溪。')
+assert.equal(encounter.wish.choices[0][0],'愿你走过千般人生，依然自在如初。')
+assert.equal(encounter.name.choices[0][0],'嗯，认识你好久了。')
+assert.equal(encounter.leave.choices.length,0)
+for(const [scene,row] of Object.entries(encounter)){
+  assert(row.line)
+  if(scene!=='leave')assert(row.choices.length>0)
+  row.choices.forEach(([label,target],index)=>{
+    assert(label && encounter[target])
+    const s=transition('yunxi',{scene},scene+':'+index)
+    assert.equal(s.scene,target)
+    assert.equal(s.done,target==='leave')
+    if(scene==='wish')assert.equal(s.blessing,label)
+  })
+}
+assert.equal(transition('yunxi',{scene:'meet'},'name:0').scene,'meet')
+assert.equal(transition('yunxi',{scene:'wish'},'wish:8').scene,'wish')
+// 从末句反查，所有选项都应通向临别赠言和告别，不能卡在循环中。
+function leadsTo(from,to,seen=[]){
+  if(from===to)return true
+  const choices=encounter[from].choices
+  return !seen.includes(from) && choices.length>0 && choices.every(([,next])=>leadsTo(next,to,seen.concat(from)))
+}
+assert(leadsTo('meet','fruit') && leadsTo('fruit','wish') && leadsTo('wish','name') && leadsTo('name','leave'))
 assert.equal(ids[2],'lantern')
 assert.deepEqual(collection(['cover','cloud','escape','duel','bag']),['cover','cloud','escape','duel','bag'])
 assert.equal(camera(19),0)
@@ -326,6 +357,9 @@ for(const xhs of [false,true]) {
     assert(files.has(path) && html.indexOf(path)>0 && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
   assert(html.indexOf('src/core/curtain.js')<html.indexOf('src/core/reels.js'))
   assert(files.get('src/view/home.js').toString().includes("'#curtain'"))
+  assert(files.has('src/view/yunxi-art.js'))
+  assert(html.indexOf('src/view/yunxi-art.js')>0 && html.indexOf('src/view/yunxi-art.js')<html.indexOf('src/view/reel-art.js'))
+  assert(files.get('src/view/home.js').toString().includes("'#yunxi'"))
   for(const clip of ['record','clap','cloth','skirt','final']){
     const sound=files.get((xhs?'critical/':'assets/')+'curtain/'+clip+'.wav')
     assert(sound && sound.readUInt32LE(40)===sound.length-44)
@@ -357,4 +391,4 @@ for(const xhs of [false,true]) {
   for (const id of ids) assert(code.includes(id+':['),'选片页缺少 '+id)
   for (const m of code.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
 }
-console.log('剧场检查通过：七组角色互动规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')
+console.log('剧场检查通过：八组角色互动规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')
