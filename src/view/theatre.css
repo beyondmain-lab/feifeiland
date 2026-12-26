@@ -94,6 +94,22 @@
 #commands button.major { color:#fffbea; background:#bb462e; border-color:#b84331; box-shadow:0 3px #842f29 }
 #commands button:disabled { opacity:.48; cursor:default }
 #commands .wide { grid-column:1 / -1 }
+#theatre[data-reel="yunxi"] { --accent:#24695e; border-color:#fbebbc; background:#fff6de }
+[data-reel="yunxi"] .reel-top { background:#214c48; border-color:#e4b070 }
+[data-reel="yunxi"] .film-gate { background:#243e40; box-shadow:0 4px #c0926b }
+[data-reel="yunxi"] #reel-stats { color:#286554; font-weight:bold; letter-spacing:.12em }
+[data-reel="yunxi"] #mission { white-space:pre-line; line-height:1.6; min-height:0 }
+[data-reel="yunxi"] #reel-desk { display:flex; flex-direction:column; min-width:0 }
+[data-reel="yunxi"] #reel-desk>* { flex:none }
+[data-reel="yunxi"] #cue:not(:empty) {
+  color:#744931; border-left:3px solid #da995d; padding:4px 9px; margin-top:9px;
+  background:#f0dfb9a1; min-height:0;
+}
+[data-reel="yunxi"] #cue:empty { display:none }
+[data-reel="yunxi"] #commands { order:1; margin-bottom:4px }
+[data-reel="yunxi"] #commands button { color:#234944; border-color:#afa17b; padding:7px 10px }
+[data-reel="yunxi"] #commands button.major { color:#fff5d8; background:#296457; border-color:#245a50; box-shadow:0 3px #163e36 }
+[data-reel="yunxi"] .film-stamp { right:auto; left:4%; bottom:5%; font-size:13px }
 .fan-gallery {
   grid-column:1/-1; border:1px solid #9ebbc3; background:#e5f6f3;
   font-weight:700; color:#275a73; border-radius:6px;

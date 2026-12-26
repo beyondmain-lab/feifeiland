@@ -1,0 +1,274 @@
+'use strict'
+function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,element,paint,render,start,state}) {
+  const R=CurtainRules
+  const sounds={record:'./assets/curtain/record.wav',final:'./assets/curtain/final.wav',clap:'./assets/curtain/clap.wav',
+    jump:'./assets/curtain/skirt.wav',cloth:'./assets/curtain/cloth.wav',bell:'./assets/lantern/ding.wav',paper:'./assets/lantern/page.wav'}
+  const audio={},held=new Map()
+  let active=null,frame=0,last=0,muted=false,music=true,points=[],poseButtons=[]
+  function recordLabel(){
+    const b=document.getElementById('record-toggle')
+    if(!b)return
+    b.disabled=muted
+    set(b,audio.record && !audio.record.paused?'停唱片':'放唱片')
+  }
+  function silence(){
+    Object.keys(audio).forEach(k=>audio[k].pause())
+  }
+  function play(k){
+    if(!k || !active || muted || document.hidden || typeof Audio==='undefined')return
+    try{
+      const a=audio[k] || (audio[k]=new Audio(sounds[k]))
+      if(k==='record'){
+        if(!music || !a.paused)return
+        a.loop=true;a.volume=.32
+        a.onplaying=a.onpause=recordLabel
+        if(audio.final)audio.final.pause()
+      }else{a.currentTime=0;a.volume=.65}
+      const pending=a.play()
+      if(pending)pending.catch(recordLabel)
+    }catch(error){/* 静音容器仍可看拍点。 */}
+  }
+  function reset(){
+    held.clear();last=0
+    if(active){active.held=false;active.buffer=0;active.moving=false}
+  }
+  function stop(){
+    reset();cancelAnimationFrame(frame);silence();active=null
+    film.classList.remove('curtain-run')
+  }
+  window.addEventListener('blur',reset)
+  window.addEventListener('islandlayout',reset)
+  document.addEventListener('visibilitychange',()=>{
+    reset()
+    if(document.hidden)silence()
+    else if(active && !active.done && active.phase!=='intro')play('record')
+  })
+  function button(parent,label,fn,c=''){
+    const b=element('button',parent,c,label)
+    b.addEventListener('click',fn)
+    return b
+  }
+  function set(el,str){if(el.textContent!==str)el.textContent=str}
+  function sound(s){
+    if(s.sound==='final' && audio.record)audio.record.pause()
+    if(s.sound)play(s.sound)
+    s.sound=''
+  }
+  function change(){
+    reset()
+    film.scrollTop=document.getElementById('reel-desk').scrollTop=0
+    if(!active.done){
+      film.classList.remove('collected')
+      document.getElementById('replay').hidden=false
+    }
+    render()
+  }
+  function press(key){
+    const s=active
+    if(!s)return
+    if(key==='music'){
+      if(muted)return
+      music=!audio.record || audio.record.paused
+      if(music)play('record')
+      else if(audio.record)audio.record.pause()
+      recordLabel()
+      return
+    }
+    if(key==='gram'){
+      if(muted){s.tip='先打开声音，再来听唱片吧。';s.say=2;return}
+      if(audio.record){audio.record.pause();audio.record.currentTime=0}
+      music=true;play('record');recordLabel()
+      s.tip='把唱针轻轻放回最外圈。';s.say=2;return
+    }
+    if(key==='letter'){
+      s.letterOpen=!s.letterOpen;play('paper');change();return
+    }
+    const before=s.phase,poster=s.poster
+    if(key==='dance'){
+      if(audio.record)audio.record.currentTime=0
+      if(audio.final)audio.final.pause()
+      if(audio.clap)audio.clap.pause()
+    }
+    if(key==='begin'||key==='dance'||key==='return')play('record')
+    R.act(s,key);sound(s)
+    if(s.phase!==before || poster!==s.poster || s.phase==='closet')change()
+    else update(s)
+  }
+  function command(label,key,c=''){return button(desk,label,()=>press(key),c)}
+  function toolbar(s){
+    note.textContent=''
+    button(note,muted?'开启声音':'静音',e=>{
+      muted=!muted
+      if(muted)silence()
+      else if(!s.done)play('record')
+      set(e.currentTarget,muted?'开启声音':'静音')
+      recordLabel()
+    })
+    button(note,'放唱片',()=>press('music')).id='record-toggle'
+    recordLabel()
+    if(s.free && s.phase==='walk')button(note,'回舞台',()=>press('closet'))
+  }
+  function point(label,key,x,y,w,h){
+    const b=button(objects,'',()=>press(key),'curtain-point')
+    b.setAttribute('aria-label',label);b.title=label
+    b.style.width=w*100/192+'%';b.style.height=h*100/108+'%';b.style.top=y*100/108+'%'
+    points.push({b,x,key})
+  }
+  function positions(s){
+    for(const p of points){
+      const x=p.x-(s.phase==='walk'&&!s.poster?R.camera(s):0)
+      p.b.hidden=x<5 || x>187 || (p.key==='lip' && !s.free && !R.count(s,2))
+      p.b.style.left=(100*x/192)+'%'
+    }
+  }
+  function down(id,key){
+    if(!active || active.phase!=='walk'||active.poster)return
+    held.set(id,key)
+    if(key==='jump')press('jump')
+  }
+  function pad(key,label){
+    const b=element('button',desk,key,label)
+    b.setAttribute('aria-label',key==='jump'?label:key==='left'?'向左':'向右')
+    b.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return
+      e.preventDefault();b.setPointerCapture(e.pointerId);down(e.pointerId,key)
+    })
+    for(const k of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,e=>held.delete(e.pointerId))
+    b.addEventListener('contextmenu',e=>e.preventDefault())
+    b.addEventListener('click',e=>{if(e.detail===0 && key==='jump')press(key)})
+  }
+  film.addEventListener('keydown',e=>{
+    if(!active||e.ctrlKey||e.altKey||e.metaKey)return
+    if(active.phase==='dance' && /^[1-4]$/.test(e.key)){
+      if(!e.repeat)press('pose:'+(Number(e.key)-1))
+      return
+    }
+    if(active.phase!=='walk'||active.poster)return
+    const key={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',Space:'jump',KeyE:'hide'}[e.code]
+    if(!key)return
+    e.preventDefault()
+    if(!e.repeat){if(key==='hide')press(key);else down(e.code,key)}
+  })
+  film.addEventListener('keyup',e=>held.delete(e.code))
+  function statsLine(s){
+    return '票 '+R.count(s,0)+'/6 · 稿 '+R.count(s,1)+'/3 · 物 '+(R.count(s,2)+R.count(s,3)+R.count(s,4))+'/3'
+  }
+  function update(s){
+    positions(s)
+    if(s.phase==='walk' && !s.poster){
+      const area=R.room(s)
+      set(stats,s.free?'自由探班':statsLine(s))
+      set(mission,R.rooms[area]+'  ·  '+(s.hidden?'藏身中':s.free?'随意走走':['长按跳高','跳取剧本','躲开追光','向右上台'][area]))
+      set(cue,s.say?s.tip:s.hidden?'再按一次幕布就能出来。':s.free?'点红幕藏身，或回舞台换装。':[
+        R.count(s,2)?'点化妆台放回口红，补个妆。':'向右走，跳起来拿高处的剧本。',
+        '衣架上有一页剧本，留意飘过的羽毛。',
+        '靠近红幕按「躲藏」，等灯光扫过再出来。',
+        '跳过箱子。落幕时可以稍等片刻。'
+      ][area])
+      set(desk.querySelector('.hide'),s.hidden?'出来':'躲藏')
+    }else if(s.phase==='dance'){
+      set(stats,'谢幕 '+s.step+'/4 · 连对 '+s.streak)
+      set(mission,(R.cue(s)?'现在点 · ':'预备 · ')+R.actions[s.step])
+      set(cue,s.say?s.tip:'金色亮起时按对应动作，错过可等下一拍。')
+      poseButtons.forEach((b,i)=>{
+        b.classList.toggle('ready',i===s.step)
+        b.classList.toggle('on',i===s.step && R.cue(s))
+      })
+    }
+    paint(s)
+  }
+  function tick(now){
+    const s=active
+    if(!s || !film.open)return
+    if(!document.hidden){
+      const keys=Array.from(held.values())
+      s.held=keys.includes('jump')
+      const dir=Number(keys.includes('right'))-Number(keys.includes('left'))
+      s.moving=dir!==0
+      const old=s.phase
+      R.tick(s,last?(now-last)/1000:0,dir);last=now
+      sound(s)
+      if(s.phase!==old){change();return}
+      update(s)
+    }
+    frame=requestAnimationFrame(tick)
+  }
+  function closet(s){
+    stats.textContent='自由探班 · '+['白天','黄昏','夜晚'][s.day]
+    mission.textContent='今晚穿哪一身？'
+    cue.textContent='点舞台再谢幕。选一个位置，再选要摆的物件。'
+    command('再谢幕','dance','major');command('逛后台','return')
+    const groups=[['原装','青瓷','紫罗兰'],['无披肩','月白','绯红'],['无头饰','红花','翠玉']]
+    groups.forEach((names,i)=>command(['旗袍','披肩','头饰'][i]+' · '+names[s.style[i]],'style:'+i))
+    command('换时辰','day');command(s.lit?'关灯':'开灯','lights');command(s.hidden?'出来':'藏身','hide')
+    command('布置位置 · '+['左外','左内','右内','右外'][s.slot]+'  ›','slot:'+((s.slot+1)%4),'wide')
+    R.furniture.forEach((name,i)=>command(name,'place:'+i))
+    point('谢幕','dance',96,53,70,80)
+    for(const x of [16,176])point('幕布','hide',x,50,30,92)
+    point('留声机','music',[35,60,132,157][s.slots.indexOf(3)],70,18,29)
+  }
+  function letter(s){
+    stats.textContent='剧情档案 · 私人信笺'
+    mission.textContent='柳如烟的信'
+    cue.textContent=''
+    element('div',desk,'stage-letter wide',R.letter)
+    command('收好信件','letter','major wide')
+  }
+  function show(s){
+    const entering=active!==s
+    active=s;points=[];poseButtons=[];cancelAnimationFrame(frame)
+    if(entering && s.free)play('record')
+    s.still=state.still
+    film.classList.toggle('curtain-run',s.phase==='walk'&&!s.poster)
+    canvas.setAttribute('aria-label','柳如烟 · '+R.rooms[R.room(s)])
+    toolbar(s)
+    if(s.letterOpen){letter(s);return}
+    if(s.phase==='intro'){
+      mission.textContent='开演前，找回散落的戏票和剧本。'
+      stats.textContent='后台四景  /  一场谢幕'
+      command('提起裙摆，出发  ›','begin','wide major')
+      if(state.films.includes('curtain'))button(desk,'自由探班',()=>start('curtain',true),'wide')
+      if(state.curtain)command('读信 · 柳如烟的信','letter','wide')
+      element('span',note,'curtain-keys','方向键移动 · 空格跳 · E 躲藏')
+    }else if(s.poster){
+      element('div',objects,'stage-poster','今夜特别公演  ·  柳如烟')
+      mission.textContent='特别公演 · 柳如烟'
+      stats.textContent='镜后藏着一张旧海报'
+      cue.textContent='你也来听今晚的戏吗？'
+      command('收起海报','poster','wide major')
+    }else if(s.phase==='walk'){
+      desk.className='curtain-pad'
+      pad('left','◀');pad('right','▶');command('躲藏','hide','hide');pad('jump','跳跃')
+      point('化妆镜','mirror',53,39,44,40);point('放回口红','lip',53,74,48,23)
+      point('留声机','gram',123,51,30,32)
+      R.covers.forEach(x=>point('红幕布','hide:'+x,x,48,28,82))
+    }else if(s.phase==='gate'){
+      stats.textContent=statsLine(s);mission.textContent='下一幕，轮到你了。'
+      const found=R.items.slice(2).map((name,i)=>(R.count(s,i+2)?'✓':'○')+name).join('  ')
+      cue.textContent=found+'。'+(R.complete(s)?'连对四拍可读信，收齐全部物件还有特别谢幕。':'随时可以上台。集齐戏票和剧本，再连对四拍可读信。')
+      command('登台谢幕','dance','wide major')
+      if(R.missing(s)>=0)command('补找 · '+R.items[R.props[R.missing(s)][2]],'find')
+      command('返回后台','return')
+    }else if(s.phase==='dance'){
+      poseButtons=R.actions.map((name,i)=>command((i+1)+'  '+name,'pose:'+i))
+    }else if(s.phase==='bow'){
+      stats.textContent='谢幕 · 掌声响起';mission.textContent='谢谢各位！';cue.textContent='这一场戏，我演得很尽兴。'
+    }else if(s.phase==='closet')closet(s)
+    update(s)
+    if(!s.poster && ['walk','dance','bow'].includes(s.phase))frame=requestAnimationFrame(tick)
+  }
+  function report(s){
+    cancelAnimationFrame(frame);points=[];active=s;toolbar(s)
+    film.classList.remove('curtain-run')
+    if(s.letterOpen){desk.textContent='';letter(s);return}
+    stats.textContent=statsLine(s)
+    mission.textContent=s.secret?'隐藏谢幕 · 下一场故事':s.perfect?'十年，二十年，我会一直演下去。':'掌声响起 · 谢幕礼成'
+    cue.textContent=s.secret?'十年，二十年，我会一直演下去。谢幕不是结束，而是下一场故事的开始。':s.perfect?'给台下的你，留了一封信。':'谢谢各位，这一场戏，我演得很尽兴。'
+    command('再谢幕','dance')
+    button(desk,'自由探班',()=>start('curtain',true))
+    if(state.curtain)command('剧情档案 · 柳如烟的信','letter','wide')
+    else element('div',desk,'wide',R.complete(s)?'再谢幕连对四拍可读信。':'重玩集齐六票三页，连对四拍可读信。')
+    point('再谢幕','dance',96,54,192,108);positions(s)
+  }
+  return {show,report,stop}
+}

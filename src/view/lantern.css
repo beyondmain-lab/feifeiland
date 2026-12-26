@@ -27,10 +27,32 @@
 [data-reel="lantern"] .reel-foot { color:#dbb6a4; border-color:#674446 }
 [data-reel="lantern"] #reel-note { display:flex; align-items:center; font-size:13px }
 .lamp-audio { color:#ffce72; margin-right:9px; white-space:nowrap }
-.lantern-nav { grid-column:1/-1; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-gap:6px }
+.lamp-book { color:#ffdc94; border:1px solid #b97d51; border-radius:5px; padding:2px 8px; background:#3b2a41 }
+.lantern-nav { grid-column:1/-1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-gap:6px }
 .lantern-nav[hidden] { display:none }
 .lantern-nav button { font-size:15px; position:relative }
-.lantern-nav button.found::after { content:""; position:absolute; width:6px; height:6px; top:4px; right:4px; background:#ffcf70; transform:rotate(45deg) }
+.lantern-nav button.found::after { content:""; position:absolute; width:6px; height:6px; top:3px; right:3px; background:#76d9c9; transform:rotate(45deg) }
+.lantern-nav button.target { border-color:#ffcf70; box-shadow:inset 0 -3px #ffcf70 }
+[data-reel="lantern"] .picture { container-type:inline-size }
+.lamp-page {
+  position:absolute; left:45%; width:44%; top:14%; height:61%; color:#532b32; text-align:left;
+  display:flex; flex-direction:column; justify-content:center; font:600 14px/1.5 var(--serif);
+  font-size:clamp(12px,4.3cqi,21px);
+}
+.lamp-page strong { color:#9b3227; margin-bottom:.3em; letter-spacing:.1em }
+.lamp-wish {
+  position:absolute; left:50%; transform:translateX(-50%); top:6%; max-width:88%; width:max-content;
+  color:#ffeab6; background:#271932ef; border:1px solid #ffd484; box-shadow:0 3px #331734aa;
+  padding:.35em .8em; font:700 15px/1.5 var(--serif); font-size:clamp(12px,4.8cqi,22px);
+  text-align:center; overflow-wrap:anywhere; unicode-bidi:plaintext;
+}
+.lamp-input,.lamp-presets {
+  width:100%; min-width:0; padding:8px; color:#48263a; background:#fff1ce; border:2px solid #d19b59;
+  border-radius:5px; font-family:inherit; font-size:16px; line-height:1.4; user-select:text; -webkit-user-select:text;
+}
+.lamp-input { cursor:text }
+.lamp-input:focus,.lamp-presets:focus { outline:2px solid #ffcb65; outline-offset:2px }
+.lamp-count { color:#ffdb98; font-size:13px; text-align:right }
 #theatre .lamp-spot {
   position:absolute; transform:translate(-50%,-50%); pointer-events:auto; width:17%; height:32%;
   min-height:0; background:transparent; border:0; border-radius:6px; box-shadow:none;
@@ -55,8 +77,8 @@
 .lamp-symbol { position:absolute; top:43%; transform:translate(-50%,-50%); color:#462032; font:900 16px var(--serif) }
 .lamp-award { color:#ffd278; font-size:14px; line-height:1.65; border-block:1px solid #895345; padding:6px 0 }
 .stacked [data-reel="lantern"] #screening { grid-gap:10px }
-.stacked [data-reel="lantern"] .lantern-nav { grid-row:2; grid-gap:4px; grid-template-columns:repeat(3,1fr) }
-.stacked .lantern-nav button { font-size:14px }
+.stacked [data-reel="lantern"] .lantern-nav { grid-row:2; grid-gap:4px }
+.stacked .lantern-nav button { font-size:13px; padding-inline:1px }
 .stacked [data-reel="lantern"] #commands { grid-gap:5px; margin:6px 0 }
 .stacked [data-reel="lantern"] #mission { font-size:17px }
 .stacked [data-reel="lantern"] #cue { font-size:14px; padding:6px 9px }

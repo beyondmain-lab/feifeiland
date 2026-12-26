@@ -1,0 +1,85 @@
+/* 柳如烟 · 酒红丝绒、黄铜票夹与薄荷色拍点 */
+#theatre[data-reel="curtain"] {
+  --accent:#ffce82; color:#ffedc9; background:#291d33; border-color:#da9161;
+  box-shadow:0 5px #6f2c40,0 12px 54px #1a142e99;
+}
+[data-reel="curtain"] .reel-top { background:#651f39; border-bottom:2px solid #d3945c }
+[data-reel="curtain"] #film-count { background:#321929; border-color:#d3945c }
+[data-reel="curtain"] .film-gate { background:#1d1426; box-shadow:0 0 0 2px #ae6849; overflow:hidden }
+[data-reel="curtain"] #reel-stats { color:#ffcb83; font-size:14px; letter-spacing:0 }
+[data-reel="curtain"] #mission { min-height:0; font-size:19px }
+[data-reel="curtain"] #cue { color:#b6e6d6; font-size:14px; min-height:2.8em; line-height:1.45 }
+[data-reel="curtain"] #commands { grid-gap:7px; margin:12px 0 }
+[data-reel="curtain"] #commands button {
+  background:#4c2a42; color:#fff1d6; border-color:#ac695b; box-shadow:0 2px #171424;
+  font-weight:700; touch-action:manipulation;
+}
+[data-reel="curtain"] #commands button.major,[data-reel="curtain"] #commands .jump {
+  background:#ab364c; border-color:#ffc889; color:#ffefd5;
+}
+[data-reel="curtain"] #commands .ready { border-color:#83e3ca; color:#a7f2da; box-shadow:inset 0 -3px #519986 }
+[data-reel="curtain"] #commands .on { background:#ffcc68; color:#3e1724; border-color:#fff1b8; box-shadow:0 0 15px #f0a94388 }
+[data-reel="curtain"] .reel-foot { border-color:#733d4a; color:#d7a792; padding-block:2px }
+[data-reel="curtain"] #reel-note { display:flex; align-items:center; font-size:12px; flex-wrap:wrap }
+[data-reel="curtain"] #reel-note button { color:#ffd395; font-size:13px; padding-inline:6px }
+[data-reel="curtain"] #replay { font-size:13px }
+[data-reel="curtain"] .stage-letter {
+  white-space:pre-line; font:600 15px/1.6 var(--serif); color:#572738; background:#ffebc3;
+  padding:15px; border:3px double #bb6e57; box-shadow:0 3px #a65a42;
+}
+#theatre .curtain-point {
+  position:absolute; pointer-events:auto; transform:translate(-50%,-50%); background:transparent;
+  border:0; min-height:0; box-shadow:none;
+}
+#theatre .curtain-point:focus-visible { outline:2px dashed #fff6ab }
+@media (hover:hover) {
+  #theatre .curtain-point:hover { background:#ffde871a; outline:1px dashed #ffe4b988 }
+  [data-reel="curtain"] #commands button:hover { border-color:#ffe398 }
+}
+[data-reel="curtain"] #commands.curtain-pad { display:flex; align-items:center; grid-gap:0 }
+[data-reel="curtain"] #commands.curtain-pad button {
+  flex:1; min-height:54px; font-size:16px; touch-action:none; -webkit-touch-callout:none;
+}
+.curtain-pad button+button { margin-left:6px }
+[data-reel="curtain"] #commands.curtain-pad .hide { margin-left:11% }
+.stacked [data-reel="curtain"] #commands { margin:7px 0 }
+.stacked [data-reel="curtain"] #mission { font-size:17px }
+.stacked [data-reel="curtain"] #reel-desk { display:flex; flex-direction:column }
+.stacked [data-reel="curtain"] #cue { margin:4px 0 }
+.wide-play[data-reel="curtain"] #mission { font-size:16px }
+.wide-play[data-reel="curtain"] #cue { font-size:13px }
+.wide-play[data-reel="curtain"] #commands { margin:5px 0 }
+.wide-play.curtain-run #screening {
+  grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) 26px;
+  padding:6px 10px 0; grid-gap:3px;
+}
+.wide-play.curtain-run .film-gate { max-width:calc((var(--play-h) - 157px) * 16 / 9 + 12px) }
+.wide-play.curtain-run #reel-desk {
+  display:flex; align-items:center; justify-content:center; gap:15px; overflow:visible; padding:0;
+}
+.wide-play.curtain-run #reel-stats,.wide-play.curtain-run #mission { flex:none; font-size:12px; margin:0 }
+.wide-play.curtain-run #cue { font-size:12px; min-height:0; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.wide-play.curtain-run #commands.curtain-pad {
+  position:absolute; left:9px; right:9px; bottom:76px; pointer-events:none; margin:0;
+}
+.wide-play.curtain-run #commands.curtain-pad button { flex:none; width:48px; min-height:54px; pointer-events:auto; border-radius:9px }
+.wide-play.curtain-run #commands.curtain-pad .hide { margin-left:auto }
+.stage-poster {
+  position:absolute; left:12%; right:12%; bottom:4%; text-align:center; letter-spacing:.14em;
+  font:700 16px/1.6 var(--serif); color:#fff1c2; border:3px double #ffc874; background:#7e2239;
+}
+.stacked .curtain-keys,.compact .curtain-keys { display:none }
+@media (min-width:760px) and (min-height:610px) {
+  .curtain-run:not(.wide-play) #screening { grid-template-columns:100%; grid-gap:12px; padding:14px 22px }
+  .curtain-run:not(.wide-play) .film-gate {
+    justify-self:center; width:100%; max-width:calc((100 * var(--unit) - 305px) * 16 / 9);
+  }
+  .curtain-run:not(.wide-play) #reel-desk {
+    display:grid; grid-template-columns:1fr auto; align-items:center; width:100%;
+  }
+  .curtain-run:not(.wide-play) #reel-stats { margin:0 }
+  .curtain-run:not(.wide-play) #commands { grid-column:1/-1; margin:5px 0 }
+  .curtain-run:not(.wide-play) #commands.curtain-pad button { max-width:90px }
+  .curtain-run:not(.wide-play) #commands.curtain-pad .hide { margin-left:auto }
+  .curtain-run:not(.wide-play) #cue { grid-column:1/-1; min-height:1.5em; margin:0; text-align:center }
+}

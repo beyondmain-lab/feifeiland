@@ -79,6 +79,8 @@ function createReelPainter(canvas,art) {
     disk(x,y,large?3:1,'#a16437')
   }
   const lantern=createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine})
+  const curtain=createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine})
+  const yunxi=createYunxiPainter({rect,box,disk,line,glyph,hero})
   const cloud=createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine})
   function demon(x,y,wave) {
     glyph(x-18,y-18,[
@@ -156,6 +158,8 @@ function createReelPainter(canvas,art) {
     g.clearRect(0,0,192,108)
     if (s.id==='cover') return drawEditor(canvas,art.people,s,fx)
     if (s.id==='lantern') return lantern(s,fx)
+    if (s.id==='curtain') return curtain(s)
+    if (s.id==='yunxi') return yunxi(s,fx)
     if (s.id==='cloud') return cloud(s,fx)
     const paints={escape,duel,bag}
     paints[s.id](s,fx || 0)
