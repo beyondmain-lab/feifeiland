@@ -95,8 +95,24 @@
 #commands button.major { color:#fffbea; background:#bb462e; border-color:#b84331; box-shadow:0 3px #842f29 }
 #commands button:disabled { opacity:.48; cursor:default }
 #commands .wide { grid-column:1 / -1 }
-#commands.cloud-pad { grid-template-columns:1fr 1fr 1.5fr; touch-action:none }
-#commands.cloud-pad button { min-height:60px; touch-action:none; -webkit-touch-callout:none; font-size:19px }
+.fan-gallery {
+  grid-column:1/-1; border:1px solid #9ebbc3; background:#e5f6f3;
+  font-weight:700; color:#275a73; border-radius:6px;
+}
+#theatre[data-reel="cloud"] { background:#f5fbfb; border-color:#fff0cf; --accent:#336476 }
+[data-reel="cloud"] .reel-top { background:#38496a; border-color:#ebbd73 }
+[data-reel="cloud"] .film-gate { background:#2a4864; box-shadow:0 4px #84afbd }
+[data-reel="cloud"] #reel-stats { color:#146861; letter-spacing:.02em }
+[data-reel="cloud"] #mission { min-height:0 }
+[data-reel="cloud"] #cue { min-height:1.6em }
+[data-reel="cloud"] .reel-foot { border-color:#acc6ce }
+#commands.cloud-pad { grid-template-columns:1fr 1fr .5fr 1.45fr; touch-action:none }
+#commands.cloud-pad button {
+  min-height:62px; touch-action:none; -webkit-touch-callout:none; font-size:19px;
+  background:#e2f4fa; color:#325377; border:2px solid #83a7c5; border-radius:14px; box-shadow:0 4px #477189;
+}
+#commands.cloud-pad button.major { grid-column:4; color:#fff8da; background:#296d78; border-color:#255769; box-shadow:0 4px #1b4057 }
+#commands.cloud-pad button:active { transform:translateY(3px); box-shadow:none }
 #commands button:not(:disabled):active,.poster:active { transform:translateY(2px); box-shadow:none }
 .lights { display:flex; text-align:center }
 .lights span { padding:3px; font-size:13px; flex:1; color:white; background:#315866; border-radius:3px; margin:0 2px }
@@ -200,3 +216,8 @@
 }
 .wide-play #commands.cloud-pad button + button { margin-left:6px }
 .wide-play #commands.cloud-pad button.major { width:72px; margin-left:auto }
+.wide-play[data-reel="cloud"]:not(.collected) #mission { min-height:0; white-space:nowrap }
+.wide-play[data-reel="cloud"]:not(.collected) #cue:empty { display:none }
+.stacked [data-reel="cloud"]:not(.collected) #reel-desk { display:flex; flex-direction:column }
+.stacked [data-reel="cloud"] #commands.cloud-pad { order:1; margin:6px 0 }
+.stacked [data-reel="cloud"] #cue { margin-top:4px }
