@@ -47,7 +47,15 @@
       { name:'林茹', paper:'#e5b49c', sway:'发梢' },
       { name:'琴姬', paper:'#93c1d4', sway:'耳坠' },
       { name:'迦耶', paper:'#e6a5a0', sway:'金饰' },
-      { name:'王一菲', paper:'#a7d9d1', sway:'恐龙帽', first:true }
+      { name:'王一菲', paper:'#a7d9d1', sway:'恐龙帽', first:true },
+      { name:'幽璃', paper:'#c8b8dd', sway:'金穗' },
+      { name:'杨心遥', paper:'#b5d9c1', sway:'鬓发' },
+      { name:'萧情', paper:'#abc4db', sway:'发梢' },
+      { name:'连清', paper:'#ecc69b', sway:'卷发' },
+      { name:'陆筱杉', paper:'#f1ba96', sway:'短发' },
+      { name:'徐小慧', paper:'#e7c99f', sway:'侧辫' },
+      { name:'朝颜', paper:'#8dc4c5', sway:'鬓卷' },
+      { name:'龙芷', paper:'#aaaed3', sway:'双绺' }
     ]
   }
   // 先记录图集行号，再调整相册顺序。缩略图和动作始终读取同一行。

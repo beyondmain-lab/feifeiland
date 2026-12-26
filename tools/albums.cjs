@@ -25,14 +25,54 @@ const cast = [
   {name:'林茹', eyes:['XXX/FSS/Pww','XXX/SSF/wwP'], lash:'X', seam:23},
   {name:'琴姬', eyes:['XXX/F##/P%%','XXX/##F/%%P'], lash:'X', seam:24},
   {name:'迦耶', eyes:['XXX/FSS/Pww','XXX/SSF/wwP'], lash:'X', seam:24},
-  {name:'王一菲', eyes:['XXX/FSS/PHH','XXX/SSF/HHP'], lash:'X', seam:24}
+  {name:'王一菲', eyes:['XXX/FSS/PHH','XXX/SSF/HHP'], lash:'X', seam:24, walkStart:24},
+  {name:'幽璃', eyes:['XXX/FSS/PHH','XXX/SSF/HHP'], lash:'X', seam:25},
+  {name:'杨心遥', eyes:['XXX/FSS/PHH','XXX/SSF/HHP'], lash:'X', seam:24},
+  {name:'萧情', eyes:['XXX/FSS/PHH','XXX/SSF/HHP'], lash:'X', seam:24},
+  {name:'连清', eyes:['XXX/Fκκ/Pθθ','XXX/κκF/θθP'], lash:'X', seam:24},
+  {name:'陆筱杉', eyes:['XXX/FSS/PHH','XXX/SSF/HHP'], lash:'X', seam:24},
+  {name:'徐小慧', eyes:['XXX/FSS/PHH','XXX/SSF/HHP'], lash:'X', seam:24},
+  {name:'朝颜', eyes:['www/Fσσ/Pοο','www/σσF/οοP'], lash:'w', seam:24},
+  {name:'龙芷', eyes:['XXX/FXX/PHH','XXX/XXF/HHP'], lash:'X', seam:24}
 ]
 const poses = ['原画','半闭','闭眼','呼吸','饰品','蓄力','离地','最高点','回落','着地',
   '左步','左换步','右步','右换步','右前','右侧','右后','背面','左后','左侧','左前']
 const frameWidth = 33, frameHeight = 44, foot = 37
 
-// 步态的下摆与袖口从原画第 22 行开始替换。每组按接地、换步排列。
+// 步态的下摆与袖口默认从原画第 22 行开始替换。每组按接地、换步排列。
 const stride = {
+  幽璃: [
+    ['XKSXαKαKαKαXSKX','XKSαKKαααKKααSKX','XKSαKKβββKKαSKX','KSαKKKKKKKαSK','αKKKKKKKKα'],
+    ['XKSXαKαKαKαXSKX','XKSαKKαααKKαSKX','XKSαKKβββKKαSKX','KSαKKKKKKKαSK','αKKKKKKα']
+  ],
+  杨心遥: [
+    ['XγγδδδγγX','XγXγδγδγXγγX','XXγγγγγXX','XFFXXFFX','XXX..XX'],
+    ['XγγδδδγγX','XγXγδγδγXγX','XXγγγγγXX','XXFFXFX','..XXX.X']
+  ],
+  萧情: [
+    ['XKSXεεζOζεεXSKX','XKSεηεεζεεηεεSKX','XKSεηεεεεεηεSKX','KSεηεεεεεηεSK','εηεεεεεεηε'],
+    ['XKSXεεζOζεεXSKX','XKSεηεεζεεηεSKX','XKSεηεεεεεηεSKX','KSεηεεεεεηεSK','εηεεεεηε']
+  ],
+  连清: [
+    ['XικιιXFγγKKKFXιικιX','XικιFXγKKKKXFFικιX','XικιXKKKγγγγXικιX','ικικXFFXXFFXκικι','XXX..XX'],
+    ['XικιιXFγγKKKFXιικιX','XικιFXγKKKKXFικιX','XικιXKKKγγγγXικιX','ικικXXFFXFXκικι','..XXX.X']
+  ],
+  陆筱杉: [
+    ['XOOOμOOOX','XKXOOOOOXKKX','XXKKKKKXX','XKKXXKKX','XXX..XX'],
+    ['XOOOμOOOX','XKXOOOOOXKX','XXKKKKKXX','XXKKXKX','..XXX.X']
+  ],
+  徐小慧: [
+    ['XνKνOνKνX','XKXνKOKνXKKX','XXξξξξξXX','XξξXXξξX','XXX..XX'],
+    ['XνKνOνKνX','XKXνKOKνXKX','XXξξξξξXX','XXξξXξX','..XXX.X']
+  ],
+  朝颜: [
+    ['wχχυφωχχw','wFwυωψψφwFFw','wwυυυυυww','wFFwwFFw','www..ww'],
+    ['wχχυφωχχw','wFwυωψψφwFw','wwυυυυυww','wwFFwFw','..www.w']
+  ],
+  龙芷: [
+    ['XZZZZZZZX','XZX_____XZZX','XXZZZZZXX','XZZZZZX','XZZZZZZX'],
+    ['XZZZZZZZX','XZX_____XZX','XXZZZZZXX','XZZZZZX','XZZZZX']
+  ],
   姒婴: [
     ['AWWAHRRRRRRRHAAWWA','AWWAKHDDDDDHHKAAWWA','AWWAHHDDDDDHHAWWWA','AWWAAHRRRRRRHAAWWA','WWAAHRRRRH.AAWW'],
     ['AWWAHRRRRRRRHAWWA','AWWAHHDDDDDHKAWWA','AWWAAHRRRRRHHAWWA','AWWAAHRRRRRHAAWWA','WWAAHRRRRHHAAWW']
@@ -106,8 +146,8 @@ const stride = {
     ['XDD~~~DDX','XDXD~~~DXDX','XXDi~iDXX','XDi~iDX','Xii~iiX']
   ],
   王一菲: [
-    ['Xgg)[[[[[[[[[)ggX','XggggX)))))))XggggX','Xgg#FXxxwxxXFF#gggX','Xgg#XXwwKKwwXX##gX','XXX..XX'],
-    ['Xgg)[[[[[[[[[)ggX','XggggX)))))))XggggX','Xggg#FXxxwxxXF#gggX','Xg##XXwwKwwXX##gX','..XXX.X']
+    ['Xgg#FXxxwxxXFF#gggX','Xgg#XXwwKKwwXX##gX','XXX..XX'],
+    ['Xggg#FXxxwxxXF#gggX','Xg##XXwwKwwXX##gX','..XXX.X']
   ]
 }
 function centered(pattern, dx=0) {
@@ -119,20 +159,35 @@ function walk(rows, actor, phase) {
   const side = phase < 2 ? -1 : 1
   const passing = phase % 2
   const step = stride[actor.name][passing]
-  if (!passing) for (let y=0;y<22;y++) {
+  // 王一菲的下颌也随头套平移，只替换第 24 行起的袖口和脚步。
+  const start = actor.walkStart || 22
+  if (!passing) for (let y=0;y<start;y++) {
     const line = rows[y].join('')
     rows[y] = [...(side < 0 ? line.slice(1)+'.' : '.'+line.slice(0,-1))]
   }
   // 下摆滞后于重心，袖口反向摆动。换步时露出另一侧衣角。
   step.forEach((line,i)=>{
     const hanging = actor.name==='林兮' || actor.name==='卿瑶'
-    const offset = hanging && i<4 ? 1-passing : (passing ? [0,-1,0,0,1] : [1,0,0,1,1])[i]
-    rows[22+i] = centered(line,-offset)
-    if (side > 0) rows[22+i].reverse()
+    const offset = hanging && i<4 ? 1-passing : (passing ? [0,-1,0,0,1] : [1,0,0,1,1])[start+i-22]
+    rows[start+i] = centered(line,-offset)
+    if (side > 0) rows[start+i].reverse()
   })
-  // 霍染的衣扣和柳如烟的花纹始终在穿着者同侧，不随步态翻转。
-  if (['霍染','柳如烟'].includes(actor.name) && side > 0) {
-    const fabric = actor.name==='霍染' ? 'LG' : 'qrt'
+  // 侧辫随重心平移，不随左右脚互换。贴近手臂时，袖口画在辫子前面。
+  if (actor.name==='徐小慧' || actor.name==='龙芷') {
+    const braid = actor.name==='徐小慧' ? ['XK','XKK','.X','..X'] : ['.XK','XKK','.XK','.X','..X']
+    const dx=passing ? 0 : side
+    braid.forEach((line,i)=>{
+      const y=22+i
+      for (const [j,key] of [...line].entries()) {
+        if (rows[y][8+j+dx]==='.') rows[y][8+j+dx]=key
+      }
+      const tip=23-i%2+dx
+      if (actor.name==='龙芷' && i<4 && rows[y][tip]==='.') rows[y][tip]='K'
+    })
+  }
+  // 单侧花纹和衣襟始终在穿着者同侧，不随步态翻转。
+  const fabric = {霍染:'LG',柳如烟:'qrt',连清:'γK',朝颜:'χφυωψ'}[actor.name]
+  if (fabric && side > 0) {
     for (let y=22;y<=26;y++) {
       const colors = [...step[y-22]].filter(key=>fabric.includes(key))
       rows[y] = rows[y].map(key => fabric.includes(key) ? colors.shift() : key)
@@ -222,6 +277,54 @@ const braidHead = [
 ]
 // 各角度的衣领、衣袖和后发。背面不沿用正面的领口和衣襟。
 const coats = {
+  幽璃: [
+    ['XKSSXαKKKαXSSKX','XKSSXαKαKαKαXSK','XKSαKKKαααKKαSK','XKSαKKKβββKKαSK','KSαKKKKKKKαSK','KKKKKKKKK'],
+    ['XKKKKKKKSXαKKX','XKKKKKKKSXαKαX','XKKKKKKKSαKKαX','XKKKKKKKSαKKβX','KKKKKKKSαKKX','KKKKKKK'],
+    ['XKKSKKKKKKKKSKX','XKKKSKKKKKKKSKX','XKKKSKKKKKKKSαX','XKKKSKKKKKKKSαX','KKKSKKKKKKSα','KKKKKKKKK'],
+    ['XKSKKKKKKKKKSKX','XKSKKKKKKKKKSKX','XKKSKKKKKKKSKKX','XKKSKKKKKKKSKKX','KKSKKKKKKKSKK','KKKKKKKKK']
+  ],
+  杨心遥: [
+    ['X.XγγFγγX','XγγγδδδγX','XγXγγδγδXγX','XXγγγγγXX','XγγXγγX','XXX.XXX'],
+    ['X.XγFγX','XγγγδX','XγXγδX','XXγγγX','XγγγX','XXXX'],
+    ['XXKKKKXXX','XγγγγγγγX','XγXγγγγγX','XXγγγγγXX','XγγXγγX','XXX.XXX'],
+    ['X.XKKKKKX.X','XγγγγγγγX','XγXγγγγγXγX','XXγγγγγXX','XγγXγγX','XXX.XXX']
+  ],
+  萧情: [
+    ['XKSSXXζOFOζXSKX','XKSSXεεζOζεεXSK','XKSεηεεεζεεηεSK','XKSεηεεεεεεηεSK','KSεηεεεεεηεSK','εηεεεεεηε'],
+    ['XKKKKKKKSXζOF','XKKKKKKKSXεζO','XKKKKKKKSεηεζ','XKKKKKKKSεηεε','KKKKKKKSεηε','εηεεεεε'],
+    ['XKKSKKKKKKKKSKX','XKKKSKKKKKKKSKX','XKKKSKKKKKKKSεX','XKKKSKKKKKKKSεX','KKKSKKKKKKSε','εηεεεεεηε'],
+    ['XKSKKKKKKKKKSKX','XKSKKKKKKKKKSKX','XKKSKKKKKKKSKKX','XKKSKKKKKKKSKKX','KKSKKKKKKKSKK','εηεεεεεηε']
+  ],
+  连清: [
+    ['XικιικXFFFFXκιιX','XικιιXFγγKKKFXιιX','XικιFXγKKKKXFιιX','XικιXKKKγγγXκιX','ικικXγγXγγXκι','XXX.XXX'],
+    ['XιικιιιιικXFFX','XιικιιιιικXγKX','XιικιιιιικFXKX','XιικιιιιικXγX','ιικιιιικXγγX','XXXX'],
+    ['XιικιιιιιιιικιιX','XιιικιιιιιικιιιX','XιιικιιιιιικιιX','XιικιιιιιικιιX','ιικιιιιιικιι','XXX.XXX'],
+    ['XιικιιιιιιιιικιιX','XιιικιιιιιιικιιιX','XιιικιιιιιιικιιιX','XιικιιιιιιιιικιιX','ικιιιιιιιιιικι','XXX.XXX']
+  ],
+  陆筱杉: [
+    ['XOOOλOX','XOOOOμOOX','XKXOOOOOXKX','XXKKKKKXX','XKKXKKX','XXX.XXX'],
+    ['XOOOλX','XOOOμX','XKXOOX','XXKKKX','XKKKX','XXXX'],
+    ['XKOOOOKX','XOOOOOOOX','XKXOOOOOX','XXKKKKKXX','XKKXKKX','XXX.XXX'],
+    ['XKKKKKX','XOOOOOOOX','XKXOOOOOXKX','XXKKKKKXX','XKKXKKX','XXX.XXX']
+  ],
+  徐小慧: [
+    ['XννOOνX','XνKννOνKX','XKXνKνOKXKX','XXξξξξξXX','XξξXξξX','XXX.XXX'],
+    ['XννOOX','XKνKνX','XKXνKO','XXξξξX','XξξξX','XXXX'],
+    ['XKνKνKX','XνKνKνKνX','XKXKνKνKX','XXξξξξξXX','XξξXξξX','XXX.XXX'],
+    ['XKνKνKX','XνKνKνKνX','XKXKνKνKXKX','XXξξξξξXX','XξξXξξX','XXX.XXX']
+  ],
+  朝颜: [
+    ['wφχχυψw','wχχχυφωχw','wFwυωψψφwFw','wwυυυυυww','wυυwυυw','www.www'],
+    ['wφχυχw','wχχχυw','wFwυωw','wwυυυw','wυυυw','wwww'],
+    ['wππππχw','wχχχχχχχw','wχwυυυυυw','wwυυυυυww','wυυwυυw','www.www'],
+    ['wπππππw','wχχχχχχχw','wχwυυυυυwχw','wwυυυυυww','wυυwυυw','www.www']
+  ],
+  龙芷: [
+    ['XZZZFZX','XZZZZZZZX','XZX_____XZX','XXZZZZZXX','XZZZZZX','XZZZZZX'],
+    ['XZZFZX','XZZZZX','XZX__X','XXZZZX','XZZZX','XZZZX'],
+    ['XKKKKZX','XZZZZZZZX','XZX_____X','XXZZZZZXX','XZZZZZX','XZZZZZX'],
+    ['XKKKKKX','XZZZZZZZX','XZX_____XZX','XXZZZZZXX','XZZZZZX','XZZZZZX']
+  ],
   姒婴: [
     ['AWWWWWAAHRFFFRHWA','AWWWWWAHRRRRRRHWA','AWWWWWAKHDDDDDHWA','AWWWWWAHHDDDDDHWA','AWWWWWAAHRRRRRHA','WWWWWAAHRRRRRH'],
     ['AWWWWWWAWWWHRFH','AWWWWWWAWWWHRRH','AWWWWWWAWWAKHDH','AWWWWWWAWWAHHDH','AWWWWWWAWWAHRRH','WWWWWWAWWAHRRH'],
@@ -331,119 +434,123 @@ const coats = {
     ['XDDDDDX','XDDiiiDDX','XDXDiiiDXDX','XXDiiiDXX','XDiiiDX','XiiiiiX']
   ]
 }
-// 王一菲的帽檐、下颌和背部骨架连成一体。按右前、右侧、右后、正背绘制原画第 1 到 26 行。
+// 头套的背棘从第 0 行开始，笑眼随视角转向，后方只露出背棘和骨架。
 const dinosaurTurns = [
   [
-    '..............(((((',
-    '............((]]]]]((',
-    '..........((]][[[[[]]((',
-    '.........(]][[[[[[[[[]](',
-    '........(][[[[O{[[[[[[O{(',
-    '.......(][[[[{{[[[]]][{{[(',
-    '.......([[)[[{{[[]]]]][{[[(',
-    '......([[)[[}}[[]{]]]{][}[[(',
-    '......([[)[[[[[]]]]]]]]]]][(',
-    '......()[)))OO)OO))))))OO)O(',
-    '.......Xg)[gOOgggggOOgOOggX',
-    '.......XgggggggggggggggggX',
-    '.......XgssgggggggFFgggsgX',
-    '.......XggggggggFgFFFgFggX',
-    '.......XgggggggFFFFFFFFgX',
-    '.......XgggggggXXXFFFXXgX',
-    '......XggggggggFSSFFFSSgX',
-    '......XggggggggPHHFFFHHgX',
-    '......XggggggggBBPFFFPBgX',
-    '.......Xgggggg[XXXFFFXX[X',
-    '.......Xggg)))[O[))))[O[X',
-    '........Xggg)[[[[[[[[[[)X',
-    '........XggggX)))))))XggX',
+    '.............<<',
+    '.........<<.<;;<',
+    '........<;^<<^^^<<<',
+    '........<^><;;;;;;;;<<',
+    '.......<<<;:::::::::;;<<',
+    '.....<<^<;:::::::::::::;<',
+    '.....<^<;::::::|:::::::|:<',
+    '.....<^<::::::|:|:;;;:|:|:<',
+    '.....<;:::::$$::;;;;;;;:$$:<',
+    '.....<:::::::;;;;;;;;;;;;;:<',
+    '.....<^:::::;;;;;;;;;;;;;;:^<',
+    '.....<^:>^OO^^OO>>>>>OO^OO^><',
+    '.....<^::>XOOggOgggggOggOOX^<',
+    '.....<:::^XssgggggFFgggsgX^<',
+    '.....<:::^XgggggFgFFFgFggX^<',
+    '.....<:::^XggggFFFFFFFFgX^<',
+    '.....<:::^XggggXXXFFFXXgX^<',
+    '.....<:::^XggggFSSFFFSSgX^<',
+    '.....<^^:>XggggPHHFFFHHgX^<',
+    '......<^:^XggggBBPFFFPBgX^<',
+    '......<^::^XgggXXXFFFXXgg^<',
+    '.......<:::^OOgggFFFggOO^:<',
+    '........X<:^O^^^^^^^^^O^:<X',
+    '........Xgg<<:::::::::<<gX',
     '........XggggFXxxxwXFgggX',
     '.........Xggg#XXwwKXX#gX',
     '.............XXX.XXX'
   ],
   [
-    '.............(((((',
-    '...........((]]]]]((',
-    '.........((]][[[[[]]((',
-    '........(]][[[[[[[[[]](',
-    '.......(][[[))[[[[O{[[((',
-    '......(][[)[[[[[[{{[[]]((',
-    '......([[[)[[)[[[{{[[]]]](',
-    '......([[[)[[)[[[}}[[]]]{](',
-    '......()[[)[[)[[[[[]]]]]]]](',
-    '......()[[[))))OO)OO))OO)OO(',
-    '.......()[[)XgggOOggggOOgOO',
-    '.......()[)XggggggggggggX',
-    '.......()[)XgssggggggFFgX',
-    '.......()[)XggggggggFgFFX',
-    '.......()[)XgggggggFFFFFX',
-    '.......()[)XgggggggXXXFX',
-    '.......()[)XgggggggFSSFX',
-    '......()[[)XgggggggPHHFX',
-    '......()[[)XgggggggBBPFX',
-    '......()[[)Xggggg[XXXF(',
-    '......()[)[)Xggg))[O[)[O(',
-    '......()[)[[)Xggg)[[[[[)(',
-    '......()[)[)XgggX))))X',
-    '......()[)[)XgggXxwFX',
-    '.......()[)XXgg#XwwX',
+    '...........<<',
+    '.......<<.<;;<',
+    '......<;^<<^^^<<<<',
+    '......<^><;;;;;;;;<<',
+    '.....<<<;:::::::::;;<<',
+    '....<^><;::::::::::::;<',
+    '....<^<;::::::::::|:::;<<',
+    '.....<;::::::::::|:|:;;;;<<',
+    '.....<:::::::::$$::;;;;;;;:<',
+    '.....<^::::::::::;;;;;;;;;;:<',
+    '.....<^:::::::;;;;;;;;;;;;;;<',
+    '.....<^:::::^>^OO^^OO>>OO^OO<',
+    '.....<^:::::^XgOOggOgggOggOO',
+    '.....<^:::::^XggssgggFFgX',
+    '.....<^:::::^XggggggFgFFX',
+    '.....<^:::::^XgggggFFFFFX',
+    '.....<^:::::^XgggggXXXFX',
+    '.....<^:::::^XgggggFSSFX',
+    '.....<^^::::^XgggggPHHFX',
+    '.....<^:^:::^XgggggBBPFX',
+    '.....<^::^::^XgggggXXXFX',
+    '.....<^:^:^:^XgggOOggFggOO<',
+    '.....<^:^::^Xggg<^O^^^^^O^<',
+    '......<^:^:^XgggX<::::::<',
+    '......<^:^:^XgggXxwFX',
+    '.......<^:^XXgg#XwwX',
     '...............XXXX'
   ],
   [
-    '.............(((((',
-    '...........((]]]]]((',
-    '.........((]][[[[[]]((',
-    '........(]][[[[[[[[[]](',
-    '.......(][[[[))[[[[[[[[(',
-    '......(][[[[[][[[[[[[[[(',
-    '......([[[[[[][[[[[)[[[(',
-    '......([[[[[[][[[[[)[[[(',
-    '......([[[))[[]))[[)[[[(',
-    '......())[[[[][[[))))))(',
-    '.......Xgg)[[[][[)gggggX',
-    '.......Xg)[[[][[[)gggggX',
-    '.......Xgg))[]))ggggssgX',
-    '.......Xggg[]ggggggggggX',
-    '.......Xg))[]))ggggggggX',
-    '.......X)[[[][[)gggggggX',
-    '......X)[[[][[)gggggggggX',
-    '......Xg))[]))ggggggggggX',
-    '......Xggg[]ggggggggggggX',
-    '......Xg))[]))gggggggggX',
-    '......X)[[[][[)gggggggX',
-    '.......X))[]))ggggggggX',
-    '.......Xgg[]ggggggggggX',
-    '.......X))[]))ggggggggX',
-    '........X)[[][[)gggg##X',
+    '.............<<',
+    '.........<<.<;;<',
+    '........<;^<<^^^<<<',
+    '........<^><;;;;;;;<<',
+    '.......<<<;:::::::::;;<',
+    '.....<<^<;::::::::::::;<',
+    '.....<^<;::::::::::::::;<',
+    '.....<^<:::::::;;::::::::<',
+    '.....<;::::::^:;:^:::::::<',
+    '.....<:::::^:::;:::^:::::<',
+    '.....<^:::^::^:;:^::^:::^<',
+    '.....<^::::^^:^;^:^^::::^<',
+    '.....<^::::::^:;:^::::::^<',
+    '.....<^::::^:::;:::^::::^<',
+    '.....<^:::^::^:;:^::^:::^<',
+    '.....<^::::^^:<;<:^^::::^<',
+    '.....<^:::::^:;:^:::::::^<',
+    '.....<^:::^:::;:::^:::::^<',
+    '.....<^::^::^:;:^::^::::^<',
+    '......<^::^^:<;<:^^::::^<',
+    '......<^^::^:;:^::::::^<',
+    '.......Xg^::;:::^gggggX',
+    '.......X^^:;^^ggggggggX',
+    '.......Xgg:;ggggggggggX',
+    '.......X^^:;^^gggggggX',
+    '........X^::;::^ggg#X',
     '.............XXX.XXX'
   ],
   [
-    '..............(((((..............',
-    '............((]]]]]((............',
-    '..........((]][[[[[]]((..........',
-    '.........(]][[[[][[[[]](.........',
-    '........(][[[[[[][[[[[[](........',
-    '.......(][[[[[[[][[[[[[[](.......',
-    '.......([[[))[[[][[[))[[[(.......',
-    '......([[)[[[[[[][[[[[[)[[(......',
-    '......([[)[[))[[[[[))[[)[[(......',
-    '......()))))[[[[][[[[)))))(......',
-    '.......Xgggg)[[[][[[)ggggX.......',
-    '.......Xggggg))[][))gggggX.......',
-    '.......Xgssgggg(](ggggssgX.......',
-    '.......Xggggg))[][))gggggX.......',
-    '.......Xgggg)[[[][[[)ggggX.......',
-    '.......Xggg)[[)(]()[[)gggX.......',
-    '......Xgggg))gg(](gg))ggggX......',
-    '......Xgggggg))[][))ggggggX......',
-    '......Xggggg)[[[][[[)gggggX......',
-    '.......Xggg)[[)(]()[[)gggX.......',
-    '.......Xgggg))g(](g))ggggX.......',
-    '........Xgggg))[][))ggggX........',
-    '.......Xgggg)[[[][[[)ggggX.......',
-    '.......Xggg)[[)(]()[[)gggX.......',
-    '........Xggg))g(](g))gggX........',
-    '.............XXX.XXX.............'
+    '...............<<',
+    '..............<;;<',
+    '...........<<<;^^^;<<<',
+    '.........<<;;;;;;;;;;;<<',
+    '........<;;:::::::::::;;<',
+    '.......<;:::::::::::::::;<',
+    '......<;::::::::;::::::::;<',
+    '.....<;:::::::^:;:^:::::::;<',
+    '.....<::::::^:::;:::^::::::<',
+    '.....<:::::^::^:;:^::^:::::<',
+    '.....<^:::::^^:<;<:^^:::::^<',
+    '.....<^:::::^:::;:::^:::::^<',
+    '.....<^::::::^^:;:^^::::::^<',
+    '.....<^::^^::::<;<::::^^::^<',
+    '.....<^::::::^^:;:^^::::::^<',
+    '.....<^:::::^:::;:::^:::::^<',
+    '.....<^::::^::^<;<^::^::::^<',
+    '.....<^::::^^::<;<::^^::::^<',
+    '.....<^::::::^^:;:^^::::::^<',
+    '.....<^:::::^:::;:::^:::::^<',
+    '......<^:::^::^<;<^::^:::^<',
+    '.......Xgggg^^g<;<g^^ggggX',
+    '........Xgggg^^:;:^^ggggX',
+    '.......Xgggg^:::;:::^ggggX',
+    '.......Xggg^::^<;<^::^gggX',
+    '........Xggg^^g<;<g^^gggX',
+    '.............XXX.XXX'
   ]
 ]
 function turn(rows, actor, angle) {
@@ -452,7 +559,7 @@ function turn(rows, actor, angle) {
     dinosaurTurns[view].forEach((line,i)=>{
       assert(line.length<=lib.width)
       const row=[...line.padEnd(lib.width,'.')]
-      rows[i+1]=angle>3 ? row.reverse() : row
+      rows[i]=angle>3 ? row.reverse() : row
     })
     return
   }
@@ -466,22 +573,58 @@ function turn(rows, actor, angle) {
   }
   const heads = {姒婴:whiteHead,韩雪:brownHead,阮苏:longHead,知鹤:longHead,林兮:braidHead,
     肖宝丽:longHead,柳如烟:longHead,路云溪:longHead,乌潋紫:longHead,
-    黎雯:longHead,红鸾:longHead,林茹:longHead,琴姬:longHead}
+    黎雯:longHead,红鸾:longHead,林茹:longHead,琴姬:longHead,
+    幽璃:longHead,萧情:longHead,连清:longHead}
   const head = (heads[actor.name] || darkHead)[view]
   const shadow = actor.eyes[0][5]
   const studs={阮苏:'a',黎雯:'1'}
   const pendants={知鹤:'d',红鸾:'!',琴姬:'O'}
-  const hair=actor.name==='黎雯' ? '6' : actor.name==='琴姬' ? '#' : 'K'
+  const hair=({黎雯:'6',琴姬:'#',连清:'ι',朝颜:'π'})[actor.name] || 'K'
+  const short=['杨心遥','陆筱杉','徐小慧','朝颜','龙芷'].includes(actor.name)
   head.forEach((line,i)=>{
     const stud=i===8 && angle<2 && studs[actor.name]
     const jewel=stud || pendants[actor.name] || actor.gem || 'K'
-    const pixels=line.replace(/g/g,jewel).replace(/s/g,shadow).replace(/K/g,hair)
+    if (short && i>=8) line=[
+      ['XKXXBBPFFFPBBX','XXXFFFXX'],
+      ['XKKKKKXXXKBBPFF','XXXXXXXFF'],
+      ['XKKKKKKKKKXXX','XXXXXXXXX'],
+      ['XKKKKKKKKKKKX','XXXXXXXXX']
+    ][view][i-8]
+    let pixels=line.replace(/g/g,jewel).replace(/s/g,shadow).replace(/K/g,hair)
       .replace(/H/g,white ? 'H' : actor.eyes[0][9])
+    if (actor.name==='朝颜') {
+      pixels=pixels.replace(/B/g,'τ').replace(/X/g,'ο')
+      if (i===5 && view<2) pixels=pixels.replace(/οοοFFFοο/,'wwwFFFww').replace(/οοοFο$/,'wwwFο')
+      if (i!==6 || view>=2) pixels=pixels.replace(/σ/g,'ο')
+    }
     rows[11+i] = centered(pixels, view===0 && i>=5 ? 1 : 0)
   })
   coats[actor.name][view].forEach((line,i)=>{
     rows[21+i] = centered(line, white && view===1 ? -1 : 0)
   })
+  if (actor.name==='幽璃') {
+    // 发髻外侧的金环顺着鬓发垂下，侧面只露出近侧一环。
+    rows[10]=centered(['αXKKKKKKKKKKKKKKKXα','XKαKKKKKKKKKKKKKX','XαKKKKKKKKKKKKKαX','αXKKKKKKKKKKKKKKKXα'][view])
+    for (const [x,side] of [[[6,1],[26,-1]],[[10,1]],[[9,1],[23,-1]],[[6,1],[26,-1]]][view]) {
+      const rim=['.αX','XαS','XKα','XKSα','XKSα','.XKα','.XKα','...α','...α','...α']
+      rim.forEach((line,i)=>{
+        for (let j=0;j<line.length;j++) {
+          if(line[j]!=='.') rows[11+i][x+(j-1)*side]=line[j]
+        }
+      })
+    }
+  }
+  if (actor.name==='陆筱杉' && view<2) {
+    rows[13]=centered(view ? 'XKKKKKKKKKKKKFFKKX' : 'XKKKKKKKKKFFKKKKKKX')
+    rows[14]=centered(view ? 'XKKKKKKKKKKFFFFKKX' : 'XKKKKKKKKFFFFKKKKKX')
+  }
+  if (actor.name==='朝颜') {
+    for (const x of [[10,24],[13],[10,22],[9,23]][view]) {
+      rows[19][x]='ο'
+      rows[20][x]='ο'
+      rows[21][x+Math.sign(16-x)]='ο'
+    }
+  }
   if (actor.name==='乌潋紫') {
     // 额扣随头部转向，背面只露编带。
     const band=[
@@ -521,6 +664,20 @@ function turn(rows, actor, angle) {
     }
   }
   if (angle>3) rows.forEach(row=>row.reverse())
+  // 披到一侧的粗辫从近侧移向背面，转到远侧时被头发遮住。
+  if (actor.name==='徐小慧' || actor.name==='龙芷') {
+    const dragon=actor.name==='龙芷'
+    const x=[8,11,17,21,22,null,null][angle]
+    if (x!==null) {
+      const braid=dragon ? ['.XK','XKK','.XK','XK','XKK','.XK','.X','..X'] : ['.XK','XKK','.XK','XK','XKK','.X','..X']
+      const dir=angle<3 ? 1 : -1
+      braid.forEach((line,i)=>{
+        for(let j=0;j<line.length;j++) if(line[j]!=='.') rows[19+i][x+dir*j]=line[j]
+      })
+    }
+    const lock=[23,null,null,10,15,12,9][angle]
+    if (dragon && lock!==null) for(let y=19;y<=25;y++) rows[y][lock-(y+1)%2]='K'
+  }
   // 知鹤的长流苏只在一侧，侧身时藏在发髻后，背面移到另一侧。
   if (actor.name==='知鹤') {
     if (angle===1 || angle===2) {
@@ -547,13 +704,8 @@ function pose(actor, index) {
     if (airborne) lines = ['FFF','F'+lash+'F',lash+'F'+lash]
     lines.forEach((line,j)=>rows[16+j].splice(x,3,...line))
   })
-  if (index === 4 || airborne) {
-    if (name==='王一菲') {
-      // 只抬起帽顶和牙齿，帽檐下露出一行头发。回落时帽子先贴回头顶。
-      if (index!==8) {
-        for (let y=0;y<=11;y++) rows[y]=[...original[y+1]]
-      }
-    } else if (name==='知鹤') {
+  if ((index === 4 || airborne) && name!=='王一菲') {
+    if (name==='知鹤') {
       // 冠饰的固定端不动，银色流苏从末端向外偏移。
       for (const y of [6,7]) {
         assert.equal(rows[y][24],'d')
@@ -563,7 +715,34 @@ function pose(actor, index) {
       rows[5][25]='d'
     } else
     for(const side of [-1,1]) {
-      if (gem) {
+      if (name==='幽璃') {
+        for (const y of [18,19,20]) {
+          rows[y][16+8*side]='.'
+          rows[y][16+9*side]='α'
+        }
+      } else if (name==='杨心遥' || name==='朝颜') {
+        const x=16+side*(name==='杨心遥' ? 5 : 6)
+        rows[21][x+side]=rows[21][x]
+        rows[21][x]='.'
+      } else if (name==='陆筱杉') {
+        // 短发向外翻，耳朵和脸颊留在原位。
+        rows[18][16+side*8]='X'
+        rows[18][16+side*7]='K'
+        rows[19][16+side*7]='X'
+        rows[19][16+side*6]='K'
+      } else if (name==='萧情' || name==='连清') {
+        for (const y of [24,25]) {
+          const x=16+side*((name==='萧情' ? 7 : 8)-(y-24))
+          rows[y][x+side]=rows[y][x]
+          rows[y][x]=name==='萧情' ? 'K' : 'ι'
+        }
+      } else if (name==='徐小慧' || name==='龙芷') {
+        if (side===1 && name==='徐小慧') continue
+        for (let y=22;y<=(name==='龙芷' && side<0 ? 26 : 25);y++) {
+          for (let d=8;d>=6;d--) rows[y][16+side*(d+1)]=rows[y][16+side*d]
+          rows[y][16+side*6]='.'
+        }
+      } else if (gem) {
         const x = 16 + 6*side
         assert.equal(rows[20][x],gem)
         assert.equal(rows[20][x+side],'.')
@@ -635,10 +814,13 @@ function pose(actor, index) {
   const lift = airborne ? [5,8,4][index-6] : 0
   // 上抬在 44 格高的图集里完成，给原画第 0 行的发冠留出一格。
   const passing = index===11 || index===13
-  const shift = index === 3 || passing ? -1 : index === 5 || index === 9 ? 1 : 0
+  // 帽顶的背棘占用原画第 0 行。用图集上方的留白抬帽，保留整排牙齿和两侧包边。
+  const hatLift = name==='王一菲' && (index===4 || index===6 || index===7)
+  const joint = hatLift ? 13 : passing ? (actor.walkStart || 22) : seam
+  const shift = index === 3 || passing || hatLift ? -1 : index === 5 || index === 9 ? 1 : 0
   return draw(frameWidth,frameHeight,()=>{
     for(let y=shift;y<lib.height;y++) {
-      const source = y<(passing ? 22 : seam) ? y-shift : y
+      const source = y<joint ? y-shift : y
       rows[source].forEach((key,x)=>{
         if(key === '.')return
         const left = x-lib.anchor.centerColumn+16
