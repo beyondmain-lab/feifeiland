@@ -109,8 +109,8 @@ function createTheatre(state,store) {
             createReelPainter(preview,{people:portrait}).paint(poster)
           }else {
             const cover=fresh('cloud')
-            cover.done=true;cover.skin=state.fan!==null
-            cover.taken=ReelRules.feathers.filter(f=>!state.fan || state.fan.includes(f.name)).map(f=>f.cloud)
+            cover.done=true
+            cover.taken=ReelRules.feathers.filter(f=>!state.fan || state.fan.includes(f.key)).map(f=>f.cloud)
             createReelPainter(preview,{people:portrait}).paint(cover)
           }
         }
@@ -164,10 +164,9 @@ function createTheatre(state,store) {
     }
     if(id==='cloud') {
       s.still=state.still
-      s.skin=state.fan!==null
       if(review) {
         s.review=s.done=true
-        s.taken=ReelRules.feathers.filter(f=>state.fan.includes(f.name)).map(f=>f.cloud)
+        s.taken=ReelRules.feathers.filter(f=>state.fan.includes(f.key)).map(f=>f.cloud)
       }
     }
     const [who,name,kind]=titles[id]
@@ -314,7 +313,7 @@ function createTheatre(state,store) {
   })
   function cloud(s) {
     mission.textContent='向右到扇架 · 长按跳高'
-    canvas.setAttribute('aria-label','云桥上有白、金、粉三色羽毛。向右跳过风团，抵达扇架即可通关。')
+    canvas.setAttribute('aria-label','云桥上依次有白羽、金羽、白羽。向右跳过风团，抵达扇架即可通关。')
     desk.className='cloud-pad'
     for (const [key,label] of [['left','◀'],['right','▶'],['jump','跳跃']]) {
       const b=element('button',desk,key==='jump'?'major':'',label)
@@ -386,25 +385,21 @@ function createTheatre(state,store) {
     frame=requestAnimationFrame(animate)
   }
   function fanReport(s) {
-    const latest=ReelRules.fanColors(s.taken)
-    const name=latest.length===3?'完整穗羽扇':latest.length?latest.join('、')+'羽扇':'素绢扇'
-    s.skin=true
+    const latest=ReelRules.feathers.filter(f=>s.taken.includes(f.cloud)).map(f=>f.name)
+    const name=latest.length===3?'完整穗羽扇':latest.length===2 && latest[0]===latest[1]?'双白羽扇':
+      latest.length?latest.join('、')+'羽扇':'素绢扇'
     stats.textContent=(s.review?'收藏回看':'菲光胶片 02')+'  ·  '+name
-    cue.textContent='已解锁穗禾「云羽装」和云海背景。'+(latest.length===3?'三色齐聚！':'单局集齐三色可得完整扇。')
+    cue.textContent='已解锁云海背景。'+(latest.length===3?'三羽齐聚！':'单局集齐三根羽毛可得完整扇。')
     if(!s.review && state.fan.length>latest.length)cue.textContent+='已保留此前的收藏。'
     canvas.setAttribute('aria-label','穗禾在云海上展开'+name)
-    const scene=element('button',desk,'','看云海')
-    const dress=element('button',desk,'','换回原装')
+    const scene=element('button',desk,'wide','看云海')
     function show() {
       cancelAnimationFrame(frame)
-      dress.disabled=!!s.scenery
-      dress.textContent=s.skin?'换回原装':'穿云羽装'
       scene.textContent=s.scenery?'看穗羽扇':'看云海'
       canvas.setAttribute('aria-label',s.scenery?'云海背景':'穗禾在云海上展开'+name)
       paint(s)
     }
     scene.addEventListener('click',()=>{s.scenery=!s.scenery;show()})
-    dress.addEventListener('click',()=>{s.skin=!s.skin;show()})
     if(s.still){show();return}
     const startAt=performance.now()
     function unfold(now) {

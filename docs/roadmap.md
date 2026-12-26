@@ -37,7 +37,7 @@
 
 [0007 韩雪的时尚编辑部](plans/active/0007-editor.md) 重做第一关工位、寻物整理、试色与杂志编辑。
 
-[0008 穗羽扇](plans/active/0008-suiyu-fan.md) 试做云桥长短跳、三色拾羽和成扇收藏。
+[0008 穗羽扇](plans/active/0008-suiyu-fan.md) 试做云桥长短跳、云上拾羽和成扇收藏。
 
 [0009 萧府灯俗志](plans/active/0009-lanterns.md) 五景寻页、制灯解谜、三结局与自由回访。
 
