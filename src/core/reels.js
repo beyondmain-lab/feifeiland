@@ -3,7 +3,8 @@ const ReelRules = (() => {
   'use strict'
   const editor=typeof module!=='undefined'?require('./editor.js'):EditorRules
   const festival=typeof module!=='undefined'?require('./lantern.js'):LanternRules
-  const ids = ['cover','cloud','lantern','escape','duel','bag']
+  const curtain=typeof module!=='undefined'?require('./curtain.js'):CurtainRules
+  const ids = ['cover','cloud','lantern','escape','duel','bag','curtain']
   const collection = saved => ids.filter(id=>Array.isArray(saved) && saved.includes(id))
   const platforms = [[0,48,93],[61,97,77],[112,149,87],[164,203,73],
     [218,250,89],[265,302,76],[316,353,90],[367,422,74]]
@@ -49,6 +50,7 @@ const ReelRules = (() => {
     const start = {
       cover:editor.fresh(),
       lantern:festival.fresh(),
+      curtain:curtain.fresh(),
       cloud:{x:19,y:93,vy:0,ground:0,check:0,taken:[],grace:0,buffer:0,facing:1,
         time:0,lift:0,gust:0,shield:0,windLock:-1,notice:0},
       escape:{phase:'room',note:false,key:false,hour:8,turn:0,step:0},
@@ -200,7 +202,7 @@ const ReelRules = (() => {
   function act(s,a) {
     if (s.done) return
     if (s.id==='cloud') {if (a==='jump') s.buffer=.13;return}
-    const rules={cover:editor.act,lantern:festival.act,escape,duel,bag}
+    const rules={cover:editor.act,lantern:festival.act,curtain:curtain.act,escape,duel,bag}
     rules[s.id](s,a)
   }
   return {ids,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,

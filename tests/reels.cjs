@@ -21,7 +21,9 @@ function transition(id,given,key) {
 }
 assert.deepEqual(collection(undefined),[])
 assert.deepEqual(collection(['cloud','cloud','bad',null,'cover']),['cover','cloud'])
-assert.equal(new Set(ids).size,6)
+assert.equal(new Set(ids).size,7)
+assert.deepEqual(ids.slice(0,6),['cover','cloud','lantern','escape','duel','bag'])
+assert.equal(ids[6],'curtain')
 assert.equal(ids[2],'lantern')
 assert.deepEqual(collection(['cover','cloud','escape','duel','bag']),['cover','cloud','escape','duel','bag'])
 assert.equal(camera(19),0)
@@ -70,6 +72,62 @@ for (const [i,given] of [{},{rests:3},{rests:4,snacks},{kept:true,rests:5}].entr
   assert.equal(collection([end.id,'cover']).length,1)
 }
 assert.equal(transition('escape',{},'clock').phase,'room')
+// 幕布关按独立状态断言规则，不创建页面，不驱动试玩。
+const play=require('../src/core/curtain.js')
+const stageAt=(given,key)=>transition('curtain',Object.assign({phase:'walk'},given),key)
+function stageTime(fields,dt=.02,dir=0){
+  const s=Object.assign(fresh('curtain'),{phase:'walk'},fields)
+  play.tick(s,dt,dir)
+  return s
+}
+const allProps=play.props.map((_,i)=>i)
+const scriptAndTickets=allProps.filter(i=>play.props[i][2]<2)
+assert.deepEqual(play.items.map((_,k)=>play.count({taken:allProps},k)),[6,3,1,1,1])
+assert.equal(play.rooms.length,5)
+assert.equal(play.camera({x:play.gate}),576)
+assert(!collection(ids.slice(0,6)).includes('curtain'))
+assert.deepEqual(collection(['curtain','curtain']),['curtain'])
+for(const [i,[x,y]] of play.props.entries()){
+  assert(x>12 && x<play.gate && y>=45 && y<=play.ground)
+  const touch={x,y:Math.min(play.ground,y+13),grace:1}
+  assert.deepEqual(stageTime(touch).taken,[i])
+  assert.deepEqual(stageTime({...touch,taken:[i]}).taken,[i])
+}
+assert(stageTime({vy:-120,y:85,held:true}).y<stageTime({vy:-120,y:85}).y)
+assert.equal(stageAt({x:22},'hide:154').hidden,0)
+assert.equal(stageAt({x:149},'hide:154').hidden,154)
+const caught=stageTime({x:466,taken:[1,2]})
+assert.equal(caught.hidden,404)
+assert.deepEqual(caught.taken,[1,2])
+assert(!caught.done && stageAt(caught,'hide').grace>0)
+assert(stageTime({x:470,hidden:470,stay:1.59}).cat)
+assert(stageTime({x:668}).bump>0)
+assert(!stageTime({x:668,y:60}).bump)
+assert.equal(stageTime({x:663,t:2},.05,1).x,663)
+assert(stageTime({x:663,t:2,y:60},.05,1).x>663)
+assert(stageTime({x:273}).spin>0)
+assert(stageAt({x:21,mirror:2},'mirror').poster)
+assert(stageAt({x:85,taken:[1]},'lip').makeup>0)
+assert.equal(stageTime({x:751},.05,1).phase,'gate')
+assert.equal(stageAt({phase:'gate'},'find').x,play.props[0][0]-25)
+assert.equal(stageAt({phase:'gate'},'dance').phase,'dance')
+const lastBeat={phase:'dance',step:3,clock:1.3,streak:3,taken:scriptAndTickets}
+assert(!stageAt(lastBeat,'pose:2').streak)
+assert.equal(stageAt(lastBeat,'pose:2').step,3)
+assert.equal(stageAt({...lastBeat,clock:.2},'pose:3').step,3)
+assert.equal(stageTime({...lastBeat,clock:1.99}).streak,0)
+assert.equal(stageTime({...lastBeat,clock:1.99,hit:true}).streak,3)
+assert(!stageAt({...lastBeat,taken:[]},'pose:3').perfect)
+assert(!stageAt({...lastBeat,streak:2},'pose:3').perfect)
+assert(stageAt(lastBeat,'pose:3').perfect)
+assert(!stageAt(lastBeat,'pose:3').secret)
+assert(stageAt({...lastBeat,taken:allProps},'pose:3').secret)
+assert(stageTime({phase:'bow',poseTime:.01}).done)
+assert.equal(stageTime({phase:'bow',free:true,poseTime:.01}).phase,'closet')
+assert.deepEqual(stageAt(play.visit(),'place:3').slots,[3,1,2,0])
+assert.deepEqual(stageAt(play.visit(),'style:2').style,[0,0,1])
+assert.equal(stageAt(play.visit(),'day').day,0)
+assert.equal(stageAt(play.visit(),'lights').lit,false)
 // 萧府只测规则状态，不加载页面。旧档中霍染的 escape 不会误解锁新第三幕。
 const lamps=require('../src/core/lantern.js')
 const manor=(given,key)=>transition('lantern',Object.assign({mode:'explore'},given),key)
@@ -264,6 +322,14 @@ for(const xhs of [false,true]) {
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/home.js'))
   }
   const code=files.get('src/view/theatre.js').toString()
+  for(const path of ['src/core/curtain.js','src/view/curtain-art.js','src/view/curtain.js','src/view/curtain.css'])
+    assert(files.has(path) && html.indexOf(path)>0 && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
+  assert(html.indexOf('src/core/curtain.js')<html.indexOf('src/core/reels.js'))
+  assert(files.get('src/view/home.js').toString().includes("'#curtain'"))
+  for(const clip of ['record','clap','cloth','skirt','final']){
+    const sound=files.get((xhs?'critical/':'assets/')+'curtain/'+clip+'.wav')
+    assert(sound && sound.readUInt32LE(40)===sound.length-44)
+  }
   for(const path of ['src/core/lantern.js','src/view/lantern-art.js','src/view/lantern.js','src/view/lantern.css'])
     assert(files.has(path) && html.indexOf(path)>0 && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
   assert(html.indexOf('src/core/lantern.js')<html.indexOf('src/core/reels.js'))
@@ -291,4 +357,4 @@ for(const xhs of [false,true]) {
   for (const id of ids) assert(code.includes(id+':['),'选片页缺少 '+id)
   for (const m of code.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
 }
-console.log('剧场检查通过：六组小游戏规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')
+console.log('剧场检查通过：七组角色互动规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')

@@ -11,7 +11,7 @@
     { id: 'field', title: '向日葵', image: './assets/island/flowers.png', text: '栈道旁夹着一枚压平的花瓣。背面写着，明年花开时，再来这里见。' }
   ]
   const key = 'feifeiland.island-demo.v1'
-  const state = { night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, found: [], films:[], fan:null, festival:[] }
+  const state = { night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, found: [], films:[], fan:null, festival:[], curtain:false }
   let platform
   let canWrite = false
   let pending = Promise.resolve()
@@ -30,6 +30,7 @@
       state.night = saved.night === true
       state.films = ReelRules.collection(saved.films)
       if(state.films.includes('lantern'))state.festival=LanternRules.collection(saved.festival)
+      state.curtain=state.films.includes('curtain') && saved.curtain===true
       if(state.films.includes('cloud')) state.fan=ReelRules.readFan(saved.fan)
       if (typeof saved.still === 'boolean') state.still = saved.still
       if (Array.isArray(saved.found)) state.found = places.map((_,i) => i).filter(i => saved.found.includes(i))
@@ -175,5 +176,6 @@
   if (location.hash==='#theatre') theatre.open()
   if (location.hash==='#editor') theatre.open('cover')
   if (location.hash==='#lantern') theatre.open('lantern')
+  if (location.hash==='#curtain') theatre.open('curtain')
   if (location.hash==='#cloud') theatre.open('cloud')
 })()

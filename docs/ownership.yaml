@@ -50,9 +50,9 @@ modules:
 
   - id: theatre
     status: active
-    paths: [index.html, src/core/reels.js, src/core/editor.js, src/core/lantern.js, "src/view/lantern*.js", src/view/lantern.css, "assets/lantern/**", src/view/home.js, src/view/theatre.js, src/view/theatre.css, src/view/reel-art.js, src/view/cloud-art.js, "src/view/editor*.js", src/view/editor.css, tests/reels.cjs, docs/gdd.md, "assets/pixel/**"]
+    paths: [index.html, src/core/reels.js, src/core/editor.js, src/core/lantern.js, src/core/curtain.js, "src/view/curtain*.js", src/view/curtain.css, "assets/curtain/**", "src/view/lantern*.js", src/view/lantern.css, "assets/lantern/**", src/view/home.js, src/view/theatre.js, src/view/theatre.css, src/view/reel-art.js, src/view/cloud-art.js, "src/view/editor*.js", src/view/editor.css, tests/reels.cjs, docs/gdd.md, "assets/pixel/**"]
     responsibility: 角色选片、场景画面、小游戏与收藏回看
-    manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0006-role-theatre.md, docs/plans/active/0007-editor.md, docs/plans/active/0008-suiyu-fan.md, docs/plans/active/0009-lanterns.md, docs/release.md]
+    manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0006-role-theatre.md, docs/plans/active/0007-editor.md, docs/plans/active/0008-suiyu-fan.md, docs/plans/active/0009-lanterns.md, docs/plans/active/0010-curtain.md, docs/release.md]
     generated_docs: []
     tests: [tests/reels.cjs, tests/release.cjs, tests/albums.cjs]
     checks: [static, docs, tests, build]
@@ -95,7 +95,7 @@ modules:
 
   - id: release
     status: active
-    paths: ["assets/lantern/**", tools/release.cjs, tools/zip.cjs, tests/release.cjs, .github/workflows/pages.yml, docs/release.md]
+    paths: ["assets/lantern/**", "assets/curtain/**", tools/release.cjs, tools/zip.cjs, tests/release.cjs, .github/workflows/pages.yml, docs/release.md]
     responsibility: 静态预检、三平台打包和可选 Pages 部署
     manual_docs: [README.md, docs/release.md, docs/harness-playbook.md]
     generated_docs: []

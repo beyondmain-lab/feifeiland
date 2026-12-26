@@ -90,6 +90,8 @@ function testPackages() {
   corrupt('src/view/home.js', 'flowers.png', 'missing.png', /缺失/)
   corrupt('src/view/lantern.js', 'river.wav', 'missing.wav', /非运行文件/)
   corrupt('assets/lantern/page.wav', 'RIFF', 'BAD!', /无效灯会 WAV/)
+  corrupt('src/view/curtain.js', 'record.wav', 'missing.wav', /非运行文件/)
+  corrupt('assets/curtain/record.wav', 'RIFF', 'BAD!', /无效舞台 WAV/)
   corrupt('src/view/home.js', 'use strict', 'use strict\'; fetch("x");\'', /联网/)
   corrupt('src/platform/xhs.js', 'window.xhs', 'window.localStorage', /浏览器存储/)
 }
