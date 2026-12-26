@@ -8,8 +8,9 @@ function createTheatre(state,store) {
     lantern:['萧情','萧府灯俗志','民俗探秘',null,'lake',21,'灯会重明'],
     curtain:['柳如烟','幕布大冒险','潜行 · 谢幕',null,'stage',9,'谢幕礼成'],
     yunxi:['路云溪','山路偶遇','林间短叙',null,'field',11,ReelRules.encounter.leave.line],
+    neon:['肖宝丽','霓虹衣橱','换装 · 写真',null,'light',8,'封面已收藏'],
     escape:['霍染','深宅破晓','密室 · 潜行','bedroom','house',1,'天快亮了。她亲手打开了那扇门。'],
-    duel:['姒婴','赤伞破阵','回合攻防','river','square',0,'伞收起时，天边还留着一线光。'],
+    duel:['姒婴','赤伞破阵','横版格斗','river','square',0,'伞收起时，天边还留着一线光。'],
     bag:['陆筱杉','海边小包店','手作 · 接单','shop','shop',null,'小店打烊，三个包包各自装着一份心愿。']
   }
   const files={
@@ -27,6 +28,8 @@ function createTheatre(state,store) {
   const editor=createEditorView({canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,press})
   const lantern=createLanternView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,paint,state,start,render})
   const curtain=createCurtainView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,paint,state,start,render})
+  const neon=createNeonView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,paint,state,render,store,count})
+  const siying=createSiyingView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,paint,state,start,render})
   let idle
   function editorMotion(s) {
     clearTimeout(idle)
@@ -76,6 +79,8 @@ function createTheatre(state,store) {
   function cleanup() {
     lantern.stop()
     curtain.stop()
+    neon.stop()
+    siying.stop()
     clearTimeout(idle)
     cancelAnimationFrame(frame)
     held.clear()
@@ -101,12 +106,13 @@ function createTheatre(state,store) {
       const [who,name,kind,pic,,row]=titles[id]
       const b=element('button',shelf,'poster')
       const shot=element('span',b,'still-frame')
-      if(id==='cover' || id==='cloud' || id==='lantern' || id==='curtain' || id==='yunxi') {
+      if(id==='cover' || id==='cloud' || id==='lantern' || id==='curtain' || id==='yunxi' || id==='neon') {
         const preview=element('canvas',shot,'editor-poster')
         preview.width=384;preview.height=216
         const portrait=new Image()
         portrait.onload=()=>{
           if(id==='cover')drawEditor(preview,portrait,fresh('cover'))
+          else if(id==='neon')drawNeon(preview,fresh(id))
           else if(id==='curtain' || id==='yunxi')createReelPainter(preview,{people:portrait}).paint(fresh(id))
           else if(id==='lantern'){
             const poster=fresh('lantern')
@@ -162,6 +168,11 @@ function createTheatre(state,store) {
     cleanup()
     film.classList.remove('collected')
     const s=session=fresh(id)
+    if(id==='neon')Object.assign(s,NeonRules.open(state.neon),{book:state.neon,badge:!!state.neon.looks[4]})
+    if(id==='duel'){
+      s.still=state.still
+      s.fight=review && state.siyingBest?SiyingRules.newRun(true):{mode:'title',number:0,taken:0}
+    }
     if(id==='curtain' && review && state.films.includes(id))Object.assign(s,CurtainRules.visit())
     if(id==='lantern'){
       if(review==='extra' && state.festival.includes(1))Object.assign(s,LanternRules.epilogue())
@@ -186,7 +197,7 @@ function createTheatre(state,store) {
     $('reel-note').textContent=id==='cloud'?'左右移动，长按跳得更高。也可点云朵跳跃，或用方向键和空格。':'返回选片会结束本局，已收藏的胶片保留。'
     desk.textContent=objects.textContent=stats.textContent=cue.textContent=''
     mission.textContent='装入胶片…'
-    canvas.getContext('2d').clearRect(0,0,192,108)
+    resetReelCanvas(canvas)
     canvas.setAttribute('aria-label',who+' · '+name)
     film.scrollTop=$('reel-desk').scrollTop=0
     $('reel-back').focus({preventScroll:true})
@@ -287,6 +298,7 @@ function createTheatre(state,store) {
     }
   }
   function duel(s) {
+    if(s.fight){siying.show(s);return}
     const pattern=waves[s.wave], attack=pattern[s.turn%pattern.length]
     stats.textContent=['枯河','荒城','大殿'][s.wave]+' · 体力 '+s.hp+' / 4 · 魔气 '+s.enemy
     if(!s.hp) {
@@ -447,7 +459,9 @@ function createTheatre(state,store) {
     if(earned.length)state.festival.push(...earned)
     const letter=s.id==='curtain' && s.perfect && !state.curtain
     if(letter)state.curtain=true
-    if(first || previous!==state.fan || earned.length || letter)store()
+    const record=s.id==='duel' && s.fight && !s.fight.rush && (!state.siyingBest || s.fight.elapsed<state.siyingBest)
+    if(record)state.siyingBest=s.fight.elapsed
+    if(first || previous!==state.fan || earned.length || letter || record)store()
     count()
     film.classList.add('collected')
     if(s.id!=='cloud')element('span',objects,'film-stamp','菲光胶片  0'+(ids.indexOf(s.id)+1))
@@ -466,6 +480,7 @@ function createTheatre(state,store) {
     if(s.id==='cloud')fanReport(s)
     if(s.id==='lantern')lantern.report(s)
     if(s.id==='curtain')curtain.report(s)
+    if(s.id==='duel' && s.fight)siying.report(s)
     if(s.id==='yunxi'){
       yunxi(s)
       again.textContent='再次相遇'
@@ -482,7 +497,7 @@ function createTheatre(state,store) {
     cue.textContent=s.tip
     paint(s)
     if(s.done) {finish(s);return}
-    const drawPanel={cover,escape,cloud,duel,bag,yunxi,lantern:lantern.show,curtain:curtain.show}
+    const drawPanel={cover,escape,cloud,duel,bag,yunxi,neon:neon.show,lantern:lantern.show,curtain:curtain.show}
     drawPanel[s.id](s)
     if(old) {
       if(s.id==='lantern' && s.mode==='wish'){

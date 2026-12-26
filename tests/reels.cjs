@@ -21,11 +21,121 @@ function transition(id,given,key) {
 }
 assert.deepEqual(collection(undefined),[])
 assert.deepEqual(collection(['cloud','cloud','bad',null,'cover']),['cover','cloud'])
-assert.equal(new Set(ids).size,8)
+assert.equal(new Set(ids).size,9)
 assert.deepEqual(ids.slice(0,6),['cover','cloud','lantern','escape','duel','bag'])
 assert.equal(ids[6],'curtain')
 assert.equal(ids[7],'yunxi')
-assert.equal(ids.length,8)
+assert.equal(ids.length,9)
+assert.equal(ids[8],'neon')
+assert.deepEqual(collection(ids.slice(0,8)),ids.slice(0,8))
+assert.deepEqual(collection(['neon','neon']),['neon'])
+// 衣橱只测试造型条件、单次规则转换、存档格式和边界。
+const closet=require('../src/core/neon.js')
+const neonBook=closet.read()
+assert(!closet.cleared(neonBook) && !closet.hidden(neonBook))
+assert.equal(closet.open(neonBook).theme,0)
+const examples=[
+  [[0,0,1,0,0,0],[0,0]],[[2,2,2,1,0,4],[0,0]],
+  [[1,1,0,3,0,1],[1,2]],[[5,3,5,4,0,3],[0,0]],[[2,4,0,5,0,5],[0,0]]
+]
+function layout(theme){
+  const [wear,hands]=examples[theme]
+  return {look:{wear:wear.slice(),hands:hands.slice(),time:0},theme,frame:theme,format:theme,caption:theme,mode:'edit'}
+}
+// 只检查绘制函数发出的坐标和状态栈，不创建 DOM、生成图像或驱动游戏。
+const drawNeon=require('../src/view/neon-art.js')
+function canvasProbe(){
+  const stack=[]
+  const ctx={
+    origin:0,
+    save(){stack.push(this.origin)},
+    restore(){assert(stack.length);this.origin=stack.pop()},
+    setTransform(a,b,c,d,x,y){this.origin=x;this.matrix=[a,b,c,d,x,y]},
+    translate(x){this.origin+=x},
+    fillRect(...args){assert(args.every(Number.isFinite))},
+    scale(){},fillText(){},beginPath(){},rect(){},clip(){}
+  }
+  return {ctx,stack,getContext:()=>ctx,width:384,height:216}
+}
+const mirrorProbe=canvasProbe()
+const fanLook=Object.assign(layout(2),{mode:'dress',badge:true})
+drawNeon(mirrorProbe,fanLook,{action:'fan',t:.3})
+assert.equal(mirrorProbe.stack.length,0)
+assert.equal(mirrorProbe.ctx.origin,0)
+for(let i=0;i<5;i++)drawNeon(mirrorProbe,layout(i))
+assert.equal(mirrorProbe.stack.length,0)
+assert.equal(mirrorProbe.ctx.origin,0)
+const brokenLayer=canvasProbe()
+brokenLayer.ctx.fillRect=function(){if(this.origin===96)throw new Error('中断人物绘制')}
+assert.throws(()=>drawNeon(brokenLayer,fanLook),/中断人物绘制/)
+assert.equal(brokenLayer.stack.length,0)
+assert.equal(brokenLayer.ctx.origin,0)
+const resetReelCanvas=require('../src/view/reel-art.js')
+const sharedCanvas=canvasProbe()
+sharedCanvas.ctx.translate(96)
+sharedCanvas.ctx.save()
+Object.defineProperty(sharedCanvas,'width',{
+  get(){return 384},
+  set(w){assert.equal(w,384);this.stack.length=0}
+})
+resetReelCanvas(sharedCanvas)
+assert.equal(sharedCanvas.stack.length,0)
+assert.deepEqual(sharedCanvas.ctx.matrix,[2,0,0,2,0,0])
+assert.equal(sharedCanvas.ctx.imageSmoothingEnabled,false)
+for(let i=0;i<5;i++){
+  const card=layout(i)
+  assert(closet.checklist(card).every(t=>t.ok))
+  card.look.wear[5]=(card.look.wear[5]+1)%6
+  assert(!closet.act(card,closet.read(),'save'))
+}
+for(const [i,k,value] of [[0,0,3],[1,0,4],[3,1,4],[4,2,5]]){
+  const card=layout(i)
+  card.look.wear[k]=value
+  assert(closet.checklist(card).every(t=>t.ok))
+}
+const single=layout(2)
+single.look.hands=[1,0]
+assert(!closet.checklist(single).every(t=>t.ok))
+single.look.hands=[2,1]
+assert(closet.checklist(single).every(t=>t.ok))
+const twoHands=Object.assign(closet.fresh(),{tab:4,side:1})
+twoHands.look.hands=[1,0]
+closet.act(twoHands,neonBook,'pick:2')
+assert.deepEqual(twoHands.look.hands,[1,2])
+const locked=closet.fresh()
+closet.act(locked,neonBook,'theme:4')
+assert.equal(locked.theme,0)
+assert(!closet.act(layout(4),neonBook,'save'))
+const trial=Object.assign(closet.fresh(),{tab:2})
+assert(closet.act(trial,neonBook,'pick:1'))
+assert(!closet.act(trial,neonBook,'pick:1'))
+assert.deepEqual(neonBook.seen,[1])
+for(let i=0;i<4;i++)assert(closet.act(layout(i),neonBook,'save'))
+assert(closet.cleared(neonBook) && !closet.hidden(neonBook))
+assert.equal(closet.open(neonBook).theme,-1)
+neonBook.seen=[1,2,3,4,5]
+assert(closet.hidden(neonBook))
+assert.equal(closet.open(neonBook).theme,4)
+const hiddenCard=layout(4)
+assert(closet.act(hiddenCard,neonBook,'save'))
+hiddenCard.look.wear[0]=3
+assert.equal(neonBook.photos[0].look.wear[0],2)
+assert.deepEqual(closet.read(JSON.parse(JSON.stringify(neonBook))),neonBook)
+const bonusIssue=Object.assign(closet.fresh(),{book:neonBook})
+closet.act(bonusIssue,neonBook,'bonus')
+assert.equal(bonusIssue.mode,'bonus')
+assert.deepEqual(closet.current(bonusIssue).look,neonBook.looks[4])
+const damaged=closet.read({looks:[null],seen:[1,1,6,0,'2'],photos:[null,{},layout(4)]})
+assert.deepEqual(damaged.seen,[1])
+assert(!damaged.photos.length)
+const fullBook=closet.read(neonBook)
+fullBook.photos=Array(closet.limit).fill(fullBook.photos[0])
+assert(!closet.act(layout(0),fullBook,'save'))
+assert.equal(fullBook.photos.length,closet.limit)
+assert(!closet.act({mode:'album',index:0},fullBook,'remove'))
+assert(closet.act({mode:'album',index:0,confirm:true},fullBook,'remove'))
+assert.equal(fullBook.photos.length,closet.limit-1)
+assert(fullBook.looks[4] && closet.cleared(fullBook))
 assert.deepEqual(collection(ids.slice(0,7)),ids.slice(0,7))
 assert.deepEqual(collection(['yunxi','yunxi']),['yunxi'])
 // 路云溪只验证对话表和单次规则转换，不加载画面。
@@ -253,6 +363,55 @@ assert.equal(transition('escape',{phase:'clock',hour:12,key:true},'open').phase,
 assert.equal(transition('escape',{phase:'hall',turn:patrol.length+1,step:3},'step').step,2)
 assert.equal(transition('escape',{phase:'hall',turn:1,step:0},'step').step,0)
 assert(transition('escape',{phase:'hall',step:4},'step').done)
+// 姒婴实时版只检查独立规则边界。原回合练习继续走原断言。
+const fight=require('../src/core/siying.js')
+function combat(fields,key,guard=false){
+  const s=Object.assign(fight.newRun(),fields)
+  if(key)fight.action(s,key)
+  else fight.tick(s,0,guard)
+  return s
+}
+assert.equal(combat({x:516}).mode,'clear')
+assert.equal(combat({mode:'pause',elapsed:42}).elapsed,42)
+assert.equal(combat({x:111,chain:2,chainLife:9},'sword').enemies[0].hp,6)
+assert.equal(combat({x:111,chain:2,chainLife:0},'sword').enemies[0].hp,17)
+assert.equal(combat({x:111,hp:60,red:6},'sword').hp,64)
+assert.equal(combat({energy:100},'field').field,0)
+assert.equal(combat({number:1,energy:59},'field').field,0)
+assert.equal(combat({number:1,energy:60},'field').energy,0)
+assert.equal(combat({field:25,fieldX:116}).enemies[0].hp,21)
+assert.equal(combat({field:25,fieldX:116}).enemies[0].wait,36)
+assert.equal(combat({field:25,fieldX:23}).enemies[0].wait,35)
+const bolt=()=>({shots:[{x:26,y:12,vx:-1,vy:0,life:70}]})
+assert.equal(combat(bolt()).hp,88)
+assert.equal(combat(bolt(),null,true).hp,100)
+const bounced=combat({...bolt(),parry:5})
+assert(bounced.shots[0].friendly && bounced.shots[0].vx>0)
+assert.equal(combat({x:248,taken:1,drops:[305,454]}).post.x,248)
+const revive=combat({mode:'out',taken:3,kills:5,post:{x:248,kills:2,taken:1,drops:[305,454],defeated:[]}},'retry')
+assert.deepEqual([revive.x,revive.taken,revive.kills,revive.hp],[248,1,2,100])
+assert.deepEqual(revive.drops,[305,454])
+assert(revive.enemies.every(e=>e.x>248))
+function siege(x){
+  const s=combat({mode:'clear'},'next')
+  s.x=x
+  return s
+}
+assert.equal(combat(siege(110),'sword').enemies[0].hp,38)
+assert.equal(combat(siege(138),'sword').enemies[0].hp,29)
+assert.equal(combat(siege(578)).mode,'play')
+const challenge=fight.newRun(true)
+assert.deepEqual(challenge.enemies.map(e=>e.type),['general'])
+function palace(hp){
+  const s=combat({...challenge,mode:'clear'},'next')
+  fight.boss(s).hp=hp
+  return s
+}
+assert.equal(combat(palace(55),'finish').mode,'play')
+assert.equal(combat(palace(54),'finish').mode,'finish')
+assert.equal(combat({...palace(1),mode:'finish',burst:1}).mode,'won')
+assert.equal(fight.boss(combat({...palace(1),x:130},'sword')).hp,1)
+assert.equal(combat({...palace(1),mode:'out',taken:3},'retry').taken,0)
 assert.equal(transition('duel',{energy:2},'burst').turn,0)
 assert.equal(transition('duel',{turn:1},'umbrella').enemy,3)
 assert.equal(transition('duel',{wave:1,turn:1},'evade').energy,1)
@@ -353,6 +512,19 @@ for(const xhs of [false,true]) {
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/home.js'))
   }
   const code=files.get('src/view/theatre.js').toString()
+  assert(code.includes('resetReelCanvas(canvas)'),'剧场换片前需要重置画布')
+  for(const name of ['src/core/neon.js','src/view/neon.js','src/view/neon-art.js','src/view/neon.css'])
+    assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
+  assert(html.indexOf('src/core/neon.js')<html.indexOf('src/core/reels.js'))
+  assert(files.get('src/view/home.js').toString().includes("'#neon'"))
+  for(const clip of ['jazz','shutter','pearls']){
+    const sound=files.get((xhs?'critical/':'assets/')+'neon/'+clip+'.wav')
+    assert(sound && sound.readUInt32LE(40)===sound.length-44)
+  }
+  for(const name of ['src/core/siying.js','src/view/siying.js','src/view/siying-art.js','src/view/siying.css'])
+    assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
+  assert(html.indexOf('src/view/siying-art.js')<html.indexOf('src/view/reel-art.js'))
+  assert(files.get('src/view/home.js').toString().includes("'#siying'"))
   for(const path of ['src/core/curtain.js','src/view/curtain-art.js','src/view/curtain.js','src/view/curtain.css'])
     assert(files.has(path) && html.indexOf(path)>0 && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
   assert(html.indexOf('src/core/curtain.js')<html.indexOf('src/core/reels.js'))
@@ -391,4 +563,4 @@ for(const xhs of [false,true]) {
   for (const id of ids) assert(code.includes(id+':['),'选片页缺少 '+id)
   for (const m of code.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
 }
-console.log('剧场检查通过：八组角色互动规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')
+console.log('剧场检查通过：九组角色互动规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')

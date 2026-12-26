@@ -23,6 +23,8 @@
 | 调整萧府灯俗志 | [灯会设计](gdd.md#萧府灯俗志) → [规则](../src/core/lantern.js) → [绘制](../src/view/lantern-art.js)和[界面与声音](../src/view/lantern.js) → [计划](plans/active/0009-lanterns.md) |
 | 调整幕布大冒险 | [谢幕与收集](gdd.md#幕布大冒险) → [舞台规则](../src/core/curtain.js) → [像素绘制](../src/view/curtain-art.js)与[交互](../src/view/curtain.js) → [计划](plans/active/0010-curtain.md) |
 | 调整山路偶遇 | [相遇设计](gdd.md#山路偶遇) → [对话表](../src/core/reels.js) → [山道绘制](../src/view/yunxi-art.js)与[剧场](../src/view/theatre.js) → [计划](plans/active/0011-yunxi.md) |
+| 调整赤伞破阵 | [玩法](gdd.md#赤伞破阵) → [战斗规则](../src/core/siying.js) → [绘制](../src/view/siying-art.js)与[输入](../src/view/siying.js) → [计划](plans/active/0012-siying.md) |
+| 调整霓虹衣橱 | [换装和收藏](gdd.md#霓虹衣橱) → [主题与存档](../src/core/neon.js) → [立绘与海报](../src/view/neon-art.js)和[交互](../src/view/neon.js) → [计划](plans/active/0013-neon.md) |
 | 修改实现或修复问题 | [操作手册](harness-playbook.md)中的变更表 → [影响映射](ownership.yaml) → 相关实现与测试 |
 | 调整模块边界 | [依赖规则](architecture-rules.yaml) → [影响映射](ownership.yaml) → 相关决策 |
 | 修改协作流程 | [Agent 入口](../AGENTS.md) → [操作手册](harness-playbook.md) → 受影响配置 |
