@@ -506,8 +506,56 @@ for (let i=1;i<platforms.length;i++) {
   assert(rise<jumpSpeed*jumpSpeed/(2*gravity))
   assert(start-end<speed*(jumpSpeed+Math.sqrt(jumpSpeed*jumpSpeed-2*gravity*rise))/gravity)
 }
+// 番外不挤占正片编号。只核对规则快照，不启动剧场。
+{
+  const heart=require('../src/core/heart.js')
+  assert.deepEqual(collection(['kiss','date','bag']),['bag'])
+  assert.deepEqual(heart.read(),{scenes:0,gifts:[0,0,0,0,0]})
+  assert.deepEqual(heart.read({scenes:10,gifts:[-1,3,'5',999,3.5,4]}),
+    {scenes:5,gifts:[0,3,0,6,0]})
+  const s=Object.assign(heart.scene(0),{time:3.4,near:1,charge:.5})
+  heart.tick(s,true,.1)
+  assert.equal(s.phase,'warning')
+  assert.equal(s.charge,.5)
+  s.time=4.5
+  heart.tick(s,true,.1)
+  assert.equal(s.phase,'visit')
+  assert.equal(s.near,0)
+  assert.equal(s.charge,.38)
+  heart.tick(s,true,.1)
+  assert.equal(s.charge,.38)
+  const safe=Object.assign(heart.scene(0),{time:4.5,charge:.5})
+  heart.tick(safe,false,.1)
+  assert.equal(safe.charge,.5)
+  const wheel=Object.assign(heart.scene(4),{time:4.5,near:1,charge:.99})
+  heart.tick(wheel,true,.1)
+  assert.equal(wheel.phase,'quiet')
+  assert(wheel.complete)
+  assert(!heart.adjacent(4,5))
+  assert(!heart.adjacent(0,-1))
+  assert(heart.adjacent(19,24))
+  const cross=[1,2,0,3,4, 2,4,0,1,3, 3,0,0,0,2, 4,1,2,3,0, 0,3,4,2,1]
+  assert.deepEqual(heart.matches(cross).sort((a,b)=>a-b),[2,7,11,12,13])
+  const base=[0,1,0,3,4, 1,0,2,4,3, 2,3,4,0,1, 3,4,1,2,0, 4,2,3,1,2]
+  const gifts=[3,0,0,0,0]
+  assert(!heart.swap(base,3,4,gifts))
+  const result=heart.swap(base,1,6,gifts,()=>0)
+  assert(result.redeal && result.rounds.length>1)
+  assert.equal(result.gifts[0],heart.goal)
+  assert.deepEqual(result.unlocked,[0])
+  assert.equal(gifts[0],3)
+  assert.equal(base[1],1)
+  for(const board of [result.board,heart.deal(()=>0),heart.deal(()=>.53),heart.deal(()=>.99)]){
+    assert.equal(board.length,25)
+    assert.deepEqual(heart.matches(board),[])
+    const pair=heart.hint(board)
+    assert(pair && heart.swap(board,...pair,gifts,()=>.7))
+  }
+}
 for(const xhs of [false,true]) {
   const files=collect(xhs), html=files.get('index.html').toString()
+  for(const name of ['src/core/heart.js','src/view/heart.js','src/view/heart-art.js','src/view/heart.css'])
+    assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
   for(const name of ['src/core/reels.js','src/view/reel-art.js','src/view/theatre.js','src/view/theatre.css']) {
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/home.js'))
   }
@@ -563,4 +611,4 @@ for(const xhs of [false,true]) {
   for (const id of ids) assert(code.includes(id+':['),'选片页缺少 '+id)
   for (const m of code.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
 }
-console.log('剧场检查通过：九组角色互动规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')
+console.log('剧场检查通过：九组角色互动与两部番外规则、横竖屏布局与落点换算、胶片兼容、资源与入口。')
