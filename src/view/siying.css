@@ -1,0 +1,151 @@
+/* 赤伞破阵，控制区和游戏画面分开，避免遮住敌人。 */
+#theatre[data-reel="duel"] {
+  --accent:#ffcb80; background:#271a2b; color:#ffedcd; border-color:#dc9560;
+  box-shadow:0 5px #853e43,0 15px 50px #190c2e88;
+}
+[data-reel="duel"] .reel-top { background:#671d37; border-color:#c08153 }
+[data-reel="duel"] .reel-foot { border-color:#a35852; color:#e9bf9f }
+[data-reel="duel"] #film-count { background:#341832; border-color:#b48259 }
+[data-reel="duel"] #reel-stats { color:#ffce82; letter-spacing:0 }
+[data-reel="duel"] #mission { min-height:0; font-size:19px }
+[data-reel="duel"] #cue { font-size:14px; color:#f5d9c8; line-height:1.45; min-height:0 }
+[data-reel="duel"] .film-gate { box-shadow:0 0 0 2px #ae6849; background:#140e1d }
+/* 金属镶边和内层漆面分开绘制，四角各退两级像素。 */
+[data-reel="duel"] #commands button,.sy-pause {
+  --edge:#cf8f5c; --lip:#844940; --face:#4d293a; --base:#341d32;
+  --cut:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,
+    calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,
+    100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),
+    3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
+  position:relative; isolation:isolate; clip-path:var(--cut); border:0; border-radius:0;
+  background:linear-gradient(#ffdfa3 2px,var(--edge) 2px,var(--edge) 55%,var(--lip) 55%);
+  box-shadow:inset 0 -3px #100d1e; color:#fff0cd; font-weight:700;
+  text-shadow:0 2px #210f20; letter-spacing:.04em;
+}
+[data-reel="duel"] #commands button::before,.sy-pause::before {
+  content:""; position:absolute; z-index:-1; top:2px; right:2px; bottom:5px; left:2px;
+  clip-path:var(--cut); background:linear-gradient(var(--face) 48%,var(--base) 48%);
+  box-shadow:inset 0 0 0 1px #1e112a,inset 0 3px #ffdf9226,inset 0 -3px #170f273d;
+}
+[data-reel="duel"] #commands button.major,[data-reel="duel"] #commands .sy-sword {
+  --edge:#ffca6c; --lip:#c6733f; --face:#b33645; --base:#8d203a; color:#fff8dc;
+}
+[data-reel="duel"] #commands button.major.wide {
+  padding:7px 25px 10px; letter-spacing:.15em; font-size:17px;
+}
+[data-reel="duel"] #commands .major.wide::after {
+  content:""; position:absolute; left:0; right:0; top:0; bottom:0; pointer-events:none;
+  background:linear-gradient(#ffdb91,#ffdb91) left 12px center/9px 3px no-repeat,
+    linear-gradient(#ffdb91,#ffdb91) left 15px center/3px 9px no-repeat,
+    linear-gradient(#ffdb91,#ffdb91) right 12px center/9px 3px no-repeat,
+    linear-gradient(#ffdb91,#ffdb91) right 15px center/3px 9px no-repeat;
+}
+#theatre[data-reel="duel"] #commands button:focus-visible,.sy-pause:focus-visible {
+  --edge:#fff; --lip:#fff; --face:#864735; outline:none;
+}
+@media (hover:hover) {
+  #theatre[data-reel="duel"] #commands button:not(:disabled):hover,.sy-pause:hover { filter:brightness(1.16) }
+}
+.sy-pause { padding:0 15px 3px; font-size:14px }
+.sy-pause::after { content:""; display:inline-block; height:10px; width:9px; margin-left:7px; border-left:3px solid #ffdb91; border-right:3px solid #ffdb91 }
+.siying-run #screening { grid-template-columns:100%; padding:12px; grid-gap:10px }
+.siying-run .film-gate {
+  width:100%; justify-self:center; max-width:calc((100 * var(--unit) - 346px) * 16 / 9);
+  min-width:45%;
+}
+.siying-run #reel-desk {
+  position:relative; display:grid; grid-template-columns:1fr auto; align-items:center; grid-gap:5px;
+}
+.siying-run #reel-stats,.siying-run #mission,.siying-run #cue { margin:0; font-size:14px }
+.siying-run #cue { grid-column:1/-1; text-align:center }
+.siying-run #commands.sy-pad {
+  margin:0; grid-column:1/-1; grid-template-columns:repeat(2,minmax(44px,70px)) 1fr repeat(3,minmax(44px,74px));
+  grid-template-areas:". . . g u j" "l r . f a a"; grid-gap:6px;
+}
+#theatre #commands.sy-pad button {
+  display:flex; flex-direction:column; justify-content:center; align-items:center; min-width:0;
+  touch-action:none; min-height:60px; padding:4px 1px 8px; font-size:14px; line-height:1.05;
+  user-select:none; -webkit-touch-callout:none; white-space:nowrap; letter-spacing:0;
+}
+.sy-pad button>* { pointer-events:none }
+.sy-icon { display:block; width:24px; height:24px; flex:none; image-rendering:pixelated; filter:drop-shadow(0 2px #210d21) }
+.sy-label { margin-top:3px }
+.sy-pad kbd {
+  position:absolute; top:6px; left:7px; font:700 10px/1 monospace; color:#ffe0a1; opacity:.78;
+}
+.sy-pad .sy-meter {
+  position:absolute; bottom:5px; left:12%; right:12%; height:3px; background:#20162c;
+}
+.sy-meter::before { content:""; display:block; height:100%; width:var(--fill,0%); background:#ffc661 }
+#commands.sy-pad .sy-guard,#commands.sy-pad .sy-jump {
+  --edge:#8fb5bb; --lip:#4c657e; --face:#355369; --base:#26374e;
+}
+#commands.sy-pad .sy-fan { --face:#763042; --base:#541f38; --edge:#fa8978 }
+#commands.sy-pad .sy-fan.cool,#commands.sy-pad .sy-field.sealed {
+  --edge:#8a7582; --lip:#58485f; --face:#443145; --base:#342737; color:#e2cdcf;
+}
+.sy-fan.cool .sy-icon,.sy-field.sealed .sy-icon { opacity:.58 }
+#commands.sy-pad .sy-fan.parrying,#commands.sy-pad .sy-guard.lit {
+  --edge:#a4fff4; --lip:#55b5c0; --face:#16727d; --base:#255469;
+}
+#commands.sy-pad .sy-fan.parrying .sy-icon { opacity:1 }
+#commands.sy-pad .sy-field.lit { --edge:#ffdf70; --lip:#e77a36; --face:#a14c2d; --base:#7f2c28 }
+#commands.sy-pad .sy-field.finish {
+  --edge:#fff4a2; --lip:#ffa539; --face:#ffd46b; --base:#ef9d44; color:#531b2c; text-shadow:none;
+}
+.sy-field.finish .sy-icon { filter:drop-shadow(0 1px #63151b) drop-shadow(0 -1px #63151b) }
+#theatre #commands.sy-pad .sy-sword { flex-direction:row; font-size:16px; letter-spacing:.1em }
+.sy-sword .sy-icon { margin-right:7px }
+.sy-sword .sy-label { margin-top:0 }
+.sy-chain { position:absolute; bottom:9px; display:flex; left:50%; transform:translateX(-50%) }
+.sy-chain i { width:5px; height:5px; transform:rotate(45deg); margin:0 3px; background:#45162d; box-shadow:0 0 0 1px #ee8f66 }
+.sy-chain .filled { background:#fff6c4; box-shadow:0 0 3px 1px #ffbe50 }
+#theatre #commands.sy-pad button.held,#theatre #commands.sy-pad button:active,.sy-pause:active {
+  transform:translateY(2px); --edge:#fff1ad; --lip:#cb8c56; box-shadow:inset 0 -1px #100d1e;
+}
+#theatre #commands.sy-pad button.held::before,#theatre #commands.sy-pad button:active::before,.sy-pause:active::before {
+  bottom:3px; box-shadow:inset 0 3px #210f2b55,inset 0 0 12px #ffba6544;
+}
+@media (pointer:coarse) { .sy-pad kbd { display:none } }
+.sy-left { grid-area:l }
+.sy-right { grid-area:r }
+.sy-jump { grid-area:j }
+.sy-fan { grid-area:f }
+.sy-field { grid-area:u }
+.sy-guard { grid-area:g }
+.sy-sword { grid-area:a }
+.stacked .siying-run .film-gate { max-width:100% }
+.stacked .siying-run #reel-stats,.stacked .siying-run #mission { font-size:13px }
+.stacked .siying-run #commands.sy-pad {
+  grid-template-columns:repeat(2,1fr) .2fr repeat(3,1fr); grid-gap:4px;
+}
+.stacked #theatre #commands.sy-pad button { font-size:13px; min-height:54px }
+.stacked .sy-pad kbd,.wide-play .sy-pad kbd { display:none }
+.wide-play.siying-run #screening {
+  grid-template-columns:100%; grid-template-rows:minmax(0,1fr) 24px;
+  padding:4px 122px 1px 100px; grid-gap:3px;
+}
+.wide-play.siying-run .film-gate { max-width:calc((var(--play-h) - 152px) * 16 / 9 + 12px) }
+.wide-play.siying-run #reel-desk { display:flex; justify-content:center; overflow:visible; position:static; padding:0 }
+.wide-play.siying-run #reel-stats,.wide-play.siying-run #mission { font-size:12px; flex:none; margin:0 5px }
+.wide-play.siying-run #cue {
+  position:absolute; bottom:12px; left:100px; right:90px; overflow:hidden; white-space:nowrap; font-size:13px;
+}
+.wide-play.siying-run #commands.sy-pad {
+  position:absolute; bottom:78px; left:5px; right:5px; pointer-events:none;
+  grid-template-columns:44px 44px 1fr 54px 54px; grid-gap:4px;
+  grid-template-areas:". . . g u" ". . . f j" "l r . a a";
+}
+.wide-play.siying-run #commands.sy-pad button { pointer-events:auto }
+#theatre.wide-play #commands.sy-pad button { min-height:50px; font-size:12px; padding:3px 1px 8px }
+.wide-play .sy-pad .sy-label { margin-top:1px }
+.wide-play .sy-pad .sy-sword .sy-label { margin-top:0 }
+.short #theatre.wide-play #commands.sy-pad .sy-sword { font-size:15px }
+@media (max-height:310px),(max-width:310px) {
+  #theatre.wide-play #commands.sy-pad button { min-height:44px }
+  .wide-play .sy-icon { width:18px; height:18px }
+}
+.wide-play.siying-run .reel-foot { padding:0 6px }
+.wide-play[data-reel="duel"] #mission { font-size:15px }
+.wide-play[data-reel="duel"] #commands { margin:6px 0; grid-gap:6px }

@@ -1,0 +1,62 @@
+/* 黄铜边的试衣镜、墨绿丝绒和珊瑚色快门。 */
+#theatre[data-reel="neon"] {
+  --accent:#ffcb8e; --navy:#fff0d7;
+  color:#fff3dd; background:#152f37; border-color:#edbb7b;
+  box-shadow:0 5px #7e4141,0 20px 58px #140b25aa;
+}
+[data-reel="neon"] .reel-top { background:#692843; border-bottom:2px solid #e5a674 }
+[data-reel="neon"] #film-count { color:#fff0c7; background:#40192f; border-color:#db9b79 }
+[data-reel="neon"] .film-gate { background:#26182b; box-shadow:0 0 0 2px #dba16f,0 5px 0 #0d222b }
+[data-reel="neon"] .film-gate::before,[data-reel="neon"] .film-gate::after {
+  background:repeating-linear-gradient(90deg,#f5c588 0,#f5c588 5px,transparent 5px,transparent 11px)
+}
+[data-reel="neon"] #reel-stats { color:#ffcb89; margin:0 0 4px; font-size:13px }
+[data-reel="neon"] #mission { font-size:21px; min-height:0; line-height:1.35; letter-spacing:.08em }
+[data-reel="neon"] #commands { grid-gap:6px; margin:10px 0 }
+[data-reel="neon"] .neon-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-gap:5px }
+[data-reel="neon"] .tabs { grid-template-columns:repeat(3,minmax(0,1fr)); padding-bottom:8px; border-bottom:1px dashed #98735b }
+[data-reel="neon"] #commands button,[data-reel="neon"] .neon-file {
+  background:#23444b; color:#f9e7d2; border:1px solid #547076; border-radius:5px; padding:4px;
+  font-size:14px; box-shadow:0 2px #0d222b; font-weight:600;
+}
+[data-reel="neon"] #commands button[aria-pressed="true"] { background:#714050; border-color:#ffbb86; color:#ffebc4; box-shadow:inset 0 -3px #e59778 }
+[data-reel="neon"] #commands .tabs button[aria-pressed="true"] { background:#f6ce9d; color:#45233a; box-shadow:inset 0 -3px #dc926f }
+[data-reel="neon"] #commands .major,[data-reel="neon"] .neon-file { background:#a33353; border-color:#f8a48a; color:#fff2e7 }
+[data-reel="neon"] .neon-file { text-align:center; line-height:2.4; text-decoration:none }
+[data-reel="neon"] #commands strong { color:#ffcc89; margin-top:5px; font-size:13px }
+[data-reel="neon"] #commands .neon-theme { text-align:left; padding:6px 9px }
+.neon-theme small { display:block; color:#eec995; font-size:12px; margin-top:3px }
+.neon-dot { display:inline-block; width:12px; height:12px; vertical-align:middle; margin:0 7px 2px 0; border:1px solid #ffdfc2; transform:rotate(45deg) }
+.neon-moves { display:flex; flex-wrap:wrap; margin:-2px }
+[data-reel="neon"] #commands .neon-moves button { margin:2px; flex:1 0 52px; font-size:13px; padding:2px; color:#a9e1ce }
+[data-reel="neon"] #cue { color:#ffd5ac; font-size:13px; line-height:1.5; margin:5px 0 0; min-height:0 }
+.neon-tasks { margin-top:5px; display:flex; flex-wrap:wrap }
+#theatre .neon-tasks button { color:#ffdbb6; padding:3px 6px; min-height:32px; margin:0 4px 4px 0; font-size:13px; border-radius:4px; background:#3e3840; border:1px dashed #d08c75 }
+#theatre .neon-tasks .matched { color:#99e5c8; background:#103437; border:1px solid #458779 }
+[data-reel="neon"] .reel-foot { border-top:1px solid #97735c; background:#11252e; padding:5px 16px }
+[data-reel="neon"] #reel-note { display:flex; align-items:center; justify-content:flex-start }
+[data-reel="neon"] #reel-note button { font-size:14px; padding:4px 11px; color:#f6d9ad }
+[data-reel="neon"] #reel-note button:disabled { opacity:.55 }
+[data-reel="neon"] #reel-note .neon-primary {
+  background:#c74560; color:white; border:1px solid #ffc39c; font-weight:bold;
+  margin-left:auto; min-width:120px; letter-spacing:.1em; border-radius:5px; box-shadow:inset 0 -3px #982c4c;
+}
+#theatre .neon-camera { position:absolute; min-height:0; top:62%; width:16%; height:21%; transform:translate(-50%,-50%); pointer-events:auto; background:transparent }
+#objects .neon-export { width:100%; height:100%; pointer-events:auto; user-select:auto; -webkit-user-select:auto; -webkit-touch-callout:default }
+@media(hover:hover) {
+  [data-reel="neon"] #commands button:not(:disabled):hover { border-color:#ffcf93; background:#35565a }
+  [data-reel="neon"] #reel-note button:hover { color:white }
+}
+.stacked [data-reel="neon"] #screening { grid-gap:12px }
+.stacked [data-reel="neon"] #commands { grid-gap:5px; margin:5px 0 }
+.stacked [data-reel="neon"] #mission { font-size:17px }
+.stacked [data-reel="neon"] .reel-foot { padding:4px 7px }
+.stacked [data-reel="neon"] #reel-note button { font-size:13px; padding-inline:6px }
+.stacked [data-reel="neon"] #reel-note .neon-primary { min-width:80px; letter-spacing:0 }
+.wide-play[data-reel="neon"] #commands { margin:5px 0; grid-gap:4px }
+.wide-play[data-reel="neon"] #mission { font-size:16px }
+.wide-play[data-reel="neon"] .reel-foot { padding:0 12px }
+.wide-play[data-reel="neon"] #commands button { font-size:13px }
+.wide-play[data-reel="neon"] #reel-desk { align-self:stretch }
+.wide-play[data-reel="neon"] .film-gate { align-self:center }
+.wide-play[data-reel="neon"] #cue { font-size:12px }

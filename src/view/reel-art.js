@@ -1,9 +1,17 @@
+// 换片时重置整个绘图上下文，包括裁剪区和状态栈。仅清像素仍会受到旧变换影响。
+function resetReelCanvas(canvas){
+  canvas.width=canvas.width
+  const g=canvas.getContext('2d')
+  g.setTransform(canvas.width/192,0,0,canvas.height/108,0,0)
+  g.imageSmoothingEnabled=false
+  return g
+}
+if(typeof module!=='undefined')module.exports=resetReelCanvas
+
 // 192 × 108 的设计坐标，素材与前景图元共用像素网格。
 function createReelPainter(canvas,art) {
   'use strict'
-  const g=canvas.getContext('2d')
-  g.imageSmoothingEnabled=false
-  g.scale(2,2)
+  const g=resetReelCanvas(canvas)
   const ink='#272039',paper='#ffefc6',gold='#ffbf36',red='#d84344',mint='#42c4a4'
   const cloth=['#338bc4','#ec796c','#3a996d']
   const {round,cos,sin,PI}=Math
@@ -91,7 +99,9 @@ function createReelPainter(canvas,art) {
       'xxpxpxxewwexxpxpx','x..xx..xeex..xx..x','...x....xx....x..'],
       {x:'#211b38',p:['#614376','#834254','#543787'][wave],q:'#a090cb',w:'#ffe5ab',r:'#ff523b',e:'#dd6940'},2)
   }
+  const fight=createSiyingPainter(g,{rect,box,disk,line,hero,shine,img,glyph,demon})
   function duel(s,fx) {
+    if(s.fight){fight(s.fight,s.still);return}
     img(['river','city','palace'][s.wave])
     rect(0,0,192,108,'#25173840')
     if (s.done) {
@@ -160,6 +170,7 @@ function createReelPainter(canvas,art) {
     if (s.id==='lantern') return lantern(s,fx)
     if (s.id==='curtain') return curtain(s)
     if (s.id==='yunxi') return yunxi(s,fx)
+    if (s.id==='neon') return drawNeon(canvas,s,fx)
     if (s.id==='cloud') return cloud(s,fx)
     const paints={escape,duel,bag}
     paints[s.id](s,fx || 0)

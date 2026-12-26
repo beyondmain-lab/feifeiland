@@ -92,6 +92,8 @@ function testPackages() {
   corrupt('assets/lantern/page.wav', 'RIFF', 'BAD!', /无效灯会 WAV/)
   corrupt('src/view/curtain.js', 'record.wav', 'missing.wav', /非运行文件/)
   corrupt('assets/curtain/record.wav', 'RIFF', 'BAD!', /无效舞台 WAV/)
+  corrupt('src/view/neon.js', 'jazz.wav', 'unknown.wav', /非运行文件/)
+  corrupt('assets/neon/pearls.wav', 'RIFF', 'BAD!', /无效衣橱 WAV/)
   corrupt('src/view/home.js', 'use strict', 'use strict\'; fetch("x");\'', /联网/)
   corrupt('src/platform/xhs.js', 'window.xhs', 'window.localStorage', /浏览器存储/)
 }

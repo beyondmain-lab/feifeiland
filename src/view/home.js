@@ -12,6 +12,7 @@
   ]
   const key = 'feifeiland.island-demo.v1'
   const state = { night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, found: [], films:[], fan:null, festival:[], curtain:false }
+  state.neon=NeonRules.read()
   let platform
   let canWrite = false
   let pending = Promise.resolve()
@@ -29,6 +30,8 @@
     if (saved) {
       state.night = saved.night === true
       state.films = ReelRules.collection(saved.films)
+      state.neon=NeonRules.read(saved.neon)
+      if(state.films.includes('duel') && Number.isSafeInteger(saved.siyingBest) && saved.siyingBest>0)state.siyingBest=saved.siyingBest
       if(state.films.includes('lantern'))state.festival=LanternRules.collection(saved.festival)
       state.curtain=state.films.includes('curtain') && saved.curtain===true
       if(state.films.includes('cloud')) state.fan=ReelRules.readFan(saved.fan)
@@ -177,6 +180,8 @@
   if (location.hash==='#editor') theatre.open('cover')
   if (location.hash==='#lantern') theatre.open('lantern')
   if (location.hash==='#curtain') theatre.open('curtain')
+  if (location.hash==='#siying') theatre.open('duel')
   if (location.hash==='#yunxi') theatre.open('yunxi')
+  if (location.hash==='#neon') theatre.open('neon')
   if (location.hash==='#cloud') theatre.open('cloud')
 })()

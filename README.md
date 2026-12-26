@@ -2,7 +2,11 @@
 
 长期开发的纯前端网页小游戏，无后端。仓库按可供多人协作的方式组织，游戏正式名称待决。
 
-**试玩角色剧场**　打开 [首页](index.html)，点「角色剧场」即可自选韩雪、穗禾、萧情、霍染、姒婴、陆筱杉、柳如烟或路云溪。入口地址加上 `#theatre` 可以直接打开选片页。八段均可重玩，首次完成会收藏胶片。操作与地点入口见[试玩设计](docs/gdd.md)。
+**试玩角色剧场**　打开 [首页](index.html)，点「角色剧场」即可自选韩雪、穗禾、萧情、霍染、姒婴、陆筱杉、柳如烟、路云溪或肖宝丽。入口地址加上 `#theatre` 可以直接打开选片页。九段均可重玩，首次完成会收藏胶片。操作与地点入口见[试玩设计](docs/gdd.md)。
+
+**试玩霓虹衣橱**　[直接进入肖宝丽的衣橱](index.html#neon)，也可从岬角灯塔进入。点搭配提示切换分类，两手可分拿扇子和手包。拍照后选版式与题字，存入本机衣橱相册，可在支持的浏览器中导出 PNG。
+
+**试玩赤伞破阵**　[直接进入姒婴关](index.html#siying)，也可从放映广场进入。长按细剑连斩，赤伞可弹反，按住防御挡飞焰。通关可选首领连战，开场保留回合练习。
 
 **试玩山路偶遇**　[直接遇见路云溪](index.html#yunxi)，也可从向日葵田进入。和她聊几句，临行前选一句祝福，告别时收下胶片。
 
@@ -43,7 +47,7 @@
 
 ## 开发与验证
 
-开发者可直接用浏览器打开 `index.html`。页面从 `src/core/`、`src/view/`、`src/platform/`、`assets/island/`、`assets/lantern/`、`assets/curtain/` 和 `assets/pixel/` 加载本地文件，无需安装依赖、构建或启动服务器。设置与收集进度尽量保存在当前环境，存储不可用时仅在本次打开期间保留。
+开发者可直接用浏览器打开 `index.html`。页面从 `src/core/`、`src/view/`、`src/platform/`、`assets/island/`、`assets/lantern/`、`assets/curtain/`、`assets/neon/` 和 `assets/pixel/` 加载本地文件，无需安装依赖、构建或启动服务器。设置与收集进度尽量保存在当前环境，存储不可用时仅在本次打开期间保留。
 
 首页海岛由 [tools/island.cjs](tools/island.cjs) 绘制，执行 `node tools/island.cjs`。修改[漫游路线](src/core/trails.js)或[地图绘制源](tools/map.cjs)后执行 `node tools/map.cjs`，同步更新 `assets/island/` 下的地图和海水。不要手改 PNG。页面运行不需要 Node。
 
