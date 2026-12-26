@@ -9,9 +9,10 @@ const web = collect(), xhs = collect(true)
 const exported = new Map(images())
 const sheet = exported.get('characters/motion')
 assert.deepEqual(cast.map(actor=>actor.name),['姒婴','霍染','穗禾','韩雪','阮苏','知鹤','林兮','卿瑶','肖宝丽','柳如烟','郑异','路云溪',
-  '乌潋紫','黎雯','红鸾','林茹','琴姬','迦耶','王一菲'])
+  '乌潋紫','黎雯','红鸾','林茹','琴姬','迦耶','王一菲',
+  '幽璃','杨心遥','萧情','连清','陆筱杉','徐小慧','朝颜','龙芷'])
 assert.deepEqual(library.characters.map(c=>c.name),cast.map(actor=>actor.name))
-assert.deepEqual([sheet.w,sheet.h],[693,836])
+assert.deepEqual([sheet.w,sheet.h],[693,1188])
 for (const id of ['albums','map','theatre']) {
   assert(web.get('src/view/'+id+'.css').toString().includes('background-size:2100% auto'),id+' 图集缩放比例不符')
 }
@@ -45,16 +46,36 @@ for (const [,name,data] of clips) {
   }
 }
 assert.deepEqual([...columns].sort((a,b)=>a-b),poses.map((_,i)=>i),'连播须覆盖全部姿势')
+// 逐行标记侧辫的可见格，空格仍需核对另一侧的镜像。坐标从原画第 19 行开始。
+function braidPixel(name,angle,x,y) {
+  const dragon=name==='龙芷'
+  const start=[8,11,17,21,22,null,null][angle]
+  const braid=dragon ? [' XK','XKK',' XK','XK','XKK',' XK',' X','  X'] :
+    [' XK','XKK',' XK','XK','XKK',' X','  X']
+  const key=start===null ? null : braid[y-19]?.[angle<3 ? x-start : start-x]
+  if (key==='K' || key==='X') return key==='K' ? 0x2b2b2b : 0
+  const thin=[23,null,null,10,15,12,9][angle]
+  if (dragon && thin!==null && y>=19 && y<=25 && x===thin-(y%2 ? 0 : 1)) return 0x2b2b2b
+}
 for (const [i,actor] of cast.entries()) {
   const source = library.characters.find(c=>c.name===actor.name)
   const still = pose(actor,0)
+  const whiteCount={幽璃:0,杨心遥:0,萧情:3,连清:0,陆筱杉:15,徐小慧:5,朝颜:0,龙芷:9}
+  if (Object.hasOwn(whiteCount,actor.name)) {
+    assert.equal(still.p.filter(c=>c===0xffffff).length,whiteCount[actor.name],actor.name+' 白色与透明格不符')
+    const sway=pose(actor,4)
+    for(let y=16;y<=18;y++) {
+      const start=(y+11)*33+12
+      assert.deepEqual(sway.p.slice(start,start+9),still.p.slice(start,start+9),actor.name+' 轻摆不应覆盖双眼')
+    }
+  }
   if (actor.name==='王一菲') {
     // 还原整体跳高后核对帽子、笑眼及其余像素。回落时帽子归位。
     for (const [column,lift,hat] of [[4,0,1],[6,5,1],[7,8,1],[8,4,0]]) {
       const frame=pose(actor,column)
       for (let y=0;y<44-lift;y++) {
         const src=y+lift
-        const row=src<23 ? src+hat : src
+        const row=src<24 ? src+hat : src
         const expected=still.p.slice(row*33,row*33+33)
         if (lift && src>=27 && src<=29) {
           const smile=['FFF','FXF','XFX'][src-27]
@@ -64,9 +85,17 @@ for (const [i,actor] of cast.entries()) {
           '恐龙帽位移或发际线错误，姿势 '+column+' 第 '+y+' 行')
       }
     }
+    // 头套笑眼和人物眨眼分开。正面两只、侧面一只、背面不见。
+    const color=key=>parseInt(library.palette[key].slice(1),16)
+    for (const col of poses.keys()) {
+      const count = col<14 ? 2 : [2,1,0,0,0,1,2][col-14]
+      const frame=pose(actor,col)
+      assert.equal(frame.p.filter(c=>c===color('|')).length,3*count,poses[col]+' 头套笑眼')
+      assert.equal(frame.p.filter(c=>c===color('$')).length,2*count,poses[col]+' 头套腮红')
+    }
+    for (let x=11;x<=21;x++) assert.equal(still.p[20*33+x],color(';'),'吻部应为连续浅色')
     const rear=pose(actor,17)
-    assert(!rear.p.includes(parseInt(library.palette['}'].slice(1),16)),'背面不应出现恐龙帽腮红')
-    assert.equal(rear.p[30*33+16],parseInt(library.palette[']'].slice(1),16),'背面骨架应连续')
+    for(let y=6;y<=25;y++) assert.equal(rear.p[(11+y)*33+16],color(';'),'背面骨架应连续')
   }
   if (actor.name==='韩雪') {
     const sway = pose(actor,4)
@@ -88,6 +117,12 @@ for (const [i,actor] of cast.entries()) {
     const right=added[4+view], left=added[10-view]
     for (let y=0;y<44;y++) for (let x=0;x<33;x++) {
       // 单侧饰品分别按朝向核对，其他像素仍须严格镜像。
+      if (actor.name==='徐小慧' || actor.name==='龙芷') {
+        const a=braidPixel(actor.name,view,x,y-11), b=braidPixel(actor.name,6-view,32-x,y-11)
+        if (a!==undefined) assert.equal(right[y*33+x],a,actor.name+' 右转发绺')
+        if (b!==undefined) assert.equal(left[y*33+32-x],b,actor.name+' 左转发绺')
+        if (a!==undefined || b!==undefined) continue
+      }
       if (['阮苏','黎雯'].includes(actor.name) && y===30 && x===[13,17][view]) {
         assert.equal(right[y*33+x],actor.name==='阮苏' ? 0xf7e5b7 : 0xdfc087)
         assert.equal(left[y*33+32-x],actor.name==='阮苏' ? 0x2b2b2b : 0x522d03)
