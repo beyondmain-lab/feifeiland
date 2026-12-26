@@ -7,8 +7,8 @@
   IslandViewport.init()
   const places = [
     { id: 'light', title: '引航灯', image: './assets/island/lighthouse.png', text: '白塔的灯转过海面，照亮了一行小字。\n「晚一点回来也没关系。」' },
-    { id: 'square', title: '旧胶片', image: './assets/island/projector.png', text: '胶片里只有几秒的夏天。风吹动了窗帘，镜头外有人笑出了声。' },
-    { id: 'field', title: '向日葵', image: './assets/island/flowers.png', text: '栈道旁夹着一枚压平的花瓣。背面写着，明年花开时，再来这里见。' }
+    { id: 'curtain', title: '旧胶片', image: './assets/island/projector.png', text: '胶片里只有几秒的夏天。风吹动了窗帘，镜头外有人笑出了声。' },
+    { id: 'cover', title: '向日葵', image: './assets/island/flowers.png', text: '栈道旁夹着一枚压平的花瓣。背面写着，明年花开时，再来这里见。' }
   ]
   const key = 'feifeiland.island-demo.v1'
   const state = { night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, found: [], films:[], fan:null, festival:[], curtain:false }
@@ -98,19 +98,22 @@
 
   // 旧存档的三件纪念物保留原顺序，不把路线顺序当作存档编号。
   const previews = {
-    dock:['./assets/island/boat.png','船已经靠岸。沿着金色小路往西走，第一站是向日葵田。'],
-    studio:['./assets/pixel/scenes/studio.png','场记板靠在门边，下一场戏还没开拍。往北走就能看见深宅的屋檐。'],
-    house:['./assets/pixel/scenes/corridor.png','廊下的灯笼亮了。沿北岸往西，远处的舞台也亮起了一圈灯。'],
-    stage:['./assets/pixel/scenes/stage.png','走到北岸了。舞台面朝大海，回头还能沿原路去逛逛。'],
-    forest:['./assets/pixel/scenes/forest.png','薄雾停在树梢，像一小片落下来的云。沿小径走回去就是灯塔。'],
+    dock:['./assets/island/boat.png','沿金色小路去编辑部。两侧的小路通往北舞附中和北京电影学院。'],
+    academy:['./assets/island/academy.png','2013 年，王一菲考入北京电影学院表演学院。场记板上的数字，记着这一年的开场。'],
+    dance:['./assets/island/dance.png','王一菲曾就读北京舞蹈学院附中歌舞系。窗边的舞鞋还系着一对蝴蝶结。'],
     lake:['./assets/island/boat.png','栈台到这里就结束了。坐下来，看风把湖面吹出一道道波纹。'],
-    shop:['./assets/pixel/scenes/shop.png','小铺的橱窗里陈列着一排彩色手袋，门边的风铃轻轻响了一声。']
+    shop:['./assets/pixel/scenes/shop.png','一盘刚出炉的仙豆糕摆在窗边。咬开薄薄的外皮，里面还是糯叽叽的。']
   }
   const theatre = createTheatre(state,store)
-  const map = createIslandMap(state, places, stop => {
-    theatre.link(stop.id)
+  const map = createIslandMap(state, places, theatre, stop => {
     const i = places.findIndex(place => place.id === stop.id)
-    if (i>=0) return memory(i,false)
+    if (i>=0 && !state.found.includes(i)) {
+      state.found.push(i)
+      map.refresh()
+      store()
+    }
+    if (stop.id==='light') return openTea(stop)
+    if (!previews[stop.id]) return
     const [image,text] = previews[stop.id]
     $('#keepsake').src = image
     $('#caption').textContent = text
@@ -118,6 +121,37 @@
     afterMemory = () => panel.close()
     openPanel('memory',stop.name)
   })
+
+  // 每次落座重新开始，点心和对白不进入存档。
+  const replies = {
+    cake: ['咔嚓！这一口全是豆沙。','四四方方的，像颗小像素！','再来一块？我留了一半给你。'],
+    mochi: ['糯叽叽的，拉——好长！','唔，脸颊也变成糯米团了。'],
+    orange: ['剥好啦！第一瓣给你。','嗯？这瓣橘子长得像月亮。'],
+    hat: ['嗷呜！小恐龙探头。','嘘，帽子里藏着一块仙豆糕。'],
+    cup: ['叮！为了今天的好心情，碰杯！','给你续一杯，慢慢喝呀。'],
+    cat: ['喵～它把爪爪搭上来了。','呼噜噜……小猫发动机开啦！']
+  }
+  const teaPop = $('#tea-pop')
+  const teaLine = $('#tea-line')
+  const turns = {}
+  function openTea(stop) {
+    for (const key of Object.keys(replies)) turns[key] = 0
+    teaPop.textContent = ''
+    teaLine.textContent = '来啦！今天喂我吃点什么呀？'
+    openPanel('tea',stop.name)
+  }
+  for (const button of document.querySelectorAll('#tea button[data-tea]')) {
+    button.addEventListener('click', () => {
+      const key = button.dataset.tea
+      const lines = replies[key]
+      teaLine.textContent = lines[turns[key]++ % lines.length]
+      teaPop.textContent = ''
+      teaPop.dataset.reaction = key
+      const effect = document.createElement('span')
+      effect.dataset.icon = key==='cup' ? '♨' : '♥'
+      teaPop.appendChild(effect)
+    })
+  }
   function explore(active) {
     if (panel.open) panel.close()
     if (stage.classList.contains('exploring') === active) return
@@ -128,6 +162,7 @@
     ;(active ? $('#onward') : $('#start')).focus({preventScroll:true})
   }
   function openPanel(id,heading) {
+    panel.classList.toggle('tea-open',id==='tea')
     for (const section of panel.querySelectorAll('section')) section.hidden = section.id !== id
     $('#heading').textContent = heading
     if (!panel.open) panel.showModal()
@@ -145,27 +180,21 @@
       art.alt = ''
       card.disabled = !state.found.includes(i)
       card.append(art,card.disabled ? '未发现' : place.title)
-      card.addEventListener('click', () => memory(i,true))
+      card.addEventListener('click', () => memory(i))
       $('#cards').append(card)
     })
-    $('#guide').textContent = n === places.length ? '选一件纪念物，重温岛上的片刻。' : '探访向日葵田、岬角灯塔和放映广场，留下三份纪念。'
+    $('#guide').textContent = n === places.length ? '选一件纪念物，重温岛上的片刻。' : '探访时尚编辑部、肥肥茶话会和露天剧场，留下三份纪念。'
     $('#go').textContent = stage.classList.contains('exploring') ? '回到岛上' : '去岛上看看'
     openPanel('book','纪念档案')
   }
   let afterMemory
   $('#next').addEventListener('click', () => afterMemory())
-  function memory(i,fromBook) {
+  function memory(i) {
     const place = places[i]
-    if (fromBook) theatre.link(null)
-    if (!state.found.includes(i)) {
-      state.found.push(i)
-      map.refresh()
-      store()
-    }
     $('#keepsake').src = place.image
     $('#caption').textContent = place.text
-    $('#next').textContent = fromBook ? '查看纪念档案' : '回到地图'
-    afterMemory = fromBook ? archive : () => panel.close()
+    $('#next').textContent = '查看纪念档案'
+    afterMemory = archive
     openPanel('memory',place.title)
   }
   for (const id of ['#start','#go']) $(id).addEventListener('click', () => explore(true))
@@ -181,13 +210,16 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !panel.open && !$('#theatre').open && stage.classList.contains('exploring')) explore(false)
   })
+  if (location.hash==='#map' || location.hash==='#tea') explore(true)
+  // 预览不触发地点收集。
+  if (location.hash==='#tea') openTea(IslandTrails.stops.find(stop => stop.id==='light'))
   if (location.hash==='#theatre') theatre.open()
   if (location.hash==='#editor') theatre.open('cover')
   if (location.hash==='#lantern') theatre.open('lantern')
   if (location.hash==='#curtain') theatre.open('curtain')
   if (location.hash==='#huo') theatre.open('escape')
   if (location.hash==='#siying') theatre.open('duel')
-  if (location.hash==='#yunxi') theatre.open('yunxi')
+  if (location.hash==='#hongluan' || location.hash==='#yunxi') theatre.open('hongluan')
   if (location.hash==='#neon') theatre.open('neon')
   if (location.hash==='#qin') theatre.open('qin')
   if (location.hash==='#cloud') theatre.open('cloud')

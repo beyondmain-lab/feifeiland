@@ -21,6 +21,7 @@ async function testAdapters() {
     getItem: k => saved.get(k), setItem: (k,v) => saved.set(k,v)
   }}).connect()
   assert.equal(web.fullscreen, true)
+  assert.equal(web.localAudio,undefined)
   await web.write('k','content')
   assert.equal(await web.read('k'), 'content')
 
@@ -42,6 +43,7 @@ async function testAdapters() {
   await assert.rejects(host(9460000, {}).connect(), /不可用/)
   const xhs = await host('9460000', sdk).connect()
   assert.equal(xhs.fullscreen, false)
+  assert(!xhs.localAudio)
   assert.equal(await xhs.read('empty'), null)
   await xhs.write('k','{"demo":1}')
   assert.equal(await xhs.read('k'), '{"demo":1}')

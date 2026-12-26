@@ -1,10 +1,39 @@
 // 只负责镜头、指针和人物表现。路程计算独立于屏幕像素和浏览器。
-function createIslandMap(state, places, visit) {
+function createIslandMap(state, places, theatre, visit) {
   'use strict'
   const $ = id => document.getElementById(id)
-  const {size,stops,main,destination,route,forward} = IslandTrails
+  const {size,stops,destination,route,onward} = IslandTrails
   const view = $('viewport'), plane = $('terrain'), player = $('traveler')
   const overview = $('overview'), marker = $('destination'), panel = $('panel')
+  const card=$('arrival')
+  const side=$('arrival-side')
+  const bench=stops.find(stop=>stop.id==='detour')
+  const umbrella=bench.road.junction
+  side.addEventListener('click',()=>go(position===umbrella?bench:umbrella,position===bench))
+  function dismiss() {
+    card.hidden=true
+    $('journey').hidden=false
+  }
+  function arrive(stop) {
+    visit(stop)
+    const reel=theatre.preview(stop.id)
+    if (!reel) return
+    side.hidden=stop!==umbrella && stop!==bench
+    side.textContent=stop===umbrella?'岔路 · 番外三 ›':'‹ 返回赤伞'
+    $('arrival-title').textContent=reel.name
+    $('arrival-cast').textContent=reel.edition+' · '+reel.who
+    const art=$('arrival-art')
+    art.dataset.stop=stop.id
+    art.style.backgroundPosition=stop.id==='detour'?'center':'0 '+(-reel.row*88)+'px'
+    $('journey').hidden=true
+    card.hidden=false
+    $('arrival-play').focus({preventScroll:true})
+  }
+  $('arrival-play').addEventListener('click',()=>theatre.open(position.id))
+  $('arrival-hide').addEventListener('click',()=>{
+    dismiss()
+    $('onward').focus({preventScroll:true})
+  })
   const clamp = (x,min,max) => Math.max(min,Math.min(x,max))
   let position = stops[0], target = null, gesture = null
   let scale = 1, x = 0, y = 0, follow = true, full = false
@@ -15,9 +44,11 @@ function createIslandMap(state, places, visit) {
     const button = document.createElement('button')
     button.className = 'map-stop' + (stop.road.junction ? ' detour' : '')
     button.textContent = stop.name
+    button.dataset.stop=stop.id
     button.setAttribute('aria-label','前往' + stop.name)
     button.style.left = 100*stop.x/size[0]+'%'
-    button.style.top = 100*stop.y/size[1]+'%'
+    button.style.setProperty('--foot',100*stop.y/size[1]+'%')
+    button.style.setProperty('--roof',100*(stop.y-stop.height)/size[1]+'%')
     // 指针统一由地图处理，避免拖动释放后的合成 click 再次选点。
     button.addEventListener('click',event => { if (event.detail===0) go(stop) })
     button.addEventListener('focus',() => {
@@ -35,18 +66,21 @@ function createIslandMap(state, places, visit) {
       const low=length*.5-b*scale, high=length*.5-a*scale
       return Math.round(clamp(offset,low,high))
     }
-    x=axis(left,w,45,310)
-    y=axis(top,h,46,212)
+    x=axis(left,w,35,size[0]-35)
+    y=axis(top,h,30,size[1]-32)
     plane.style.transform='translate3d('+x+'px,'+y+'px,0)'
     view.style.backgroundPosition=x+'px '+y+'px'
   }
   function center() {
     const w=view.clientWidth,h=view.clientHeight
-    // 高屏多留一些视野给北侧陆地，在码头能看到向西延伸的第一段路。
-    const cx = full ? 180 : clamp(position.x, Math.min(180,w*.40/scale),Math.max(180,360-w*.40/scale))
-    const cy = full ? 130 : clamp(position.y,Math.min(130,h*.35/scale),Math.max(130,260-h*.34/scale))
-    const lead = full || position.road!==main ? 0 : Math.max(0,1-position.s/110)*Math.min(32*scale,.22*w)
-    camera(w/2-cx*scale+lead,h/2-cy*scale-(full?7:0))
+    if (full) {
+      camera((w-size[0]*scale)/2,(h-size[1]*scale)/2-8)
+      return
+    }
+    // 靠岸时给陆地多留一些空间，短屏也能看到人物头顶和地标。
+    const cx=clamp(position.x,Math.min(size[0]/2,w*.4/scale),Math.max(size[0]/2,size[0]-w*.4/scale))
+    const feet=clamp(h*.56,135,h-118)
+    camera(w/2-cx*scale,feet-position.y*scale)
   }
   function draw(column) {
     player.style.left=Math.round(position.x*scale)+'px'
@@ -62,12 +96,12 @@ function createIslandMap(state, places, visit) {
     const focusX=(lastWidth/2-x)/scale, focusY=(lastHeight/2-y)/scale
     lastWidth=w
     lastHeight=h
-    const fit=Math.min((w-12)/344,Math.max(140,h-114)/226)
-    scale=full ? fit : Math.max(3,Math.round(Math.max(w/248,h/215)))
+    const fit=Math.min((w-12)/size[0],Math.max(140,h-128)/size[1])
+    scale=full ? fit : clamp(Math.round(Math.max(w/316,h/253)),h<400?2:3,Math.max(2,Math.floor((h-112)/85)))
     plane.style.width=size[0]*scale+'px'
     plane.style.height=size[1]*scale+'px'
     view.style.backgroundSize=64*scale+'px '+64*scale+'px'
-    view.classList.toggle('mini',scale<1.8)
+    view.classList.toggle('mini',full)
     const unit=full ? Math.max(1,Math.floor(scale*.56)) : clamp(Math.round(scale*.57),2,5)
     player.dataset.scale=unit
     player.style.width=33*unit+'px'
@@ -86,11 +120,10 @@ function createIslandMap(state, places, visit) {
     layout()
   }
   function describe() {
-    const next=forward(position)
-    const away=position.road.junction
+    const {next,returning:away}=onward(position)
     $('here').textContent=target ? '前往'+(target.name || '路口') : position.name || (away?'林荫小径':'岛上小路')
     $('directions').textContent=target ? '沿路行走中 · 可重新选点' : away ? '沿小径原路返回' : '点地面行走 · 拖动看地图'
-    $('onward').textContent=target ? '停在这里' : (away?'返回':position.id==='stage'?'回到':'去')+(next.name || '主路')+' ›'
+    $('onward').textContent=target ? '停在这里' : (away?'返回':position.id==='escape'?'回到':'去')+(next.name || '主路')+' ›'
     signs.forEach((b,i) => {
       const stop=stops[i]
       b.classList.toggle('current',position===stop && !target)
@@ -114,13 +147,13 @@ function createIslandMap(state, places, visit) {
     if (!target) return
     if (!document.hidden && !panel.open && !$('theatre').open && !gesture) {
       const dt=last ? Math.min(50,now-last) : 0
-      traveled+=dt*.045
+      traveled+=dt*Math.max(.092,path.length/5200)
       if (traveled>=path.length || state.still) {
         const reached=target
         position=reached
         stop()
         // 从小径返回只停在岔口，不触发主路地点的收集或弹窗。
-        if (reached.name && !returning) visit(reached)
+        if (reached.name && !returning) arrive(reached)
         return
       }
       position=path.sample(traveled)
@@ -130,7 +163,8 @@ function createIslandMap(state, places, visit) {
     frame=requestAnimationFrame(tick)
   }
   function go(point,backToRoad=false) {
-    if (!visible() || panel.open) return
+    if (!visible() || panel.open || $('theatre').open) return
+    dismiss()
     cancelAnimationFrame(frame)
     target=point
     returning=backToRoad
@@ -147,6 +181,7 @@ function createIslandMap(state, places, visit) {
     // 同时接受建筑本体和脚下的落点。空地投影到最近路段，海面远处不触发行走。
     const end=destination(point,scale)
     if (end) go(end)
+    else dismiss()
   }
   view.addEventListener('pointerdown',event => {
     if (!event.isPrimary || event.button!==0) return
@@ -160,6 +195,7 @@ function createIslandMap(state, places, visit) {
     const {x:dx,y:dy}=IslandViewport.delta(event.clientX-gesture.x,event.clientY-gesture.y,IslandViewport.current.turned)
     if (!gesture.drag && Math.hypot(dx,dy)<7) return
     gesture.drag=true
+    dismiss()
     if (!full) {
       follow=false
       camera(gesture.left+dx,gesture.top+dy)
@@ -178,14 +214,18 @@ function createIslandMap(state, places, visit) {
   }
   view.addEventListener('pointercancel',cancel)
   view.addEventListener('lostpointercapture',cancel)
-  $('onward').addEventListener('click',()=>target ? stop() : go(forward(position),position.road!==main))
+  $('onward').addEventListener('click',()=>{
+    if (target) return stop()
+    const action=onward(position)
+    go(action.next,action.returning)
+  })
   $('locate').addEventListener('click',()=>mode(false))
-  overview.addEventListener('click',()=>mode(!full))
+  overview.addEventListener('click',()=>{dismiss();mode(!full)})
   window.addEventListener('islandlayout',()=>{gesture=null;layout()})
   if (typeof ResizeObserver!=='undefined') new ResizeObserver(layout).observe(view)
   return {
     enter() { mode(false); describe() },
-    leave() { gesture=null; stop() },
+    leave() { gesture=null; dismiss(); stop() },
     refresh:describe
   }
 }

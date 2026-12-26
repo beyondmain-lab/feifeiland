@@ -21,7 +21,7 @@ function transition(id,given,key) {
 }
 assert.deepEqual(collection(undefined),[])
 assert.deepEqual(collection(['cloud','cloud','bad',null,'cover']),['cover','cloud'])
-const lineup=['cover','cloud','lantern','curtain','yunxi','neon','duel','qin','escape']
+const lineup=['cover','cloud','lantern','curtain','hongluan','neon','duel','qin','escape']
 assert.deepEqual(program.map(item=>item.id),lineup)
 assert.deepEqual(program.map(item=>item.year),lineup.map((_,i)=>2017+i))
 assert.deepEqual(program.map(item=>item.film),['01','02','03','07','08','09','05',undefined,'04'])
@@ -143,34 +143,44 @@ assert(closet.act({mode:'album',index:0,confirm:true},fullBook,'remove'))
 assert.equal(fullBook.photos.length,closet.limit-1)
 assert(fullBook.looks[4] && closet.cleared(fullBook))
 assert.deepEqual(collection(ids.slice(0,7)),ids.slice(0,7))
-assert.deepEqual(collection(['yunxi','yunxi']),['yunxi'])
-// 路云溪只验证对话表和单次规则转换，不加载画面。
-const {encounter}=require('../src/core/reels.js')
-assert.equal(fresh('yunxi').scene,'meet')
-assert.equal(encounter.wish.line,'一路平安，路云溪。')
-assert.equal(encounter.wish.choices[0][0],'愿你走过千般人生，依然自在如初。')
-assert.equal(encounter.name.choices[0][0],'嗯，认识你好久了。')
-assert.equal(encounter.leave.choices.length,0)
-for(const [scene,row] of Object.entries(encounter)){
-  assert(row.line)
-  if(scene!=='leave')assert(row.choices.length>0)
-  row.choices.forEach(([label,target],index)=>{
-    assert(label && encounter[target])
-    const s=transition('yunxi',{scene},scene+':'+index)
-    assert.equal(s.scene,target)
-    assert.equal(s.done,target==='leave')
-    if(scene==='wish')assert.equal(s.blessing,label)
-  })
+// 红鸾接替原片目，保留旧胶片。每项只检查一次独立的规则转换。
+assert.deepEqual(collection(['yunxi','yunxi']),['hongluan'])
+assert.deepEqual(collection(['hongluan','yunxi']),['hongluan'])
+const peach=require('../src/core/hongluan.js')
+const cakeStep=(fields,key)=>transition('hongluan',fields,key)
+assert.equal(peach.steps.length,6)
+assert.equal(cakeStep({picked:[1]},'pick1').picked.length,1)
+assert.equal(cakeStep({picked:[1,2]},'pick0').step,1)
+assert.equal(cakeStep({step:1,soaking:true},'drain').step,1)
+assert.equal(cakeStep({step:1},'wash').washes,0)
+for(const [washes,score] of [[6,5],[7,15],[9,15],[10,5]]){
+  assert.equal(cakeStep({step:1,washes,soaking:true},'drain').score,score)
 }
-assert.equal(transition('yunxi',{scene:'meet'},'name:0').scene,'meet')
-assert.equal(transition('yunxi',{scene:'wish'},'wish:8').scene,'wish')
-// 从末句反查，所有选项都应通向临别赠言和告别，不能卡在循环中。
-function leadsTo(from,to,seen=[]){
-  if(from===to)return true
-  const choices=encounter[from].choices
-  return !seen.includes(from) && choices.length>0 && choices.every(([,next])=>leadsTo(next,to,seen.concat(from)))
+assert.equal(cakeStep({step:2,added:[1,2,3]},'stir').mixes.length,0)
+assert.equal(cakeStep({step:2,added:[1]},'add1').added.length,1)
+for(const [sweep,score] of [[38,2],[39,5],[61,5],[62,2],[150,5]]){
+  const batch=cakeStep({step:2,sweep,added:[0,1,2,3],mixes:[0,0,0,0]},'stir')
+  assert.equal(batch.step,3)
+  assert.equal(batch.score,score)
 }
-assert(leadsTo('meet','fruit') && leadsTo('fruit','wish') && leadsTo('wish','name') && leadsTo('name','leave'))
+assert.equal(cakeStep({step:3,shaped:[0,1]},'shape1').score,0)
+assert.equal(cakeStep({step:3,shaped:[0,1]},'shape3').score,2)
+assert.equal(cakeStep({step:3,shaped:[0,1,2,3]},'shape4').step,4)
+for(const heat of [41,42,70,71]){
+  const oven=Object.assign(fresh('hongluan'),{step:4,heat,held:peach.steamTime-.05,fire:2,score:75})
+  peach.tick(oven,.1)
+  assert.equal(oven.step,heat===42||heat===70?5:4)
+  if(oven.step===4)assert.equal(oven.held,0)
+  else assert.equal(oven.score,100)
+}
+const burned=Object.assign(fresh('hongluan'),{step:4,heat:99,hot:2.95,fire:1,score:71})
+peach.tick(burned,.1)
+assert(burned.burnt && !burned.done)
+assert.equal(cakeStep(burned,'boost').fire,0)
+const renewed=cakeStep(burned,'retrySteam')
+assert(!renewed.burnt && renewed.score===71 && renewed.held===0)
+assert(!cakeStep({step:5},'serve').done)
+assert(cakeStep({step:5,plate:true},'serve').done)
 assert.equal(ids[2],'lantern')
 assert.deepEqual(collection(['cover','cloud','escape','duel','bag']),['cover','cloud','duel','escape'])
 assert.equal(camera(19),0)
@@ -722,7 +732,7 @@ for(const xhs of [false,true]) {
   assert(html.indexOf('src/core/huo.js')<html.indexOf('src/core/reels.js'))
   assert(html.indexOf('src/view/huo-art.js')<html.indexOf('src/view/reel-art.js'))
   const painter=files.get('src/view/reel-art.js').toString()
-  for(const name of ['Huo','Lantern','Curtain','Yunxi','Cloud','Siying'])
+  for(const name of ['Huo','Lantern','Curtain','Peach','Cloud','Siying'])
     assert(painter.includes('create'+name+'Painter('),'剧场缺少绘制入口 '+name)
   assert(files.get('src/view/home.js').toString().includes("'#huo'"))
   for(const name of ['src/core/heart.js','src/view/heart.js','src/view/heart-art.js','src/view/heart.css'])
@@ -748,8 +758,12 @@ for(const xhs of [false,true]) {
     assert(files.has(path) && html.indexOf(path)>0 && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
   assert(html.indexOf('src/core/curtain.js')<html.indexOf('src/core/reels.js'))
   assert(files.get('src/view/home.js').toString().includes("'#curtain'"))
-  assert(files.has('src/view/yunxi-art.js'))
-  assert(html.indexOf('src/view/yunxi-art.js')>0 && html.indexOf('src/view/yunxi-art.js')<html.indexOf('src/view/reel-art.js'))
+  for(const path of ['src/view/hongluan-art.js','src/view/hongluan.js','src/core/hongluan.js','src/view/hongluan.css'])
+    assert(files.has(path) && html.includes(path))
+  assert(!files.has('src/view/yunxi-art.js'))
+  assert(html.indexOf('src/view/hongluan-art.js')<html.indexOf('src/view/reel-art.js'))
+  assert(html.indexOf('src/core/hongluan.js')<html.indexOf('src/core/reels.js'))
+  assert(files.get('src/view/home.js').toString().includes("'#hongluan'"))
   assert(files.get('src/view/home.js').toString().includes("'#yunxi'"))
   for(const clip of ['record','clap','cloth','skirt','final']){
     const sound=files.get((xhs?'critical/':'assets/')+'curtain/'+clip+'.wav')

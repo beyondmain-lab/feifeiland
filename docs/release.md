@@ -6,7 +6,7 @@
 
 ## 改动边界
 
-- 共享入口为 [index.html](../index.html)，先加载平台适配器和核心规则，再加载剧场、地图与首页。打包器在核心目录仅允许[路径计算](../src/core/trails.js)、[角色小游戏](../src/core/reels.js)、[云城狙影](../src/core/huo.js)、[编辑部规则](../src/core/editor.js)、[萧府灯俗](../src/core/lantern.js)、[舞台规则](../src/core/curtain.js)、[赤伞战斗](../src/core/siying.js)、[衣橱规则](../src/core/neon.js)、[恋爱番外规则](../src/core/heart.js)、[四季手账](../src/core/detour.js)与[一弦一菲](../src/core/qin.js)。页面和交互放在 [view](../src/view/)，平台差异只放在 [platform](../src/platform/)。不要复制三份页面，也不要在业务逻辑里按域名或 UA 分流。
+- 共享入口为 [index.html](../index.html)，先加载平台适配器和核心规则，再加载剧场、地图与首页。打包器在核心目录仅允许[路径计算](../src/core/trails.js)、[角色小游戏](../src/core/reels.js)、[云城狙影](../src/core/huo.js)、[编辑部规则](../src/core/editor.js)、[萧府灯俗](../src/core/lantern.js)、[舞台规则](../src/core/curtain.js)、[赤伞战斗](../src/core/siying.js)、[衣橱规则](../src/core/neon.js)、[恋爱番外规则](../src/core/heart.js)、[桃花糕](../src/core/hongluan.js)、[四季手账](../src/core/detour.js)与[一弦一菲](../src/core/qin.js)。页面和交互放在 [view](../src/view/)，平台差异只放在 [platform](../src/platform/)。不要复制三份页面，也不要在业务逻辑里按域名或 UA 分流。
 - `window.islandPlatform.connect(onInsets)` 返回 Promise。连接成功后提供 `fullscreen`、异步 `read(key)` 和 `write(key, data)`。数据为 JSON 字符串，无记录返回 `null`。安全区变化通过回调传入逻辑像素。存储读写失败时提示用户，仅保留本次会话，不覆盖未成功读出的记录。不同平台、来源和设备间不共享进度。
 - 面向触屏和鼠标，窄屏保留操作面积和弹窗滚动。不要依赖悬停、全屏或横屏。共享脚本按 ES2017 编写，面向 Android WebView 61 保留基础布局，高级 CSS 作为增强。当前没有转译步骤。
 - [全局横屏](gdd.md#横屏操作)使用页面内旋转，不依赖系统锁屏或全屏接口。验收时分别核对自然转屏和竖屏容器内手动切换，包括安全区、地图拖动、相册滚动、云台选点、双指操作与恢复方向。
@@ -17,6 +17,10 @@
 - [衣橱音频](../assets/neon/)包含 Sound 原创爵士钢琴、剪出的快门声与叠加碰撞泛音的珍珠声。沿用舞台 WAV 规范并复用布料声。海报参数写入原平台存档，用户点导出时在本地单独绘制 1536 × 864 PNG。下载及长按保存需在对应容器实测，不依赖系统相册权限。
 
 - [琴台音色](../src/view/qin-tone.js)取自 Sound 生成的独立 C4 拨弦，截取起音前约 3 毫秒起的 2.5 秒，混为 16 kHz 单声道 PCM16 并淡出，用 Base64URL 随本地脚本加载。无需音频网络请求，原始音频与续作文件不入包。点开始后用 Web Audio 排定伴奏，主奏随命中发声。缺少音频能力时保留无声节奏练习。
+
+- 肥肥茶话会共用包内昼夜场景和点心图集，互动无需联网或读取本机文件。
+
+- 桃林食铺复用包内灯会原创配乐、纸张轻响、水声和铃声。木勺与蒸汽采用短时滤波噪声。首次操作后尝试播放，可静音，无音频能力不影响制作。
 
 ## 平台差异与人工验收
 
