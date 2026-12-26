@@ -4,9 +4,28 @@ const ReelRules = (() => {
   const editor=typeof module!=='undefined'?require('./editor.js'):EditorRules
   const ids = ['cover','cloud','escape','duel','bag']
   const collection = saved => ids.filter(id=>Array.isArray(saved) && saved.includes(id))
-  const platforms = [[0,48,93],[61,97,77],[112,149,62],[164,203,81],
-    [218,250,66],[265,302,50],[316,353,69],[367,422,54]]
-  const feathers = [1,3,5]
+  const platforms = [[0,48,93],[61,97,77],[112,149,87],[164,203,73],
+    [218,250,89],[265,302,76],[316,353,90],[367,422,74]]
+  const feathers = [
+    {cloud:1,name:'白',height:12},
+    {cloud:3,name:'金',height:44},
+    {cloud:5,name:'粉',height:50}
+  ]
+  const winds=[2,4,6], rack=395
+  const middle=i=>(platforms[i][0]+platforms[i][1])/2
+  const windAt=(i,time)=>[middle(i)+8*Math.sin(time*2.4+i),platforms[i][2]-8+2*Math.sin(time*4+i)]
+  const plumeAt=f=>[middle(f.cloud),platforms[f.cloud][2]-f.height]
+  // null 尚未开扇，空数组代表无羽通关。只存单局的颜色，不跨局拼扇。
+  function readFan(saved) {
+    const names=feathers.map(f=>f.name)
+    return Array.isArray(saved) && saved.every(c=>names.includes(c)) ? names.filter(c=>saved.includes(c)):null
+  }
+  function fanColors(taken) {
+    return feathers.filter(f=>taken.includes(f.cloud)).map(f=>f.name)
+  }
+  function bestFan(previous,current) {
+    return previous && previous.length>=current.length?previous:current.slice()
+  }
   const camera=x=>Math.min(platforms[platforms.length-1][1]-192,Math.max(0,x-75))
   const colors = ['海蓝','蜜桃','松绿']
   const handles = ['提手','斜肩带']
@@ -27,7 +46,8 @@ const ReelRules = (() => {
   function fresh(id) {
     const start = {
       cover:editor.fresh(),
-      cloud:{x:19,y:93,vy:0,ground:0,check:0,taken:[],grace:0,buffer:0,facing:1},
+      cloud:{x:19,y:93,vy:0,ground:0,check:0,taken:[],grace:0,buffer:0,facing:1,
+        time:0,lift:0,gust:0,shield:0,windLock:-1,notice:0},
       escape:{phase:'room',note:false,key:false,hour:8,turn:0,step:0},
       duel:{wave:0,turn:0,hp:4,enemy:4,energy:0,move:'',hit:false},
       bag:{order:0,parts:[0,0,0],needle:0,coins:0,phase:'cut',pet:false}
@@ -108,37 +128,69 @@ const ReelRules = (() => {
       else {s.order++;s.needle=0;s.phase='cut'}
     }
   }
-  // 单向落地平台。纵向只检测从上方穿过平台的那一步，离边宽限与提前按跳各约 0.1 秒。
-  function fly(s,dir,dt) {
+  function notice(s,tip) {s.tip=tip;s.notice=1.7}
+  function breeze(s) {
+    // 离开这朵云后才会再次受它的风影响，原地停留不连续后退。
+    if(s.windLock>=0 && Math.abs(s.x-middle(s.windLock))>28)s.windLock=-1
+    if(s.shield>0) return
+    for(const i of winds) {
+      if(i===s.windLock)continue
+      const [x,y]=windAt(i,s.time)
+      if(Math.abs(s.x-x)>12 || s.y<y-5 || s.y>y+31) continue
+      s.windLock=i;s.gust=.16;s.shield=1.45;s.aim=null
+      notice(s,'一阵小风，跳过去就好。')
+      break
+    }
+  }
+  // 离开云沿仍可起跳，落地前短暂缓存按键。长按只在上升初段减小重力。
+  const jumpSpeed=112, gravity=260, speed=64
+  function fly(s,dir,dt,holding=false) {
     if (s.done || s.id!=='cloud') return
     const steps=Math.ceil(Math.min(.1,dt)*120)
     for (let n=0;n<steps && !s.done;n++) {
       const t=Math.min(.1,dt)/steps
+      s.time+=t
+      s.shield=Math.max(0,s.shield-t)
+      s.notice=Math.max(0,s.notice-t)
+      if(!s.notice)s.tip=''
       s.grace=s.ground>=0 ? .105 :Math.max(0,s.grace-t)
       if (s.buffer>0 && s.grace>0) {
-        s.vy=-112;s.buffer=0;s.grace=0;s.ground=-1
+        s.vy=-jumpSpeed;s.buffer=0;s.grace=0;s.ground=-1;s.lift=.2
       }
       s.buffer=Math.max(0,s.buffer-t)
       if (dir) s.facing=dir
-      s.x=Math.max(4,Math.min(418,s.x+dir*64*t))
+      const pushed=s.gust>0
+      const vx=pushed?-45:dir*speed
+      const minX=pushed && s.ground>=0?Math.max(4,platforms[s.ground][0]):4
+      s.gust=Math.max(0,s.gust-t)
+      s.x=Math.max(minX,Math.min(418,s.x+vx*t))
       const old=s.y
-      s.vy+=248*t;s.y+=s.vy*t
+      if(!holding || s.vy>=0)s.lift=0
+      s.vy+=(s.lift>0?135:gravity)*t
+      s.lift=Math.max(0,s.lift-t)
+      s.y+=s.vy*t
       s.ground=platforms.findIndex(([x,end,y])=>s.x>=x-2 && s.x<=end+2 && old<=y && s.y>=y && s.vy>=0)
       if (s.ground>=0) {
-        s.y=platforms[s.ground][2];s.vy=0
-        if (feathers.includes(s.ground) && !s.taken.includes(s.ground) &&
-          Math.abs(s.x-(platforms[s.ground][0]+platforms[s.ground][1])/2)<=10) {
-          s.taken.push(s.ground);s.check=s.ground;s.tip='收好羽毛，脚下这朵云会接住你。'
-        }
-        if (s.ground===7 && s.x>389) {
-          if (s.taken.length===feathers.length) s.done=true
-          else s.tip='还有羽毛留在云上，向左回去找一找。'
+        s.y=platforms[s.ground][2];s.vy=0;s.check=s.ground
+        if (s.ground===platforms.length-1 && s.x>=rack-5) {
+          s.done=true;s.tip='穗羽扇，完成！'
+          break
         }
       }
       if (s.y>122) {
-        const [x,end,y]=platforms[s.check]
-        Object.assign(s,{x:(x+end)/2,y,vy:0,ground:s.check,buffer:0,tip:'云朵接住了你，羽毛都还在。'})
+        Object.assign(s,{x:middle(s.check),y:platforms[s.check][2],vy:0,ground:s.check,
+          buffer:0,lift:0,gust:0,shield:1.45,windLock:s.check,aim:null})
+        notice(s,'云朵接住了你，羽毛都还在。')
         break
+      }
+      breeze(s)
+      for(const f of feathers) {
+        if(s.taken.includes(f.cloud))continue
+        const [x,y]=plumeAt(f)
+        if(Math.abs(s.x-x)<=11 && s.y>=y-2 && s.y<=y+34) {
+          s.taken.push(f.cloud)
+          notice(s,'拾到'+f.name+'羽！'+(s.taken.length===feathers.length?'三色齐啦。':''))
+        }
       }
     }
   }
@@ -148,6 +200,7 @@ const ReelRules = (() => {
     const rules={cover:editor.act,escape,duel,bag}
     rules[s.id](s,a)
   }
-  return {ids,collection,fresh,act,fly,camera,platforms,feathers,colors,handles,charms,orders,patrol,waves,verb}
+  return {ids,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,
+    jumpSpeed,gravity,speed,colors,handles,charms,orders,patrol,waves,verb}
 })()
 if (typeof module!=='undefined') module.exports=ReelRules

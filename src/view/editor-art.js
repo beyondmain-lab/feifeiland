@@ -178,7 +178,7 @@ function drawEditor(canvas,people,s,beat=0) {
     const y=nap?22:0
     g.drawImage(people,33*col,44*3,33,44,195,3+y,99,132)
     if(nap)text('Z z',271,63,13,navy)
-    if(eating || s.reaction==='found')heart(273,47,red,2)
+    if(eating || s.reaction==='found' || s.reaction==='drawer')heart(273,47,red,2)
     if(s.reaction==='clock')text('?',274,50,16,ink)
     for(let i=0;i<4;i++)rect(0,106+i*20,384,21,['#75b6ae','#86cec0','#98dacf','#b5e6cf'][i])
     for(let i=0;i<30;i++)rect(i*47%375,109+i*13%67,9,1,'#ffffff4d')
@@ -258,7 +258,8 @@ function drawEditor(canvas,people,s,beat=0) {
     if(!clean)for(let j=0;j<2;j++)line(147,177+j*4,195,170+j*4,j?navy:rose,3)
     rect(0,183,384,33,'#907177');rect(0,183,384,4,milk)
     for(let i=0;i<3;i++) {
-      const x=i*128,open=i===0?s.snacks.includes('stash'):i===2?!s.found.includes('drawer'):false
+      const x=i*128
+      const open=(i===0 && s.snacks.includes('stash')) || (i===2 && s.reaction==='drawer')
       if(open){rect(x+1,188,125,15,ink);if(i===2)rect(272,190,69,7,milk)}
       box(x,open?197:188,128,30,'#63aea9')
       rect(x+3,open?198:189,122,3,'#cef4d6');box(x+43,open?202:195,42,9,'#ffcf9a')

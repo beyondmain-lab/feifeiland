@@ -8,7 +8,7 @@ const EditorRules=(()=>{
     ['papers','口红','稿纸边上露出了一点红。','抓住了！滚到稿子底下的那一支。'],
     ['zine','样片','杂志里有张白边照片。','就是这张，光线像蜜桃汽水。'],
     ['cup','便签','蝴蝶结杯子压住了什么？','差一点把选题便签当成杯垫了。'],
-    ['drawer','文稿','最右边的抽屉没合上。','《春日唇色》原稿！我就知道收好了。']
+    ['drawer','文稿','拉开右下角的抽屉看看。','《春日唇色》原稿！我就知道收好了。']
   ]
   const snacks=[
     ['bunny','糖果','兔子替我保管的最后一颗糖。'],
@@ -119,7 +119,7 @@ const EditorRules=(()=>{
       } else {
         s.found.push(a)
         s.tip=item[3]
-        s.reaction='found'
+        s.reaction=a==='drawer'?'drawer':'found'
       }
       return
     }

@@ -78,29 +78,7 @@ function createReelPainter(canvas,art) {
     line(x,y,x+.58*r*sin(s.hour*PI/6),y-.58*r*cos(s.hour*PI/6),ink,large?3:1)
     disk(x,y,large?3:1,'#a16437')
   }
-  function cloud(s) {
-    const left=ReelRules.camera(s.x)
-    img('forest')
-    rect(0,0,192,108,'rgba(24,56,82,.32)')
-    ReelRules.platforms.forEach(([start,end,y],i)=>{
-      const x=round(start-left),w=end-start
-      if (x+w<0 || x>192) return
-      box(x,y,w,6,'#67a9c9','#233d69')
-      for(let j=5;j<w-2;j+=7)disk(x+j,y+5,4,'#d3f3fa')
-      rect(x+1,y,w-2,4,'white');rect(x+2,y+4,w-4,2,'#93dce7')
-      if (ReelRules.feathers.includes(i) && !s.taken.includes(i)) {
-        const a=round(x+w/2)
-        glyph(a-5,y-22,['......xxx','....xxwwx','...xwwygx','..xwwygx.','.xwwygxx.','.xwygx...','xyggx....','xgxx.....','x........'],
-          {x:'#804122',g:'#ff9128',y:'#ffe14e',w:paper})
-        shine(a+6,y-20)
-      }
-      if(i===7) {
-        box(x+26,y-38,3,38,red);rect(x+29,y-37,16,10,gold);rect(x+29,y-34,11,3,red)
-      }
-    })
-    const col=s.ground<0?(s.vy<0?6:8):s.moving?10+Math.floor(s.x/6)%4:0
-    hero(2,col,s.x-left,s.y+(col===6?5:col===8?4:0),1,s.facing<0)
-  }
+  const cloud=createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine})
   function demon(x,y,wave) {
     glyph(x-18,y-18,[
       'x...............x','xx...xx...xx...xx','xpx..xwxxxwx..xpx','.xpxxpppppppxxpx.',
@@ -173,11 +151,12 @@ function createReelPainter(canvas,art) {
       {b:'#583544',o:'#ce8140',w:paper},2)
     if (s.pet) {rect(5,91,31,4,mint);img('heart',32,65,10,10)}
   }
-  function paint(s,fx=0) {
+  function paint(s,fx) {
     g.clearRect(0,0,192,108)
     if (s.id==='cover') return drawEditor(canvas,art.people,s,fx)
-    const paints={cloud,escape,duel,bag}
-    paints[s.id](s,fx)
+    if (s.id==='cloud') return cloud(s,fx)
+    const paints={escape,duel,bag}
+    paints[s.id](s,fx || 0)
   }
   return {paint,pins}
 }

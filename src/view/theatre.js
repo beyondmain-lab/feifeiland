@@ -4,14 +4,14 @@ function createTheatre(state,store) {
   const {ids,fresh,act,fly,orders,colors,handles,charms,patrol,waves}=ReelRules
   const titles={
     cover:['韩雪','今天也想准时下班','时尚编辑部',null,'studio',3],
-    cloud:['穗禾','云上拾羽','平台跳跃','forest','forest',2,'云会散，羽毛会记得风的方向。'],
+    cloud:['穗禾','穗羽扇','云桥跑酷',null,'forest',2,'穗羽扇，完成！'],
     escape:['霍染','深宅破晓','密室 · 潜行','bedroom','house',1,'天快亮了。她亲手打开了那扇门。'],
     duel:['姒婴','赤伞破阵','回合攻防','river','square',0,'伞收起时，天边还留着一线光。'],
     bag:['陆筱杉','海边小包店','手作 · 接单','shop','shop',null,'小店打烊，三个包包各自装着一份心愿。']
   }
   const files={
     people:'./assets/pixel/characters/motion.png',heart:'./assets/island/heart-orange.png',
-    forest:'./assets/pixel/scenes/forest.png',bedroom:'./assets/pixel/scenes/bedroom.png',
+    bedroom:'./assets/pixel/scenes/bedroom.png',
     corridor:'./assets/pixel/scenes/corridor.png',river:'./assets/pixel/scenes/river.png',
     city:'./assets/pixel/scenes/city.png',palace:'./assets/pixel/scenes/palace.png',
     shop:'./assets/pixel/scenes/shop.png'
@@ -94,11 +94,19 @@ function createTheatre(state,store) {
       const [who,name,kind,pic,,row]=titles[id]
       const b=element('button',shelf,'poster')
       const shot=element('span',b,'still-frame')
-      if(id==='cover') {
+      if(id==='cover' || id==='cloud') {
         const preview=element('canvas',shot,'editor-poster')
         preview.width=384;preview.height=216
         const portrait=new Image()
-        portrait.onload=()=>drawEditor(preview,portrait,fresh('cover'))
+        portrait.onload=()=>{
+          if(id==='cover')drawEditor(preview,portrait,fresh('cover'))
+          else {
+            const cover=fresh('cloud')
+            cover.done=true;cover.skin=state.fan!==null
+            cover.taken=ReelRules.feathers.filter(f=>!state.fan || state.fan.includes(f.name)).map(f=>f.cloud)
+            createReelPainter(preview,{people:portrait}).paint(cover)
+          }
+        }
         portrait.src=files.people
       } else element('img',shot,'').src=files[pic]
       if(pic && row!==null) {
@@ -112,6 +120,10 @@ function createTheatre(state,store) {
       if (state.films.includes(id)) element('span',shot,'stamped','已收藏')
       b.addEventListener('click',()=>start(id))
     })
+    if(state.fan!==null) {
+      const collection=element('button',shelf,'fan-gallery','穗羽扇 · 查看收藏  '+state.fan.length+' / 3')
+      collection.addEventListener('click',()=>start('cloud',true))
+    }
     film.scrollTop=0
     if (film.open) shelf.firstChild.focus({preventScroll:true})
   }
@@ -134,10 +146,18 @@ function createTheatre(state,store) {
   $('reel-back').addEventListener('click',menu)
   $('replay').addEventListener('click',()=>{if (session) start(session.id)})
   film.addEventListener('close',()=>{if (!film.open) cleanup()})
-  async function start(id) {
+  async function start(id,review=false) {
     cleanup()
     film.classList.remove('collected')
     const s=session=fresh(id)
+    if(id==='cloud') {
+      s.still=state.still
+      s.skin=state.fan!==null
+      if(review) {
+        s.review=s.done=true
+        s.taken=ReelRules.feathers.filter(f=>state.fan.includes(f.name)).map(f=>f.cloud)
+      }
+    }
     const [who,name,kind]=titles[id]
     film.dataset.reel=id
     layout()
@@ -145,7 +165,7 @@ function createTheatre(state,store) {
     $('reel-kicker').textContent=who+'   /   '+kind
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=false
     shelf.hidden=true
-    $('reel-note').textContent=id==='cloud'?'点画面向落点跳，或按住方向再跳。键盘用左右键和空格。':'返回选片会结束本局，已收藏的胶片保留。'
+    $('reel-note').textContent=id==='cloud'?'左右移动，长按跳得更高。也可点云朵跳跃，或用方向键和空格。':'返回选片会结束本局，已收藏的胶片保留。'
     desk.textContent=objects.textContent=stats.textContent=cue.textContent=''
     mission.textContent='装入胶片…'
     canvas.getContext('2d').clearRect(0,0,192,108)
@@ -160,7 +180,7 @@ function createTheatre(state,store) {
     if (session!==s || !film.open) return
     s.ready=true
     render()
-    if (id==='cloud') frame=requestAnimationFrame(animate)
+    if (id==='cloud' && !s.done) frame=requestAnimationFrame(animate)
   }
   function press(key) {
     const s=session
@@ -258,7 +278,7 @@ function createTheatre(state,store) {
   function resetInput() {
     held.clear()
     last=0
-    if (session && session.id==='cloud') {session.buffer=0;session.aim=null}
+    if (session && session.id==='cloud') {session.buffer=0;session.lift=0;session.aim=null}
   }
   // 单指或鼠标可直接指定水平方向的落点，仍使用同一套跳跃高度与碰撞规则。
   canvas.addEventListener('click',e=>{
@@ -271,7 +291,8 @@ function createTheatre(state,store) {
     press('jump')
   })
   function cloud(s) {
-    mission.textContent='向右跳上云台，拾齐三根羽毛后抵达金旗。'
+    mission.textContent='向右到扇架 · 长按跳高'
+    canvas.setAttribute('aria-label','云桥上有白、金、粉三色羽毛。向右跳过风团，抵达扇架即可通关。')
     desk.className='cloud-pad'
     for (const [key,label] of [['left','◀'],['right','▶'],['jump','跳跃']]) {
       const b=element('button',desk,key==='jump'?'major':'',label)
@@ -280,8 +301,9 @@ function createTheatre(state,store) {
         if (e.button!==0) return
         e.preventDefault()
         b.setPointerCapture(e.pointerId)
+        held.set(e.pointerId,key)
+        s.aim=null
         if (key==='jump') press('jump')
-        else {s.aim=null;held.set(e.pointerId,key)}
       })
       for (const event of ['pointerup','pointercancel','lostpointercapture'])
         b.addEventListener(event,e=>held.delete(e.pointerId))
@@ -291,7 +313,7 @@ function createTheatre(state,store) {
     cloudStats(s)
   }
   function cloudStats(s) {
-    const value='金羽 '+s.taken.length+' / 3  ·  落脚点 '+(s.check+1)
+    const value=ReelRules.feathers.map(f=>(s.taken.includes(f.cloud)?'✓':'○')+f.name).join('  ')+'  ·  '+(s.check+1)+' / '+ReelRules.platforms.length
     if (value!==stats.textContent) stats.textContent=value
     if (cue.textContent!==s.tip) cue.textContent=s.tip
   }
@@ -302,8 +324,9 @@ function createTheatre(state,store) {
     e.preventDefault()
     if (e.type==='keyup') held.delete(e.code)
     else if (!e.repeat) {
+      held.set(e.code,key)
+      session.aim=null
       if (key==='jump') press('jump')
-      else {session.aim=null;held.set(e.code,key)}
     }
   }
   film.addEventListener('keydown',keyboard)
@@ -324,12 +347,12 @@ function createTheatre(state,store) {
     const dt=last?(now-last)/1000:0
     last=now
     if(s.aim!=null) {
-      if(Math.abs(s.aim-s.x)<=Math.max(1,Math.min(.1,dt)*64)) s.aim=null
+      if(Math.abs(s.aim-s.x)<=Math.max(1,Math.min(.1,dt)*ReelRules.speed)) s.aim=null
       else dir=Math.sign(s.aim-s.x)
     }
-    if(!document.hidden && (dir || s.ground<0 || s.buffer>0 || s.moving)) {
+    if(!document.hidden) {
       s.moving=!!dir && !state.still
-      fly(s,dir,dt)
+      fly(s,dir,dt,keys.includes('jump') || s.aim!=null)
       if(s.ground>=0 && !s.buffer && s.aim!=null) {
         const [start,end]=ReelRules.platforms[s.ground]
         if(s.aim<start || s.aim>end) s.aim=null
@@ -340,13 +363,46 @@ function createTheatre(state,store) {
     }
     frame=requestAnimationFrame(animate)
   }
+  function fanReport(s) {
+    const latest=ReelRules.fanColors(s.taken)
+    const name=latest.length===3?'完整穗羽扇':latest.length?latest.join('、')+'羽扇':'素绢扇'
+    s.skin=true
+    stats.textContent=(s.review?'收藏回看':'菲光胶片 02')+'  ·  '+name
+    cue.textContent='已解锁穗禾「云羽装」和云海背景。'+(latest.length===3?'三色齐聚！':'单局集齐三色可得完整扇。')
+    if(!s.review && state.fan.length>latest.length)cue.textContent+='已保留此前的收藏。'
+    canvas.setAttribute('aria-label','穗禾在云海上展开'+name)
+    const scene=element('button',desk,'','看云海')
+    const dress=element('button',desk,'','换回原装')
+    function show() {
+      cancelAnimationFrame(frame)
+      dress.disabled=!!s.scenery
+      dress.textContent=s.skin?'换回原装':'穿云羽装'
+      scene.textContent=s.scenery?'看穗羽扇':'看云海'
+      canvas.setAttribute('aria-label',s.scenery?'云海背景':'穗禾在云海上展开'+name)
+      paint(s)
+    }
+    scene.addEventListener('click',()=>{s.scenery=!s.scenery;show()})
+    dress.addEventListener('click',()=>{s.skin=!s.skin;show()})
+    if(s.still){show();return}
+    const startAt=performance.now()
+    function unfold(now) {
+      if(session!==s || !film.open)return
+      const t=Math.max(0,(now-startAt)/1000)
+      paint(s,t)
+      if(t<3.2)frame=requestAnimationFrame(unfold)
+    }
+    unfold(startAt)
+  }
   function finish(s) {
     held.clear()
     const first=!state.films.includes(s.id)
-    if (first) { state.films.push(s.id);store() }
+    if (first) state.films.push(s.id)
+    const previous=state.fan
+    if(s.id==='cloud' && !s.review)state.fan=ReelRules.bestFan(previous,ReelRules.fanColors(s.taken))
+    if(first || previous!==state.fan)store()
     count()
     film.classList.add('collected')
-    element('span',objects,'film-stamp','菲光胶片  0'+(ids.indexOf(s.id)+1))
+    if(s.id!=='cloud')element('span',objects,'film-stamp','菲光胶片  0'+(ids.indexOf(s.id)+1))
     $('replay').hidden=true
     stats.textContent=first?'菲光胶片 · 已收藏':'重映结束 · 已收藏'
     mission.textContent=s.id==='cover'?'今日工作日报':s.id==='bag' && s.pet?'小店打烊，窗边多了一位毛茸茸的常客。':titles[s.id][6]
@@ -359,6 +415,7 @@ function createTheatre(state,store) {
     $('reel-note').textContent=!$('storage-message').hidden?'存储不可用，仅本次打开有效。':
       more?'还可以体验「'+titles[more][1]+'」。':'这一辑的五张菲光胶片都收齐了。'
     if(s.id==='cover')editor.report(s)
+    if(s.id==='cloud')fanReport(s)
     next.focus({preventScroll:true})
   }
   function render() {

@@ -50,9 +50,9 @@ modules:
 
   - id: theatre
     status: active
-    paths: [index.html, src/core/reels.js, src/core/editor.js, src/view/home.js, src/view/theatre.js, src/view/theatre.css, src/view/reel-art.js, "src/view/editor*.js", src/view/editor.css, tests/reels.cjs, docs/gdd.md, "assets/pixel/**"]
+    paths: [index.html, src/core/reels.js, src/core/editor.js, src/view/home.js, src/view/theatre.js, src/view/theatre.css, src/view/reel-art.js, src/view/cloud-art.js, "src/view/editor*.js", src/view/editor.css, tests/reels.cjs, docs/gdd.md, "assets/pixel/**"]
     responsibility: 角色选片、场景画面、小游戏与收藏回看
-    manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0006-role-theatre.md, docs/plans/active/0007-editor.md]
+    manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0006-role-theatre.md, docs/plans/active/0007-editor.md, docs/plans/active/0008-suiyu-fan.md]
     generated_docs: []
     tests: [tests/reels.cjs, tests/release.cjs, tests/albums.cjs]
     checks: [static, docs, tests, build]
