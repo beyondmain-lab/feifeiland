@@ -61,7 +61,7 @@ function collect(xhs = false, read = readSource) {
     const asset = xhs ? 'critical/' : 'assets/'
     const image = name.startsWith(asset) && /\.png$/.test(name)
     const audio = name.startsWith(asset) && /^(lantern\/(night|page|ding|river|final)|curtain\/(record|skirt|cloth|clap|final)|neon\/(jazz|shutter|pearls))\.wav$/.test(name.slice(asset.length))
-    if (!image && !audio && name !== 'index.html' && !/^src\/core\/(trails|reels|huo|editor|lantern|curtain|siying|neon|heart|qin)\.js$/.test(name) && name !== (xhs ? xhsAdapter : webAdapter) &&
+    if (!image && !audio && name !== 'index.html' && !/^src\/core\/(trails|reels|huo|editor|lantern|curtain|siying|neon|heart|detour|qin)\.js$/.test(name) && name !== (xhs ? xhsAdapter : webAdapter) &&
         !/^src\/view\/[\w/-]+\.(?:js|generated\.js|css)$/.test(name)) throw Error('非运行文件 ' + name)
     const original = image || audio ? 'assets/' + name.slice(asset.length) : name
     let data = read(original)

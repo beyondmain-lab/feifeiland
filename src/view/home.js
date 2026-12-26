@@ -14,6 +14,7 @@
   const state = { night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, found: [], films:[], fan:null, festival:[], curtain:false }
   state.neon=NeonRules.read()
   state.heart=HeartRules.read()
+  state.detour=DetourRules.read()
   let platform
   let canWrite = false
   let pending = Promise.resolve()
@@ -33,6 +34,7 @@
       state.films = ReelRules.collection(saved.films)
       state.neon=NeonRules.read(saved.neon)
       state.heart=HeartRules.read(saved.heart)
+      state.detour=DetourRules.read(saved.detour)
       state.qin=QinScore.read(saved.qin)
       if(state.films.includes('duel') && Number.isSafeInteger(saved.siyingBest) && saved.siyingBest>0)state.siyingBest=saved.siyingBest
       if(state.films.includes('lantern'))state.festival=LanternRules.collection(saved.festival)

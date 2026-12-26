@@ -376,6 +376,23 @@ assert.deepEqual(lamps.memories(drift),[])
   const scope={...range,scope:true,aim:p}
   assert.deepEqual(huo.project(scope,100,50),{x:p.x+2,y:p.y-2})
   assert.equal(huo.project(scope,0,0),null)
+  const held=transition('escape',{...range,aim:p,holdTime:.1},'hold')
+  huo.tick(held,.1);huo.tick(held,.1)
+  assert(held.scope && held.holding && !held.shots)
+  for(const key of ['cancel','pause']){
+    const stopped=transition('escape',held,key)
+    assert(!stopped.scope && !stopped.holding && !stopped.shots)
+    assert.equal(transition('escape',stopped,'release').shots,0)
+  }
+  const spent=transition('escape',held,'release')
+  assert(spent.bolt && spent.shots===1 && spent.hits===1 && !spent.scope)
+  assert.equal(transition('escape',{...spent,cool:0},'fire').shots,1)
+  const ready=transition('escape',spent,'reload')
+  assert(!ready.bolt && ready.eject>0 && ready.ammo===4)
+  const raised=transition('escape',ready,'hold')
+  assert(raised.holding && raised.cool>0)
+  assert.equal(transition('escape',raised,'release').shots,1)
+  assert(!transition('escape',{...held,easy:true},'release').bolt)
   const hit=transition('escape',{...range,aim:p,ammo:1,stones:2},'fire')
   assert.equal(hit.hits,1)
   assert.equal(hit.stones,3)
@@ -388,18 +405,33 @@ assert.deepEqual(lamps.memories(drift),[])
   assert.equal(frozen.time,0)
   const dock=transition('escape',{phase:'clear',chapter:0},'next')
   assert.equal(dock.chapter,1)
-  const saved=transition('escape',{...dock,age:4.79,aim:dock.targets[0]},'fire')
+  assert(dock.covered && !transition('escape',dock,'fire').shots)
+  const exposed=transition('escape',dock,'peek')
+  assert(!exposed.covered)
+  const hidden=transition('escape',{...exposed,holding:true,ammo:2},'hide')
+  assert(hidden.covered && !hidden.holding && hidden.reload>0)
+  assert(transition('escape',exposed,'pause').covered)
+  const saved=transition('escape',{...exposed,age:4.79,aim:dock.targets[0]},'fire')
   huo.tick(saved,.05)
   assert.equal(saved.hp,3)
   assert.equal(saved.targets.length,1)
   assert.equal(saved.age,.05)
   for(const protectedBy of ['easy','covered','none']){
-    const s={...dock,age:4.79,hp:1,[protectedBy]:true}
+    const s={...exposed,age:4.79,hp:1,[protectedBy]:true}
     huo.tick(s,.05)
     assert.equal(s.phase,protectedBy==='none'?'lost':'play')
     if(s.phase==='lost')assert.equal(transition('escape',s,'retry').chapter,1)
   }
   const tower=transition('escape',{phase:'clear',chapter:1},'next')
+  const breathing={...tower,scope:true,holding:true,holdTime:.32}
+  huo.aim(breathing,tower.targets[0].x,tower.targets[0].y)
+  assert(huo.sight(breathing).y!==breathing.aim.y)
+  assert.deepEqual(huo.project(breathing,96,54),huo.sight(breathing))
+  assert.deepEqual(huo.sight({...breathing,still:true}),breathing.aim)
+  const steady={...breathing,holdTime:.72}
+  assert.deepEqual(huo.sight(steady),steady.aim)
+  const bonus=transition('escape',steady,'release')
+  assert(bonus.result.perfect && bonus.score===200 && bonus.hits===1)
   const falseHit=transition('escape',{...tower,aim:tower.targets[1]},'fire')
   assert(!falseHit.done && falseHit.hits===0 && falseHit.ammo===4)
   const end=transition('escape',{...tower,hits:4,shots:4,aim:tower.targets[0]},'fire')
@@ -584,9 +616,52 @@ for (let i=1;i<platforms.length;i++) {
     assert(pair && heart.swap(board,...pair,gifts,()=>.7))
   }
 }
+// 四季小剧场独立于约会簿。连消可以提前攒够多幕，读到的页数仍要逐幕推进。
+{
+  const d=require('../src/core/detour.js')
+  assert(!ids.includes('detour') && !program.some(p=>p.id==='detour'))
+  assert.equal(d.chapters.length,8)
+  assert.equal(d.tokens.length,require('../src/core/heart.js').dates.length)
+  for(const c of d.chapters){
+    assert(d.tokens[c.bonus] && c.title && c.where && c.action && c.before && c.after && c.detail)
+  }
+  const blank={points:0,seen:0}
+  assert.deepEqual(d.read({scenes:5,gifts:[6,6,6,6,6]}),blank)
+  assert.deepEqual(d.read({points:-5,seen:7}),blank)
+  assert.deepEqual(d.read({points:12,seen:8}),{points:12,seen:1})
+  assert.equal(d.finish(blank),blank)
+  const normal={board:[2,2,2],hit:[0,1,2]}
+  const bonus={board:[0,0,0,0],hit:[0,1,2,3]}
+  assert.deepEqual(d.earn(blank,[normal,bonus]),{points:11,seen:0})
+  const earned=d.earn(blank,[bonus,bonus,bonus,normal])
+  assert.deepEqual(earned,{points:27,seen:0})
+  assert(d.ready(earned))
+  assert.equal(d.earn(earned,[normal]),earned)
+  const page=d.finish(d.read(earned))
+  assert(d.ready(page))
+  assert.deepEqual(d.finish(page),{points:27,seen:2})
+  assert(!d.ready(d.finish(page)))
+  const last=d.earn({points:d.limit-1,seen:7},[normal])
+  assert.equal(last.points,d.limit)
+  assert.deepEqual(d.finish(last),{points:d.limit,seen:8})
+  assert(!d.ready(d.finish(last)))
+}
 // 单曲的谱面、时值、判定与存档。只检查纯数据和规则，不驱动页面。
 {
   const q=require('../src/core/qin.js')
+  const art=require('../src/view/qin-art.js')
+  const row=require('../art-source/pixel/characters.json').characters.findIndex(c=>c.name==='琴姬')
+  const sheet={}, sprites=[]
+  const canvas={getContext:()=>({fillRect(){},drawImage(...args){sprites.push(args)}})}
+  const playing=Object.assign(q.fresh(),{lights:[2,0,0,0]})
+  art.draw(canvas,sheet,null,0,true)
+  art.draw(canvas,sheet,playing,1.5)
+  art.draw(canvas,sheet,playing,1.5,true)
+  assert.deepEqual(sprites,[
+    [sheet,0,row*44,33,44,52,2,66,88],
+    [sheet,66,row*44,33,44,-5,41,33,44],
+    [sheet,0,row*44,33,44,-5,41,33,44]
+  ],'琴台应复用相册原画，演奏时在左岸眨眼，减少动效时保持原画')
   assert(!ids.includes('qin'))
   assert.equal(q.read(),null)
   assert.equal(q.read({score:1001}),null)
@@ -633,6 +708,10 @@ for (let i=1;i<platforms.length;i++) {
 }
 for(const xhs of [false,true]) {
   const files=collect(xhs), html=files.get('index.html').toString()
+  for(const name of ['src/core/detour.js','src/view/detour-art.js','src/view/detour.js','src/view/detour.css'])
+    assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
+  assert(files.get('src/view/theatre.js').toString().includes('detour.show(art.people)'))
+  assert(!files.get('src/view/home.js').toString().includes('#detour'))
   for(const name of ['src/core/qin.js','src/view/qin-art.js','src/view/qin-tone.js','src/view/qin.css','src/view/qin.js'])
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
   const tone=files.get('src/view/qin-tone.js').toString().match(/const QinTone='([A-Za-z0-9_=-]+)'/)

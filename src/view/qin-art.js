@@ -1,8 +1,9 @@
 // 192 × 108 月下琴台。分层像素景深，保留中间四弦的对比度。
 const QinArt=(()=>{
   'use strict'
+  const score=typeof module!=='undefined'?require('../core/qin.js'):QinScore
   const paper='#fff3c9', gold='#ffbe71', ink='#161637', pink='#ff91ad', jade='#72ead9'
-  function draw(canvas,s,t,still=false,rain=false){
+  function draw(canvas,people,s,t,still=false,rain=false){
     const g=canvas.getContext('2d')
     const {round,sin,cos}=Math
     const r=(x,y,w,h,c)=>{
@@ -19,7 +20,7 @@ const QinArt=(()=>{
       r(x-1,y,3,1,c);r(x,y-2,1,5,c);r(x,y,1,1,paper)
     }
     const wave=still?0:t
-    const act=s?Math.min(2,Math.max(0,Math.floor((t-QinScore.lead)/(QinScore.unit*40)))):2
+    const act=s?Math.min(2,Math.max(0,Math.floor((t-score.lead)/(score.unit*40)))):2
     const sky=[
       ['#504877','#926b99','#d98790','#ffa388','#ffcb96'],
       ['#203661','#355c8b','#518ca9','#8cbbbc','#e7cfbc'],
@@ -31,7 +32,7 @@ const QinArt=(()=>{
       if(i%11===0)star(x,y,paper)
       else r(x,y,1,1,sin(i+wave)>0?paper:'#d8a4c0')
     }
-    const moon=s?23:104
+    const moon=s?23:115
     disk(moon,24,20,'#ffeaaa13');disk(moon,24,16,'#fff1c922')
     disk(moon,24,13,'#ffcf91');disk(moon,23,12,paper)
     r(moon-8,29,25,1,'#ffdaaf');r(moon+3,31,24,1,'#ffdaaf')
@@ -92,6 +93,25 @@ const QinArt=(()=>{
       if(i%3)r(x+1,y-1,1,1,'#ffc1c5')
       else if(i%2===0)star(x,y,gold)
     }
+    // 相册琴姬（行号从 0 起），以衣摆为锚点。琴身压在身前，双袖覆在弦上。
+    const x=s?11:84, y=s?78:76, scale=s?1:2
+    const cycle=wave%4.2
+    const pose=still?0:cycle<1.4?0:cycle<1.48?1:cycle<1.57?2:cycle<1.65?1:
+      cycle<2.6?0:cycle<3.1?3:cycle<3.6?4:0
+    g.drawImage(people,pose*33,16*44,33,44,x-16*scale,y-37*scale,33*scale,44*scale)
+    function sleeves(){
+      for(const side of [-1,1]){
+        const lane=side<0?0:2
+        const pluck=s && !still && (s.lights[lane]>t || s.lights[lane+1]>t)
+        const hand=x+side*(pluck?4:6)*scale
+        const h=y+(pluck?2:1)*scale
+        r(x+(side<0?-8:4)*scale,y-2*scale,5*scale,4*scale,ink)
+        r(x+(side<0?-7:5)*scale,y-2*scale,3*scale,3*scale,'#fff8f2')
+        r(hand-scale,h,3*scale,2*scale,'#ca797c')
+        r(hand-scale,h,3*scale,scale,'#fcefe7')
+        if(pluck)star(x+side*9,y-4,gold)
+      }
+    }
     if(!s){
       // 透视琴桌，七弦、十三徽和垂穗。
       r(0,90,192,18,ink);r(0,90,192,2,'#a0535c')
@@ -104,8 +124,15 @@ const QinArt=(()=>{
       for(let i=0;i<13;i++)r(39+i*8,74,2,2,paper)
       r(145,75,3,18,ink);r(148,75,1,17,gold)
       r(154,89,1,15,gold);disk(154,98,2,jade);r(153,101,3,7,'#f55368')
+      sleeves()
       return
     }
+    // 演奏时只占左岸 24 格，第一弦从 x=24 起。
+    r(0,83,24,6,ink);r(2,87,3,8,ink);r(19,87,3,8,ink)
+    r(1,77,22,7,'#783549')
+    for(let i=0;i<3;i++)r(1,77+i*2,22,1,i===0?gold:paper)
+    r(21,81,1,8,gold);r(20,88,3,3,jade)
+    sleeves()
     for(let i=0;i<4;i++){
       const x=42+36*i
       r(x-18,0,36,108,i%2?'#121532ad':'#19193ca6')
@@ -135,7 +162,8 @@ const QinArt=(()=>{
         for(let i=0;i<3;i++)r(x+(5-i)*n.slide,y-i,1,1+2*i,ink)
       }else star(x,y,paper)
     }
-    if(!s.free)r(0,0,Math.max(0,192*t/QinScore.end),2,jade)
+    if(!s.free)r(0,0,Math.max(0,192*t/score.end),2,jade)
   }
   return {draw}
 })()
+if(typeof module!=='undefined')module.exports=QinArt

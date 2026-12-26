@@ -1,5 +1,5 @@
 'use strict'
-function createQinView({film,canvas,objects,stats,mission,desk,cue,note,element,state,store,menu,addNext}){
+function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,menu,addNext}){
   const Q=QinScore, keys=['KeyD','KeyF','KeyJ','KeyK']
   const names=['初见','远行','归梦'], strings=[62,64,66,69]
   const pointers=new Map()
@@ -87,14 +87,24 @@ function createQinView({film,canvas,objects,stats,mission,desk,cue,note,element,
     }
     update()
   }
-  function paint(s){
-    QinArt.draw(canvas,s,s?s.t:0,state.still,!!(state.qin && state.qin.full))
+  function paint(s,t=s?s.t:0){
+    QinArt.draw(canvas,art.people,s,t,state.still,!!(state.qin && state.qin.full))
   }
   function show(){
     stop()
     panel()
     mode='intro'
-    paint(null)
+    const since=performance.now()
+    let lastPaint=-Infinity
+    function idle(now){
+      if(mode!=='intro' || !film.open)return
+      if(now-lastPaint>=45){
+        paint(null,(now-since)/1000)
+        lastPaint=now
+      }
+      if(!state.still)frame=requestAnimationFrame(idle)
+    }
+    idle(since)
     stats.textContent='原创曲  ·  01:30  /  四弦'
     mission.textContent='花落弦上，等你拨响。'
     cue.textContent='粉色轻点，青色按到尾端，金色顺箭头滑向邻弦。两枚并排就一起按。'
@@ -262,7 +272,7 @@ function createQinView({film,canvas,objects,stats,mission,desk,cue,note,element,
     const first=performance.now()
     function ending(){
       const t=(performance.now()-first)/1000
-      QinArt.draw(canvas,null,t,state.still,state.qin.full)
+      paint(null,t)
       if(!state.still && t<5)frame=requestAnimationFrame(ending)
     }
     ending()

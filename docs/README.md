@@ -27,6 +27,7 @@
 | 调整霓虹衣橱 | [换装和收藏](gdd.md#霓虹衣橱) → [主题与存档](../src/core/neon.js) → [立绘与海报](../src/view/neon-art.js)和[交互](../src/view/neon.js) → [计划](plans/active/0013-neon.md) |
 | 调整霍染射击 | [三幕设计](gdd.md#云城狙影) → [规则](../src/core/huo.js) → [画面](../src/view/huo-art.js)与[操作](../src/view/huo.js) → [计划](plans/active/0016-huo.md) |
 | 调整恋爱番外 | [玩法和存档](gdd.md#恋爱番外) → [规则](../src/core/heart.js) → [互动绘制](../src/view/heart-art.js)和[操作](../src/view/heart.js) → [计划](plans/active/0014-heart.md) |
+| 调整顺路而已 | [四季手账](gdd.md#顺路而已) → [剧本与进度](../src/core/detour.js) → [像素场景](../src/view/detour-art.js)和[三消界面](../src/view/detour.js) → [计划](plans/active/0017-detour.md) |
 | 调整古琴单曲 | [玩法](gdd.md#一弦一菲) → [原创谱面和判定](../src/core/qin.js) → [播放与交互](../src/view/qin.js) → [计划](plans/active/0015-qin.md) |
 | 修改实现或修复问题 | [操作手册](harness-playbook.md)中的变更表 → [影响映射](ownership.yaml) → 相关实现与测试 |
 | 调整模块边界 | [依赖规则](architecture-rules.yaml) → [影响映射](ownership.yaml) → 相关决策 |
