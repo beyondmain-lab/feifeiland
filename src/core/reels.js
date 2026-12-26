@@ -2,26 +2,28 @@
 const ReelRules = (() => {
   'use strict'
   const editor=typeof module!=='undefined'?require('./editor.js'):EditorRules
-  const ids = ['cover','cloud','escape','duel','bag']
+  const festival=typeof module!=='undefined'?require('./lantern.js'):LanternRules
+  const ids = ['cover','cloud','lantern','escape','duel','bag']
   const collection = saved => ids.filter(id=>Array.isArray(saved) && saved.includes(id))
   const platforms = [[0,48,93],[61,97,77],[112,149,87],[164,203,73],
     [218,250,89],[265,302,76],[316,353,90],[367,422,74]]
+  // 第三根改为白羽，仍沿用原存档键，避免两根白羽在收藏中合并。
   const feathers = [
-    {cloud:1,name:'白',height:12},
-    {cloud:3,name:'金',height:44},
-    {cloud:5,name:'粉',height:50}
+    {cloud:1,key:'白',name:'白',height:12},
+    {cloud:3,key:'金',name:'金',height:44},
+    {cloud:5,key:'粉',name:'白',height:50}
   ]
   const winds=[2,4,6], rack=395
   const middle=i=>(platforms[i][0]+platforms[i][1])/2
   const windAt=(i,time)=>[middle(i)+8*Math.sin(time*2.4+i),platforms[i][2]-8+2*Math.sin(time*4+i)]
   const plumeAt=f=>[middle(f.cloud),platforms[f.cloud][2]-f.height]
-  // null 尚未开扇，空数组代表无羽通关。只存单局的颜色，不跨局拼扇。
+  // null 尚未开扇，空数组代表无羽通关。只存单局的羽毛键，不跨局拼扇。
   function readFan(saved) {
-    const names=feathers.map(f=>f.name)
-    return Array.isArray(saved) && saved.every(c=>names.includes(c)) ? names.filter(c=>saved.includes(c)):null
+    const keys=feathers.map(f=>f.key)
+    return Array.isArray(saved) && saved.every(c=>keys.includes(c)) ? keys.filter(c=>saved.includes(c)):null
   }
   function fanColors(taken) {
-    return feathers.filter(f=>taken.includes(f.cloud)).map(f=>f.name)
+    return feathers.filter(f=>taken.includes(f.cloud)).map(f=>f.key)
   }
   function bestFan(previous,current) {
     return previous && previous.length>=current.length?previous:current.slice()
@@ -46,6 +48,7 @@ const ReelRules = (() => {
   function fresh(id) {
     const start = {
       cover:editor.fresh(),
+      lantern:festival.fresh(),
       cloud:{x:19,y:93,vy:0,ground:0,check:0,taken:[],grace:0,buffer:0,facing:1,
         time:0,lift:0,gust:0,shield:0,windLock:-1,notice:0},
       escape:{phase:'room',note:false,key:false,hour:8,turn:0,step:0},
@@ -189,7 +192,7 @@ const ReelRules = (() => {
         const [x,y]=plumeAt(f)
         if(Math.abs(s.x-x)<=11 && s.y>=y-2 && s.y<=y+34) {
           s.taken.push(f.cloud)
-          notice(s,'拾到'+f.name+'羽！'+(s.taken.length===feathers.length?'三色齐啦。':''))
+          notice(s,'拾到'+f.name+'羽！'+(s.taken.length===feathers.length?'三根齐啦。':''))
         }
       }
     }
@@ -197,7 +200,7 @@ const ReelRules = (() => {
   function act(s,a) {
     if (s.done) return
     if (s.id==='cloud') {if (a==='jump') s.buffer=.13;return}
-    const rules={cover:editor.act,escape,duel,bag}
+    const rules={cover:editor.act,lantern:festival.act,escape,duel,bag}
     rules[s.id](s,a)
   }
   return {ids,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,

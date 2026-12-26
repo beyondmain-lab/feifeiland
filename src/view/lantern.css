@@ -1,0 +1,70 @@
+/* 萧府灯俗志 · 靛蓝夜色、朱漆边框与暖纸灯芯。 */
+#theatre[data-reel="lantern"] {
+  --accent:#ffd488; --navy:#fff2d2; color:#fff2d2; border-color:#d29b60;
+  background:#181c38; box-shadow:0 5px #763d3a,0 18px 60px #10132f99;
+}
+[data-reel="lantern"] .reel-top { background:#242442; border-bottom:2px solid #9d5741 }
+[data-reel="lantern"] #film-count { color:#ffd887; background:#131830; border-color:#92654d }
+[data-reel="lantern"] .film-gate { background:#0c132b; box-shadow:0 0 0 2px #71484b }
+[data-reel="lantern"] #reel-stats { color:#f8b875; line-height:1.55; letter-spacing:.05em }
+[data-reel="lantern"] #mission { font-size:20px; line-height:1.45; min-height:0; color:#fff1cb }
+[data-reel="lantern"] #reel-desk { display:flex; flex-direction:column; min-width:0 }
+[data-reel="lantern"] #reel-desk>* { flex:none }
+[data-reel="lantern"] #cue {
+  order:1; min-height:0; margin:9px 0 0; padding:9px 11px; border-left:3px solid #dd8361;
+  background:#292b49; color:#ffeacb; line-height:1.55; font-size:14px;
+}
+[data-reel="lantern"] #cue::before { content:"萧情  /  "; color:#ffc26b; font-weight:800 }
+[data-reel="lantern"] #commands { order:2; margin:12px 0 2px; grid-gap:7px }
+[data-reel="lantern"] #commands button,.lantern-nav button {
+  border:1px solid #856456; border-radius:5px; background:#323253; color:#ffe6ba;
+  font-weight:600; box-shadow:0 2px #0f142c; padding:4px;
+}
+[data-reel="lantern"] #commands button.major,.lantern-nav button[aria-current],
+[data-reel="lantern"] #commands button[aria-pressed="true"] {
+  color:#fff7db; background:#983c39; border-color:#ffc276; box-shadow:inset 0 0 0 2px #7c3134;
+}
+[data-reel="lantern"] .reel-foot { color:#dbb6a4; border-color:#674446 }
+[data-reel="lantern"] #reel-note { display:flex; align-items:center; font-size:13px }
+.lamp-audio { color:#ffce72; margin-right:9px; white-space:nowrap }
+.lantern-nav { grid-column:1/-1; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-gap:6px }
+.lantern-nav[hidden] { display:none }
+.lantern-nav button { font-size:15px; position:relative }
+.lantern-nav button.found::after { content:""; position:absolute; width:6px; height:6px; top:4px; right:4px; background:#ffcf70; transform:rotate(45deg) }
+#theatre .lamp-spot {
+  position:absolute; transform:translate(-50%,-50%); pointer-events:auto; width:17%; height:32%;
+  min-height:0; background:transparent; border:0; border-radius:6px; box-shadow:none;
+}
+.lamp-spot::before {
+  content:""; position:absolute; width:9px; height:9px; left:50%; top:0; transform:translate(-50%,-50%) rotate(45deg);
+  background:#ffcf69; border:2px solid #753e38; box-shadow:0 0 0 1px #ffebaa,0 0 9px 3px #ffa9418a;
+}
+.lamp-spot.seen::before { background:#64acab; border-color:#254a60; width:6px; height:6px; box-shadow:0 0 0 1px #fff2cf }
+.lamp-spot.answer::before { display:none }
+[data-reel="lantern"] #cue.lotus-frame::before {
+  content:""; float:left; width:36px; height:48px; border:2px solid #ffcc7d;
+  box-sizing:content-box; background:#633345 url(../../assets/pixel/characters/motion.png) 0 -1008px/2100% auto no-repeat;
+  image-rendering:pixelated; margin:0 10px 3px 0; border-radius:40% 40% 6px 6px;
+  box-shadow:inset 0 0 0 2px #b94852,0 2px #e97489;
+}
+#theatre .lamp-spot:not(:disabled):active { background:#ffdc7e33 }
+@media(hover:hover) {
+  #theatre .lamp-spot:not(:disabled):hover { background:#ffd98722; outline:2px dashed #ffe799 }
+  .lantern-nav button:hover,[data-reel="lantern"] #commands button:not(:disabled):hover { border-color:#ffd386 }
+}
+.lamp-symbol { position:absolute; top:43%; transform:translate(-50%,-50%); color:#462032; font:900 16px var(--serif) }
+.lamp-award { color:#ffd278; font-size:14px; line-height:1.65; border-block:1px solid #895345; padding:6px 0 }
+.stacked [data-reel="lantern"] #screening { grid-gap:10px }
+.stacked [data-reel="lantern"] .lantern-nav { grid-row:2; grid-gap:4px; grid-template-columns:repeat(3,1fr) }
+.stacked .lantern-nav button { font-size:14px }
+.stacked [data-reel="lantern"] #commands { grid-gap:5px; margin:6px 0 }
+.stacked [data-reel="lantern"] #mission { font-size:17px }
+.stacked [data-reel="lantern"] #cue { font-size:14px; padding:6px 9px }
+.stacked [data-reel="lantern"] #reel-note { font-size:12px }
+.wide-play[data-reel="lantern"] #screening { grid-template-rows:minmax(0,1fr) auto; grid-gap:6px 12px }
+.wide-play[data-reel="lantern"] .film-gate { max-width:calc((var(--play-h) - 181px) * 16 / 9 + 12px) }
+.wide-play[data-reel="lantern"] #mission { font-size:16px }
+.wide-play[data-reel="lantern"] #cue { font-size:13px; padding:5px 8px; margin-top:5px }
+.wide-play[data-reel="lantern"] #commands { margin:6px 0; grid-gap:5px }
+.wide-play[data-reel="lantern"] .lantern-nav button { font-size:14px }
+[data-reel="lantern"] .film-stamp { bottom:4%; right:2%; font-size:13px; padding:3px 7px }

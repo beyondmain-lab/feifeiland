@@ -4,11 +4,11 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
   const {cos,sin,round,PI}=Math
   const {feathers,platforms,plumeAt,winds,windAt,rack}=ReelRules
   const ink='#36365c',milk='#fffce9',gold='#ffcd61',bronze='#a4574f',jade='#20717d'
-  const colors=[
-    ['#535f94','#93cff0','#fffefa'],
-    ['#994527','#ffab32','#fff694'],
-    ['#952d62','#ff74a3','#ffe2e1']
-  ]
+  const palette={
+    白:['#535f94','#93cff0','#fffefa'],
+    金:['#994527','#ffab32','#fff694']
+  }
+  const colors=feathers.map(f=>palette[f.name])
   const silk=['#786b96','#b3afcf','#e1dfed']
   let sky
   function mist(x,y,c) {
@@ -107,21 +107,7 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     disk(x,y-18,5,bronze);disk(x,y-18,4,gold);disk(x,y-18,2,jade)
     shine(x,y-34)
   }
-  function suihe(x,y,col,scale,flip,skin) {
-    g.save()
-    g.translate(round(x),round(y));g.scale(flip?-scale:scale,scale)
-    hero(2,col,0,col===6?5:col===8?4:0)
-    if(skin) {
-      // 青羽披帛和金色发簪，保留原图五官。
-      glyph(-6,-6,['.gg.......gg.','jmmgg...ggmmj','jbbmmgggmmbbj','.jbbmmgmmmbj.',
-        '..jbbmgmbbj..','..jgggggggj..'],
-        {g:gold,j:jade,m:milk,b:'#69d8cb'})
-      glyph(-10,-26,['..jj..','.jmj.j','jmmjjj','.jbjj.','..ggg.','...g..','...g..','...m..'],
-        {g:gold,j:jade,m:milk,b:'#69d8cb'})
-    }
-    g.restore()
-  }
-  // 每种羽色占三根扇翎。缺少的扇区只露出素绢，零羽也能展开。
+  // 每根羽毛占三根扇翎。缺少的扇区只露出素绢，零羽也能展开。
   function fan(x,y,taken,open,angle) {
     for(let j=-4;j<=4;j++) {
       const i=Math.floor((j+4)/3),[edge,mid,hi]=taken.includes(feathers[i].cloud)?colors[i]:silk
@@ -144,7 +130,7 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     if(s.scenery)return
     bridge(35,91,122)
     stand(53,91)
-    suihe(90,90,0,2,false,s.skin)
+    hero(2,0,90,90,2)
     const p=Math.min(1,t/1.15)
     feathers.forEach((f,i)=>{
       if(!s.taken.includes(f.cloud))return
@@ -185,7 +171,7 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     const col=s.ground<0?(s.vy<0?6:8):s.moving?10+Math.floor(s.x/6)%4:0
     const x=s.x-left
     if(s.ground>=0)rect(x-7,s.y+1,14,2,'#799aba')
-    suihe(x,s.y,col,1,s.facing<0,s.skin)
+    hero(2,col,x,s.y+(col===6?5:col===8?4:0),1,s.facing<0)
     if(s.shield>0){shine(x-13,s.y-17);shine(x+11,s.y-26,gold)}
   }
 }
