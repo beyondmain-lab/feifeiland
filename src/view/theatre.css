@@ -83,7 +83,6 @@
   font:900 15px/1 system-ui;
 }
 #objects .inspected { color:white; background:radial-gradient(circle,#237b63 0 34%,#fff9ce 36% 40%,transparent 42%) }
-#objects .glow { background:radial-gradient(circle,#ffce42 0 40%,white 42% 50%,#ffe67965 51% 66%,transparent 68%) }
 #reel-stats { color:#ab452c; font-size:14px; letter-spacing:.04em; margin-bottom:10px }
 #mission { display:block; font:800 21px/1.45 var(--serif); min-height:2.9em }
 #commands { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-gap:10px; margin:18px 0 12px }
@@ -129,10 +128,6 @@
 #commands.cloud-pad button.major { grid-column:4; color:#fff8da; background:#296d78; border-color:#255769; box-shadow:0 4px #1b4057 }
 #commands.cloud-pad button:active { transform:translateY(3px); box-shadow:none }
 #commands button:not(:disabled):active,.poster:active { transform:translateY(2px); box-shadow:none }
-.lights { display:flex; text-align:center }
-.lights span { padding:3px; font-size:13px; flex:1; color:white; background:#315866; border-radius:3px; margin:0 2px }
-.lights span.lit { color:#703820; background:#ffcb64 }
-.lights span:first-child { outline:2px solid #863826; outline-offset:1px }
 #cue { font-size:14px; min-height:3em; color:#546b74; line-height:1.5 }
 @media (hover:hover) {
   .poster:hover { border-color:var(--accent); background:#ffedc5 }

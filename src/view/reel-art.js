@@ -12,9 +12,8 @@ if(typeof module!=='undefined')module.exports=resetReelCanvas
 function createReelPainter(canvas,art) {
   'use strict'
   const g=resetReelCanvas(canvas)
-  const ink='#272039',paper='#ffefc6',gold='#ffbf36',red='#d84344',mint='#42c4a4'
-  const cloth=['#338bc4','#ec796c','#3a996d']
-  const {round,cos,sin,PI}=Math
+  const ink='#272039',paper='#ffefc6',gold='#ffbf36',red='#d84344'
+  const {round}=Math
   function rect(x,y,w,h,c) {
     g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))
   }
@@ -49,47 +48,11 @@ function createReelPainter(canvas,art) {
   function shine(x,y,c=paper) {
     rect(x-1,y-3,3,7,c);rect(x-3,y-1,7,3,c);rect(x,y,1,1,'#fff')
   }
-  function shade() {rect(0,0,192,108,'rgba(14,19,43,.57)')}
-  function card(x,y,w,h,c) {
-    rect(x+2,y+3,w,h,'#29233c88');box(x,y,w,h,c);rect(x+2,y+2,w-4,1,paper)
-  }
-  function escape(s) {
-    if (s.phase==='hall') {
-      img('corridor')
-      const lit=ReelRules.patrol[s.turn%ReelRules.patrol.length]
-      for (let i=0;i<6;i++) {
-        const x=20+30*i
-        rect(x-11,93,23,3,i<=s.step?gold:'#8a5c60')
-        if (i===s.step+1 && lit) {
-          for(let y=0;y<72;y++)rect(x-3-y*.21,20+y,6+y*.42,1,'rgba(255,184,64,.35)')
-          rect(x-8,92,17,3,'#ff624c')
-        }
-      }
-      box(159,52,23,40,'#a35942');box(162,55,17,33,'#512940')
-      rect(165,70,3,3,gold)
-      hero(1,0,20+30*s.step,93,1.5)
-      return
-    }
-    img('bedroom')
-    hero(1,0,73,100,1.5)
-    if(!s.note)box(19,51,17,8,paper)
-    if(!s.key) {disk(150,60,4,gold);disk(150,60,2,ink)}
-    const large=s.phase==='clock'
-    if(large) shade()
-    const x=large?96:109,y=large?53:32,r=large?40:12
-    disk(x,y,r+2,ink);disk(x,y,r,gold);disk(x,y,r-2,paper)
-    for(let n=0;n<12;n++) {
-      const rad=n*PI/6
-      rect(x+(r-5)*sin(rad)-1,y-(r-5)*cos(rad)-1,2,2,n===0?red:ink)
-    }
-    line(x,y,x,y-r+8,red,large?2:1)
-    line(x,y,x+.58*r*sin(s.hour*PI/6),y-.58*r*cos(s.hour*PI/6),ink,large?3:1)
-    disk(x,y,large?3:1,'#a16437')
-  }
   const lantern=createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine})
   const curtain=createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine})
   const yunxi=createYunxiPainter({rect,box,disk,line,glyph,hero})
   const cloud=createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine})
+  const escape=createHuoPainter(g,{rect,box,line,disk,shine,hero})
   function demon(x,y,wave) {
     glyph(x-18,y-18,[
       'x...............x','xx...xx...xx...xx','xpx..xwxxxwx..xpx','.xpxxpppppppxxpx.',
@@ -135,35 +98,6 @@ function createReelPainter(canvas,art) {
     for(let i=0;i<3;i++)box(8+i*14,22,13,5,i<s.energy?gold:'#50405b')
     for(let i=0;i<ReelRules.waves[s.wave].length;i++)box(175-11*i,10,11,7,i<s.enemy?'#ff765b':'#50405b')
   }
-  const pins=[[68,49],[68,84],[124,84],[124,49]]
-  function bag(s) {
-    img('shop');shade()
-    const [fabric,handle,charm]=s.parts
-    const c=cloth[fabric]
-    rect(0,91,192,17,'#7d4839');rect(0,91,192,3,'#f8c076')
-    if(handle) {
-      line(63,49,100,9,ink,5);line(100,9,126,45,ink,5)
-      line(64,49,101,10,c,3);line(101,10,127,45,c,3)
-    } else {
-      box(79,20,34,33,'#c5844b')
-      rect(85,26,22,23,'#352738')
-    }
-    card(61,42,71,50,c);box(60,41,73,23,c)
-    rect(64,45,65,2,'#ffffff66');rect(64,61,65,2,'#24163244')
-    for(let i=0;i<12;i++)rect(66+i*5,58,3,1,paper)
-    disk(96,61,11,ink);disk(96,61,10,paper)
-    const motifs=[['...o...','...o...','ooooooo','.ooooo.','..ooo..','.oo.oo.','.o...o.'],
-      ['.oo.oo.','ooooooo','ooooooo','.ooooo.','..ooo..','...o...'],
-      ['..ooo..','..ooo..','oooyooo','ooyyyoo','oooyooo','..ooo..','..ooo..']]
-    glyph(89,54,motifs[charm],{o:['#e49a1b',red,'#da7399'][charm],y:gold},2)
-    for(let i=0;i<s.needle;i++) {
-      const a=pins[i],b=pins[(i+1)%4]
-      line(a[0],a[1],b[0],b[1],paper)
-    }
-    glyph(10,71,['bb......bb','bboooooobb','boooooooob','bowboobwob','.owwoowwo.','.wwwwwwww.','..wwbbww..','...owwo...','..oooooo..','..ww..ww..'],
-      {b:'#583544',o:'#ce8140',w:paper},2)
-    if (s.pet) {rect(5,91,31,4,mint);img('heart',32,65,10,10)}
-  }
   function paint(s,fx) {
     g.clearRect(0,0,192,108)
     if (s.id==='cover') return drawEditor(canvas,art.people,s,fx)
@@ -172,8 +106,8 @@ function createReelPainter(canvas,art) {
     if (s.id==='yunxi') return yunxi(s,fx)
     if (s.id==='neon') return drawNeon(canvas,s,fx)
     if (s.id==='cloud') return cloud(s,fx)
-    const paints={escape,duel,bag}
+    const paints={escape,duel}
     paints[s.id](s,fx || 0)
   }
-  return {paint,pins}
+  return {paint}
 }

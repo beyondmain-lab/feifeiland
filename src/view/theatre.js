@@ -1,7 +1,7 @@
 function createTheatre(state,store) {
   'use strict'
   const $=id=>document.getElementById(id)
-  const {ids,fresh,act,fly,orders,colors,handles,charms,patrol,waves}=ReelRules
+  const {ids,program,nextReel,fresh,act,fly,waves}=ReelRules
   const titles={
     cover:['韩雪','今天也想准时下班','时尚编辑部',null,'studio',3],
     cloud:['穗禾','穗羽扇','云桥跑酷',null,'forest',2,'穗羽扇，完成！'],
@@ -9,28 +9,28 @@ function createTheatre(state,store) {
     curtain:['柳如烟','幕布大冒险','潜行 · 谢幕',null,'stage',9,'谢幕礼成'],
     yunxi:['路云溪','山路偶遇','林间短叙',null,'field',11,ReelRules.encounter.leave.line],
     neon:['肖宝丽','霓虹衣橱','换装 · 写真',null,'light',8,'封面已收藏'],
-    escape:['霍染','深宅破晓','密室 · 潜行','bedroom','house',1,'天快亮了。她亲手打开了那扇门。'],
     duel:['姒婴','赤伞破阵','横版格斗','river','square',0,'伞收起时，天边还留着一线光。'],
-    bag:['陆筱杉','海边小包店','手作 · 接单','shop','shop',null,'小店打烊，三个包包各自装着一份心愿。']
+    qin:['琴姬','一弦一菲','古琴 · 音游'],
+    escape:['霍染','云城狙影','密令 · 射击',null,'house',1,'密函已收回。霍染「这一局，我赢了。」']
   }
   const files={
     people:'./assets/pixel/characters/motion.png',heart:'./assets/island/heart-orange.png',
-    bedroom:'./assets/pixel/scenes/bedroom.png',
-    corridor:'./assets/pixel/scenes/corridor.png',river:'./assets/pixel/scenes/river.png',
+    river:'./assets/pixel/scenes/river.png',
     city:'./assets/pixel/scenes/city.png',palace:'./assets/pixel/scenes/palace.png',
-    shop:'./assets/pixel/scenes/shop.png'
   }
   const film=$('theatre'), canvas=$('film-art'), shelf=$('posters'), desk=$('commands')
   const extras={kiss:['陆筱杉 × 黎雯','偷偷心动','长按 · 偷吻'],date:['陆筱杉 × 黎雯','今天约会去','三消 · 约会']}
   const objects=$('objects'), mission=$('mission'), cue=$('cue'), stats=$('reel-stats')
-  const art={}, {paint,pins}=createReelPainter(canvas,art)
+  const art={}, {paint}=createReelPainter(canvas,art)
   let loading, session, frame=0, last=0, effect=0, linked
   const held=new Map()
   const heart=createHeartView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu})
+  const qin=createQinView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu,addNext})
+  const huo=createHuoView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,paint,render})
   const editor=createEditorView({canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,press})
   const lantern=createLanternView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,paint,state,start,render})
   const curtain=createCurtainView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,paint,state,start,render})
-  const neon=createNeonView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,paint,state,render,store,count})
+  const neon=createNeonView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,paint,state,render,store,count,addNext})
   const siying=createSiyingView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,paint,state,start,render})
   let idle
   function editorMotion(s) {
@@ -79,7 +79,9 @@ function createTheatre(state,store) {
     return el
   }
   function cleanup() {
+    qin.stop()
     heart.stop()
+    huo.stop()
     lantern.stop()
     curtain.stop()
     neon.stop()
@@ -103,32 +105,37 @@ function createTheatre(state,store) {
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=true
     $('reel-title').textContent='角色剧场'
     $('reel-kicker').textContent='FEIFEILAND CINEMA'
-    $('reel-note').textContent=state.films.length===ids.length?'胶片已收齐，随时可以重映。':'任选一幕，完成后收藏一张菲光胶片。'
+    $('reel-note').textContent=state.films.length===ids.length?'胶片已收齐，随时可以重映。':'可自由选片。正片收藏胶片，琴姬特演记录最佳成绩。'
     shelf.textContent=''
-    ids.forEach((id,i)=>{
+    program.forEach(({id,year})=>{
       const [who,name,kind,pic,,row]=titles[id]
-      const b=element('button',shelf,'poster')
+      const b=element('button',shelf,id==='qin'?'poster qin-card':'poster')
       const shot=element('span',b,'still-frame')
-      if(id==='cover' || id==='cloud' || id==='lantern' || id==='curtain' || id==='yunxi' || id==='neon') {
+      if(!pic) {
         const preview=element('canvas',shot,'editor-poster')
         preview.width=384;preview.height=216
-        const portrait=new Image()
-        portrait.onload=()=>{
-          if(id==='cover')drawEditor(preview,portrait,fresh('cover'))
-          else if(id==='neon')drawNeon(preview,fresh(id))
-          else if(id==='curtain' || id==='yunxi')createReelPainter(preview,{people:portrait}).paint(fresh(id))
-          else if(id==='lantern'){
-            const poster=fresh('lantern')
-            poster.done=true;poster.ending=0
-            createReelPainter(preview,{people:portrait}).paint(poster)
-          }else {
-            const cover=fresh('cloud')
-            cover.done=true
-            cover.taken=ReelRules.feathers.filter(f=>!state.fan || state.fan.includes(f.key)).map(f=>f.cloud)
-            createReelPainter(preview,{people:portrait}).paint(cover)
+        if(id==='qin'){
+          resetReelCanvas(preview)
+          QinArt.draw(preview,null,0,true,state.qin && state.qin.full)
+        }else{
+          const portrait=new Image()
+          portrait.onload=()=>{
+            if(id==='cover')drawEditor(preview,portrait,fresh('cover'))
+            else if(id==='neon')drawNeon(preview,fresh(id))
+            else if(id==='escape' || id==='curtain' || id==='yunxi')createReelPainter(preview,{people:portrait}).paint(fresh(id))
+            else if(id==='lantern'){
+              const poster=fresh('lantern')
+              poster.done=true;poster.ending=0
+              createReelPainter(preview,{people:portrait}).paint(poster)
+            }else {
+              const cover=fresh('cloud')
+              cover.done=true
+              cover.taken=ReelRules.feathers.filter(f=>!state.fan || state.fan.includes(f.key)).map(f=>f.cloud)
+              createReelPainter(preview,{people:portrait}).paint(cover)
+            }
           }
+          portrait.src=files.people
         }
-        portrait.src=files.people
       } else element('img',shot,'').src=files[pic]
       if(pic && row!==null) {
         const face=element('i',shot,'cast-photo')
@@ -137,7 +144,8 @@ function createTheatre(state,store) {
       const caption=element('span',b,'film-label')
       element('small',caption,'',who+' · '+kind)
       element('strong',caption,'',name)
-      element('span',shot,'reel-no','0'+(i+1))
+      element('span',shot,'reel-no',String(year))
+      if(id==='qin' && state.qin)element('span',shot,'stamped','最佳 '+state.qin.score/10+'%'+(state.qin.full?' · 全连':''))
       if (state.films.includes(id)) element('span',shot,'stamped','已收藏')
       b.addEventListener('click',()=>start(id))
     })
@@ -188,7 +196,8 @@ function createTheatre(state,store) {
   async function start(id,review=false,ending=-1) {
     cleanup()
     film.classList.remove('collected')
-    const s=session=extras[id]?{id}:fresh(id)
+    const s=session=(extras[id] || id==='qin')?{id}:fresh(id)
+    if(id==='escape')s.still=state.still
     if(id==='neon')Object.assign(s,NeonRules.open(state.neon),{book:state.neon,badge:!!state.neon.looks[4]})
     if(id==='duel'){
       s.still=state.still
@@ -222,6 +231,7 @@ function createTheatre(state,store) {
     canvas.setAttribute('aria-label',who+' · '+name)
     film.scrollTop=$('reel-desk').scrollTop=0
     $('reel-back').focus({preventScroll:true})
+    if(id==='qin')return qin.show()
     try {await preload()} catch(error) {
       loading=null
       if (session===s) mission.textContent='场景未能载入，请点重新开始。'
@@ -264,14 +274,6 @@ function createTheatre(state,store) {
     b.addEventListener('click',()=>press(key))
     return b
   }
-  function spot(key,name,x,y,found=false) {
-    const b=action(key,found?'✓':'+','prop'+(found?' inspected':''),objects)
-    b.title=name
-    b.setAttribute('aria-label',name)
-    b.style.left=100*x/192+'%'
-    b.style.top=100*y/108+'%'
-    return b
-  }
   function yunxi(s) {
     const row=ReelRules.encounter[s.scene]
     const parting=s.scene==='wish'
@@ -296,29 +298,6 @@ function createTheatre(state,store) {
     editor.render(s)
     editorMotion(s)
   }
-  function escape(s) {
-    if(s.phase==='room') {
-      stats.textContent='第一幕  /  卧房'
-      mission.textContent='找到转动座钟的东西和开锁时辰。'
-      spot('note','枕下纸条',28,49,s.note);spot('key','妆镜底座',151,59,s.key);spot('clock','座钟',109,31)
-      action('note',s.note?'字条 ✓':'看枕下')
-      action('key',s.key?'铜扣 ✓':'看妆镜')
-      action('clock','检查座钟','major wide')
-    } else if (s.phase==='clock') {
-      stats.textContent='铜扣嵌合  /  '+s.hour+' 点'
-      mission.textContent=s.note?'字条写着「子夜十二点，暗格方启」。':'还记得卧房里时辰的提示吗？'
-      action('earlier','− 一小时');action('later','＋ 一小时')
-      action('look','回卧房');action('open','转动铜扣','major')
-    } else {
-      const lit=patrol[s.turn%patrol.length]
-      stats.textContent='第二幕  /  回廊 '+s.step+' / 5'
-      mission.textContent=lit?'灯光扫过前方，屏风后有暗处。':'灯光转向远处，前方是暗处。'
-      const track=element('div',desk,'lights wide')
-      for(let i=0;i<4;i++) element('span',track,patrol[(s.turn+i)%patrol.length]?'lit':'',i===0?'现在':'＋'+i)
-      action('wait','藏身');action('step','前进','major')
-      $('reel-note').textContent='巡灯预告：金色有光，蓝色安全。每次行动过去一拍。'
-    }
-  }
   function duel(s) {
     if(s.fight){siying.show(s);return}
     const pattern=waves[s.wave], attack=pattern[s.turn%pattern.length]
@@ -334,30 +313,9 @@ function createTheatre(state,store) {
     action('burst','旱魃 '+s.energy+'/3','major').disabled=s.energy<3
     $('reel-note').textContent='每回合选一招。应对成功蓄力，旱魃可破三层魔气。'
   }
-  function bag(s) {
-    const order=orders[s.order]
-    const [c,h,k]=order.parts
-    stats.textContent='订单 '+(s.order+1)+' / 3  ·  '+s.coins+' 枚金币'
-    mission.textContent=colors[c]+'布料 · '+handles[h]+' · '+charms[k]
-    spot('pet','给小狗铺一张布垫',21,55,s.pet)
-    if(s.phase==='cut') {
-      const [color,handle,charm]=s.parts
-      action('fabric','布料 · '+colors[color])
-      action('handle',handles[handle])
-      action('charm','挂件 · '+charms[charm])
-      action('sew','开始缝制','major')
-      cue.textContent=order.note+' '+(s.tip || '点按钮更换材料。')
-    } else if(s.phase==='sew') {
-      pins.forEach(([x,y],i)=>{
-        const b=spot('pin'+i,'第 '+(i+1)+' 针',x,y,i<s.needle)
-        if(i===s.needle) b.classList.add('glow')
-        if(i>=s.needle) b.textContent=i+1
-      })
-      mission.textContent='点包上的针脚，按 1 至 4 缝完一圈。'
-      action('pin'+s.needle,'缝第 '+(s.needle+1)+' 针','wide')
-    } else action('sell','交付成品  ＋'+order.price+' 金币','major wide')
-  }
   function resetInput() {
+    qin.pause()
+    huo.pause()
     heart.release()
     held.clear()
     last=0
@@ -472,6 +430,12 @@ function createTheatre(state,store) {
     }
     unfold(startAt)
   }
+  function addNext(current){
+    const id=nextReel(current,state.films,state.qin)
+    if(!id)return
+    const button=element('button',desk,'major wide','下一幕 · '+titles[id][0])
+    button.addEventListener('click',()=>start(id))
+  }
   function finish(s) {
     held.clear()
     const first=!state.films.includes(s.id)
@@ -487,18 +451,19 @@ function createTheatre(state,store) {
     if(first || previous!==state.fan || earned.length || letter || record)store()
     count()
     film.classList.add('collected')
-    if(s.id!=='cloud')element('span',objects,'film-stamp','菲光胶片  0'+(ids.indexOf(s.id)+1))
+    if(s.id!=='cloud')element('span',objects,'film-stamp','菲光胶片  '+program.find(item=>item.id===s.id).film)
     $('replay').hidden=true
     stats.textContent=first?'菲光胶片 · 已收藏':'重映结束 · 已收藏'
-    mission.textContent=s.id==='cover'?'今日工作日报':s.id==='bag' && s.pet?'小店打烊，窗边多了一位毛茸茸的常客。':titles[s.id][6]
-    cue.textContent=s.id==='bag'?'今日收入 '+s.coins+' 枚金币。':''
-    const more=ids.find(id=>!state.films.includes(id))
+    mission.textContent=s.id==='cover'?'今日工作日报':titles[s.id][6]
+    cue.textContent=''
+    const more=nextReel(s.id,state.films,state.qin)
     const again=element('button',desk,'','再玩一次')
     again.addEventListener('click',()=>start(s.id))
     const next=element('button',desk,'major',more?'下一幕':'回选片')
     next.addEventListener('click',()=>more?start(more):menu())
     $('reel-note').textContent=!$('storage-message').hidden?'存储不可用，仅本次打开有效。':
       more?'还可以体验「'+titles[more][1]+'」。':'这一辑的菲光胶片都收齐了。'
+    if(s.id==='escape')huo.report(s)
     if(s.id==='cover')editor.report(s)
     if(s.id==='cloud')fanReport(s)
     if(s.id==='lantern')lantern.report(s)
@@ -520,7 +485,7 @@ function createTheatre(state,store) {
     cue.textContent=s.tip
     paint(s)
     if(s.done) {finish(s);return}
-    const drawPanel={cover,escape,cloud,duel,bag,yunxi,neon:neon.show,lantern:lantern.show,curtain:curtain.show}
+    const drawPanel={cover,escape:huo.show,cloud,duel,yunxi,neon:neon.show,lantern:lantern.show,curtain:curtain.show}
     drawPanel[s.id](s)
     if(old) {
       if(s.id==='lantern' && s.mode==='wish'){

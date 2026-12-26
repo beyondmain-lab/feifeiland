@@ -1,0 +1,43 @@
+/* 单曲特映不参与胶片计数。四条弦在画面内整列可触。 */
+#posters .qin-card {
+  background:#222349; color:#fff1c9; border:2px solid #b48265; box-shadow:0 3px #774863;
+}
+.qin-card .film-label small,.qin-card .film-label::after { color:#ffc68d }
+#theatre[data-reel=qin] {
+  --accent:#ffbd88; color:#ffefd0; background:#171b39; border-color:#b58573;
+  box-shadow:0 5px #744660,0 18px 60px #14132eab;
+}
+[data-reel=qin] .reel-top { background:#30294f; border-color:#b68574 }
+[data-reel=qin] #film-count { display:none }
+[data-reel=qin] .rotate-view,[data-reel=qin] .rotate-view[hidden]+#reel-close { margin-left:auto }
+[data-reel=qin] .reel-foot { color:#efceb1; border-color:#75566c }
+[data-reel=qin] .film-gate { background:#342746; box-shadow:0 3px #9a646c }
+[data-reel=qin] #reel-stats { color:#7ce1d6; font-size:14px }
+[data-reel=qin] #mission { min-height:0; white-space:pre-line; color:#ffe0a1 }
+[data-reel=qin] #cue { color:#e7cee4; line-height:1.55; white-space:pre-line }
+[data-reel=qin] #commands button { color:#ffe7c5; border-color:#775976; background:#3c3157; box-shadow:0 3px #17162c }
+[data-reel=qin] #commands .major { color:#321d39; background:#ffc089; border-color:#ffdb9d; box-shadow:0 3px #914d5f }
+#objects .qin-keys {
+  position:absolute; top:0; bottom:0; left:12.5%; width:75%;
+  display:flex; pointer-events:auto; touch-action:none; -webkit-touch-callout:none;
+}
+#theatre .qin-keys button {
+  flex:1; display:flex; align-items:flex-end; justify-content:center; background:none; border:0;
+  color:#ffedc4; padding:0 0 3%; font:700 17px/1 monospace; touch-action:none;
+}
+#theatre .qin-keys button:active { color:white; background:#ffe3a514 }
+#objects .qin-sign {
+  position:absolute; top:9%; left:50%; transform:translateX(-50%);
+  background:#181832ee; padding:4px 12px; border:1px solid #edaf85;
+  color:#fff0bd; font:700 17px/1.25 var(--serif); white-space:nowrap;
+}
+.stacked #theatre .qin-keys button { padding-bottom:2%; font-size:14px }
+.stacked [data-reel=qin] #screening { grid-gap:12px }
+.stacked [data-reel=qin] #cue { font-size:14px }
+.wide-play[data-reel=qin] #screening { grid-template-columns:minmax(0,2.3fr) minmax(160px,1fr) }
+.wide-play[data-reel=qin] #reel-stats { font-size:12px }
+.wide-play[data-reel=qin] #commands { grid-gap:5px }
+.wide-play[data-reel=qin] #cue { line-height:1.4 }
+.low #theatre.wide-play[data-reel=qin] { grid-template-rows:48px minmax(0,1fr) }
+.low .wide-play[data-reel=qin] .reel-foot { display:none }
+.low .wide-play[data-reel=qin] .film-gate { max-width:calc((var(--play-h) - 88px) * 16 / 9 + 12px) }

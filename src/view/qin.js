@@ -1,0 +1,271 @@
+'use strict'
+function createQinView({film,canvas,objects,stats,mission,desk,cue,note,element,state,store,menu,addNext}){
+  const Q=QinScore, keys=['KeyD','KeyF','KeyJ','KeyK']
+  const names=['初见','远行','归梦'], strings=[62,64,66,69]
+  const pointers=new Map()
+  const voices=new Set()
+  let current,ctx,sample,bus,delay,frame,origin,clock,offset,mode,sign,muted=false
+  function clearSound(){
+    for(const source of voices)source.stop()
+    voices.clear()
+    if(bus)bus.disconnect()
+    if(delay)delay.disconnect()
+    delay=bus=null
+  }
+  function sound(){
+    clearSound()
+    if(!ctx){
+      const Audio=window.AudioContext || window.webkitAudioContext
+      if(!Audio)return
+      ctx=new Audio()
+      const raw=atob(QinTone.replace(/-/g,'+').replace(/_/g,'/'))
+      sample=ctx.createBuffer(1,raw.length/2,16000)
+      const data=sample.getChannelData(0)
+      for(let i=0;i<data.length;i++){
+        const v=raw.charCodeAt(2*i)+raw.charCodeAt(2*i+1)*256
+        data[i]=(v>=32768?v-65536:v)/32768
+      }
+    }
+    bus=ctx.createGain()
+    bus.gain.value=muted?0:.63
+    const limiter=ctx.createDynamicsCompressor()
+    limiter.threshold.value=-10
+    bus.connect(limiter)
+    limiter.connect(ctx.destination)
+    delay=ctx.createDelay()
+    delay.delayTime.value=Q.unit*.75
+    const echo=ctx.createGain()
+    echo.gain.value=.16
+    bus.connect(delay);delay.connect(echo);echo.connect(limiter)
+    if(ctx.state!=='running')return ctx.resume()
+  }
+  function pluck(pitch,volume,when){
+    if(!bus)return
+    const at=when===undefined?ctx.currentTime:when
+    const src=ctx.createBufferSource(),gain=ctx.createGain()
+    src.buffer=sample
+    src.playbackRate.value=Math.pow(2,(pitch-60)/12)
+    gain.gain.setValueAtTime(volume,at)
+    gain.gain.exponentialRampToValueAtTime(volume*.01,at+(volume<.6?1.65:3.6))
+    src.connect(gain);gain.connect(bus)
+    src.onended=()=>voices.delete(src)
+    src.start(at);src.stop(at+3.7)
+    voices.add(src)
+  }
+  function now(){
+    return clock?ctx.currentTime:performance.now()/1000
+  }
+  function stop(){
+    current=null;mode=''
+    pointers.clear()
+    cancelAnimationFrame(frame)
+    clearSound()
+    if(ctx){
+      if(ctx.close)ctx.close().catch(()=>{})
+      ctx=sample=null
+    }
+  }
+  function button(title,fn,cls=''){
+    const b=element('button',desk,cls,title)
+    b.addEventListener('click',fn)
+    return b
+  }
+  function panel(){
+    desk.className=''
+    desk.textContent=objects.textContent=''
+    desk.parentNode.scrollTop=0
+  }
+  function volume(){
+    const b=button('',()=>{
+      muted=!muted
+      if(bus)bus.gain.value=muted?0:.63
+      update()
+    })
+    function update(){
+      b.textContent=muted?'开启声音':'静音'
+      b.setAttribute('aria-pressed',String(muted))
+    }
+    update()
+  }
+  function paint(s){
+    QinArt.draw(canvas,s,s?s.t:0,state.still,!!(state.qin && state.qin.full))
+  }
+  function show(){
+    stop()
+    panel()
+    mode='intro'
+    paint(null)
+    stats.textContent='原创曲  ·  01:30  /  四弦'
+    mission.textContent='花落弦上，等你拨响。'
+    cue.textContent='粉色轻点，青色按到尾端，金色顺箭头滑向邻弦。两枚并排就一起按。'
+    note.textContent=state.qin?'最佳准确率 '+state.qin.score/10+'%'+(state.qin.full?'  ·  花雨已解锁':'  ·  全连可见花雨'):'跟随伴奏，漏音也可以弹到曲终。'
+    button('开始演奏',()=>begin(false),'major wide')
+    button('自由拨弦',()=>begin(true))
+    volume()
+  }
+  function begin(free){
+    cancelAnimationFrame(frame)
+    current=Object.assign(Q.fresh(),{free,lights:[0,0,0,0],t:0})
+    if(free)current.notes=[]
+    offset=0
+    resume()
+  }
+  function pause(){
+    if(mode!=='playing' && mode!=='starting')return
+    mode='pause'
+    const s=current
+    cancelAnimationFrame(frame)
+    clearSound()
+    pointers.clear()
+    offset=Math.max(0,Q.rewindHeld(s,s.t))
+    s.lights.fill(-2)
+    panel()
+    mission.textContent='已暂停'
+    cue.textContent=s.free?'可以继续自由弹奏。':'继续时会预留一秒准备。'
+    button('继续演奏',resume,'major wide').focus({preventScroll:true})
+    button('回到曲目',show)
+    volume()
+  }
+  async function resume(){
+    const s=current
+    mode='starting'
+    panel()
+    mission.textContent='正在调弦…'
+    const pending=button('无声继续',()=>{clearSound();run(false)},'wide')
+    function run(withAudio){
+      if(current!==s || mode!=='starting' || !pending.isConnected || !film.open)return
+      clock=withAudio
+      mode='playing'
+      origin=now()-offset+(s.free || !offset?0:1)
+      s.t=now()-origin
+      panel()
+      const area=element('div',objects,'qin-keys')
+      keys.forEach((key,i)=>{
+        const b=element('button',area,'',key.slice(-1))
+        b.setAttribute('aria-label','第'+(i+1)+'弦 '+key.slice(-1))
+        b.addEventListener('click',e=>{
+          if(!e.detail && mode==='playing'){
+            strike(i,'assist')
+            lift('assist')
+          }
+        })
+      })
+      area.addEventListener('contextmenu',e=>e.preventDefault())
+      area.addEventListener('pointerdown',e=>{
+        if(e.button!==0)return
+        e.preventDefault()
+        area.setPointerCapture(e.pointerId)
+        strike(lane(e),e.pointerId)
+      })
+      area.addEventListener('pointermove',e=>{
+        if(pointers.has(e.pointerId) && pointers.get(e.pointerId)!==lane(e))move(e.pointerId,lane(e))
+      })
+      for(const name of ['pointerup','lostpointercapture','pointercancel'])
+        area.addEventListener(name,e=>lift(e.pointerId))
+      sign=element('span',objects,'qin-sign')
+      button(s.free?'回到曲目':'暂停',s.free?show:pause,'major')
+      if(withAudio)volume()
+      cue.textContent=s.free?'轻触琴弦，或在四弦间滑动。':'粉点 · 青按 · 金色顺箭头滑\n双音同时按下'
+      note.textContent=withAudio?'D F J K 拨弦 · 箭头按住再按邻键 · P 暂停':'当前为无声演奏，可按画面提示完成。'
+      if(!withAudio)cue.textContent+='  ·  无声'
+      mission.textContent=s.free?'随心而奏':'等花瓣落在金线上'
+      if(s.free)stats.textContent='自由拨弦  /  不计分'
+      if(!s.free && withAudio){
+        for(const n of Q.backing)if(n.at>=offset)pluck(n.pitch,n.volume,origin+n.at)
+        if(!offset)for(let i=1;i<=3;i++)pluck(74,.23,origin+Q.lead-2*Q.unit*i)
+      }
+      frame=requestAnimationFrame(tick)
+    }
+    try{await sound()}catch(error){
+      if(s===current && pending.isConnected)clearSound()
+    }
+    if(s===current && pending.isConnected)run(!!bus && ctx.state==='running')
+  }
+  function lane(e){
+    const x=IslandViewport.canvasX(canvas.getBoundingClientRect(),e.clientX,e.clientY,IslandViewport.current.turned)
+    return Math.max(0,Math.min(3,Math.floor((x-24)/36)))
+  }
+  function ring(i,pitch,t){
+    if(pitch===null)return
+    current.lights[i]=t+.2
+    pluck(pitch,.9)
+  }
+  function strike(i,id){
+    const s=current
+    if(mode!=='playing' || pointers.has(id))return
+    const t=now()-origin
+    pointers.set(id,i)
+    if(typeof id==='string' && !s.free){
+      for(const owner of pointers.keys()){
+        if(owner===id || typeof owner!=='string')continue
+        const pitch=Q.glide(s,owner,i,t)
+        if(pitch!==null)return ring(i,pitch,t)
+      }
+    }
+    ring(i,s.free?strings[i]:Q.press(s,i,t,id),t)
+  }
+  function move(id,i){
+    const t=now()-origin
+    pointers.set(id,i)
+    ring(i,current.free?strings[i]:Q.glide(current,id,i,t),t)
+  }
+  function lift(id){
+    if(pointers.delete(id) && mode==='playing')Q.release(current,id,now()-origin)
+  }
+  film.addEventListener('keydown',e=>{
+    if(!film.open || !current || e.altKey || e.metaKey || e.ctrlKey)return
+    if(e.code==='KeyP' && !e.repeat){
+      if(mode==='pause')resume()
+      else pause()
+    }
+    const i=keys.indexOf(e.code)
+    if(i>=0 && mode==='playing'){
+      e.preventDefault()
+      if(!e.repeat)strike(i,e.code)
+    }
+  })
+  film.addEventListener('keyup',e=>lift(e.code))
+  function tick(){
+    const s=current
+    if(!film.open || mode!=='playing')return
+    if(clock && ctx.state!=='running'){pause();return}
+    s.t=now()-origin
+    if(!s.free){
+      Q.advance(s,s.t)
+      if(s.t>=Q.end){finish(s);return}
+      const part=names[Math.min(2,Math.max(0,Math.floor((s.t-Q.lead)/(40*Q.unit))))]
+      const label=part+'  /  '+Math.max(0,Math.ceil(Q.end-s.t))+' 秒'
+      if(stats.textContent!==label)stats.textContent=label
+      const line=s.combo+' 连击  ·  '+s.perfect+' 绝妙'
+      if(mission.textContent!==line)mission.textContent=line
+    }
+    const msg=s.free?'':s.t<Q.lead-.5?String(Math.ceil((Q.lead-.5-s.t)/(2*Q.unit))):s.t<offset?'准备':s.until>s.t?s.feedback:''
+    sign.hidden=!msg
+    if(sign.textContent!==msg)sign.textContent=msg
+    paint(s)
+    frame=requestAnimationFrame(tick)
+  }
+  function finish(s){
+    const result=Q.result(s), old=state.qin
+    state.qin={score:Math.max(result.score,old?old.score:0),full:result.full || !!(old && old.full)}
+    if(!old || state.qin.score!==old.score || state.qin.full!==old.full)store()
+    stop();panel()
+    mode='done'
+    stats.textContent='准确率 '+result.score/10+'%  ·  最长连击 '+s.best
+    mission.textContent=result.title+(result.full?'  ·  全连花雨':'')
+    cue.textContent='绝妙 '+s.perfect+'   清音 '+s.good+'   失弦 '+s.miss
+    note.textContent='乐曲已收录  ·  最佳 '+state.qin.score/10+'%'+(document.getElementById('storage-message').hidden?'':'（仅本次有效）')
+    button('再奏一曲',()=>begin(false),'major wide')
+    button('自由拨弦',()=>begin(true))
+    button('回到选片',menu)
+    addNext('qin')
+    const first=performance.now()
+    function ending(){
+      const t=(performance.now()-first)/1000
+      QinArt.draw(canvas,null,t,state.still,state.qin.full)
+      if(!state.still && t<5)frame=requestAnimationFrame(ending)
+    }
+    ending()
+  }
+  return {show,stop,pause}
+}

@@ -5,7 +5,27 @@ const ReelRules = (() => {
   const festival=typeof module!=='undefined'?require('./lantern.js'):LanternRules
   const curtain=typeof module!=='undefined'?require('./curtain.js'):CurtainRules
   const neon=typeof module!=='undefined'?require('./neon.js'):NeonRules
-  const ids = ['cover','cloud','lantern','escape','duel','bag','curtain','yunxi','neon']
+  const huo=typeof module!=='undefined'?require('./huo.js'):HuoRules
+  // 选片按年份排。胶片号沿用原编号，琴姬特演只记录成绩。
+  const program = [
+    {id:'cover',  year:2017,film:'01'},
+    {id:'cloud',  year:2018,film:'02'},
+    {id:'lantern',year:2019,film:'03'},
+    {id:'curtain',year:2020,film:'07'},
+    {id:'yunxi',  year:2021,film:'08'},
+    {id:'neon',   year:2022,film:'09'},
+    {id:'duel',   year:2023,film:'05'},
+    {id:'qin',    year:2024},
+    {id:'escape', year:2025,film:'04'}
+  ]
+  const ids = program.filter(item=>item.film).map(item=>item.id)
+  function nextReel(current,films,qin){
+    const at=program.findIndex(item=>item.id===current)
+    for(let step=1;step<program.length;step++){
+      const {id}=program[(at+step)%program.length]
+      if(id==='qin'?!qin:!films.includes(id))return id
+    }
+  }
   const collection = saved => ids.filter(id=>Array.isArray(saved) && saved.includes(id))
   const platforms = [[0,48,93],[61,97,77],[112,149,87],[164,203,73],
     [218,250,89],[265,302,76],[316,353,90],[367,422,74]]
@@ -31,15 +51,6 @@ const ReelRules = (() => {
     return previous && previous.length>=current.length?previous:current.slice()
   }
   const camera=x=>Math.min(platforms[platforms.length-1][1]-192,Math.max(0,x-75))
-  const colors = ['海蓝','蜜桃','松绿']
-  const handles = ['提手','斜肩带']
-  const charms = ['星星','爱心','小花']
-  const orders = [
-    {parts:[1,0,2],note:'想装下春天的第一束花。',price:12},
-    {parts:[2,1,0],note:'想空出双手，去看夜空。',price:18},
-    {parts:[0,1,1],note:'想带一小片海回家。',price:24}
-  ]
-  const patrol = [false,true,true,false,true,false,false,true]
   const waves = [
     ['近身','飞焰','近身','飞焰'],
     ['飞焰','重击','近身','飞焰','近身'],
@@ -93,34 +104,10 @@ const ReelRules = (() => {
       neon:neon.fresh(),
       cloud:{x:19,y:93,vy:0,ground:0,check:0,taken:[],grace:0,buffer:0,facing:1,
         time:0,lift:0,gust:0,shield:0,windLock:-1,notice:0},
-      escape:{phase:'room',note:false,key:false,hour:8,turn:0,step:0},
+      escape:huo.fresh(),
       duel:{wave:0,turn:0,hp:4,enemy:4,energy:0,move:'',hit:false},
-      bag:{order:0,parts:[0,0,0],needle:0,coins:0,phase:'cut',pet:false}
     }
     return Object.assign({id,done:false,tip:''},start[id])
-  }
-  function escape(s,a) {
-    if (s.phase==='room') {
-      if (a==='note') {s.note=true; s.tip='枕下有一行小字：「子夜十二点，暗格方启。」'}
-      if (a==='key') {s.key=true; s.tip='从妆镜底座取下一枚齿纹铜扣。'}
-      if (a==='clock') {
-        if (!s.key) s.tip='钟面缺少转柄。镜子下面有一点金光。'
-        else { s.phase='clock'; s.tip='' }
-      }
-    } else if (s.phase==='clock') {
-      if (a==='look') { s.phase='room';s.tip='';return }
-      if (a==='later' || a==='earlier') { s.hour=(s.hour+(a==='later'?0:10))%12+1; s.tip='' }
-      if (a==='open') {
-        if (s.hour!==12) s.tip='铜扣转不动。想想枕下的字条。'
-        else { s.phase='hall'; s.tip='暗格里藏着门钥匙。穿过回廊就能离开。' }
-      }
-    } else if (a==='wait' || a==='step') {
-      const lit=patrol[s.turn%patrol.length]
-      s.turn++
-      if (a==='wait') s.tip='屏住呼吸，等巡灯过去。'
-      else if (lit) {s.step=Math.max(0,s.step-1);s.tip='被巡灯照见，退回一格。'}
-      else {s.step++;s.tip='轻轻向前一步。';s.done=s.step===5}
-    }
   }
   function duel(s,a) {
     const pattern=waves[s.wave], cue=pattern[s.turn%pattern.length]
@@ -149,29 +136,6 @@ const ReelRules = (() => {
       }
     }
     if (!s.hp) s.tip='退回本幕开头再试，前面通过的幕次会保留。'
-  }
-  function bag(s,a) {
-    const order=orders[s.order]
-    if (a==='pet') {s.pet=true;s.tip='把布头叠成小垫子。雨停了，小狗也睡着了。';return}
-    if (s.phase==='cut') {
-      const i=['fabric','handle','charm'].indexOf(a)
-      if (i>=0) {s.parts[i]=(s.parts[i]+1)%[3,2,3][i];s.tip=''}
-      if (a==='sew') {
-        const wrong=s.parts.findIndex((v,i)=>v!==order.parts[i])
-        if (wrong>=0) s.tip=['布料颜色','肩带款式','挂件图案'][wrong]+'还不符合订单，可以继续换。'
-        else {s.phase='sew';s.tip='沿着发亮的针脚，依次缝好包边。'}
-      }
-    } else if (s.phase==='sew' && a.startsWith('pin')) {
-      if (a!=='pin'+s.needle) {s.tip='线要连在一起，先点闪着金光的地方。';return}
-      s.needle++
-      s.tip=''
-      if (s.needle===4) s.phase='sell'
-    } else if (s.phase==='sell' && a==='sell') {
-      s.coins+=order.price
-      s.tip='收到 '+order.price+' 枚金币，下一张订单到了。'
-      if (s.order===orders.length-1) s.done=true
-      else {s.order++;s.needle=0;s.phase='cut'}
-    }
   }
   function notice(s,tip) {s.tip=tip;s.notice=1.7}
   function breeze(s) {
@@ -242,10 +206,10 @@ const ReelRules = (() => {
   function act(s,a) {
     if (s.done) return
     if (s.id==='cloud') {if (a==='jump') s.buffer=.13;return}
-    const rules={cover:editor.act,lantern:festival.act,curtain:curtain.act,escape,duel,bag,yunxi}
+    const rules={cover:editor.act,lantern:festival.act,curtain:curtain.act,escape:huo.act,duel,yunxi}
     rules[s.id](s,a)
   }
-  return {ids,collection,fresh,act,encounter,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,
-    jumpSpeed,gravity,speed,colors,handles,charms,orders,patrol,waves,verb}
+  return {ids,program,nextReel,collection,fresh,act,encounter,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,
+    jumpSpeed,gravity,speed,waves,verb}
 })()
 if (typeof module!=='undefined') module.exports=ReelRules
