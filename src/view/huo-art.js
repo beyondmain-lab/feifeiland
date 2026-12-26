@@ -88,12 +88,6 @@ function createHuoPainter(g,{rect:r,box,line,disk,shine,hero}){
   function huo(s,large){
     const k=large?3:1, x=large?46:17,y=(large?113:99)+(s.covered?14:0)
     hero(1,large?0:15,x,y,k)
-    // 头纱的斜线和小珍珠，衣领下面叠黑色外套。
-    for(let i=-7;i<=5;i+=3){
-      line(x+i*k,y-27*k,x+(i+3)*k,y-24*k,'#10152699')
-      r(x+i*k,y-27*k,1,1,pearl)
-    }
-    for(let i=-1;i<=1;i+=2)line(x+i*6*k,y-11*k,x+i*4*k,y,ink,3*k)
     if(s.done)return
     const kick=s.still || large?0:Math.max(0,s.flash-.12)*5
     const a=x+3*k-3*kick,b=y-9*k-2*kick
