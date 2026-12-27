@@ -2,7 +2,23 @@
 const assert=require('node:assert/strict')
 const {ids,fresh,collection,act,fly,camera,platforms,program,nextReel}=require('../src/core/reels.js')
 const {collect}=require('../tools/release.cjs')
-const {measure,canvasX}=require('../src/view/viewport.js')
+const {measure,canvasX,protectTouch}=require('../src/view/viewport.js')
+// 只核对浏览器默认行为的取舍，不派发触摸或指针事件。
+{
+  for(const type of ['selectstart','contextmenu','dragstart','gesturestart','gesturechange','dblclick']){
+    assert.equal(protectTouch(type,0,false,false),true,type)
+    assert.equal(protectTouch(type,0,false,true),false,'保留输入与长按保存 '+type)
+  }
+  assert.equal(protectTouch('touchstart',1,true,false),true,'摇杆与跳跃键由指针处理')
+  assert.equal(protectTouch('touchstart',1,false,false),false,'普通按钮仍可点击')
+  assert.equal(protectTouch('touchmove',1,false,false),false,'保留单指滚动')
+  for(const type of ['touchstart','touchmove']){
+    assert.equal(protectTouch(type,2,false,false),true,'跨控件双指手势')
+    assert.equal(protectTouch(type,2,false,true),false,'不干扰输入区')
+  }
+  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','click'])
+    assert.equal(protectTouch(type,2,true,false),false,type)
+}
 // 每片只能有一个开场。核对静态配置和状态快照，不触发按钮或加载场景。
 {
   const {openingFilms,openingIntro,closingLabel}=require('../src/view/opening.js')
@@ -1352,6 +1368,16 @@ for(const xhs of [false,true]) {
   assert.equal((html.match(/\brotate-view\b/g)||[]).length,3,'首页与地图、档案与设置、剧场各一个方向开关')
   assert(files.has('src/view/viewport.js') && html.indexOf('src/view/viewport.js')<html.indexOf('src/view/theatre.js'))
   const viewportCss=files.get('src/view/viewport.css').toString()
+  const viewportJs=files.get('src/view/viewport.js').toString()
+  for(const id of ['explore','theatre'])
+    assert(viewportJs.includes("guardPlayArea(document.getElementById('"+id+"'))"))
+  for(const control of ['.cloud-stick','.cloud-jump','.huo-stick','.huo-key','.qin-keys','.heart-board'])
+    assert(viewportJs.includes(control),control)
+  assert.match(viewportCss,/#screening \*[^{}]*\{[^{}]*-webkit-user-select:none[^{}]*-webkit-touch-callout:none/)
+  for(const exception of ['input','textarea','select','.neon-export','.finale-print']){
+    assert(viewportJs.includes(exception))
+    assert(viewportCss.split('#screening '+exception).pop().split('}')[0].includes('-webkit-touch-callout:default'),exception)
+  }
   assert(viewportCss.includes('rotate(90deg)'))
   assert.doesNotMatch(html, /<meta\b[^>]*\b(?:maximum-scale|user-scalable)\s*=/i, '不能全局限制用户缩放')
   assert.match(viewportCss,/\.stage\b[^{}]*\{[^{}]*touch-action:\s*manipulation\b/, '首页保留阅读缩放')

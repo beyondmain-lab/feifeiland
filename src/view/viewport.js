@@ -19,10 +19,45 @@ const IslandViewport = (() => {
     const ratio=point(rect,x,y,turned).x/(turned?rect.height:rect.width)
     return 192*Math.max(0,Math.min(1,ratio))
   }
+  // 仅这些控件已用 Pointer Events 完成点按、长按及释放，不依赖触摸生成的 click。
+  const pads=[
+    '#viewport','.cloud-stick','.cloud-jump','.siying-run .sy-pad',
+    '.curtain-pad .left','.curtain-pad .right','.curtain-pad .jump',
+    '.huo-field','.huo-stick','.huo-key','.qin-keys','.heart-hold','.heart-board'
+  ].join(',')
+  function protectTouch(type,count,pad,native) {
+    if(native)return false
+    if(type==='touchstart')return count>1 || pad
+    if(type==='touchmove')return count>1
+    return type==='gesturestart' || type==='gesturechange' || type==='dblclick' ||
+      type==='selectstart' || type==='contextmenu' || type==='dragstart'
+  }
+  function guardPlayArea(area) {
+    function guard(event) {
+      if(!event.cancelable || event.defaultPrevented)return
+      const reel=area.dataset.reel
+      if(reel==='menu' || reel==='opening')return
+      const count=event.touches?event.touches.length:0
+      if(event.type==='touchmove' && count<2)return
+      // 选词可能从文字节点开始。输入与可保存图片仍交给系统。
+      const target=event.target.nodeType===1?event.target:event.target.parentElement
+      if(!target)return
+      const native=!!target.closest('input,textarea,select,[contenteditable],a[href],.neon-export,.finale-print')
+      const pad=event.type==='touchstart' && !!window.PointerEvent && !!target.closest(pads)
+      if(protectTouch(event.type,count,pad,native))event.preventDefault()
+    }
+    // 部分手机仍会在两手跨控件操作时启动原生缩放。只取消默认手势，
+    // 保留 pointerdown/move/up、指针捕获和普通按钮的单指 click。
+    for(const type of ['touchstart','touchmove','gesturestart','gesturechange','dblclick',
+      'selectstart','contextmenu','dragstart'])
+      area.addEventListener(type,guard,{capture:true,passive:false})
+  }
   let current
   function init() {
     const root=document.documentElement
     const buttons=document.querySelectorAll('.rotate-view')
+    guardPlayArea(document.getElementById('explore'))
+    guardPlayArea(document.getElementById('theatre'))
     function update(manual) {
       current=measure(window.innerWidth,window.innerHeight,manual)
       const {turned,canTurn,landscape,compact,height}=current
@@ -43,6 +78,6 @@ const IslandViewport = (() => {
     window.addEventListener('resize',()=>update(current.turned))
     update(false)
   }
-  return {init,measure,point,delta,canvasX,get current(){return current}}
+  return {init,measure,point,delta,canvasX,protectTouch,get current(){return current}}
 })()
 if (typeof module!=='undefined') module.exports=IslandViewport

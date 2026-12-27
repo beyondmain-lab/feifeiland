@@ -34,6 +34,18 @@
 #theatre.huo-play #screening,
 #theatre.qin-live .film-gate { touch-action:none }
 
+/* 长按时手指可能落在数字、提示或图标上。将保护延伸至子元素，避免宿主弹出选词菜单。 */
+#explore, #explore *, #screening, #screening *,
+#theatre .reel-top, #theatre .reel-top *, #theatre .reel-foot, #theatre .reel-foot * {
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+}
+#screening input, #screening textarea, #screening select, #screening [contenteditable] {
+  -webkit-user-select:text; user-select:text; -webkit-touch-callout:default;
+}
+#screening .neon-export, #screening .finale-print, #screening a[href] {
+  -webkit-user-select:auto; user-select:auto; -webkit-touch-callout:default;
+}
+
 /* 首页和地图共用工具栏，弹窗内部保留相同的切换入口。 */
 .rotate-view { flex:none; min-height:44px; min-width:44px; font-size:14px; white-space:nowrap }
 .reel-top .rotate-view { margin-left:12px; padding:0 6px; color:var(--cream) }
