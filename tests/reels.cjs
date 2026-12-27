@@ -75,6 +75,94 @@ assert.equal(nextReel('duel',[],{score:0}),'escape')
 assert.equal(nextReel('escape',['cover','escape'],{}),'cloud')
 assert.equal(nextReel('duel',ids,null),'qin')
 assert.equal(nextReel('qin',ids,{score:0}),undefined)
+
+// 旧档、异常穿戴、重复收藏和清档均不影响原有开演条件。
+{
+  const p=require('../src/core/reels.js').progress
+  const state=p.reset({})
+  const empty={items:[],helmet:false,ride:false}
+  assert.deepEqual(p.readLife(),empty)
+  assert.deepEqual(p.readLife({items:['unknown'],helmet:true,ride:true}),empty)
+  assert.deepEqual(p.readLife({items:['bike','bike',null],ride:true}),{items:['bike'],ride:true,helmet:false})
+  state.found=[2,0,1]
+  state.films=['cloud']
+  state.seenRewards=['cloud']
+  const before=p.missing(state)
+  for(const id of Object.values(p.treasures)){
+    assert(p.collectLife(state.life,id))
+    assert(!p.collectLife(state.life,id))
+  }
+  assert(!p.collectLife(state.life,'cloud'))
+  assert.equal(state.life.items.length,7)
+  state.life.helmet=state.life.ride=true
+  assert.deepEqual(p.readLife(JSON.parse(JSON.stringify(state.life))),state.life)
+  assert.deepEqual(state.found,[2,0,1])
+  assert.deepEqual(state.seenRewards,['cloud'])
+  assert.deepEqual(p.missing(state),before)
+  assert.deepEqual(state.opened,[])
+  assert(!p.available(state,'finale'))
+  assert.deepEqual(p.reset(state).life,empty)
+}
+// 首演只登记对应的片目。旧档按有效记录恢复，不拿到站纪念物代替开演。
+{
+  const p=require('../src/core/reels.js').progress
+  const prefs={still:true,night:true,traveler:'穗禾',audio:{muted:true}}
+  const state=p.reset(Object.assign({},prefs))
+  assert.equal(p.missing(state).length,9)
+  state.found=[0,1,2]
+  p.restoreOpened(state,['bag',null,'missing'])
+  assert.deepEqual(state.opened,[])
+  assert(!p.premiere(state,'cover','clock'))
+  assert(!p.premiere(state,'finale','finale'))
+  assert(p.premiere(state,'cover','cover'))
+  assert(!p.premiere(state,'cover','cover'))
+  assert(p.unlocked(state,'cover') && !p.cleared(state,'cover'))
+  assert(!p.unlocked(state,'cloud'))
+  assert(p.premiere(state,'date','detour'))
+  assert(!p.unlocked(state,'kiss') && !p.unlocked(state,'detour'))
+  p.restoreOpened(state,JSON.parse(JSON.stringify(state.opened)).concat('cover'))
+  assert.deepEqual(state.opened,['cover','date'])
+  state.films=collection(ids.concat(['bag','cover']))
+  assert.deepEqual(p.missing(state).map(item=>item.id),['qin'])
+  state.finale=true
+  p.restoreOpened(state)
+  assert(!p.unlocked(state,'finale') && !p.cleared(state,'finale'))
+  state.qin={score:0,full:false}
+  assert(p.unlocked(state,'finale') && p.cleared(state,'finale'))
+  for(const id of ids){
+    state.films=ids.filter(name=>name!==id)
+    assert.deepEqual(p.missing(state).map(item=>item.id),[id])
+    assert(!p.available(state,'finale'))
+  }
+  state.films=collection(ids)
+  state.finale=false
+  p.restoreOpened(state)
+  assert.deepEqual(state.opened,lineup)
+  assert(!p.unlocked(state,'finale') && p.premiere(state,'finale','finale'))
+  assert(p.unlocked(state,'finale') && !p.cleared(state,'finale'))
+  state.finale=true
+  const heart=require('../src/core/heart.js'),detour=require('../src/core/detour.js')
+  state.heart.scenes=heart.places.length
+  state.heart.gifts.fill(heart.goal)
+  state.detour.seen=detour.chapters.length
+  p.restoreOpened(state)
+  for(const id of p.extras)assert(p.unlocked(state,id) && p.cleared(state,id))
+  state.siyingBest=100
+  state.neon.photos.push({})
+  state.festival.push(1)
+  state.curtain=true
+  state.seenRewards.push('cloud')
+  state.fan=['白']
+  assert.equal(p.reset(state),state)
+  assert.deepEqual(state,p.reset(Object.assign({},prefs)))
+  assert(!p.unlocked(state,'finale') && !p.unlocked(state,'cover'))
+  state.neon.seen.push(1)
+  state.heart.gifts[0]=1
+  state.detour.points=1
+  p.restoreOpened(state)
+  assert.deepEqual(state.opened,['neon','date','detour'])
+  assert(!state.opened.some(id=>p.cleared(state,id)))
+}
 // 旧档只剔除已下架的手作关，保留其余胶片并去重。
 assert.deepEqual(collection(['bag']),[])
 assert.deepEqual(collection([...ids,'bag','curtain']),ids)
@@ -284,6 +372,12 @@ function stageTime(fields,dt=.02,dir=0){
 }
 const allProps=play.props.map((_,i)=>i)
 const scriptAndTickets=allProps.filter(i=>play.props[i][2]<2)
+const tickets=allProps.filter(i=>play.props[i][2]===0)
+const almost=tickets.slice(1)
+assert.equal(play.count(stageAt({phase:'gate',taken:almost},'find'),0),5)
+assert.equal(play.count(stageAt({phase:'end',done:true,taken:tickets},'dance'),0),6)
+assert.equal(play.count(fresh('curtain'),0),0)
+assert(!play.complete({taken:tickets}))
 assert.deepEqual(play.items.map((_,k)=>play.count({taken:allProps},k)),[6,3,1,1,1])
 assert.equal(play.rooms.length,5)
 assert.equal(play.camera({x:play.gate}),576)
@@ -332,6 +426,29 @@ assert.equal(stageAt(play.visit(),'day').day,0)
 assert.equal(stageAt(play.visit(),'lights').lit,false)
 // 萧府只测规则状态，不加载页面。旧档中霍染的 escape 不会误解锁新第三幕。
 const lamps=require('../src/core/lantern.js')
+// 五景的名牌和物件共用一个触点。静态核对不同屏宽下的横向间距与纵向覆盖。
+{
+  const {lanternSpots,lanternSlots,riddleColumns,arrayColumns}=require('../src/view/lantern-art.js')
+  const {lanternTarget}=require('../src/view/lantern.js')
+  assert.equal(lanternSpots.length,lamps.places.length)
+  for(const [area,points] of lanternSpots.entries()){
+    assert.equal(points.length,lamps.places[area].objects.length)
+    points.forEach(([x,y],i)=>{
+      const {top,height}=lanternTarget(area,i,y)
+      assert(top>=20 && top<y && top+height>=y && top+height<=96)
+      for(const width of [320,390,480,844,1344]){
+        const center=x*width/192,button=Math.max(44,width*.16)
+        assert(center>=button/2 && center<=width-button/2)
+        if(i)assert(center-points[i-1][0]*width/192>=button)
+      }
+    })
+  }
+  assert.equal(riddleColumns.length,lamps.riddles.length)
+  assert.equal(arrayColumns.length,lamps.symbols.length)
+  assert.equal(lanternSlots.length,lamps.freeVisit([1]).decor.length)
+  for(const columns of [lanternSlots,riddleColumns,arrayColumns])
+    assert(columns.every((x,i)=>x>0 && x<192 && (!i || x>columns[i-1])))
+}
 const manor=(given,key)=>transition('lantern',Object.assign({mode:'explore'},given),key)
 assert.equal(lamps.places.length,5)
 assert.equal(fresh('lantern').mode,'intro')
@@ -588,7 +705,7 @@ assert.equal(transition('duel',{wave:1,hp:0},'retry').wave,1)
 assert.equal(transition('duel',{wave:0,enemy:1},'sword').wave,1)
 assert(transition('duel',{wave:2,enemy:3,energy:3},'burst').done)
 // 只取单步边界状态，验证云桥落点、空中拾羽、风团与不同完成度的结算。
-const {cloudOpening}=require('../src/view/cloud.js')
+const {cloudOpening,cloudReport}=require('../src/view/cloud.js')
 const {feathers,winds,windAt,plumeAt,readFan,bestFan,fanColors,rack,cloudKeepsake,
   jumpSpeed,gravity,speed}=require('../src/core/reels.js')
 const cloud=fields=>Object.assign(fresh('cloud'),fields)
@@ -648,6 +765,11 @@ for(let mask=0;mask<8;mask++) {
   fly(gate,0,.02)
   assert(gate.done)
   assert.equal(gate.tip,'穗羽扇，完成！')
+  assert.equal(cloudReport(gate,true).feathers==='三羽齐聚',mask===7)
+  assert(cloudReport(gate,true).play)
+  assert(!cloudReport({...gate,still:true},true).play)
+  assert(!cloudReport({...gate,review:true},false).play)
+  assert.equal(cloudReport(gate,false).title,'已收藏 · 角色珍藏')
   assert.equal(fanColors(gate.taken).length,taken.length)
   assert.deepEqual(cloudKeepsake(collection(['cloud','cloud']),fanColors(gate.taken)),fanColors(taken))
 }
@@ -812,7 +934,16 @@ for(const xhs of [false,true]) {
   for(const name of ['src/core/finale.js','src/view/finale-art.js','src/view/finale.js','src/view/finale.css'])
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
   assert(files.get('src/view/home.js').toString().includes("'#finale'"))
-  assert(files.get('src/view/map.js').toString().includes("theatre.open('finale')"))
+  const islandMap=files.get('src/view/map.js').toString()
+  assert(islandMap.includes("if(position.id==='escape')go(onward(position).next)"),'钟楼先步行去独立舞台')
+  assert(!islandMap.includes("theatre.open('finale')"),'钟楼不能直接替舞台开演')
+  assert(islandMap.includes('theatre.open(showing)') && islandMap.includes('stops.find(stop=>stop.id===progress.locationFor(id))'),'开演与返回按片目地标定位')
+  assert(islandMap.includes('progress.premiere(state,showing,position.id)'))
+  assert.equal((files.get('src/view/theatre.js').toString().match(/!progress\.unlocked\(state,id\)/g)||[]).length,2,'直达和剧场入口均需解锁')
+  const homeProgress=files.get('src/view/home.js').toString()
+  assert(homeProgress.includes('progress.restoreOpened(state,saved.opened)') && homeProgress.includes('progress.reset(state)'))
+  for(const key of ['reset-check','reset-request','reset-cancel','reset-accept','progress-totals','bill-reward'])assert(html.includes('id="'+key+'"'))
+  assert(files.get('src/view/theatre.js').toString().includes("id==='finale'?kind:"),'星光舞台显示终章到站卡')
   assert(files.get('src/view/theatre.js').toString().includes('finale.show(art.people)'))
   assert.match(files.get('src/view/huo.css').toString(), /\.huo-play #reel-sound\s*\{\s*display:\s*none/, '霍染作战时仅显示局内静音键')
   for(const name of ['src/core/detour.js','src/view/detour-art.js','src/view/detour.js','src/view/detour.css'])

@@ -37,10 +37,21 @@
 }
 .map-stop::before { content:""; position:absolute; left:0; right:0; top:-10px; bottom:-7px }
 /* 下一站用小灯点提示。沿用文字路牌的同一触点。 */
-.map-stop.upcoming:not(.found)::after {
+.map-stop.unseen::after,.map-stop.upcoming:not(.found):not(.screened):not(.finished)::after {
   content:""; position:absolute; top:-5px; left:calc(50% - 4px); width:8px; height:8px; background:var(--signal);
   box-shadow:0 0 0 1px #fff6db,0 0 0 2px #203750; transform:rotate(45deg);
 }
+.map-stop.unseen:not(.upcoming)::after { background:#fff3b9; width:6px; height:6px }
+.map-stop.finished::after,.map-stop.screened::after {
+  position:absolute; top:-9px; right:-6px; font-size:14px; line-height:16px;
+  color:#ffda75; text-shadow:1px 1px #142440,-1px -1px #142440; content:"★";
+}
+.map-stop.screened::after {
+  content:""; width:12px; height:8px; top:-5px; background:#295878;
+  border:2px dotted #ffeabe; box-shadow:0 0 0 1px #142440;
+}
+.stage-bulb { position:absolute; background:#483c64; pointer-events:none }
+.stage-bulb.lit { background:#fff6bf; box-shadow:0 0 3px 1px #ffbd4b,0 0 10px 2px #f97d1c80 }
 .map-stop.detour { border-style:dashed }
 .map-stop[data-stop="detour"] { border-color:#ffaca8 }
 .map-stop.found::after { content:" ✓"; color:#a5f3d2 }
@@ -50,12 +61,14 @@
   top:var(--roof); margin-top:0; transform:translate(-50%,calc(-100% - 6px));
 }
 #viewport:not(.mini) .map-stop[data-stop="qin"] { transform:translateX(-86%) }
+/* 舞台入口向东南折返，路牌靠左，给金色道路留出触点。 */
+#viewport:not(.mini) .map-stop[data-stop="finale"] { transform:translateX(-80%) }
 .mini .map-stop { margin-top:4px; font:700 11px/1.3 system-ui,sans-serif; letter-spacing:0; padding:1px 3px }
 .mini .map-stop:not(:focus-visible):not(.selected) { opacity:0; pointer-events:none }
 .mini .map-stop[data-stop="detour"]:not(:focus-visible):not(.selected) {
   opacity:1; pointer-events:auto; font-size:0; padding:2px 5px; color:#ffe8da;
 }
-.mini .map-stop[data-stop="detour"]:not(:focus-visible):not(.selected)::before { content:"♥ 番外三"; position:static; font-size:11px }
+.mini .map-stop[data-stop="detour"]:not(:focus-visible):not(.selected)::before { content:"♥ 番外"; position:static; font-size:11px }
 .mini .map-stop:is([data-stop="academy"],[data-stop="dance"],[data-stop="light"]):not(:focus-visible):not(.selected) { opacity:1; pointer-events:auto }
 @media(max-width:420px) {
   .stacked .mini .map-stop[data-stop="academy"]:not(:focus-visible):not(.selected) { font-size:0 }
@@ -137,6 +150,13 @@
 }
 #arrival-play::before { background-size:19px 20px; width:29px }
 #arrival-side { position:absolute; left:0; bottom:calc(100% + 6px); padding:0 14px; font-size:15px }
+#bench-shows {
+  position:absolute; left:94px; right:0; bottom:calc(100% + 6px); display:flex;
+  justify-content:space-between;
+}
+#arrival.at-bench #arrival-side { padding:0 6px; font-size:14px }
+#bench-shows button { font-size:13px; min-height:44px; padding:0 1px; flex:1; margin-left:3px }
+#bench-shows button[aria-pressed=true] { border-color:var(--signal); box-shadow:inset 0 -3px var(--signal) }
 #arrival-hide { flex:none; width:44px; height:44px; color:var(--muted) }
 #arrival-hide svg { display:block; margin:auto }
 #arrival-hide:active { transform:translateY(2px) }
@@ -169,6 +189,8 @@
 @media(max-width:485px) {
   .stacked #arrival { max-width:calc(100% - 2 * var(--map-x) - 12px) }
   .stacked #arrival:not([hidden]) ~ .camera-tools { bottom:calc(var(--bottom) + 94px) }
+  .stacked #arrival.at-bench:not([hidden]) ~ .camera-tools { bottom:calc(var(--bottom) + 150px) }
+  .stacked #arrival-play::before { display:none }
   .stacked .island-nav { max-width:calc(100% - 2 * var(--map-x) - 176px) }
   .stacked .exploring #fullscreen { position:absolute; top:45px; right:0 }
   .stacked #here { white-space:normal; line-height:1.25; letter-spacing:0 }
@@ -197,17 +219,56 @@
 }
 #panel.tea-open .close,#panel.tea-open .rotate-view { top:2px }
 #tea { display:grid; gap:10px; align-items:center }
+.tea-scene { min-width:0 }
+.tea-scene nav,.tea-exit { display:flex; align-items:center; gap:4px }
+.tea-scene nav button,.tea-exit button { flex:1; min-height:44px; font-size:14px; font-weight:700; color:var(--muted) }
+.tea-scene nav button[aria-pressed=true] { color:var(--cream); box-shadow:inset 0 -3px #f97d1c }
+.tea-exit button:last-child { color:var(--accent) }
 .tea-picture {
   position:relative; overflow:hidden; border:2px solid var(--rule); border-radius:6px;
-  background:#8addeb url(../../assets/island/tea-day.png) center/100% 100%;
-  image-rendering:pixelated;
+  background:#8addeb center/100% 100%;
+  image-rendering:pixelated; touch-action:none; user-select:none; -webkit-touch-callout:none;
 }
 .tea-picture::before { content:""; display:block; padding-top:57.6923% }
-.night .tea-picture { background-image:url(../../assets/island/tea-night.png) }
-.tea-picture button { position:absolute; min-width:44px; min-height:44px; border-radius:12px }
-.tea-picture [data-tea="hat"] { left:37%; top:24%; width:26%; height:44% }
-.tea-picture [data-tea="cup"] { left:14%; top:52%; width:21%; height:33% }
-.tea-picture [data-tea="cat"] { left:66%; top:45%; width:23%; height:35% }
+.tea-picture button { position:absolute; border-radius:5px; touch-action:none }
+.tea-picture [data-tea="hat"] { left:37%; top:24%; width:26%; height:42% }
+.tea-picture [data-tea="cup"] { left:14%; top:52%; width:18%; height:33% }
+.tea-picture [data-tea="cat"] { left:66%; top:45%; width:23%; height:30% }
+#tea[data-room="1"] [data-tea="hat"] { left:57%; top:30%; width:24%; height:37% }
+#tea[data-room="1"] [data-tea="cup"] { left:65%; top:74%; width:13%; height:18% }
+#tea[data-room="1"] [data-tea="cat"] { left:57%; top:0; width:24%; height:30% }
+#tea[data-room="2"] [data-tea="hat"] { left:43%; top:20%; width:24%; height:42% }
+#tea[data-room="2"] [data-tea="cat"] { left:14%; top:37%; width:25%; height:30% }
+#tea[data-room="2"] [data-tea="cup"] { display:none }
+#tea-layer { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.tea-dim::after { content:""; position:absolute; inset:0; background:#140d37a1; pointer-events:none }
+#tea-tv {
+  position:absolute; left:5.28846%; top:40.8333%; width:19.23077%; height:23.3333%;
+  background:url(../../assets/island/tea-tv.png) 0 0/500% 100%; pointer-events:none; z-index:1;
+}
+.tea-dim #tea-tv { box-shadow:0 0 24px #ffdf9088 }
+.tea-picture .tea-prev,.tea-picture .tea-next {
+  z-index:2; top:50%; transform:translateY(-50%); min-height:44px; width:9%;
+  color:#fff4d9; background:#091c37ad; font:700 30px/1 var(--ui);
+}
+.tea-prev { left:0 }
+.tea-next { right:0 }
+.tea-print {
+  background-size:260% auto; image-rendering:pixelated; border:3px solid #fff4da;
+  border-bottom-width:6px; box-shadow:1px 2px #43222c99;
+}
+#tea-spots .tea-print { border-radius:0; border-width:2px 2px 4px }
+#tea-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:6px }
+#tea-actions .tea-print { grid-column:1/-1; width:145px; height:100px; margin:auto }
+#tea-actions button {
+  font-size:14px; min-height:44px; font-weight:700; background:var(--button);
+  border:1px solid var(--rim); border-radius:5px; color:var(--cream);
+}
+#tea-actions button:last-child:nth-child(odd) { grid-column:1/-1 }
+#tea-actions button:active { background:#974b25 }
+#tea-pop[data-reaction="scent"] span::after { left:19%; top:59%; color:#ffcc65 }
+#tea[data-room="1"] #tea-pop span::after { left:68%; top:32% }
+#tea[data-room="2"] #tea-pop[data-reaction="cat"] span::after { left:25%; top:35% }
 .tea-picture button:focus-visible { outline:3px dashed white; box-shadow:0 0 0 4px #693f39 }
 #tea-line {
   position:relative; margin:0 0 12px; padding:9px 12px;
@@ -258,8 +319,14 @@
   55% { opacity:1; transform:translate(-50%,-50%) scale(1.15) }
   100% { opacity:0; transform:translate(-50%,-125%) }
 }
-html:not(.stacked) #panel.tea-open { max-width:min(850px,calc(275 * var(--unit) - 200px)) }
-html:not(.stacked) #tea { grid-template-columns:minmax(0,1.45fr) minmax(204px,1fr) }
+html:not(.stacked) #panel.tea-open { max-width:min(1060px,calc(280 * var(--unit) - 235px)) }
+html:not(.stacked) #tea { grid-template-columns:minmax(0,1.85fr) minmax(205px,1fr) }
+html:not(.stacked) .tea-menu { max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 100px); overflow:auto; padding:2px 4px }
+.compact .tea-scene nav button,.compact #tea-actions button { font-size:12px }
+.compact .tea-snacks i { display:none }
+.compact #tea-line { min-height:3.2em }
+.compact .tea-snacks button { min-height:44px }
+.compact #tea-actions { gap:4px }
 html:not(.stacked) #tea-line::before { top:43%; left:-7px; transform:rotate(-45deg) }
 .compact #tea-line { font-size:14px; padding:5px 8px; margin-bottom:8px }
 .compact .tea-snacks button { font-size:14px }

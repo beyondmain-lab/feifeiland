@@ -4,7 +4,31 @@
 }
 .heart-heading::before { content:"♥"; color:#ff9880; margin-right:.6em }
 .heart-poster { grid-column:span 3 }
-.heart-play .film-gate { --film-tint:#ea9da1 }
+#theatre.heart-play {
+  --trim:#f2a69999; --copy:#f4d8e2; --accent:#ffc89c;
+  --tile:#773e60; --shade:#40233e; --action:#a5385b;
+  --scenery:radial-gradient(ellipse at 16% 24%,#734361,transparent 72%),#301c38;
+}
+#theatre[data-reel="date"] {
+  --tile:#704559; --shade:#382438; --action:#965231;
+  --scenery:linear-gradient(130deg,#623449,#39243c 75%);
+}
+.heart-play .film-gate {
+  --film-tint:#ea9da1; padding:6px; border-radius:4px; border:3px double #ffc5af;
+  background:#562f48; box-shadow:0 4px #200f2480;
+}
+.heart-play .film-gate::before,.heart-play .film-gate::after { display:none }
+.heart-play #mission { font-family:var(--serif); color:#ffe7ce }
+.heart-play #reel-stats { letter-spacing:.04em }
+#theatre[data-reel="kiss"] .heart-hold { border-radius:32px; background:linear-gradient(#b64164,#922e55) }
+#theatre[data-reel="kiss"] .heart-hold::before { content:"♥"; color:#ffd1cc; margin-right:.5em }
+#theatre.heart-alert #commands .heart-hold { background:#ffcf75; color:#522434; text-shadow:none }
+#theatre.heart-alert .heart-hold::before { content:"！"; color:#8a292e }
+#theatre.heart-alert .film-gate { border-color:#ffd070; box-shadow:0 0 0 3px #d85945 }
+.heart-alert #mission { color:#ffdb77 }
+[data-reel="kiss"] .heart-meter { border-radius:7px; overflow:hidden }
+[data-reel="kiss"] .heart-meter::-webkit-progress-value { background:linear-gradient(90deg,#9b234c,#f86485) }
+#theatre[data-reel="kiss"] .heart-recall button[aria-current=true] { background:#83445b; border-color:#ffb480 }
 .heart-play #film-count { display:none }
 .heart-play .rotate-view,.heart-play .rotate-view[hidden]+#reel-close { margin-left:auto }
 .heart-play #reel-stats { margin-bottom:4px }
@@ -34,7 +58,13 @@
 }
 .heart-board,.heart-track { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-gap:3px }
 .heart-track { margin-bottom:5px; color:#fff7da; font:700 14px/1 monospace }
-.heart-track span { display:flex; align-items:center; justify-content:center }
+.heart-track span {
+  display:flex; align-items:center; justify-content:center; padding-bottom:4px;
+  background:linear-gradient(#ffbd93,#ffbd93) left bottom/var(--gift,0%) 3px no-repeat;
+}
+.heart-track .met { background-image:linear-gradient(#93efd6,#93efd6) }
+#theatre[data-reel="date"] .heart-puzzle { border:2px solid #edaf93; background:#532b46; border-radius:10px }
+#theatre[data-reel="date"] .heart-board button[aria-pressed=true] { box-shadow:inset 0 0 0 3px #fff8cc; background:#ab4f71 }
 .heart-track .met { color:#93efd6 }
 .heart-icon { width:63%; height:auto; image-rendering:pixelated; pointer-events:none }
 .heart-track .heart-icon { width:22px; margin-right:2px }

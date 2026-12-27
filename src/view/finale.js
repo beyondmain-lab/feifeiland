@@ -3,7 +3,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
   const rules=FinaleRules,total=rules.questions.length
   const screen=desk.parentNode.parentNode
   function poster(preview,src){
-    const portrait=new Image(),complete=state.finale
+    const portrait=new Image(),complete=ReelRules.progress.cleared(state,'finale')
     portrait.onload=()=>drawFinale(preview,portrait,complete?total:0,complete,true)
     portrait.src=src
   }
@@ -52,6 +52,12 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
       canvas.setAttribute('aria-label',ending || gallery?'十周年纪念立绘 · 星光菲':'北京记忆长廊，已点亮 '+lit+' 盏灯')
       note.textContent=!document.getElementById('storage-message').hidden?'存储不可用，奖励仅本次有效。':
         state.finale?'已解锁「'+rules.skin+'」与纪念立绘':'长廊灯火  '+lit+' / '+total
+      if(!gallery){
+        const lights=element('span',desk,'wide finale-lamps')
+        lights.setAttribute('role','img')
+        lights.setAttribute('aria-label','记忆长廊已点亮 '+lit+' / '+total)
+        rules.questions.forEach((_,i)=>element('i',lights,i<lit?'lit':i===lit && phase==='question'?'here':''))
+      }
       if(phase==='intro'){
         stats.textContent='北京 · 记忆长廊'
         mission.textContent=rules.opening

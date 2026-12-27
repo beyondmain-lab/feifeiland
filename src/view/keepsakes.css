@@ -44,7 +44,7 @@ dialog.keepsake-viewer::backdrop { background:#0c1429d9 }
 .keepsake-frame { position:relative }
 .keepsake-frame img { width:100%; height:auto; max-height:max(110px,var(--space) - 188px); object-fit:contain; image-rendering:auto }
 .keepsake-letter { white-space:pre-line; text-align:left; padding:12px; background:#fff9eb; font-family:var(--serif) }
-.keepsake-actions { display:flex; justify-content:center; margin-top:12px }
+.keepsake-actions { display:flex; flex-wrap:wrap; row-gap:6px; justify-content:center; margin-top:12px }
 .keepsake-actions button { min-height:44px; padding:6px 16px; background:#165459; color:#fff9eb; border-radius:3px }
 .keepsake-actions button+button { background:#873d2c; margin-left:8px }
 .revealing .keepsake-frame::after {

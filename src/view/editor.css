@@ -4,27 +4,162 @@
   object-fit:cover; object-position:50% 43%; image-rendering:pixelated;
 }
 .stacked .editor-poster { height:80px; height:clamp(60px,10vh,110px) }
-[data-reel="cover"] .film-gate { --film-tint:#95cfbc }
-[data-reel="cover"] .picture { background:#ffe1ac }
-[data-reel="cover"] #reel-desk { display:flex; flex-direction:column; min-width:0 }
-[data-reel="cover"] #reel-desk > * { flex:none }
-[data-reel="cover"] #reel-stats { letter-spacing:.015em }
-[data-reel="cover"] #mission { min-height:0 }
-[data-reel="cover"] #cue { background:var(--cue-bg); order:-1; margin:0 0 15px; padding:10px 12px;
-  border-radius:6px; position:relative; min-height:0 }
-[data-reel="cover"] #cue::after {
-  position:absolute; left:12px; bottom:-7px; content:""; border:8px solid transparent;
-  border-top-color:var(--cue-bg); border-bottom:0;
+/* 以可用的横向尺寸为基准，手动转向也按逻辑宽高计算。 */
+#theatre[data-reel="cover"][open] {
+  --ink:#512d40; --edge:#774258; --berry:#b73558; --accent:var(--ink);
+  --cream:var(--ink); --rule:#dfb69d; --signal:#a7264b;
+  --room:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  --u:calc(var(--view-width) / 100); --stroke:2px; --foot:72px;
+  display:block; width:calc(var(--view-width) - 2 * var(--side)); height:auto;
+  max-height:var(--room); max-width:calc(var(--room) * 1.76); overflow:auto;
+  border:0; border-radius:0; color:var(--ink); text-shadow:none;
+  background:linear-gradient(#f4d9bd 1px,transparent 1px),
+    linear-gradient(90deg,#f4d9bd 1px,transparent 1px),#ffedce;
+  background-size:calc(2.3 * var(--u)) calc(2.3 * var(--u));
 }
-[data-reel="cover"] #cue::before { content:"韩雪  /  "; font-weight:800; color:var(--accent) }
-[data-reel="cover"] #cue:empty { display:none }
-[data-reel="cover"] #commands { margin-bottom:4px; grid-gap:8px }
-[data-reel="cover"] .tick {
-  font-size:15px; line-height:1.55; padding:3px 5px; border-bottom:1px dashed var(--rule);
+@supports (width:clamp(1px,2px,3px)) {
+  #theatre[data-reel="cover"][open] {
+    --u:min(calc((var(--view-width) - 2 * var(--side)) / 100),calc(var(--room) * .0176),16.8px);
+    --stroke:clamp(2px,.24 * var(--u),4px); --foot:max(56px,10 * var(--u));
+    width:calc(100 * var(--u)); max-width:none;
+  }
 }
-[data-reel="cover"] .tick.yes { color:#a2f3d7; background:#214853 }
-[data-reel="cover"] .editor-help { font-size:14px; color:#9fead9 }
-.editor-report { white-space:pre-line; line-height:1.9; font-size:14px; border-block:1px dashed #bc8984; padding:6px 0 }
+#theatre[data-reel="cover"] .reel-top {
+  height:54px; height:max(46px,7.2 * var(--u)); padding:0 1.6%;
+  background:#fff6e4; border-bottom:var(--stroke) solid var(--ink);
+}
+#theatre[data-reel="cover"] .reel-top > div {
+  display:flex; align-items:center; flex:1; white-space:nowrap;
+}
+#theatre[data-reel="cover"] #reel-title {
+  display:flex; align-items:center; letter-spacing:0; font-size:18px; font-size:max(15px,2.55 * var(--u));
+}
+.editor-icon { display:block; flex:none; width:1.14em; height:auto; image-rendering:pixelated }
+#theatre[data-reel="cover"] #reel-title .editor-icon { margin-right:.45em; width:1.04em }
+#theatre[data-reel="cover"] #reel-kicker {
+  display:flex; order:1; margin:0 0 0 auto; color:inherit;
+  font:700 14px/1.2 var(--ui); font-size:max(13px,1.65 * var(--u)); letter-spacing:0;
+  font-variant-numeric:tabular-nums;
+}
+#theatre[data-reel="cover"] #reel-kicker::before { display:none }
+.editor-badge { display:flex; align-items:center; margin-left:calc(2.3 * var(--u)) }
+.editor-badge .editor-icon { margin-right:.48em }
+#theatre[data-reel="cover"] #film-count,
+#theatre[data-reel="cover"] .reel-top button {
+  color:var(--ink); font-size:14px; font-size:max(13px,1.55 * var(--u)); font-weight:700;
+}
+#theatre[data-reel="cover"] #film-count { margin-left:2.5%; padding-right:1.5% }
+#theatre[data-reel="cover"] #reel-close { color:var(--ink); font-size:26px; font-size:max(26px,3 * var(--u)) }
+#theatre[data-reel="cover"] #reel-sound[aria-pressed=true] { color:var(--berry) }
+#theatre[data-reel="cover"] #reel-sound::before {
+  content:""; display:inline-block; vertical-align:-.1em; margin-right:.35em; width:1.15em; height:1em;
+  background:currentColor;
+  clip-path:polygon(0 31%,24% 31%,51% 0,51% 100%,24% 69%,0 69%,0 31%,64% 31%,
+    64% 18%,77% 18%,77% 82%,64% 82%,64% 31%,88% 31%,88% 4%,100% 4%,100% 96%,88% 96%,88% 31%);
+}
+#theatre[data-reel="cover"] #screening { display:block; position:relative; padding:calc(2 * var(--u)) 0 0 }
+#theatre[data-reel="cover"] .film-gate {
+  margin-left:2.2%; width:64.3%; max-width:none; padding:calc(1.5 * var(--stroke));
+  border:var(--stroke) solid var(--ink); border-radius:calc(3 * var(--stroke));
+  box-shadow:calc(1.5 * var(--stroke)) calc(2 * var(--stroke)) var(--edge); background:#90d7c5;
+}
+#theatre[data-reel="cover"] .picture { background:#ffe1ac; outline:var(--stroke) solid var(--ink) }
+#theatre[data-reel="cover"] .film-gate::before,#theatre[data-reel="cover"] .film-gate::after { display:none }
+
+/* 活页本跨到对白底部，固定任务与进度，仅内容过长时滚动操作区。 */
+#theatre[data-reel="cover"] #reel-desk {
+  position:absolute; right:3%; width:28.5%; top:calc(2.8 * var(--u));
+  bottom:calc(2.8 * var(--u) - var(--foot)); max-height:none; overflow:visible;
+  display:flex; flex-direction:column; padding:calc(2.8 * var(--u)) 1.45% 1%;
+  border:var(--stroke) solid var(--ink); border-radius:calc(4 * var(--stroke));
+  background:#fffbea; box-shadow:var(--stroke) var(--stroke) #f89db6,
+    calc(2 * var(--stroke)) calc(2 * var(--stroke)) var(--ink),
+    calc(3 * var(--stroke)) calc(3 * var(--stroke)) var(--edge);
+}
+#theatre[data-reel="cover"] #reel-desk::before {
+  content:""; position:absolute; left:3%; width:94%; top:calc(-1.6 * var(--u)); height:calc(3 * var(--u));
+  background:linear-gradient(90deg,transparent 33%,#774258 33% 40%,#fffbea 40% 46%,
+    #91cdc2 46% 60%,#774258 60% 67%,transparent 67%) center / 12.5% 100% repeat-x;
+  filter:drop-shadow(0 var(--stroke) var(--edge)) drop-shadow(0 calc(-1 * var(--stroke)) var(--edge));
+}
+#theatre[data-reel="cover"] #mission {
+  order:-1; flex:none; align-self:center; text-align:center; min-height:0;
+  font-size:16px; font-size:max(14px,2 * var(--u)); line-height:1.35;
+  background:linear-gradient(transparent 66%,#ffe39d 66%);
+}
+#theatre[data-reel="cover"] #reel-stats {
+  flex:none; display:flex; align-items:center; justify-content:space-between;
+  font:800 14px/1.25 var(--ui); font-size:max(13px,1.63 * var(--u)); letter-spacing:0;
+  color:var(--berry); padding:5% 2%; margin:0; border-bottom:2px solid #ffb3af;
+}
+.editor-meter { width:72%; display:flex; justify-content:space-between }
+.editor-meter i {
+  flex:1; height:.83em; margin-left:4%; border:var(--stroke) solid var(--edge);
+  background:#ffe5e3; border-radius:.28em;
+}
+.editor-meter .filled { background:#74cfbc }
+#theatre[data-reel="cover"] #commands {
+  flex:1 1 auto; min-height:0; margin:0; padding:4% 4px 6px; overflow:auto;
+  align-content:start; grid-gap:7px; grid-gap:max(5px,.85 * var(--u));
+  font-size:14px; font-size:max(13px,1.55 * var(--u)); line-height:1.45;
+}
+#theatre[data-reel="cover"] #commands.editor-seeking {
+  grid-template-rows:minmax(120px,1fr) auto; padding-top:0;
+}
+.editor-list { display:grid; grid-template-rows:repeat(5,1fr) }
+.editor-list .tick {
+  display:flex; align-items:center; padding:0 4% 0 2%; font-weight:800;
+  font-size:15px; font-size:max(13px,1.82 * var(--u)); border-bottom:1px dashed #a6ccc6;
+}
+.editor-box {
+  width:1em; height:1em; margin-right:.85em; border:var(--stroke) solid var(--edge);
+  border-radius:.24em; display:flex; align-items:center; justify-content:center; background:#fff4ef;
+}
+.editor-list .editor-icon { width:1.68em; margin-left:auto }
+.editor-list .yes { color:#196359 }
+.editor-list .yes .editor-box { background:#abe7d6; border-color:#34746c }
+.editor-help { color:#664054; font-weight:600 }
+.editor-report { white-space:pre-line; border-bottom:1px dashed #98c7ba; padding-bottom:.5em }
+#theatre[data-reel="cover"] #commands button,#theatre[data-reel="cover"] #replay {
+  display:flex; justify-content:center; align-items:center; padding:.48em .16em;
+  color:var(--ink); text-shadow:none; background:#ffdda3; border:var(--stroke) solid var(--ink);
+  border-radius:calc(2.5 * var(--stroke)); box-shadow:0 var(--stroke) var(--edge),inset 0 var(--stroke) #ffffff75;
+  font-size:inherit; font-weight:800; line-height:1.35;
+}
+#theatre[data-reel="cover"] #commands button.major { background:#ffaac0 }
+#theatre[data-reel="cover"] #commands button.wide { font-size:1.15em }
+#theatre[data-reel="cover"] #commands button .editor-icon { order:-1; margin-right:.8em }
+#theatre[data-reel="cover"] #commands button:active,#theatre[data-reel="cover"] #replay:active {
+  transform:translateY(2px); box-shadow:none;
+}
+#theatre[data-reel="cover"] #cue,.editor-sr {
+  position:absolute; width:1px; height:1px; min-height:0; overflow:hidden; clip:rect(0,0,0,0);
+}
+
+#theatre[data-reel="cover"] .reel-foot {
+  margin-left:2.2%; width:64.3%; min-height:var(--foot); padding:2% 0;
+  color:var(--ink); font-size:14px; font-size:max(13px,1.6 * var(--u)); background:none; border:none;
+}
+#theatre[data-reel="cover"] #reel-note {
+  --portrait:66px; position:relative; display:flex; align-items:center;
+  min-height:44px; min-height:max(44px,5.6 * var(--u)); padding:.35em .6em .35em var(--portrait);
+  border:var(--stroke) solid var(--ink); border-radius:calc(3 * var(--stroke));
+  box-shadow:var(--stroke) var(--stroke) #c98778; background:#ffffef;
+}
+@supports (width:clamp(1px,2px,3px)) {
+  #theatre[data-reel="cover"] #reel-note { --portrait:max(44px,8 * var(--u)) }
+}
+#theatre[data-reel="cover"] #reel-note::before {
+  content:""; position:absolute; left:0; bottom:calc(-.14 * var(--portrait));
+  width:var(--portrait); height:calc(4 * var(--portrait) / 3);
+  background:url(../../assets/pixel/characters/motion.png) no-repeat 0 calc(-4 * var(--portrait));
+  background-size:2100% auto; image-rendering:pixelated; pointer-events:none;
+}
+.editor-line { display:flex; align-items:center; line-height:1.35 }
+.editor-line b { color:var(--berry); flex:none; margin-right:.8em }
+#theatre[data-reel="cover"] #replay { margin-left:3%; padding:.65em .5em; font-size:.95em }
+#theatre[data-reel="cover"] #replay::before { content:"↻"; margin-right:.4em }
+
 #theatre .editor-zone {
   position:absolute; pointer-events:auto; border-radius:4px; min-height:0;
   box-shadow:none; -webkit-touch-callout:none; background:transparent;
@@ -45,19 +180,62 @@
   padding:5px 10px; background:#fff2b7; color:#572547; box-shadow:2px 3px #41233a65;
   border:2px solid #872b48; border-radius:5px; font-weight:800; white-space:nowrap;
 }
-.stacked [data-reel="cover"] #reel-title { font-size:17px; letter-spacing:0 }
-.stacked [data-reel="cover"] #cue { padding:7px 9px; margin-bottom:12px }
-.stacked [data-reel="cover"] #commands { grid-template-columns:repeat(3,minmax(0,1fr)); grid-gap:6px }
-.stacked [data-reel="cover"] .tick { font-size:13px }
-.stacked [data-reel="cover"] #commands button { font-size:14px }
-.stacked [data-reel="cover"] #commands button.wide { grid-column:1/-1 }
-.stacked [data-reel="cover"].collected #commands { grid-template-columns:1fr 1fr }
-.compact [data-reel="cover"] #cue { padding:5px 8px; margin-bottom:9px }
-.compact [data-reel="cover"] #commands { grid-gap:4px; margin:5px 0 }
-.compact [data-reel="cover"] .tick { font-size:13px; padding:1px 3px }
-.compact [data-reel="cover"] #mission { font-size:15px }
-.compact [data-reel="cover"] #reel-stats { font-size:12px; margin-bottom:3px }
-@media (max-width:360px) {
-  .stacked [data-reel="cover"] #reel-title { font-size:15px }
-  .stacked [data-reel="cover"] #commands button { font-size:12px }
+
+/* 短屏保留常用操作的点击高度，让非必要的文字让出宽度。 */
+.compact #theatre[data-reel="cover"] .reel-top { padding:0 .5% }
+.compact #theatre[data-reel="cover"] #reel-sound::before,
+.stacked #theatre[data-reel="cover"] #reel-sound::before { display:none }
+.compact #theatre[data-reel="cover"] #reel-back { padding-right:5px; margin-right:6px }
+.compact #theatre[data-reel="cover"] #reel-stats { padding:3% 1% }
+.compact #theatre[data-reel="cover"] .reel-foot { padding:1.3% 0 }
+.compact #theatre[data-reel="cover"] #replay { margin-left:2% }
+.compact #theatre[data-reel="cover"] .editor-line b { margin-right:.5em }
+.low #theatre[data-reel="cover"] #replay::before { display:none }
+.stacked #theatre[data-reel="cover"] #reel-back { font-size:0; margin-right:5px; padding:0 }
+.compact #theatre[data-reel="cover"] #reel-back { font-size:0; padding:0 }
+.compact #theatre[data-reel="cover"] #reel-back svg,
+.stacked #theatre[data-reel="cover"] #reel-back svg { width:16px; margin:0 }
+.compact #theatre[data-reel="cover"] .editor-badge { margin-left:8px }
+.compact #theatre[data-reel="cover"] .rotate-view,
+.stacked #theatre[data-reel="cover"] .rotate-view { padding:0 }
+@media (max-width:700px) {
+  #theatre[data-reel="cover"] #film-count { display:none }
+  #theatre[data-reel="cover"] #reel-sound { margin-left:auto }
+}
+.low #theatre[data-reel="cover"] #screening { padding-top:8px }
+.low #theatre[data-reel="cover"] #mission { font-size:13px }
+.low #theatre[data-reel="cover"] #commands { grid-gap:4px; padding-bottom:4px }
+.low #theatre[data-reel="cover"] #reel-stats { padding:2px 0 }
+
+/* 竖屏按工位、对白、清单排列，整页滚动，避免清单再嵌一层滚动。 */
+.stacked #theatre[data-reel="cover"] .reel-top {
+  position:relative; height:76px; padding:0 1% 28px;
+}
+.stacked #theatre[data-reel="cover"] #reel-kicker {
+  position:absolute; left:0; right:0; bottom:7px; justify-content:space-evenly;
+}
+.stacked #theatre[data-reel="cover"] .editor-badge { margin:0 }
+.stacked #theatre[data-reel="cover"] #reel-title .editor-icon { display:none }
+.stacked #theatre[data-reel="cover"] #reel-title { white-space:normal; font-size:16px }
+.stacked #theatre[data-reel="cover"] #screening { padding:0 }
+.stacked #theatre[data-reel="cover"] .film-gate { width:95%; margin:10px auto 0 }
+.stacked #theatre[data-reel="cover"] .reel-foot { width:95%; margin:0 auto; padding:12px 0 }
+.stacked #theatre[data-reel="cover"] #replay { margin-left:6px; padding:0 5px; font-size:13px }
+.stacked #theatre[data-reel="cover"] #replay::before { display:none }
+.stacked #theatre[data-reel="cover"] #reel-desk {
+  position:relative; top:auto; bottom:auto; right:auto; width:93%; margin:16px auto;
+  padding:20px 4% 8px;
+}
+.stacked #theatre[data-reel="cover"] #reel-desk::before { top:-10px; height:22px }
+.stacked #theatre[data-reel="cover"] #mission { font-size:18px }
+.stacked #theatre[data-reel="cover"] #reel-stats { padding:8px 2%; font-size:15px }
+.stacked #theatre[data-reel="cover"] #commands { overflow:visible; font-size:15px; flex:none }
+.stacked #theatre[data-reel="cover"] .tick { min-height:34px; font-size:15px }
+@supports (grid-template-rows:subgrid) {
+  .stacked #theatre[data-reel="cover"][open] { display:grid; grid-template:repeat(4,max-content) / 100% }
+  .stacked #theatre[data-reel="cover"] #screening {
+    grid-area:2 / 1 / 5; display:grid; grid-template-rows:subgrid; grid-gap:0;
+  }
+  .stacked #theatre[data-reel="cover"] .reel-foot { grid-area:3 / 1; position:relative }
+  .stacked #theatre[data-reel="cover"] #reel-desk { grid-row:3; margin-top:6px }
 }

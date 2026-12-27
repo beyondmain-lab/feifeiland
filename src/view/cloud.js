@@ -3,11 +3,19 @@
 function cloudOpening(count){
   return [.06,.37,.68,1][count]
 }
-if(typeof module!=='undefined')module.exports={cloudOpening}
+function cloudReport(s,first){
+  const count=s.taken.length
+  return {
+    play:first && !s.review && !s.still,
+    title:first?'新解锁 · 角色珍藏':'已收藏 · 角色珍藏',
+    feathers:count===3?'三羽齐聚':count?'拾羽 '+count+' / 3':'素绢扇'
+  }
+}
+if(typeof module!=='undefined')module.exports={cloudOpening,cloudReport}
 
 function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,start,rewards}){
   const {feathers,platforms,camera}=ReelRules
-  let ui=null
+  let ui=null,ending=null,animation=0
   function release(){
     if(ui)ui.release()
   }
@@ -20,7 +28,10 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
       stats.removeAttribute('role')
       ui=null
     }
-    film.classList.remove('cloud-run')
+    cancelAnimationFrame(animation)
+    if(ending)ending.remove()
+    ending=null
+    film.classList.remove('cloud-run','cloud-end')
   }
   function pixel(parent,cls,w,h){
     const c=element('canvas',parent,cls)
@@ -109,13 +120,101 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
     if(cue.textContent!==tip)cue.textContent=tip
   }
 
-  function souvenir(first){
-    const thumb=element('button',desk,'cloud-photo wide')
-    element('span',thumb,'',first?'拍立得已解锁':'穗禾的拍立得')
-    element('span',thumb,'cloud-enlarge','查看')
-    thumb.addEventListener('click',()=>rewards.open('cloud'))
-    const extra=element('button',desk,'wide',rewards.has('behind')?'翻看幕后':'幕后花絮 · 待解锁')
-    extra.addEventListener('click',()=>rewards.open('behind'))
+  // 云海铺满窗口，扇架、人物与扇面作为透明前景等比缩放。
+  function souvenir(s,first,paint,toMap,bonus){
+    const report=cloudReport(s,first)
+    film.classList.add('cloud-end')
+    ending=element('div',film,'cloud-finale')
+    const sky=pixel(ending,'cloud-sky',192,108)
+    paint(Object.assign({},s,{scenery:true}))
+    const bg=sky.getContext('2d')
+    bg.imageSmoothingEnabled=false
+    bg.drawImage(canvas,0,0,192,108)
+    const stage=element('div',ending,'fan-farewell')
+    const heading=element('div',stage,'fan-heading')
+    element('span',heading,'film-number','菲光胶片 02')
+    element('h2',heading,'','穗羽扇，完成！')
+    const line=element('div',heading,'fan-total')
+    feathers.forEach((f,i)=>{
+      if(!s.taken.includes(f.cloud))return
+      const feather=pixel(line,'',14,16),g=feather.getContext('2d')
+      createCloudPainter(g,reelBrush(g)).plume(7,9,i)
+      feather.style.animationDelay=i*.28+'s'
+    })
+    element('span',line,'',report.feathers)
+    line.setAttribute('aria-label',s.taken.length?'拾得'+feathers.filter(f=>s.taken.includes(f.cloud)).map(f=>f.name+'羽').join('、'):'素绢扇')
+    const actor=pixel(stage,'fan-figure',384,216)
+    const figure=actor.getContext('2d')
+    const foreground=Object.assign({},s,{cutout:true})
+    function renderAt(t){
+      paint(foreground,t)
+      figure.clearRect(0,0,384,216)
+      figure.drawImage(canvas,0,0,384,216)
+    }
+    const prize=element('div',ending,'fan-prize')
+    const card=element('button',prize,'fan-card')
+    const original=keepsakeItems.find(item=>item.id==='cloud')
+    card.setAttribute('aria-label','查看穗禾的拍立得、幕后照和云海')
+    element('strong',card,'',report.title)
+    const image=element('img',card,'')
+    image.src=original.src
+    image.alt=original.alt
+    element('b',card,'','穗禾 · 杀青纪念')
+    element('small',card,'',!document.getElementById('storage-message').hidden?'仅本次打开有效':
+      bonus?'已收录至小岛纪念册 · 幕后照上新':'✓ 已收录至小岛纪念册')
+    for(let i=0;i<2;i++){
+      const trim=reelBrush(pixel(card,'',18,48).getContext('2d'))
+      trim.glyph(0,0,['....aaaaaa........','...aa....aa.......','...a..aa..a.......',
+        '......aaa.aaaaaa..','..aa..a........aa.','...aaaaaaaaaaaaa..'],{a:'#93c3dd'})
+      trim.glyph(1,28,['..t.............','..tt............','t.ttt.t.........',
+        'tt.ttttt........','.ttgggttt.......','.tggggggtt......','..tggbbggt......',
+        '...tgbbbgt......','....tgbbgt......','.....tggtt......','......tttt......',
+        '.......ttt..tt..','.........tttt...','..........tt....','...........tt...'],
+      {t:'#38948f',g:'#f2b552',b:'#29588e'})
+    }
+    const actions=element('div',prize,'fan-actions')
+    element('button',actions,'','再玩一次').addEventListener('click',()=>start('cloud'))
+    const back=element('button',actions,'sail-action','回到地图')
+    back.addEventListener('click',toMap)
+    const skyBack=element('button',ending,'sky-return','返回穗羽扇')
+    skyBack.hidden=true
+    skyBack.addEventListener('click',()=>{
+      stage.hidden=prize.hidden=false
+      skyBack.hidden=true
+      card.focus({preventScroll:true})
+    })
+    let rolling=report.play
+    const skip=element('button',stage,'fan-skip','跳过 ›')
+    function complete(){
+      cancelAnimationFrame(animation)
+      rolling=false
+      ending.classList.remove('unfolding')
+      skip.hidden=true
+      renderAt(3.2)
+      if(document.activeElement===skip)card.focus({preventScroll:true})
+    }
+    skip.addEventListener('click',complete)
+    card.addEventListener('click',()=>{
+      if(rolling)complete()
+      rewards.open('cloud',()=>{
+        stage.hidden=prize.hidden=true
+        skyBack.hidden=false
+        skyBack.focus({preventScroll:true})
+      })
+    })
+    if(rolling){
+      ending.classList.add('unfolding')
+      const begin=performance.now()
+      function unfold(now){
+        if(!ending || !film.open)return
+        const t=(now-begin)/1000
+        if(t>=3.2)return complete()
+        renderAt(t)
+        animation=requestAnimationFrame(unfold)
+      }
+      unfold(begin)
+    }else complete()
+    back.focus({preventScroll:true})
   }
   return {show,update,stop,release,souvenir}
 }

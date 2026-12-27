@@ -11,6 +11,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
     clearTimeout(timer)
     if(puzzle){puzzle.remove();puzzle=null}
     film.classList.remove('heart-match','heart-play','detour-story')
+    delete film.dataset.season
   }
   function reset(heading,title,body,help){
     stop()
@@ -51,6 +52,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
     IslandSound.fx(review?'page':'stamp')
     const c=chapters[i]
     reset(heading(i),c.title,c.before,'一页手账 · '+(i+1)+' / '+chapters.length)
+    film.dataset.season=c.season
     film.classList.add('detour-story')
     canvas.setAttribute('aria-label',c.where+' · '+c.title)
     paint(i,0)
@@ -86,7 +88,9 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
     paint(n?n-1:0,n?1:0)
     canvas.setAttribute('aria-label','四季手账 · '+(n?chapters[n-1].detail:chapters[0].where))
     chapters.forEach((c,i)=>{
-      button((i+1)+' · '+(i<n?c.title:c.season+' · 待续'),()=>story(i,true)).disabled=i>=n
+      const page=button((i+1)+' · '+(i<n?c.title:c.season+' · 待续'),()=>story(i,true),'detour-page')
+      page.dataset.season=c.season
+      page.disabled=i>=n
     })
     if(complete){
       button('从春天重玩',()=>{run=DetourRules.read();board=deal();grid()})
@@ -96,6 +100,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
   function grid(){
     const i=run.seen,c=chapters[i]
     reset(heading(i),c.title,'滑动或依次点相邻两格，横竖连成三个。','每消一格积一分，主题棋子双倍。连消多出的分数带去下一幕。')
+    film.dataset.season=c.season
     film.classList.add('heart-match')
     canvas.setAttribute('aria-label',c.where+' · '+c.title)
     paint(i,0)

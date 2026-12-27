@@ -1,6 +1,10 @@
 /* 共享剧场只在桃林这一幕启用食材栏与工序栏。 */
 .peach-pantry,.peach-steps { display:none }
-#theatre[data-reel="hongluan"] { --tea:#42664c; }
+#theatre[data-reel="hongluan"] {
+  --tea:#42664c; --trim:#f4ba8fa6; --copy:#f9d8c8; --accent:#ffce91;
+  --tile:#824548; --shade:#4e2c3c; --action:#386552;
+  --scenery:radial-gradient(ellipse at 28% 25%,#9a5652,transparent 66%),#492936;
+}
 [data-reel="hongluan"] #screening {
   grid-template-columns:84px minmax(0,1fr) minmax(226px,29%);
   grid-template-areas:"pantry shop desk" "steps steps steps";
@@ -19,11 +23,24 @@
 }
 .peach-pantry button { padding:6px 1px }
 .peach-pantry small { display:block; color:var(--tea); font-size:13px }
+.peach-tile { width:26px; display:block; image-rendering:pixelated; margin:0 auto 3px }
+.peach-steps .served { background:#edd5b4; color:#465335 }
+.peach-steps .working { box-shadow:inset 0 0 0 2px #abd09e,0 2px #301a27 }
+.peach-steps button { font-weight:700 }
+.peach-steps button:not(.working):not(.served) { background:#553442; color:#edcbbb; border:1px dashed #d59976 }
+.peach-pantry button:enabled { box-shadow:inset 0 0 0 2px #a0ca81 }
+.wide-play .peach-tile,.stacked .peach-tile { display:inline-block; width:16px; vertical-align:middle; margin:0 3px 1px 0 }
+.low .peach-tile { display:none }
 .peach-pantry button:enabled { border:2px solid var(--tea); background:#e5f3ce }
 .peach-steps button:disabled,.peach-pantry button:disabled { opacity:1; cursor:default }
 .peach-steps .working { color:white; background:var(--tea); border-color:var(--tea) }
 [data-reel="hongluan"] #reel-stats { letter-spacing:0; font:700 15px/1.35 system-ui }
-.peach-order { background:#ffe6d3; border-left:3px solid #de7680; padding:6px; margin-bottom:9px; color:#6e3d3a }
+.peach-order {
+  background:#ffebce; border:3px double #bb725b; padding:9px; margin-bottom:9px; color:#6e3d3a;
+  font:700 16px/1.5 var(--serif); box-shadow:0 3px #472335;
+}
+.peach-order::before { content:"食笺"; display:inline-block; margin-right:.4em; color:#9e3144; font-size:.85em }
+.compact .peach-order { font-size:13px }
 .peach-bar {
   position:relative; margin:10px 4px 5px; height:14px; border:1px solid #966148; border-radius:4px;
   background:linear-gradient(to right,#f8c490 var(--lo),#66ac66 var(--lo),#66ac66 var(--hi),#eb9580 var(--hi));

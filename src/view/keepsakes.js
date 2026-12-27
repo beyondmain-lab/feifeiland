@@ -39,7 +39,7 @@ function createKeepsakes(state,store){
   function badges(){
     const any=unlocked().some(unread)
     tab.classList.toggle('unread',any)
-    tab.setAttribute('aria-label',any?'纪念册，有新收藏':'纪念册')
+    tab.setAttribute('aria-label',any?'角色珍藏，有新收藏':'角色珍藏')
     for(const badge of book.querySelectorAll('[data-badge]'))badge.hidden=!unread(badge.dataset.badge)
   }
   function read(id){
@@ -79,7 +79,7 @@ function createKeepsakes(state,store){
     }
   }
   // 同一局可能拿到两件。先存通关进度，再逐件展示，中途离开也不会丢失。
-  function show(ids,fresh){
+  function show(ids,fresh,sky){
     const item=keepsakeItems.find(entry=>entry.id===ids[0])
     if(!item)return
     const earned=has(item.id)
@@ -109,6 +109,11 @@ function createKeepsakes(state,store){
       }else finish()
     })
     if(!fresh && earned && item.id==='cloud'){
+      if(sky){
+        if(!state.still)dialog.classList.add('develop-cloud')
+        const landscape=add(actions,'button','','看云海')
+        landscape.addEventListener('click',()=>{cancel();sky()})
+      }
       const flip=add(actions,'button','',has('behind')?'翻看幕后':'幕后照线索')
       flip.addEventListener('click',()=>open('behind'))
     }
@@ -121,9 +126,9 @@ function createKeepsakes(state,store){
       sound.play().catch(()=>{})
     }
   }
-  function open(id){
+  function open(id,sky){
     cancel()
-    show([id],false)
+    show([id],false,sky)
   }
   function celebrate(before,delay){
     const ids=unlocked().filter(id=>!before.includes(id))

@@ -1,20 +1,23 @@
-/* 柳如烟 · 酒红丝绒、黄铜票夹与薄荷色拍点 */
-[data-reel="curtain"] .film-gate { --film-tint:#de986c; overflow:hidden }
-[data-reel="curtain"] #reel-stats { font-size:14px; letter-spacing:0 }
-[data-reel="curtain"] #mission { min-height:0; font-size:19px }
-[data-reel="curtain"] #cue { font-size:14px; min-height:2.8em; line-height:1.45 }
-[data-reel="curtain"] #commands { grid-gap:7px; margin:12px 0 }
-[data-reel="curtain"] #commands button { font-weight:700; touch-action:manipulation }
-[data-reel="curtain"] #commands .ready { border-color:#83e3ca; color:#a7f2da; box-shadow:inset 0 -3px #519986 }
-[data-reel="curtain"] #commands .on { background:#ffcc68; color:#3e1724; border-color:#fff1b8; box-shadow:0 0 15px #f0a94388 }
-[data-reel="curtain"] .reel-foot { padding-block:2px }
-[data-reel="curtain"] #reel-note { display:flex; align-items:center; font-size:12px; flex-wrap:wrap }
-[data-reel="curtain"] #reel-note button { color:#ffd395; font-size:13px; padding-inline:6px }
-[data-reel="curtain"] #replay { font-size:13px }
-[data-reel="curtain"] .stage-letter {
-  white-space:pre-line; font:600 15px/1.6 var(--serif); color:#572738; background:#ffebc3;
-  padding:15px; border:3px double #bb6e57; box-shadow:0 3px #a65a42;
+/* 柳如烟 · 场刊、全屏侧幕、红丝绒台口共用同一张 192 × 108 画布。 */
+#theatre[data-curtain] {
+  --paper:#ffebc8; --print:#52263a; --velvet:#631c38; --brass:#ffcb79;
+  --accent:var(--brass); --rule:#dfa96877; --rim:#f7d597;
+  --room:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  --span:calc(var(--view-width) - 2 * var(--side));
+  color:#fff4d9; border-color:#bc905e;
+  background:linear-gradient(135deg,#214a4c,#102334);
 }
+[data-curtain] .reel-top,[data-curtain] .reel-foot { background:#102d38b3; color:var(--paper) }
+[data-curtain] #reel-title { font-family:var(--serif) }
+[data-curtain] #reel-note { display:flex; align-items:center; gap:8px; font-size:12px }
+[data-curtain] #reel-note button,[data-curtain] #replay { font-size:13px; color:var(--brass); padding:0 5px }
+[data-curtain] #record-toggle:disabled { opacity:.5 }
+[data-curtain] .curtain-record.playing { color:#a6efd9 }
+.compact .curtain-keys,.stacked .curtain-keys { display:none }
+[data-curtain] .film-gate {
+  border:2px solid #c89968; padding:5px; background:#111a29; box-shadow:0 4px #0d1724;
+}
+[data-curtain] .film-gate::before,[data-curtain] .film-gate::after { display:none }
 #theatre .curtain-point {
   position:absolute; pointer-events:auto; transform:translate(-50%,-50%); background:transparent;
   border:0; min-height:0; box-shadow:none;
@@ -22,52 +25,253 @@
 #theatre .curtain-point:focus-visible { outline:2px dashed #fff6ab }
 @media (hover:hover) {
   #theatre .curtain-point:hover { background:#ffde871a; outline:1px dashed #ffe4b988 }
-  [data-reel="curtain"] #commands button:hover { border-color:#ffe398 }
 }
-[data-reel="curtain"] #commands.curtain-pad { display:flex; align-items:center; grid-gap:0 }
-[data-reel="curtain"] #commands.curtain-pad button {
-  flex:1; min-height:54px; font-size:16px; touch-action:none; -webkit-touch-callout:none;
+#theatre[data-curtain] #commands button { font-weight:700; touch-action:manipulation; text-shadow:none }
+#theatre[data-curtain] #commands button:focus-visible { outline-color:#ff962b }
+[data-curtain] #reel-stats {
+  display:flex; align-items:center; justify-content:center; gap:.5em; margin:0;
+  font:700 14px/1.4 var(--ui); letter-spacing:0; font-variant-numeric:tabular-nums;
 }
-.curtain-pad button+button { margin-left:6px }
-[data-reel="curtain"] #commands.curtain-pad .hide { margin-left:11% }
-.stacked [data-reel="curtain"] #commands { margin:7px 0 }
-.stacked [data-reel="curtain"] #mission { font-size:17px }
-.stacked [data-reel="curtain"] #reel-desk { display:flex; flex-direction:column }
-.stacked [data-reel="curtain"] #cue { margin:4px 0 }
-.wide-play[data-reel="curtain"] #mission { font-size:16px }
-.wide-play[data-reel="curtain"] #cue { font-size:13px }
-.wide-play[data-reel="curtain"] #commands { margin:5px 0 }
-.wide-play.curtain-run #screening {
-  grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) 26px;
-  padding:6px 10px 0; grid-gap:3px;
+.curtain-count { display:inline-flex; align-items:center; gap:.3em; white-space:nowrap }
+.curtain-count canvas { width:1.1em; image-rendering:pixelated }
+.curtain-pass {
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:.21em;
+  padding:.42em .55em; background:#ffe1a2; border:1px solid #c78645;
+  box-shadow:inset 0 0 0 2px #ffeac3,inset 0 0 0 3px #c38751;
 }
-.wide-play.curtain-run .film-gate { max-width:calc((var(--play-h) - 157px) * 16 / 9 + 12px) }
-.wide-play.curtain-run #reel-desk {
-  display:flex; align-items:center; justify-content:center; gap:15px; overflow:visible; padding:0;
+.curtain-pass::before,.curtain-pass::after {
+  content:""; position:absolute; left:-1px; top:34%; height:32%; width:4px; background:#66283b;
 }
-.wide-play.curtain-run #reel-stats,.wide-play.curtain-run #mission { flex:none; font-size:12px; margin:0 }
-.wide-play.curtain-run #cue { font-size:12px; min-height:0; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-.wide-play.curtain-run #commands.curtain-pad {
-  position:absolute; left:9px; right:9px; bottom:76px; pointer-events:none; margin:0;
+.curtain-pass::after { left:auto; right:-1px }
+.curtain-pass i { width:.57em; height:.57em; border:1px solid #ac7152; border-radius:50% }
+.curtain-pass .cut { background:#341630; border-color:#341630; box-shadow:0 1px #fff9d5 }
+.curtain-pass.full { background:#ffc35c; box-shadow:0 0 7px #ffbb5299,inset 0 0 0 2px #fff6be }
+.curtain-pass .punch { animation:curtain-punch .42s steps(5) }
+@keyframes curtain-punch {
+  0% { transform:translateY(-.55em) scale(1.65); background:#fff7bc }
+  45% { transform:scale(1.3); box-shadow:0 0 0 .35em #c04249 }
 }
-.wide-play.curtain-run #commands.curtain-pad button { flex:none; width:48px; min-height:54px; pointer-events:auto; border-radius:9px }
-.wide-play.curtain-run #commands.curtain-pad .hide { margin-left:auto }
+@media (prefers-reduced-motion:reduce) { .curtain-pass .punch { animation:none } }
+
+/* C · 副券。操作多时仅票面滚动，舞台和返回入口留在原处。 */
+#theatre[data-curtain]:not(.curtain-live) #reel-desk {
+  color:var(--print); padding:17px 18px; overflow:auto; border:5px solid #ffe5b9;
+  outline:1px solid #ad744b; outline-offset:-8px; border-radius:6px;
+  background:radial-gradient(circle at 0 46%,#18333d 6px,transparent 7px),
+    radial-gradient(circle at 100% 46%,#18333d 6px,transparent 7px),var(--paper);
+  box-shadow:0 4px #0f1926; text-align:center;
+}
+[data-curtain]:not(.curtain-live) #reel-stats {
+  color:#743443; border-bottom:3px double #af7958; padding-bottom:10px;
+}
+[data-curtain]:not(.curtain-live) .curtain-count canvas { filter:drop-shadow(0 1px #853e28) }
+[data-curtain]:not(.curtain-live) #mission {
+  margin:10px 0; min-height:0; font:800 23px/1.3 var(--serif); letter-spacing:.05em;
+}
+[data-curtain]:not(.curtain-live) #commands { margin:10px 0 0; gap:8px; font-size:14px }
+[data-curtain]:not(.curtain-live) #commands button {
+  border:1px solid #0f3336; background:#1a4c50; color:#fff3d6;
+  box-shadow:inset 0 0 0 2px #79b5a6,0 2px #143339;
+}
+[data-curtain]:not(.curtain-live) #commands button.major {
+  background:#a73547; border-color:#772035; box-shadow:inset 0 0 0 2px #ffae82,0 2px #661c36;
+}
+[data-curtain]:not(.curtain-live) #cue {
+  min-height:0; margin-top:12px; padding-top:10px; border-top:1px dashed #ad744b;
+  color:#653947; font-size:14px; text-align:left;
+}
+[data-curtain] #cue:empty { display:none }
+[data-curtain="intro"] #reel-desk::before,[data-curtain="end"] #reel-desk::before {
+  content:"入  场  券"; display:block; color:#a73547; letter-spacing:.5em;
+  font:800 17px/1.5 var(--serif); margin-bottom:8px;
+}
+[data-curtain="end"] #reel-desk::before { content:"纪  念  票  根" }
+.stage-letter { white-space:pre-line; text-align:left; font:600 16px/1.85 var(--serif); color:#572738 }
 .stage-poster {
   position:absolute; left:12%; right:12%; bottom:4%; text-align:center; letter-spacing:.14em;
   font:700 16px/1.6 var(--serif); color:#fff1c2; border:3px double #ffc874; background:#7e2239;
 }
-.stacked .curtain-keys,.compact .curtain-keys { display:none }
-@media (min-width:760px) and (min-height:610px) {
-  .curtain-run:not(.wide-play) #screening { grid-template-columns:100%; grid-gap:12px; padding:14px 22px }
-  .curtain-run:not(.wide-play) .film-gate {
-    justify-self:center; width:100%; max-width:calc((100 * var(--unit) - 305px) * 16 / 9);
-  }
-  .curtain-run:not(.wide-play) #reel-desk {
-    display:grid; grid-template-columns:1fr auto; align-items:center; width:100%;
-  }
-  .curtain-run:not(.wide-play) #reel-stats { margin:0 }
-  .curtain-run:not(.wide-play) #commands { grid-column:1/-1; margin:5px 0 }
-  .curtain-run:not(.wide-play) #commands.curtain-pad button { max-width:90px }
-  .curtain-run:not(.wide-play) #commands.curtain-pad .hide { margin-left:auto }
-  .curtain-run:not(.wide-play) #cue { grid-column:1/-1; min-height:1.5em; margin:0; text-align:center }
+#theatre[data-curtain].wide-play:not(.curtain-live) #reel-desk { padding:10px 11px }
+.wide-play[data-curtain]:not(.curtain-live) #mission { font-size:18px; margin:6px 0 }
+.wide-play[data-curtain]:not(.curtain-live) #reel-stats { font-size:12px; gap:.33em }
+.wide-play[data-curtain]:not(.curtain-live) #screening { grid-template-columns:minmax(0,1.75fr) minmax(222px,1fr) }
+.stacked [data-curtain]:not(.curtain-live) #screening { gap:10px; padding:10px }
+.stacked [data-curtain]:not(.curtain-live) #reel-stats { font-size:13px }
+
+/* 进行中把声音、唱片和重开收至顶栏，保留剧场的横竖切换与退出。 */
+#theatre.curtain-live[open] {
+  --bar:clamp(44px,7 * var(--unit),68px);
+  --type:clamp(12px,1.95 * var(--unit),21px);
+  width:var(--span); height:auto; max-height:var(--room); max-width:1440px;
+  display:block; border:0; border-radius:0; overflow:auto;
+}
+#theatre.curtain-live .reel-top {
+  position:relative; z-index:3; height:var(--bar); padding:0 1%;
+  font:700 var(--type)/1 var(--ui); white-space:nowrap; color:var(--paper);
+}
+#theatre.curtain-live .reel-top button { margin:0; min-width:44px; padding:0 .35em }
+#theatre.curtain-live .reel-top #reel-back { margin-right:.6em; padding-right:.7em }
+.curtain-live .reel-foot,.curtain-live #film-count,.curtain-live #reel-kicker { display:none }
+.reel-top > .curtain-tools { display:flex; margin-left:auto; margin-right:0; align-items:center }
+.curtain-tools .curtain-restart { color:var(--brass); font-size:1.7em }
+.curtain-tools .curtain-record::before {
+  display:inline-block; content:""; width:.95em; height:.95em; margin-right:.34em;
+  border-radius:50%; background:radial-gradient(circle,#ffc566 19%,#31172a 21% 55%,#ffd17f 56% 69%,transparent 70%);
+}
+.curtain-tools .curtain-record.playing::before { box-shadow:0 0 6px #6feacc }
+#theatre.curtain-live #screening { position:relative; padding:0; gap:0 }
+#theatre.curtain-live .film-gate { width:100%; max-width:none; padding:0; border:0; border-radius:0; box-shadow:none }
+#theatre.curtain-live #commands { margin:0 }
+#theatre.curtain-live #commands button { display:flex; align-items:center; justify-content:center; touch-action:none }
+.curtain-live #commands canvas { image-rendering:pixelated; pointer-events:none }
+.curtain-small.curtain-live .curtain-record::before { display:none }
+#theatre.curtain-small.curtain-live .reel-top { font-size:12px; height:44px }
+#theatre.curtain-small.curtain-live .reel-top #reel-back { font-size:0; padding:0; margin:0 }
+#theatre.curtain-small.curtain-live .reel-top #reel-back svg { margin:0; width:17px }
+
+/* B · 走廊浮控，中央保留走动、追光和落脚空间。 */
+#theatre.curtain-run[open] {
+  --key:clamp(46px,min(var(--span) * .092,var(--room) * .165),130px);
+  max-width:calc(var(--room) * 16 / 9); background:#251529;
+}
+#theatre.curtain-run #screening { display:block }
+#theatre.curtain-run .reel-top {
+  position:absolute; top:0; left:0; right:0; border:none; background:linear-gradient(#170f22ed,#23132888);
+}
+.curtain-run .reel-top > div:not(.curtain-tools) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+#theatre.curtain-run #reel-desk {
+  position:absolute; inset:0; pointer-events:none; padding:0; overflow:visible; font-size:var(--type);
+}
+#theatre.curtain-run #reel-stats {
+  position:absolute; left:50%; top:calc(var(--bar) / 2); transform:translate(-50%,-50%);
+  background:#271329eb; border-radius:6px; z-index:4; padding:.38em .7em; color:var(--paper);
+  font-size:1em; white-space:nowrap;
+}
+.curtain-room { color:var(--brass); padding-right:.52em; border-right:1px solid #ffd89a66 }
+.curtain-return { pointer-events:auto; color:#a9f3dd }
+#theatre.curtain-run #mission,#theatre.curtain-run #cue {
+  position:absolute; z-index:1; background:#261024d9; min-height:0; border-radius:5px;
+  padding:.35em .75em; font:700 1em/1.35 var(--ui); text-align:center;
+}
+#theatre.curtain-run #mission { top:calc(var(--bar) + .45em); left:2%; color:var(--brass) }
+#theatre.curtain-run #cue {
+  bottom:1.4%; left:50%; transform:translateX(-50%); width:max-content; max-width:45%; color:#fff5d5;
+}
+#theatre.curtain-run #commands {
+  display:block; position:absolute; bottom:0; width:100%; height:calc(1.55 * var(--key));
+  background:linear-gradient(transparent,#1d0b20cc);
+}
+#theatre.curtain-run #commands button {
+  position:absolute; bottom:calc(.2 * var(--key)); width:var(--key); height:var(--key);
+  padding:0; pointer-events:auto; -webkit-touch-callout:none; border-radius:50%;
+  color:#fff5db; background:#42172ff2; border:2px solid #ffcd92; flex-direction:column;
+  box-shadow:0 3px #1c0a20,inset 0 0 0 3px #2f0f27,inset 0 0 0 5px #92334b;
+  font-size:clamp(12px,calc(.22 * var(--key)),25px);
+}
+#theatre.curtain-run #commands button:active { filter:brightness(1.32); transform:translateY(2px) }
+#theatre.curtain-run #commands .left,#theatre.curtain-run #commands .right { font-size:calc(.47 * var(--key)); line-height:1 }
+.curtain-pad .left { left:3% }
+.curtain-pad .right { left:calc(5% + var(--key)) }
+.curtain-pad .hide { right:calc(5% + 1.24 * var(--key)) }
+#theatre.curtain-run #commands .jump {
+  right:3%; bottom:calc(.36 * var(--key)); color:#521b31; background:#ffc657;
+  width:calc(1.24 * var(--key)); height:calc(1.24 * var(--key)); border-color:#fff6d4;
+  box-shadow:0 4px #421328,inset 0 0 0 3px #e57c3c,inset 0 0 0 5px #ffda83;
+}
+.curtain-pad canvas { width:30%; margin-bottom:2px }
+.curtain-pad .jump canvas { order:-1; filter:brightness(.22) }
+#theatre.curtain-small.curtain-run { --bar:44px; --type:12px }
+#theatre.curtain-small.curtain-run #reel-stats { left:calc(50% - 90px); padding:.35em; gap:.3em }
+.curtain-small.curtain-run .curtain-pass { gap:2px }
+.curtain-small.curtain-run .curtain-pass i { width:6px; height:6px }
+#theatre.curtain-small.curtain-run #cue { max-width:40%; font-size:12px; padding:.2em .4em }
+#theatre.curtain-small.curtain-run #mission { display:none }
+.curtain-small.curtain-run .curtain-room { display:none }
+html:not(.stacked) .curtain-small.curtain-run .curtain-room {
+  display:block; position:absolute; top:calc(100% + 8px); left:0; padding:3px 6px; background:#261024d9; border:0;
+}
+.stacked #theatre.curtain-run[open] { --key:clamp(48px,16 * var(--unit),18vw); --type:13px; --bar:44px }
+.stacked #theatre.curtain-run .reel-top { position:relative }
+.stacked #theatre.curtain-run #screening { padding-top:48px }
+.stacked #theatre.curtain-run #reel-desk { position:static; padding:0; max-height:none }
+.stacked #theatre.curtain-run #reel-stats { top:24px; left:50%; width:100%; padding:0; justify-content:center }
+.stacked .curtain-room { display:inline }
+.stacked #theatre.curtain-run #commands { position:relative; height:calc(1.68 * var(--key)) }
+.stacked #theatre.curtain-run #cue { position:static; transform:none; width:100%; max-width:none; padding:.55em .8em; min-height:3.8em }
+.stacked #theatre.curtain-run #mission { display:none }
+
+/* A · 丝绒台口。舞台和动作键同宽，拍点在脚灯下方。 */
+#theatre.curtain-stage[open] {
+  --keys:clamp(54px,11 * var(--unit),90px);
+  --rail:clamp(82px,calc(var(--span) * .14),186px);
+  --stage-w:min(calc(var(--span) - 2 * var(--rail)),calc((var(--room) - var(--bar) - var(--keys) - 36px) * 16 / 9),1040px);
+  max-width:calc(var(--stage-w) + 2 * var(--rail));
+  background:linear-gradient(#310d2000,#1f0f20ba),repeating-linear-gradient(90deg,#83223b 0 4px,#651630 4px 15px,#401528 15px 24px);
+}
+#theatre.curtain-stage .reel-top { background:#341327; border-bottom:2px solid #bc774b }
+#theatre.curtain-stage #reel-title {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); letter-spacing:.28em;
+  background:#8e273c; padding:.26em 1.3em; font-size:1.4em; border:3px double var(--brass);
+}
+#theatre.curtain-stage #screening {
+  display:grid; grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);
+  grid-template-rows:auto 30px var(--keys); align-items:center; font-size:var(--type);
+}
+#theatre.curtain-stage .film-gate {
+  grid-area:1/2; box-shadow:0 0 0 3px #c58a55,0 0 0 6px #48142a;
+}
+.curtain-stage .film-gate::before,.curtain-stage .film-gate::after {
+  display:block; top:0; left:-13px; width:8px; height:100%; opacity:1;
+  background:radial-gradient(circle,#ffe79a 2px,#e4924c 3px,transparent 4px) center / 8px 21px repeat-y;
+}
+.curtain-stage .film-gate::after { left:auto; right:-13px }
+#theatre.curtain-stage #reel-desk { display:contents }
+#theatre.curtain-stage #reel-stats,#theatre.curtain-stage #mission {
+  grid-area:1/1; text-align:center; font:700 1.1em/1.5 var(--ui); color:var(--paper);
+}
+#theatre.curtain-stage #mission { grid-area:1/3; min-height:0; padding:0 8px }
+.curtain-score b,.curtain-stage #mission b { display:block; margin-top:.35em; font:800 1.8em/1.3 var(--serif); color:var(--brass) }
+.curtain-stage #mission b { white-space:pre-line; font-size:1.25em }
+.curtain-bulbs { display:flex; justify-content:center; gap:.45em; margin-top:.9em }
+.curtain-bulbs i { width:.55em; height:.55em; transform:rotate(45deg); border:1px solid #ffcc89 }
+.curtain-bulbs .lit { background:#ffdb80; box-shadow:0 0 7px #ffbb54 }
+#theatre.curtain-stage #cue {
+  grid-area:2/1/3/-1; min-height:0; line-height:30px; text-align:center;
+  color:var(--paper); background:#281020; font-size:1em;
+}
+#theatre.curtain-stage #commands {
+  grid-area:3/1/4/-1; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5%;
+  padding:4px var(--rail) 6px; background:#281020; height:100%;
+}
+#theatre.curtain-stage #commands button {
+  background:#8f283e; box-shadow:inset 0 0 0 3px #641936,0 3px #130915;
+  border:2px solid #bc774b; color:var(--paper); font-size:1.26em; gap:.55em;
+}
+.curtain-stage #commands canvas { width:1.55em; order:-1 }
+.curtain-stage #commands small { font:700 .85em monospace; color:var(--brass) }
+#theatre.curtain-stage #commands .played { background:#502035; opacity:1 }
+#theatre.curtain-stage #commands .played small { font-size:0 }
+.curtain-stage #commands .played small::after { content:"✓"; color:#9fe4c7; font-size:var(--type) }
+#theatre.curtain-stage #commands .ready { border-color:#a6efdc; box-shadow:inset 0 -3px #539582 }
+#theatre.curtain-stage #commands .on {
+  color:#541831; background:#ffcf70; border-color:#fff2b9; box-shadow:inset 0 0 0 3px #f4974d,0 0 12px #ffba5888;
+}
+.curtain-stage #commands .on canvas { filter:brightness(.22) }
+.curtain-stage #commands .on small { color:#69213a }
+#theatre.curtain-small.curtain-stage #reel-title { position:static; transform:none; font-size:14px; letter-spacing:0; padding:.3em }
+.compact #theatre.curtain-stage #commands { padding-inline:4% }
+.compact #theatre.curtain-stage #mission b { font-size:1em }
+.stacked #theatre.curtain-stage[open] { --type:13px; --rail:0px; --bar:44px; max-width:none }
+.stacked #theatre.curtain-stage #screening { grid-template-columns:1fr 1fr; grid-template-rows:56px auto 34px auto }
+.stacked #theatre.curtain-stage #reel-stats { grid-area:1/1 }
+.stacked #theatre.curtain-stage #mission { grid-area:1/2; font-size:13px }
+.stacked .curtain-score b,.stacked .curtain-stage #mission b { display:inline; margin-left:.3em; font-size:1em }
+.stacked .curtain-bulbs { margin-top:.25em }
+.stacked #theatre.curtain-stage .film-gate { grid-area:2/1/3/-1; width:90%; justify-self:center }
+.stacked #theatre.curtain-stage #cue { grid-area:3/1/4/-1 }
+.stacked #theatre.curtain-stage #commands { grid-area:4/1/5/-1; padding:5px 2% 10px }
+.stacked #theatre.curtain-stage #commands button { flex-direction:column; gap:4px; padding:9px 0 }
+.stacked .curtain-stage #commands small { display:none }
+@media (max-width:370px) {
+  .stacked .curtain-stage .reel-top > div:not(.curtain-tools) { position:absolute; width:1px; overflow:hidden; clip-path:inset(50%) }
 }

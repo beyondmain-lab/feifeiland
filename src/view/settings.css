@@ -1,0 +1,198 @@
+/* 设置和手记沿用公共弹窗及转屏坐标。隐藏首页文字时仍保留触发按钮的焦点。 */
+.stage.prefs-active:not(.exploring) > .cape-heading,
+.stage.prefs-active:not(.exploring) > .cape-nav,
+.stage.prefs-active:not(.exploring) > .top-actions { opacity:0 }
+#panel.prefs-open,#panel.log-open {
+  --pad:clamp(14px,3vmin,28px);
+  --head:clamp(8px,1.8vmin,18px);
+  max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 24px);
+  text-align:left; padding:var(--head) var(--pad) var(--pad);
+  scrollbar-width:thin;
+}
+#panel.prefs-open #heading,#panel.log-open #heading {
+  justify-content:flex-start; margin:0 44px 0 0; min-height:44px;
+  font-size:clamp(20px,3vmin,28px); letter-spacing:.05em; white-space:nowrap;
+}
+#panel.prefs-open #heading::after,#panel.log-open #heading::before,#panel.log-open #heading::after { display:none }
+#panel.prefs-open .close,#panel.prefs-open .rotate-view,
+#panel.log-open .close,#panel.log-open .rotate-view { top:var(--head) }
+#panel.prefs-open .rotate-view,#panel.log-open .rotate-view {
+  font-size:0; background:url(../../assets/island/cape-rotate.png) center/20px 22px no-repeat;
+  image-rendering:pixelated; filter:brightness(0) invert(1);
+}
+#panel.prefs-open .rotate-view:hover { filter:none }
+#panel.prefs-open {
+  --sea:#80dedc;
+  --notch:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
+  max-width:clamp(420px,43vw,536px); border-radius:3px;
+  background:linear-gradient(160deg,#38627c52,transparent 70%),rgba(8,30,55,.91);
+  box-shadow:0 0 0 4px #081e37a8,0 12px 32px #06142752;
+  font-size:clamp(16px,2.25vmin,20px);
+}
+#panel.prefs-open::backdrop { background:#061c3445 }
+html:not(.stacked):not(.compact):not(.turned) #panel.prefs-open { margin-left:max(var(--gutter),5vw); width:calc(var(--view-width) - 2 * max(var(--gutter),5vw)) }
+.stacked #panel.prefs-open { margin-bottom:var(--gutter) }
+#panel.prefs-open #heading { padding-bottom:10px; border-bottom:1px solid var(--rule) }
+#panel.prefs-open #heading::before {
+  content:""; width:1.5em; height:1.6em; margin:0 .55em 0 0; border:0; flex:none;
+  background:url(../../assets/island/cape-sail.png) center/contain no-repeat; image-rendering:pixelated;
+}
+#settings { padding-top:8px }
+#settings label {
+  display:flex; align-items:center; white-space:nowrap; cursor:pointer;
+  min-height:clamp(46px,7.3 * var(--unit),68px); padding:0;
+}
+#settings svg { flex:none; width:1.1em; height:1.1em; margin-right:.75em; fill:#b6e4ef; shape-rendering:crispEdges }
+.pref-switches { border-bottom:1px solid var(--rule); padding-bottom:8px }
+.pref-levels { padding-top:8px }
+#settings input { margin:0; padding:0; border:none; -webkit-appearance:none; appearance:none }
+#settings input[type=checkbox] {
+  position:relative; margin-left:auto; width:50px; height:26px; background:#496481;
+  clip-path:var(--notch); box-shadow:inset 0 -3px #031c343d;
+}
+#settings input[type=checkbox]::after {
+  content:""; position:absolute; left:4px; top:4px; width:18px; height:18px;
+  clip-path:var(--notch); background:#d0e0ed; transition:transform .14s;
+}
+#settings input:checked { background:var(--signal) }
+#settings input:checked::after { transform:translateX(24px); background:var(--cream) }
+#settings input:checked::before {
+  content:""; position:absolute; left:9px; top:6px; width:5px; height:9px;
+  transform:rotate(45deg); border:solid #452813; border-width:0 2px 2px 0;
+}
+#settings input[type=checkbox]:focus-visible { box-shadow:inset 0 0 0 3px white }
+#settings input[type=range] {
+  min-width:0; width:0; flex:1; height:44px; margin:0 10px 0 16px; touch-action:pan-y;
+  background:linear-gradient(to right,var(--sea) var(--level),#486681 var(--level)) center/100% 6px no-repeat;
+}
+.turned #settings input[type=range] { touch-action:none }
+#settings input::-webkit-slider-thumb {
+  -webkit-appearance:none; width:18px; height:18px; background:var(--signal);
+  border:3px solid var(--cream); transform:rotate(45deg); box-shadow:1px 1px 0 #09213d;
+}
+#settings input::-moz-range-thumb {
+  width:12px; height:12px; background:var(--signal); border-radius:0;
+  border:3px solid var(--cream); transform:rotate(45deg);
+}
+#settings output { min-width:4ch; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums }
+#progress-open {
+  display:flex; align-items:center; justify-content:space-between; width:100%;
+  min-height:clamp(48px,7.5 * var(--unit),64px); margin-top:16px; padding:0 .8em;
+  border:1px solid #95c3d578; background:#234963ba; white-space:nowrap;
+}
+#progress-open::after { content:""; width:7px; height:7px; border:solid; border-width:2px 2px 0 0; transform:rotate(45deg) }
+#progress-open:hover { background:#315879; border-color:var(--accent) }
+#progress-stars { display:flex; flex:1; max-width:52%; margin:0 auto; justify-content:space-between; padding:0 5px }
+#progress-stars i,#progress-finale::before {
+  display:block; width:.78em; height:.78em; background:#65849a;
+  clip-path:polygon(40% 0,60% 0,60% 22%,70% 22%,70% 34%,100% 34%,100% 52%,80% 52%,80% 65%,72% 65%,72% 77%,85% 77%,85% 100%,68% 100%,68% 88%,56% 88%,56% 78%,44% 78%,44% 88%,32% 88%,32% 100%,15% 100%,15% 77%,28% 77%,28% 65%,20% 65%,20% 52%,0 52%,0 34%,30% 34%,30% 22%,40% 22%);
+}
+#progress-stars .lit { background:#ffb36b }
+
+/* 低横屏把两组设置并排，宽度不够时自然换行。 */
+.compact #panel.prefs-open { max-width:740px; font-size:15px; padding-bottom:12px }
+.compact #settings { display:flex; flex-wrap:wrap; justify-content:space-between; padding-top:3px }
+.compact #settings label { min-height:44px }
+.compact .pref-switches { flex:1 0 164px; border:0; padding:0 16px 0 0 }
+.compact .pref-levels { flex:1.65 0 246px; padding:0 }
+.compact #progress-open { margin-top:8px; min-height:44px }
+.compact #progress-stars { max-width:194px }
+
+/* 登岛手记沿用档案的纸色，自由探索时按真实年份打勾，未通关的开演记录单独标记。 */
+#panel.log-open,#reset-check {
+  --ink:#503d34; --stamp:#ab3e27; --pen:#116861;
+  color:var(--ink); text-align:left; border:2px solid #674e3f;
+  background:#fff2d5;
+  box-shadow:0 0 0 3px #f4d9aa,0 0 0 8px #275a59,0 9px 32px #051b32b3;
+}
+#panel.log-open {
+  max-width:900px; padding-left:calc(var(--pad) + 12px);
+  background-image:linear-gradient(#bd834c18 1px,transparent 1px),linear-gradient(90deg,#bd834c18 1px,transparent 1px);
+  background-size:20px 20px;
+}
+#panel.log-open::before {
+  content:""; position:absolute; left:0; width:17px; top:8%; bottom:4%; pointer-events:none;
+  background:linear-gradient(transparent 6px,#604234 6px 9px,#e8c298 9px 13px,#604234 13px 16px,transparent 16px) 0 0/100% 64px;
+}
+#panel.log-open #heading {
+  margin-left:40px; color:var(--ink); font-family:var(--serif); border-bottom:1px solid #916d5159;
+}
+#panel.log-open .close,#progress-back { color:var(--ink) }
+#progress-back { position:absolute; top:var(--head); left:var(--pad); width:44px; height:44px; font-size:24px }
+#panel.log-open .rotate-view { filter:brightness(.35) }
+#panel.log-open button:hover { color:var(--stamp); background:#b9804020 }
+#island-progress {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); grid-gap:var(--pad); align-items:center;
+  padding-top:var(--pad); font-variant-numeric:tabular-nums;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .log-open .log-memory,.log-open .log-details {
+    transform-origin:left center; animation:log-unfold .22s ease-out;
+  }
+}
+@keyframes log-unfold {
+  from { transform:perspective(680px) rotateY(-14deg); opacity:.45 }
+  to { transform:none; opacity:1 }
+}
+.log-memory,.log-details { min-width:0 }
+.log-photo { position:relative; margin:0 2px 1.3em; box-shadow:0 1px 4px #68462366; transform:rotate(-1deg) }
+.log-photo::before {
+  content:""; position:absolute; top:-6px; left:35%; width:30%; height:16px; background:#ebca86bd;
+}
+.log-photo img {
+  width:100%; height:clamp(86px,18 * var(--unit),170px); object-fit:cover; object-position:50% 60%;
+  border:4px solid #fffdf5;
+}
+.log-count { display:flex; align-items:center; justify-content:space-between; font-size:17px }
+#progress-count { font:700 21px/1.4 monospace; color:var(--stamp) }
+#progress-years {
+  list-style:none; margin:12px 0 6px; padding:0;
+  display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:3px;
+  color:#89694c; font:700 13px/1.25 monospace; text-align:center;
+}
+#progress-years li::before {
+  content:""; display:block; width:calc(100% - 2px); max-width:28px; height:1.55em; margin:0 auto 6px;
+  background:#fffaed; border:1px solid #b99c73; border-radius:3px; font:700 15px/1.55 var(--ui);
+}
+#progress-years .cleared,#progress-years .opened { color:var(--pen) }
+#progress-years .cleared::before { content:"✓"; background:var(--pen); color:white; border-color:var(--pen) }
+#progress-years .opened::before { content:"−"; background:#f2ead1; border-color:var(--pen) }
+.log-key { font-size:12px; text-align:center; color:#735844 }
+#progress-totals { display:flex; justify-content:space-between; margin:0; padding:18px 0; text-align:center }
+#progress-totals div { flex:1; font-size:14px }
+#progress-totals div + div { border-left:1px solid #b38b6377 }
+#progress-totals dd { margin:5px 0 0; font:700 18px/1.4 monospace; color:var(--pen) }
+#progress-finale { display:flex; border-top:1px solid #bc865c88; margin:0; padding:14px 0; font-weight:700 }
+#progress-finale::before { content:""; flex:none; width:1em; height:1em; margin:.35em .5em 0 0; background:var(--stamp) }
+.log-footer { display:flex; align-items:center; justify-content:space-between; margin-top:20px }
+.log-footer .note { color:#765843; font-size:13px; font-weight:500 }
+#reset-request { margin-left:auto; color:var(--stamp); font-size:14px; min-height:44px }
+#reset-result,#panel.log-open #storage-message { color:var(--stamp); font-size:14px; margin:6px 0 0 }
+#reset-result:empty { display:none }
+.stacked #panel.log-open { max-width:470px }
+.stacked #island-progress { grid-template-columns:1fr }
+.compact .log-photo { margin-bottom:10px }
+.compact .log-photo img { height:clamp(55px,20 * var(--unit),100px) }
+.compact .log-footer { margin-top:0 }
+.compact #progress-totals { padding:10px 0 }
+.compact #progress-finale { font-size:14px; padding:10px 0 }
+#reset-check { max-width:370px; padding:20px }
+#reset-check::backdrop { background:#041324ac }
+#reset-check h3 { margin:0; padding-bottom:12px; border-bottom:1px solid #bd865a88; font-size:20px }
+#reset-check strong { display:block; margin-top:8px; color:var(--stamp) }
+#reset-check div { display:flex; justify-content:space-between }
+#reset-check button { width:47%; min-height:46px; color:var(--pen); background:#dce7cb; border:1px solid; border-radius:3px }
+#reset-check #reset-accept { color:var(--stamp); background:#fff9ed }
+#reset-check button:hover { box-shadow:inset 0 0 0 2px currentColor }
+@supports not (width:clamp(1px,2px,3px)) {
+  #panel.prefs-open,#panel.log-open { --pad:14px; --head:8px; max-width:420px }
+  #settings label { min-height:46px }
+  #progress-open { min-height:48px }
+  .log-photo img { height:92px }
+}
+@media (max-width:360px) {
+  .stacked #settings { font-size:14px }
+  .stacked #settings svg { margin-right:6px }
+  .stacked #panel.log-open #heading { font-size:18px }
+  .stacked #progress-stars i { width:10px; height:10px }
+}

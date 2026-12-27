@@ -13,10 +13,11 @@
 | 移动物件或调整遮挡 | 同一绘制源的 `const island` 组合段 | 岛内相对位置和覆盖关系 |
 | 调整页面分层、横竖屏、昼夜和动效 | [页面结构](../index.html)、[灯塔首页](../src/view/cape.css)、[公共控件](../src/view/cinema.css) | 画面布局和独立覆盖层 |
 | 调整登岛路线和地图 | [路径坐标](../src/core/trails.js)、[地图绘制源](../tools/map.cjs)、[镜头](../src/view/map.js) | 地形、路牌、行走与地点按钮 |
-| 调整地点反馈和档案 | [交互逻辑](../src/view/home.js) 的 `previews` 和 `places` | 地点预览、档案图文和本地进度 |
+| 调整地点反馈和档案 | [交互逻辑](../src/view/home.js) 的 `previews` 和 `places` | 校园图文和旧探访纪念物 |
+| 调整生活物品与地点 | [像素绘图](../tools/treasures.cjs)、[互动](../src/view/life.js)和[定位](../src/view/life.css) | 用 `node tools/map.cjs` 重绘。特写为 192 × 108，手工房点位沿用 208 × 120，换人装备随 33 × 44 图集帧定位 |
 | 绘制韩雪的工位 | [编辑部图层](../src/view/editor-art.js) 与[交互区域](../src/view/editor.js) | 在 384 × 216 网格逐块绘制工位、近景与样刊，韩雪用动作图集第四行。改动道具时同步核对 `editorSpots` 的中心和宽高、配对区落点。原办公室场景留在相册 |
 | 绘制穗羽扇 | [云海与羽扇](../src/view/cloud-art.js) 与[云桥规则](../src/core/reels.js) | 192 × 108 整数图元。直接使用人物图集第三行的穗禾原画与动作帧，不叠加服饰。平台、羽毛、风团和扇架位置取自规则。封面和收藏共用结算画面 |
-| 绘制萧府灯俗志 | [五景图元](../src/view/lantern-art.js) 与[机关](../src/core/lantern.js) | 192 × 108 网格，萧情使用动作图集第 22 行。道具与点击位置共用 `lanternSpots`，庭院挂点取 `lanternSlots`。制灯、点灯与河灯漂流均在原画布完成 |
+| 绘制萧府灯俗志 | [五景图元](../src/view/lantern-art.js) 与[机关](../src/core/lantern.js) | 192 × 108 网格，萧情使用动作图集第 22 行。道具、庭院挂点、谜灯、阵位分别共用 `lanternSpots`、`lanternSlots`、`riddleColumns`、`arrayColumns`。更换道具后核对 [名牌间距](../src/view/lantern.js)。48 × 48 插图与按钮调用 `lanternIllustration` 复用图元 |
 | 绘制幕布大冒险 | [后台与舞台](../src/view/curtain-art.js) 和[舞台规则](../src/core/curtain.js) | 原画图集第 10 行为柳如烟。后台由四段 192 × 108 拼接，舞台使用固定机位。道具、幕布、灯光与箱子共用规则坐标。换装饰件和谢幕手势以脚下落点为基准 |
 | 绘制赤伞破阵 | [战场像素图元](../src/view/siying-art.js)与[世界坐标](../src/core/siying.js) | 姒婴沿用图集第 1 行。枯河、荒城和大殿使用原有场景，左右滚动时镜像衔接。脚下为高度零，向上为正，画面坐标由绘制层换算 |
 | 绘制红鸾的桃花糕 | [桃林食铺](../src/view/hongluan-art.js) 与[采摘和花模坐标](../src/core/hongluan.js) | 192 × 108 网格，第 15 行红鸾，桃花阵和蒸汽按制作步骤变化，减少动效时静态显示 |
@@ -112,7 +113,9 @@ put(人物画布, 落点X - anchor.centerColumn, 落点Y - anchor.lastOccupiedRo
 
 ### 漫游地图
 
-地图使用 512 × 372 的逻辑坐标，离线逐格生成[地形](../assets/island/trail-map.png)和可平铺的[海面](../assets/island/open-sea.png)。主路折点按行走方向排列，小径只引用一个主路接点。路面和人物共用折线里程，建筑可以通过 `artX` 偏离落点。改完用 `node tools/map.cjs` 重建地图、海面、两校纪念照、茶话会的[日景](../assets/island/tea-day.png)、[夜景](../assets/island/tea-night.png)和[点心图集](../assets/island/tea-snacks.png)，并核对独立路牌、栈桥和树丛的遮挡。茶桌两版共用 208 × 120 的布局。调整恐龙帽、茶杯、小猫或餐碟的位置时，同步核对地图样式中的点击区域和投喂落点。
+地图使用 512 × 372 的逻辑坐标，离线逐格生成[地形](../assets/island/trail-map.png)和可平铺的[海面](../assets/island/open-sea.png)。主路折点按行走方向排列，小径只引用一个主路接点。路面和人物共用折线里程，建筑可以通过 `artX` 偏离落点。改完用 `node tools/map.cjs` 重建地图、海面、两校纪念照、茶话会的[日景](../assets/island/tea-day.png)、[夜景](../assets/island/tea-night.png)和[点心图集](../assets/island/tea-snacks.png)，并核对独立路牌、栈桥和树丛的遮挡。
+
+三景共用 208 × 120 逻辑坐标。露台用 `tea-day/night`，客厅与工作室各有 `tea-sofa-*` 和 `tea-studio-*` 昼夜图，电视使用 [tea-tv.png](../assets/island/tea-tv.png) 横排五帧，每格 40 × 28。恐龙帽和猫共用地图绘制函数。按钮、茶点和取景区域在 [tea.js](../src/view/tea.js) 与 [map.css](../src/view/map.css) 中对位。改动摆件时同步复核舞台两边的滑动和点按区域。
 
 地图右下角「换人」共用[人物相册](../src/view/albums.js)的清单、原画和图集行号。全部人物可直接选择。默认韩雪，存档 `traveler` 按人物名记录，读取时用 `row` 定位原画与行走帧，脚下对齐格内 (16,37)。切换只改变漫游人物，位置、路线、片目和收藏不变。
 

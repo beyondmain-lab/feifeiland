@@ -7,6 +7,8 @@ const ReelRules = (() => {
   const curtain=typeof module!=='undefined'?require('./curtain.js'):CurtainRules
   const neon=typeof module!=='undefined'?require('./neon.js'):NeonRules
   const huo=typeof module!=='undefined'?require('./huo.js'):HuoRules
+  const heart=typeof module!=='undefined'?require('./heart.js'):HeartRules
+  const detour=typeof module!=='undefined'?require('./detour.js'):DetourRules
   // 选片按年份排。胶片号沿用原编号，琴姬特演只记录成绩。
   const program = [
     {id:'cover',  year:2017,film:'01'},
@@ -20,6 +22,60 @@ const ReelRules = (() => {
     {id:'escape', year:2025,film:'04'}
   ]
   const ids = program.filter(item=>item.film).map(item=>item.id)
+  const extras=['kiss','date','detour']
+  const titles=program.map(item=>item.id).concat(extras,'finale')
+  const locationFor=id=>extras.includes(id)?'detour':id
+  // 自由探索只记录物品和穿戴，不反推探访、开演或通关。
+  const treasures={dock:'helmet',shop:'bike',dance:'shoes',academy:'board',light:'hat',lake:'vinyl',studio:'pendant'}
+  function readLife(raw){
+    const saved=raw && Array.isArray(raw.items)?raw.items:[]
+    const items=Object.values(treasures).filter(id=>saved.includes(id))
+    return {items,helmet:items.includes('helmet') && raw.helmet===true,ride:items.includes('bike') && raw.ride===true}
+  }
+  function collectLife(life,id){
+    if(!Object.values(treasures).includes(id) || life.items.includes(id))return false
+    life.items.push(id)
+    return true
+  }
+  // 初始和重置共用一份清单。状态对象由各视图共享，重置时保留其引用与个人设置。
+  function resetProgress(state){
+    return Object.assign(state,{opened:[],found:[],life:readLife(),films:[],fan:null,festival:[],curtain:false,
+      seenRewards:[],neon:neon.read(),heart:heart.read(),detour:detour.read(),
+      qin:null,siyingBest:null,finale:false})
+  }
+  function missing(state){
+    return program.filter(({id})=>id==='qin'?!state.qin:!state.films.includes(id))
+  }
+  function cleared(state,id){
+    if(id==='finale')return state.finale && !missing(state).length
+    if(id==='qin')return !!state.qin
+    if(id==='kiss')return state.heart.scenes===heart.places.length
+    if(id==='date')return state.heart.gifts.every(n=>n===heart.goal)
+    if(id==='detour')return state.detour.seen===detour.chapters.length
+    return state.films.includes(id)
+  }
+  // 仅从已校验过的通关与局部记录恢复旧片目。探访纪念物不能证明曾开演。
+  function restoreOpened(state,saved){
+    const known=Array.isArray(saved)?saved:[]
+    state.opened=titles.filter(id=>known.includes(id) || cleared(state,id) ||
+      (id==='finale' && state.finale) || (id==='kiss' && state.heart.scenes>0) ||
+      (id==='date' && state.heart.gifts.some(Boolean)) ||
+      (id==='detour' && (state.detour.points>0 || state.detour.seen>0)) ||
+      (id==='neon' && (state.neon.seen.length || state.neon.looks.some(Boolean))))
+  }
+  function available(state,id){
+    return titles.includes(id) && (id!=='finale' || !missing(state).length)
+  }
+  function unlocked(state,id){
+    return available(state,id) && state.opened.includes(id)
+  }
+  function premiere(state,id,stop){
+    if(stop!==locationFor(id) || !available(state,id) || state.opened.includes(id))return false
+    state.opened.push(id)
+    return true
+  }
+  const progress={reset:resetProgress,extras,locationFor,missing,cleared,restoreOpened,available,unlocked,premiere,
+    treasures,readLife,collectLife}
   function nextReel(current,films,qin){
     const at=program.findIndex(item=>item.id===current)
     for(let step=1;step<program.length;step++){
@@ -178,7 +234,7 @@ const ReelRules = (() => {
     const rules={cover:editor.act,lantern:festival.act,curtain:curtain.act,escape:huo.act,duel,hongluan:peach.act}
     rules[s.id](s,a)
   }
-  return {ids,program,nextReel,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,cloudKeepsake,
+  return {ids,program,progress,nextReel,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,cloudKeepsake,
     jumpSpeed,gravity,speed,waves,verb}
 })()
 if (typeof module!=='undefined') module.exports=ReelRules

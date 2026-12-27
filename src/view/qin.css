@@ -1,7 +1,34 @@
 /* 单曲特映不参与胶片计数。四条弦在画面内整列可触。 */
+#theatre[data-reel=qin] {
+  --trim:#e8b2b985; --copy:#f1d6e6; --accent:#ffe2a7; --tile:#513858; --shade:#211f40;
+  --action:#904765; --scenery:radial-gradient(ellipse at 56% 0,#653e61,transparent 65%),#1d1c39;
+}
 [data-reel=qin] #film-count { display:none }
 [data-reel=qin] .rotate-view,[data-reel=qin] .rotate-view[hidden]+#reel-close { margin-left:auto }
-[data-reel=qin] .film-gate { --film-tint:#d596ac }
+[data-reel=qin] .film-gate {
+  background:#271630; border:3px double #db9a8a; padding:5px;
+  box-shadow:0 4px 0 #160f23,inset 0 0 0 2px #614051;
+}
+[data-reel=qin] .film-gate::before,[data-reel=qin] .film-gate::after { display:none }
+[data-reel=qin] #mission { font-family:var(--serif); color:#ffe5be }
+.qin-hint,.qin-pair { display:block; margin:6px 0 }
+.qin-hint b {
+  display:inline-block; width:1.7em; margin-right:.55em; text-align:center;
+  border-radius:4px; background:#130f27a6; color:#ffaac8;
+}
+.qin-hint:nth-child(2) b { color:#94efd1 }
+.qin-hint:nth-child(3) b { color:#ffcb75 }
+.qin-pair { font-size:.9em; color:#f2ccdc }
+#theatre.qin-live #reel-desk { text-align:center }
+#theatre.qin-live #mission { font:800 19px/1.45 var(--ui); font-variant-numeric:tabular-nums }
+#theatre.qin-live #commands button:only-child { grid-column:1/-1 }
+.qin-live #objects .qin-sign { border-radius:20px; background:#281834ed; pointer-events:none }
+.stacked .qin-hint { display:inline-block; margin-right:.8em; white-space:nowrap }
+.stacked [data-reel=qin] #reel-desk { text-align:center }
+.compact #theatre.qin-live #mission { font-size:15px }
+.compact .qin-hint,.compact .qin-pair { margin:3px 0 }
+html:not(.stacked) #theatre.qin-live #screening { grid-template-columns:minmax(0,2.9fr) minmax(158px,1fr); gap:12px; padding:8px }
+.stacked #theatre.qin-live #commands { margin:8px 0 }
 [data-reel=qin] #reel-stats { font-size:14px }
 [data-reel=qin] #mission { min-height:0; white-space:pre-line }
 [data-reel=qin] #cue { line-height:1.55; white-space:pre-line }

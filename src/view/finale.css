@@ -9,7 +9,20 @@
 .finale-poster small { color:var(--accent) }
 .finale-poster::after { content:"✦"; margin:0 6% 0 auto; color:var(--accent); font-size:30px }
 .stacked .finale-poster::after { display:none }
+#theatre[data-reel="finale"] {
+  --trim:#fcca9577; --copy:#ffdfb8; --accent:#ffd48b;
+  --tile:#523654; --shade:#121e38; --action:#8d4244;
+  --scenery:linear-gradient(120deg,#382541,#102138);
+}
 [data-reel="finale"] .film-gate { --film-tint:#ffbc79 }
+.finale-lamps { display:flex; padding:5px 4px 6px; align-items:center; justify-content:space-between }
+.finale-lamps i {
+  display:block; height:12px; width:12px; transform:rotate(45deg);
+  background:#182541; border:1px solid #917569; box-shadow:0 0 0 3px #12182c;
+}
+.finale-lamps .here { border:2px solid #fff1c9; background:#8b4742 }
+.finale-lamps .lit { background:#ffe29d; border-color:#fff4d2; box-shadow:0 0 9px #ff962b }
+.wide-play .finale-lamps i { width:9px; height:9px }
 [data-reel="finale"] #film-count { display:none }
 [data-reel="finale"] #screening {
   grid-template-columns:minmax(0,1.5fr) minmax(306px,1fr);
@@ -27,7 +40,7 @@
 [data-reel="finale"] #commands { order:1; margin:14px 0 0 }
 [data-reel="finale"] #commands .finale-choice {
   display:flex; align-items:center; padding:8px 12px; text-align:left;
-  border-color:#90b9cf77; background:#183653;
+  border-color:#b6999877; background:linear-gradient(100deg,#44304b,#192942); border-radius:3px 14px;
 }
 [data-reel="finale"] #commands .finale-choice::before {
   content:attr(data-letter); display:block; flex:none; text-align:center;

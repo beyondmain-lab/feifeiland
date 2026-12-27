@@ -1,93 +1,155 @@
-/* 相册沿用真实地图和当前旅人。只在看相片时收起地图工具和其他路牌。 */
+/* 在地图上放映。横屏校舍在左、胶片通栏，竖屏把放映区收在校门下方。 */
 .campus-view .top-actions,.campus-view #explore > :not(#viewport),
-.campus-view .map-stop:not(.current) { visibility:hidden }
-.campus-view .map-stop.current { border-style:solid }
+.campus-view .map-stop,.campus-view .stage-bulb { visibility:hidden }
 #panel.campus-open {
   width:var(--view-width); height:calc(100 * var(--unit)); max-width:none; max-height:none;
   top:0; bottom:0; padding:0; border:0; border-radius:0; background:none;
   overflow:hidden; box-shadow:none; --safe:calc(var(--side) + 10px);
 }
 .turned #panel.campus-open { top:var(--center-y); bottom:auto }
-#panel.campus-open::backdrop { background:#081e372c }
+#panel.campus-open::backdrop { background:linear-gradient(110deg,#081e372e,#04183093) }
 #panel.campus-full .close,#panel.campus-full .rotate-view { display:none }
 #panel.campus-open #heading { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
 #panel.campus-open .close,#panel.campus-open .rotate-view {
   top:calc(var(--top) + 8px); right:auto; left:var(--safe);
-  min-height:44px; width:auto; padding:0 12px; background:var(--glass);
+  min-height:44px; width:auto; padding:0 10px; background:var(--glass);
   border:1px solid #fff4d98c; border-radius:4px; font:700 14px var(--ui);
 }
 #panel.campus-open .close { font-size:0 }
 #panel.campus-open .close::before { content:"←"; font-size:18px; margin-right:6px; color:var(--accent) }
 #panel.campus-open .close::after { content:"返回地图"; font-size:14px }
-#panel.campus-open .rotate-view { left:calc(var(--safe) + 114px) }
+#panel.campus-replay .close::after { content:"返回" }
+#panel.campus-open .rotate-view { left:calc(var(--safe) + 106px) }
 .stacked #panel.campus-open .rotate-view { right:var(--safe); left:auto }
 #campus {
-  --pad:clamp(9px,2.2vmin,28px);
-  position:absolute; left:41.5%; right:calc(var(--side) + 3%); top:calc(var(--top) + 7%);
-  bottom:calc(var(--bottom) + 7%); display:flex; flex-direction:column;
-  color:var(--cream); padding:0 var(--pad) var(--pad);
-  background:rgba(8,30,55,.88); border:1px solid #dbe5dace;
-  box-shadow:0 4px 0 #04132680; border-radius:6px; overflow:auto; overscroll-behavior:contain;
+  --rail:clamp(72px,calc(23 * var(--unit)),224px); --pad:clamp(8px,2vmin,28px);
+  --edge-gap:calc(var(--bottom) + var(--rail)); --holes:clamp(3px,1vmin,9px);
+  --glass-edge:1px solid #bacfdb91;
+  position:absolute; left:0; top:0; right:0; bottom:0; color:var(--cream); pointer-events:none;
 }
-.campus-head { display:flex; align-items:center; min-height:44px; flex:none; border-bottom:1px solid var(--rule); margin-bottom:var(--pad) }
-.campus-head svg { margin-right:10px; flex:none }
-#campus-title { font-size:clamp(16px,3.4vmin,30px); text-align:left }
-#campus-count { margin-left:auto; white-space:nowrap; padding:0 6px; font-size:clamp(13px,2.5vmin,22px); color:var(--accent); font-variant-numeric:tabular-nums }
-#campus-back { font:700 26px/1 var(--ui); min-width:44px; min-height:44px; display:grid; place-items:center }
-#campus-back:empty::before { content:""; width:7px; height:7px; background:currentColor; box-shadow:10px 0,0 10px,10px 10px; transform:translate(-5px,-5px) }
+#campus-place {
+  position:absolute; transform:translate(-50%,0); margin-top:10px;
+  display:flex; align-items:center; white-space:nowrap; padding:4px 10px;
+  background:#081e37eb; border:1px solid #ffcf8b; border-radius:4px;
+  font-size:clamp(14px,2.65vmin,24px); box-shadow:0 2px #04132680;
+}
+#campus-place svg { width:1.55em; height:auto; margin-right:.42em }
+#campus-screen {
+  position:absolute; top:calc(var(--top) + 5%); left:34%; right:calc(var(--side) + 3%);
+  bottom:var(--edge-gap); display:flex; flex-direction:column; padding:var(--pad) 0 0;
+  background:rgba(6,27,47,.92); border:var(--glass-edge); border-radius:7px 7px 0 0;
+  border-bottom:0; pointer-events:auto; overflow:auto; overscroll-behavior:contain;
+}
+.campus-head {
+  display:flex; align-items:center; flex:none; order:1; min-height:44px;
+  margin:var(--pad) 6%; text-align:left; line-height:1.25;
+}
+#campus-title { font-size:clamp(15px,3.4vmin,30px) }
+#campus-count {
+  margin-left:auto; white-space:nowrap; padding:0 var(--pad);
+  font:700 clamp(13px,2.7vmin,24px) monospace; color:var(--accent);
+}
+#campus-modes { display:flex; background:#021427; border-radius:5px; padding:2px }
+#campus-back,#campus-modes button { min-width:44px; min-height:44px; display:grid; place-items:center }
+#campus-back { font:700 26px/1 var(--ui) }
+#campus-modes button[aria-pressed="true"] { color:var(--accent); background:#255076; border-radius:4px }
+#campus-all::before {
+  content:""; width:7px; height:7px; background:currentColor;
+  box-shadow:10px 0,0 10px,10px 10px; transform:translate(-5px,-5px);
+}
+#campus-film::before {
+  content:""; width:20px; height:12px; border:2px solid; outline:1px solid transparent;
+  background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px) top/100% 3px no-repeat,
+    repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px) bottom/100% 3px no-repeat;
+}
+#campus-viewer { flex:1; min-height:96px; display:flex; position:relative; align-items:stretch }
+#campus-prev,#campus-next { width:7%; min-width:44px; flex:none; display:grid; place-items:center }
+#campus-prev::before,#campus-next::before {
+  content:""; width:4px; height:8px; background:currentColor;
+  box-shadow:4px -4px,4px 4px,8px -8px,8px 8px,12px -12px,12px 12px; transform:translateX(-6px);
+}
+#campus-next::before { transform:translateX(6px) rotate(180deg) }
+#campus-photo { flex:1; position:relative; min-width:0; touch-action:none; user-select:none; cursor:zoom-in }
+#campus-photo img { width:100%; height:100%; position:absolute; left:0; top:0; object-fit:contain; image-rendering:auto }
+#campus-photo::after {
+  content:""; width:38px; height:38px; position:absolute; bottom:5px; right:5px;
+  background:#081e37bd url(../../assets/island/expand.png) center/20px no-repeat; border-radius:4px;
+}
+/* 同一排胶片同时作为选图控件。齿孔在两侧安全区内，拇指不遮住主图。 */
+#campus-strip {
+  display:flex; align-items:stretch; justify-content:center; position:absolute;
+  bottom:0; left:0; right:0; height:var(--edge-gap); background:#061724; pointer-events:auto;
+  border-top:var(--glass-edge); padding:calc(var(--holes) * 3.9) calc(var(--side) + 5%) calc(var(--bottom) + var(--holes) * 3.9);
+}
+#campus-strip::before,#campus-strip::after {
+  content:""; position:absolute; left:var(--safe); right:var(--safe); height:var(--holes);
+  background:repeating-linear-gradient(90deg,#8da8b689 0 1.75em,transparent 1.75em 3.8em);
+  font-size:var(--holes); pointer-events:none;
+}
+#campus-strip::before { top:calc(var(--holes) * 1.35) }
+#campus-strip::after { bottom:calc(var(--bottom) + var(--holes) * 1.35) }
+#campus-strip button,#campus-grid button {
+  position:relative; min-width:0; min-height:0; overflow:hidden;
+  background:#07162b; border:2px solid #30475a;
+}
+#campus-strip button { flex:1; max-width:275px; margin:0 clamp(2px,.6vmin,8px) }
+#campus-strip img,#campus-grid img {
+  position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; image-rendering:auto;
+}
+#campus-strip button[aria-pressed="false"] img { opacity:.76 }
+#campus-strip button[aria-pressed="true"],#campus-grid button[aria-pressed="true"] {
+  border-color:#ffbd77; box-shadow:0 0 0 2px var(--signal);
+}
+#panel #campus button:focus-visible { outline:2px solid #fff; outline-offset:2px }
+@media (hover:hover) {
+  #campus button:hover { border-color:var(--accent); color:var(--accent) }
+  #campus-strip button[aria-pressed="false"]:hover img { opacity:1 }
+}
+#campus.campus-overview #campus-screen {
+  bottom:calc(var(--bottom) + 4%); padding:0 var(--pad) var(--pad);
+  border-bottom:var(--glass-edge); border-radius:7px;
+}
+.campus-overview .campus-head { order:0; margin:var(--pad) 0 }
 #campus-grid {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr));
-  grid-gap:var(--pad); min-height:115px; flex:1;
+  grid-gap:var(--pad); min-height:112px; flex:1;
 }
-#campus-grid button,#campus-strip button {
-  position:relative; min-height:0; min-width:0; background:#07162b;
-  border:clamp(2px,.4vmin,4px) solid var(--cream); overflow:hidden;
-}
-/* 五张时留给最后一张横向毕业合影两个格子。 */
 #campus-grid button:nth-child(5):last-child { grid-column:span 2 }
 #campus-grid button:nth-child(5):last-child img { object-position:50% 38% }
-#campus-grid img,#campus-strip img { width:100%; height:100%; position:absolute; top:0; left:0; object-fit:cover; image-rendering:auto }
-#campus-grid button::after {
-  content:attr(data-number); position:absolute; bottom:4px; left:4px; padding:2px 7px;
-  color:var(--cream); background:var(--glass); border-radius:3px; font:700 clamp(12px,2vmin,19px) monospace;
-}
 #campus-note { display:flex; align-items:center; margin-top:var(--pad); text-align:left; color:#e0edf1; font-size:clamp(12px,1.85vmin,17px); font-weight:500 }
 #campus-note img { width:clamp(42px,8vmin,76px); margin-right:9px }
-#campus-viewer { flex:1; min-height:100px; display:flex; align-items:stretch }
-#campus-prev,#campus-next { width:44px; flex:none; font:700 38px/1 system-ui }
-#campus-photo { flex:1; position:relative; min-width:0; touch-action:none; user-select:none; cursor:zoom-in }
-#campus-photo img {
-  position:absolute; inset:0; top:0; left:0; right:0; bottom:0; margin:auto;
-  max-width:100%; max-height:100%; image-rendering:auto; border:2px solid var(--cream);
-}
-#campus-photo::after {
-  content:""; width:36px; height:36px; position:absolute; bottom:4px; right:4px;
-  background:#081e37aa url(../../assets/island/expand.png) center/18px no-repeat;
-}
-#campus-strip { display:flex; height:15%; min-height:44px; max-height:96px; margin-top:var(--pad); justify-content:center }
-#campus-strip button { flex:1; margin:0 3px; max-width:140px; border-color:#738898 }
-#campus-strip [aria-pressed="true"] { border-color:var(--signal) }
-@media (hover:hover) { #campus button:hover { border-color:var(--accent); color:var(--accent) } }
-.stacked #campus { left:var(--safe); right:var(--safe); top:39%; bottom:calc(var(--bottom) + 10px) }
-.stacked #campus-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(44px,1fr)); min-height:160px }
-.compact #campus { top:calc(var(--top) + 6px); bottom:calc(var(--bottom) + 6px); right:var(--safe) }
+
+.compact #campus-screen { top:calc(var(--top) + 6px); right:var(--safe); padding-top:6px }
+.compact .campus-head { margin:3px 12px }
+.compact #campus-place { margin-top:5px }
 .short #campus-note { display:none }
-.short #campus-title,.stacked #campus-title { font-size:15px }
-.short .campus-head svg,.stacked .campus-head svg { width:21px; margin-right:6px }
-.short #campus-count,.stacked #campus-count { font-size:12px; padding:0 3px }
-.short #campus-strip button,.stacked #campus-strip button { margin:0 1px }
-.short #campus-back,.stacked #campus-back { margin-right:-6px }
-@media (max-width:360px) { .stacked .campus-head svg { display:none } }
-#panel #campus.campus-large {
-  z-index:2; left:0; top:0; bottom:0; right:0; border:0; border-radius:0; background:#041325;
+.short #campus-count,.stacked #campus-count { font-size:13px; padding:0 6px }
+.stacked #campus { --rail:clamp(76px,calc(14 * var(--unit)),160px); --holes:clamp(4px,1.25vmin,7px) }
+.stacked #campus-screen {
+  left:var(--safe); right:var(--safe); top:40%; bottom:calc(var(--edge-gap) + 10px);
+  padding:0 var(--pad) var(--pad);
+}
+.stacked .campus-head { order:0; margin:7px 0 }
+.stacked #campus-strip {
+  left:var(--safe); right:var(--safe); bottom:calc(var(--bottom) + 10px); height:var(--rail);
+  padding:calc(var(--holes) * 3.9) 8px; border:var(--glass-edge); border-top:0; border-radius:0 0 7px 7px;
+}
+.stacked #campus-strip::after { bottom:calc(var(--holes) * 1.35) }
+.stacked #campus-strip button { margin:0 2px }
+.stacked #campus-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(44px,1fr)); min-height:156px }
+.stacked #campus-place { margin-top:7px }
+#panel.campus-offmap #campus-place { display:none }
+#panel.campus-offmap #campus:not(.campus-large) #campus-screen {
+  left:var(--safe); right:var(--safe); top:calc(var(--top) + 58px);
+}
+.stacked #campus:not(.campus-large) #campus-prev,.stacked #campus:not(.campus-large) #campus-next { display:none }
+#campus.campus-large #campus-screen {
+  left:0; top:0; bottom:0; right:0; border:0; border-radius:0; background:#041325;
   padding:var(--top) var(--side) var(--bottom);
 }
-.campus-large #campus-back:empty::before { content:"×"; width:auto; height:auto; background:none; box-shadow:none; transform:none }
-.campus-large .campus-head { margin:0; padding:0 10px }
-.campus-large #campus-strip,.campus-large #campus-photo::after { display:none }
+.campus-large .campus-head { order:0; margin:0 10px }
+.campus-large #campus-strip,.campus-large #campus-place,.campus-large #campus-photo::after { display:none }
 .campus-large #campus-photo { cursor:zoom-out }
-.campus-large #campus-photo img { width:100%; height:100%; object-fit:contain; border:0 }
-#campus.campus-large #campus-viewer { position:relative }
 .campus-large #campus-prev,.campus-large #campus-next {
   position:absolute; z-index:1; top:calc(50% - 26px); height:52px; color:white; background:#081e3777;
 }

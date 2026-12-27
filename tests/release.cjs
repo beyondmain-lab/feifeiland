@@ -136,8 +136,17 @@ function testCinema(files) {
   for (const id of ['start','showtime','archives','prefs','time','fullscreen','collection','map-prefs',
     'here','directions','next-stop','next-cast','onward','arrival-play','arrival-side','overview','locate',
     'reel-back','reel-close','reel-sound','commands','cue','replay']) assert(ids.includes(id), id)
-  for (const style of ['cape','cinema','map','theatre','albums','ideas','viewport'])
+  for (const style of ['cape','cinema','map','theatre','albums','ideas','viewport','settings'])
     assert(files.has('src/view/'+style+'.css'), style)
+  const controls = html.match(/<section id="settings"[^>]*>([\s\S]*?)<\/section>/)[1]
+  const log = html.match(/<section id="island-progress"[^>]*>([\s\S]*?)<\/section>/)[1]
+  for (const id of ['night','still','audio-muted','progress-open','progress-stars']) assert(controls.includes('id="'+id+'"'),id)
+  for (const channel of ['music','fx','sea']) {
+    assert(controls.includes('id="audio-'+channel+'" type="range" min="0" max="100"><output for="audio-'+channel+'"'),channel)
+  }
+  for (const id of ['progress-back','progress-years','progress-finale','reset-request']) assert(log.includes('id="'+id+'"'),id)
+  assert(!controls.includes('reset-request'),'常用开关与重置进度分开')
+  assert.match(html, /<dialog id="reset-check"[^>]*>[\s\S]*?<button id="reset-cancel" autofocus>/,'默认保留进度')
   const checkSize = (name,w,h) => {
     const png = files.get('assets/island/cape-'+name+'.png')
     assert(png, name)
@@ -184,6 +193,7 @@ function testPackages() {
   }
   corrupt('src/view/keepsakes.js','suihe.jpg','other.jpg',/非运行文件/)
   corrupt('src/view/campus.js','academy-6.jpg','academy-5.jpg',/非运行文件/)
+  corrupt('src/view/campus.js','thumb/dance-1.jpg','thumb/dance-7.jpg',/非运行文件/)
   assert.throws(()=>collect(false,name=>name==='assets/campus/dance-2.jpg'?readSource(name).subarray(0,64):readSource(name)),/无效校园照片 JPEG/)
   const html = web.get('index.html').toString()
   const entry = html.indexOf('src/view/audio.js')
@@ -195,6 +205,11 @@ function testPackages() {
     assert.equal(track.readUInt32LE(40), track.length-44)
   }
   corrupt('src/view/audio.js', 'office.wav', 'unknown.wav', /非运行文件/)
+  const pendant=readSource('assets/sound/pendant.wav')
+  assert.deepEqual(web.get('assets/sound/pendant.wav'),pendant)
+  assert.deepEqual(xhs.get('critical/sound/pendant.wav'),pendant)
+  assert(pendant.length>32000 && pendant.length<64000)
+  corrupt('assets/sound/pendant.wav','RIFF','BAD!',/无效配乐 WAV/)
   corrupt('assets/sound/island.wav', 'RIFF', 'BAD!', /无效配乐 WAV/)
   corrupt('src/view/lantern.js', 'river.wav', 'missing.wav', /非运行文件/)
   corrupt('assets/lantern/page.wav', 'RIFF', 'BAD!', /无效灯会 WAV/)

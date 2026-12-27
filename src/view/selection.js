@@ -52,6 +52,19 @@ function createFittingRoom(panel, onApply) {
   const room=$('fitting'), land=room.querySelector('img'), actor=$('try-actor')
   const options=$('cast-options'), confirm=$('cast-apply')
   let selected,current,location,scale,page
+  let gear
+  function dress(){
+    const model=actor.firstElementChild
+    model.classList.toggle('wear-cap',gear.helmet)
+    model.classList.toggle('on-bike',gear.ride)
+    $('gear-cap').setAttribute('aria-pressed',String(gear.helmet))
+    $('gear-bike').setAttribute('aria-pressed',String(gear.ride))
+    $('gear-cap').textContent=gear.helmet?'摘下头盔':'戴保安头盔'
+    $('gear-bike').textContent=gear.ride?'换步行':'骑车'
+    $('try-hint').textContent=gear.helmet && gear.ride?'全岛巡逻中':actor.disabled?people[selected].name:'点一下，跳一跳'
+  }
+  $('gear-cap').addEventListener('click',()=>{gear.helmet=!gear.helmet;choose(selected)})
+  $('gear-bike').addEventListener('click',()=>{gear.ride=!gear.ride;choose(selected)})
   const active=()=>panel.open && panel.classList.contains('travelers-open')
   const preview=createPortraitPreview(frame=>draw(actor.firstElementChild,people[selected].row,frame,scale),active)
   function choose(index,entering=false) {
@@ -78,8 +91,8 @@ function createFittingRoom(panel, onApply) {
     const person=people[index]
     confirm.textContent=person===current?'继续漫游':'换成'+person.name
     $('cast-page').textContent=(1+page.first/page.size)+' / '+page.pages
-    actor.disabled=person.first===true || document.documentElement.classList.contains('still')
-    $('try-hint').textContent=actor.disabled?person.name:'点一下，跳一跳'
+    actor.disabled=gear.ride || gear.helmet || person.first===true || document.documentElement.classList.contains('still')
+    dress()
     actor.setAttribute('aria-label',person.name+(actor.disabled?'':'，点击跳跃'))
     if(actor.disabled) {
       preview.stop()
@@ -113,12 +126,15 @@ function createFittingRoom(panel, onApply) {
   })
   actor.addEventListener('click',preview.jump)
   confirm.addEventListener('click',()=>{
-    onApply(people[selected])
+    onApply(people[selected],gear)
     panel.close()
   })
   panel.addEventListener('close',()=>{if(!panel.open){preview.stop();location=null}})
   window.addEventListener('islandlayout',layout)
-  return (person,point)=>{
+  return (person,point,life)=>{
+    gear={helmet:life.helmet,ride:life.ride}
+    $('gear-cap').hidden=!life.items.includes('helmet')
+    $('gear-bike').hidden=!life.items.includes('bike')
     current=person
     location=point
     selected=people.indexOf(person)
@@ -140,8 +156,9 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
   const {draw,people,scenes}=IslandAlbum
   const tabs=$('bill-tabs'),strip=$('bill-strip'),cast=$('bill-cast'),scene=$('bill-scene')
   const info=$('bill-info'),play=$('bill-play'),fan=$('bill-fan')
+  const progress=ReelRules.progress,reward=$('bill-reward')
   const years=program.map(item=>item.id)
-  const groups=[years,Object.keys(extras),['finale']]
+  const groups=[years,progress.extras,['finale']]
   const last=groups.map(ids=>ids[0])
   let group,selected,scale
   const active=()=>film.open && film.dataset.reel==='menu'
@@ -154,6 +171,8 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
     return [titles[id][4]]
   }
   function status(id){
+    if(!progress.available(state,id))return '还需通过 '+progress.missing(state).length+' 个年份'
+    if(!progress.unlocked(state,id))return '待探索 · '+IslandTrails.stops.find(v=>v.id===progress.locationFor(id)).name
     if(id==='finale')return state.finale?'已点亮 · 可回看':'十段回忆'
     if(id==='qin')return state.qin?'最佳 '+state.qin.score/10+'%'+(state.qin.full?' · 全连':''):'特演'
     if(extras[id]){
@@ -161,7 +180,7 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
       const total=(id==='detour'?DetourRules.chapters:id==='kiss'?HeartRules.places:HeartRules.dates).length
       return count+' / '+total
     }
-    return state.films.includes(id)?'✓ 已收藏':''
+    return state.films.includes(id)?'胶片已收藏':'已解锁'
   }
   const preview=createPortraitPreview(frame=>{
     Array.from(cast.children).forEach(cell=>draw(cell,Number(cell.dataset.row),frame,scale))
@@ -199,8 +218,15 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
     $('bill-title').textContent=name
     $('bill-title').classList.toggle('long-title',name.length>5)
     $('bill-kind').textContent=who+(id==='finale'?'':' · '+kind)
-    $('bill-record').textContent=rewards.preview(id) || status(id)
-    play.setAttribute('aria-label','开演 · '+name)
+    const locked=!progress.unlocked(state,id),done=progress.cleared(state,id)
+    scene.classList.toggle('bill-locked',locked)
+    const detail=(done && rewards.preview(id)) || status(id)
+    $('bill-record').textContent=(done?'★ 已通关 · ':'')+detail
+    play.textContent=locked?'前往地图':done?'再次体验':'开始体验'
+    play.setAttribute('aria-label',play.textContent+' · '+name)
+    const prize=keepsakeItems.find(item=>item.film===id && rewards.has(item.id))
+    reward.hidden=!prize || id==='cloud'
+    reward.dataset.item=prize?prize.id:''
     fan.hidden=id!=='cloud' || ReelRules.cloudKeepsake(state.films,state.fan)===null
     if(!fan.hidden)fan.textContent='查看穗羽扇与拍立得'
     preview.stop()
@@ -227,12 +253,15 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
       const [who,title]=titles[key] || extras[key]
       const b=element('button',strip,'bill-thumb')
       b.dataset.id=key
-      b.setAttribute('aria-label',[who,title,status(key)].join(' '))
+      const locked=!progress.unlocked(state,key),done=progress.cleared(state,key)
+      b.classList.toggle('bill-locked',locked)
+      b.setAttribute('aria-label',[who,title,done?'已通关':locked?'未解锁':'已解锁',status(key)].join(' '))
       const shot=element('span',b,'bill-shot')
       shot.setAttribute('aria-hidden','true')
       element('img',shot,'').src=picture(key)
       for(const row of castRows(key))draw(element('span',shot,'portrait'),row,0,2)
-      if(state.films.includes(key))element('span',shot,'bill-stamp','✓')
+      if(done)element('span',shot,'bill-stamp','★')
+      else if(locked)element('span',shot,'bill-lock')
       element('span',b,'',group===1?title:who)
       if(!group)element('small',b,'',String(program.find(item=>item.id===key).year))
       b.addEventListener('click',()=>choose(key))
@@ -249,6 +278,7 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
   })
   play.addEventListener('click',()=>start(selected))
   fan.addEventListener('click',()=>start('cloud',true))
+  reward.addEventListener('click',()=>rewards.open(reward.dataset.item))
   window.addEventListener('islandlayout',layout)
   return {show:id=>show(id || selected || years[0]),layout,stop:preview.stop}
 }

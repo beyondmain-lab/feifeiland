@@ -65,7 +65,21 @@
   border-color:#fff3d7; background:linear-gradient(#081e3750,#081e378a);
 }
 #bill-record { font-size:.82em; margin-left:1em; color:#ffe6b2 }
-#bill-fan { font-size:.8em; color:#ffddb0; text-shadow:inherit; text-decoration:underline }
+#bill-fan,#bill-reward { font-size:.8em; color:#ffddb0; text-shadow:inherit; text-decoration:underline }
+#bill-play { flex:none; letter-spacing:.04em; padding:0 10px }
+#bill-scene.bill-locked img,#bill-scene.bill-locked canvas,.bill-locked .bill-shot img {
+  filter:grayscale(.8) brightness(.52);
+}
+#bill-scene.bill-locked #bill-cast,.bill-locked .bill-shot .portrait { filter:brightness(0) opacity(.8) }
+.bill-lock {
+  position:absolute; top:6px; right:5px; width:14px; height:11px; background:#ffe9c9;
+  box-shadow:0 0 0 2px #122c45;
+}
+.bill-lock::before {
+  content:""; position:absolute; left:2px; bottom:100%; width:6px; height:4px;
+  border:2px solid #ffe9c9; border-bottom:0; border-radius:4px 4px 0 0;
+}
+.bill-lock::after { content:""; position:absolute; top:3px; left:6px; width:2px; height:5px; background:#10253f }
 #theatre[data-reel="menu"] button:hover { color:var(--accent) }
 #bill-strip {
   position:relative; flex:none; display:flex; align-items:stretch; width:100%; overflow-x:auto;

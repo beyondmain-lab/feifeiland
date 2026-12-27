@@ -1,0 +1,146 @@
+/* 装备跟随 33 × 44 帧，原画脚底在第 37 行。 */
+#traveler.wear-cap::after,#try-actor .wear-cap::before,#life-view.capped #life-actor::before {
+  content:""; position:absolute; z-index:2; left:9%; top:12%; width:82%; height:36.36%;
+  background:url(../../assets/island/life-helmet.png) center/100% 100%; pointer-events:none;
+}
+#traveler.on-bike::before,#try-actor .on-bike::after {
+  content:""; position:absolute; z-index:1; left:-18%; top:44%; width:136.36%; height:44%;
+  background:url(../../assets/island/life-bike.png) center bottom/100% 100% no-repeat;
+  border-radius:0; pointer-events:none;
+}
+#gear { position:absolute; left:10px; bottom:8px; display:grid; gap:6px }
+#gear button,#life-copy button {
+  min-height:44px; padding:6px 12px; border:1px solid var(--rim); border-radius:4px;
+  color:#fff5da; background:#102d46ed; font:700 15px/1.35 var(--ui);
+}
+#gear button[aria-pressed=true],#life-copy button:first-child { border-color:#ff963f; color:#ffc785 }
+#life-copy button:active,#gear button:active { background:#315776 }
+.stacked #gear { bottom:auto; top:58px }
+.stacked #gear button { font-size:13px; padding:4px 7px }
+
+/* 手工桌藏件只在触碰后发光。 */
+#tea-spots .tea-charm { background:url(../../assets/island/life-pendant.png) center / 83% auto no-repeat; transform-origin:50% 16% }
+#tea-spots .tea-charm[data-step="2"],#tea-spots .tea-charm[data-step="3"] {
+  background-image:url(../../assets/island/life-shine.png); filter:drop-shadow(0 0 4px #ffb744);
+}
+#tea-pop .pixel-love,#life-view.hearts::after {
+  position:absolute; inset:auto; left:26%; top:59%; width:7%; height:11%; content:"";
+  background:url(../../assets/island/heart-orange.png) center/contain no-repeat; pointer-events:none;
+}
+#tea-pop .pixel-love::after { content:none }
+html:not(.still) .tea-charm[data-step="1"] { animation:charm-swing .8s steps(5) }
+html:not(.still) .pixel-love,html:not(.still) #life-view.hearts::after { animation:charm-love 1.75s steps(12) both }
+@keyframes charm-swing { 25%{transform:rotate(24deg)} 65%{transform:rotate(-18deg)} }
+@keyframes charm-love { 0%{transform:scale(.25)} 55%{transform:translateY(-100%) scale(1.25)} 100%{transform:translateY(-170%);opacity:0} }
+
+/* 地点特写，场景坐标为 192 × 108。 */
+#panel.life-open { width:calc(var(--view-width) - 2 * var(--gutter)); max-width:1000px; padding:14px 18px 20px }
+#panel.life-open #heading { min-height:44px; margin:0 0 10px; font:800 21px/1.4 var(--serif) }
+#life { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(195px,1fr); align-items:center; gap:16px }
+#life-view { position:relative; overflow:hidden; background:#142e49; image-rendering:pixelated; border:2px solid #f9da9a; border-radius:4px }
+#life-background { display:block; width:100% }
+.night #life-background { filter:brightness(.65) hue-rotate(20deg) saturate(.88) }
+#life-actor { position:absolute; width:34.375%; top:31.5%; left:51% }
+#life-actor img,#life-prop img { display:block; width:100%; pointer-events:none }
+#life-view.capped #life-actor::before { top:-13%; height:59.26% }
+#life-view.saluting #life-actor i {
+  position:absolute; z-index:3; left:-3%; top:38%; width:43%; height:45%;
+  background:url(../../assets/island/life-salute.png) center/contain no-repeat;
+}
+#life-prop { position:absolute; left:9%; width:22%; bottom:50%; padding:0; filter:drop-shadow(0 2px 1px #3e142d66) }
+#life-view.capped[data-site=dock] #life-prop { left:53%; bottom:46%; width:30%; height:30% }
+#life-view.capped[data-site=dock] #life-prop img { visibility:hidden }
+#life-view[data-site=shop] #life-prop { width:43%; bottom:13%; left:6% }
+#life-view.riding[data-site=shop] #life-prop { width:40%; bottom:9%; left:48% }
+#life-view.riding #life-actor { top:22% }
+#life-view[data-site=dance] #life-prop { left:13%; bottom:15% }
+#life-view[data-site=academy] #life-prop { left:16%; bottom:11% }
+#life-view[data-site=lake] #life-prop { left:7%; width:16.15%; bottom:39% }
+#life-view[data-site=lake]::before {
+  content:""; position:absolute; left:50%; top:35%; width:8%; height:16%;
+  background:url(../../assets/island/boat.png) center/contain no-repeat;
+}
+#life-view.listening #life-actor i {
+  position:absolute; top:6%; left:9%; width:82%; height:66%; border-radius:50% 50% 10% 10%;
+  border:5px solid #142037; border-bottom:none; box-shadow:inset 0 3px #ff9138;
+}
+#life-view[data-site=light] #life-prop,#life-view[data-site=studio] #life-prop {
+  left:34%; width:32%; bottom:12%; padding:3%; border:3px solid #fcd39c;
+  border-bottom-width:10px; background:#17223ae8; transform:rotate(-5deg);
+}
+#life-view[data-site=studio] #life-prop { width:26%; left:37% }
+#life-view[data-site=studio].hearts::after { left:59%; top:34% }
+#life-view.riding.hearts::after { left:54%; top:28% }
+#life-copy { color:var(--cream); text-align:left }
+#life-name { color:#ffc989; font-weight:700 }
+#life-line { margin:8px 0 14px; font-size:16px; line-height:1.6; min-height:3.2em }
+#life-actions { display:flex; flex-wrap:wrap; gap:6px }
+#life-actions button { flex:1 auto }
+#life-copy #life-back { margin-top:10px; background:transparent; width:100% }
+html:not(.still) #life-view.spin #life-prop { animation:life-disc 2s linear }
+html:not(.still) #life-view.skip #life-prop { animation:life-hop .55s steps(6) }
+html:not(.still) #life-view.riding #life-prop,html:not(.still) #life-view.riding #life-actor { animation:life-roll .7s steps(10) }
+@keyframes life-disc { to{transform:rotate(360deg)} }
+@keyframes life-hop { 45%{transform:translateY(-22%) rotate(12deg)} }
+@keyframes life-roll { from{transform:translateX(90%)} }
+.compact #panel.life-open { padding:5px 10px 10px }
+.compact #panel.life-open #heading { font-size:17px; margin-bottom:3px }
+.compact #life { gap:9px }
+.compact #life-view { width:100%; max-width:calc(154 * var(--unit)); justify-self:center }
+.compact #life-copy button { font-size:14px; padding:4px 7px }
+.compact #life-line { font-size:14px; margin:5px 0 }
+.stacked #life { grid-template-columns:1fr }
+.stacked #panel.life-open { padding:12px }
+.stacked #panel.life-open #heading { font-size:16px; padding-right:76px; justify-content:flex-start }
+.stacked #panel.life-open #heading::before,.stacked #panel.life-open #heading::after { display:none }
+
+/* 活页索引常驻前后翻页键，窄屏横向滚动书签。 */
+#panel.book-open #leaf-nav {
+  position:absolute; bottom:100%; margin-bottom:5px; left:23%; right:12%;
+  display:flex; align-items:center; gap:3px; color:#fff1d1;
+}
+#panel.book-open.enlarged #leaf-nav { display:none }
+#panel.book-open #leaf-nav #album-tabs {
+  position:relative; display:flex; inset:auto; width:auto; margin:0; max-width:none; min-width:0; flex:1;
+  overflow-x:auto; scrollbar-width:none; padding-top:5px; gap:4px; overscroll-behavior-x:contain;
+}
+#leaf-nav #album-tabs::-webkit-scrollbar { display:none }
+#panel.book-open #leaf-nav #album-tabs button {
+  flex:none; padding:5px 12px; white-space:nowrap; font:700 15px/1.3 var(--ui);
+}
+#panel.book-open #leaf-nav #album-tabs button[aria-pressed=true] { transform:translateY(-3px) }
+#leaf-nav > button { min-width:42px; height:44px; font:700 28px/1 var(--ui); color:inherit; background:#3f1b2180; border-radius:4px }
+#leaf-count { font-size:13px; white-space:nowrap }
+#book-pages { padding:var(--book-edge); color:#48332a; text-align:left }
+#book-pages h3 { margin:0 0 12px; font:800 18px/1.5 var(--serif); color:#1b5652 }
+.leaf-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:start }
+.leaf-grid article,.leaf-grid button {
+  padding:12px; background:#fffbeb; color:#412e32; border:1px solid #c1a97a;
+  text-align:left; box-shadow:0 3px #d6b884; border-radius:2px; font:500 15px/1.5 var(--ui);
+}
+.leaf-grid strong,.leaf-grid small { display:block }
+.leaf-grid small { color:#825239; font-weight:700 }
+.leaf-grid .portrait { float:left; margin:4px 9px 0 0 }
+.leaf-grid article:not(.developed) .portrait { filter:grayscale(1); opacity:.55 }
+.leaf-grid .developed { border-left:5px solid #267469; background:#f3fae6 }
+.leaf-grid .developed span { color:#176057 }
+[data-page=box] .leaf-grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.leaf-grid button { text-align:center; color:#1b5652; font-weight:700 }
+.leaf-grid button:disabled { color:#786044; background:#ead7b0; opacity:1 }
+.leaf-grid button:not(:disabled):hover { box-shadow:0 0 0 2px #cc6526 }
+.leaf-grid button img,.leaf-grid button b { display:block; width:100%; height:68px; object-fit:contain; margin:0 auto 6px; font-size:36px }
+[data-page=box] img { image-rendering:pixelated }
+[data-page=schools] .leaf-grid { grid-template-columns:1fr 1fr }
+[data-page=schools] button img { height:calc(32 * var(--unit)); object-fit:cover; image-rendering:auto }
+.leaf-grid details { border-top:1px dashed #b68d5c; margin-top:6px }
+.leaf-grid summary { cursor:pointer; padding:12px 0; font-weight:700; color:#275955 }
+.leaf-grid p { white-space:pre-line; margin:6px 0; line-height:1.6 }
+.compact #panel.book-open #leaf-nav { left:48px; right:105px; margin-bottom:1px }
+.stacked #panel.book-open:not(.enlarged) #book { margin-top:58px }
+.stacked #panel.book-open #leaf-nav { left:0; right:0; margin-bottom:1px }
+.stacked #panel.book-open #leaf-nav #album-tabs button { font-size:14px; padding-inline:8px }
+.stacked .leaf-grid,.stacked [data-page=box] .leaf-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.stacked [data-page=extras] .leaf-grid,.stacked [data-page=schools] .leaf-grid { grid-template-columns:1fr }
+.stacked .leaf-grid article,.stacked .leaf-grid button,.compact .leaf-grid article { padding:8px; font-size:14px }
+.stacked .leaf-grid .portrait,.compact .leaf-grid .portrait { margin-right:3px }
+.stacked [data-page=schools] button img { height:calc(21 * var(--unit)) }
