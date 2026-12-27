@@ -1,14 +1,3 @@
-/* 终章接在年份片目之后，保留番外入口。 */
-.finale-poster {
-  grid-column:1 / -1; display:flex; align-items:center;
-  background:linear-gradient(105deg,#102846,#1d3256 65%,#452b47);
-  border-color:#fbc08891;
-}
-.finale-poster canvas { width:38%; max-width:232px; height:auto; image-rendering:pixelated }
-.finale-poster .film-label { padding-left:24px }
-.finale-poster small { color:var(--accent) }
-.finale-poster::after { content:"✦"; margin:0 6% 0 auto; color:var(--accent); font-size:30px }
-.stacked .finale-poster::after { display:none }
 #theatre[data-reel="finale"] {
   --trim:#fcca9577; --copy:#ffdfb8; --accent:#ffd48b;
   --tile:#523654; --shade:#121e38; --action:#8d4244;
@@ -86,11 +75,68 @@
 .stacked #theatre[data-opening=finale] #opening-art { width:100%; padding:0 3% }
 .stacked #theatre[data-opening=finale] #opening-art #film-art { max-height:none }
 .finale-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
-.finale-sky { position:absolute; top:0; left:0; width:100%; height:100% }
+.finale-sky { position:absolute; inset:0; touch-action:pan-y }
 #theatre .finale-sky button {
-  position:absolute; transform:translate(-50%,-50%); width:12%; height:22%; min-height:0;
-  background:transparent; padding:0; border:0; box-shadow:none; touch-action:manipulation;
+  position:absolute; transform:translate(-50%,-50%); min-height:0;
+  background:transparent; padding:0; border:0; box-shadow:none; touch-action:pan-y;
 }
+#theatre .finale-seats button { width:8.8%; height:23% }
+.finale-countdown {
+  position:absolute; inset:0; display:grid; place-items:center; color:#ffeaab;
+  background:#10193270; font:700 clamp(38px,12vmin,96px)/1 monospace; text-shadow:0 3px #853b25;
+}
+#theatre .finale-sky button:focus-visible { outline:2px solid #ffdf97; outline-offset:-2px }
+@media (hover:hover) {
+  #theatre .finale-sky button:hover { background:#ffe7b318; box-shadow:inset 0 -2px #ffc980 }
+}
+/* 星河独占可用画幅。控制条单独占行，最下方的星位也能点到。 */
+#theatre.finale-river[open] {
+  width:var(--usable-width); height:var(--usable-height); max-width:none; max-height:none;
+  display:grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr);
+  border:0; padding:0; border-radius:0; overflow:hidden;
+  background:radial-gradient(ellipse at 27% 48%,#3c658d5c,transparent 57%),
+    radial-gradient(ellipse at 82% 68%,#96536d40,transparent 50%),linear-gradient(#081329,#162e50 66%,#3b344e);
+}
+#theatre.finale-river .reel-top {
+  min-height:44px; padding:0 2%; background:transparent; border:0; font-size:14px;
+}
+#theatre.finale-river .reel-foot,#theatre.finale-river #reel-kicker,
+#theatre.finale-river .film-gate::before,#theatre.finale-river .film-gate::after {display:none}
+#theatre.finale-river #replay {min-width:44px; margin:0; font-size:14px}
+#theatre.finale-river #screening {
+  min-height:0; grid-template:minmax(0,1fr) auto / minmax(0,1fr);
+  padding:0; gap:0; align-items:stretch; background:none;
+}
+#theatre.finale-river .film-gate,#theatre.finale-river .picture {
+  width:100%; height:100%; max-width:none; min-height:0; padding:0; background:none; box-shadow:none;
+}
+#theatre.finale-river #film-art {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 68%;
+  opacity:.18; mask-image:linear-gradient(transparent,#000 55%);
+}
+.river-stars {position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; pointer-events:none}
+#theatre.finale-river .finale-sky button {border-radius:50%; touch-action:manipulation}
+#theatre.finale-river #reel-desk {
+  display:grid; grid-template:auto auto / minmax(0,1fr) auto; gap:2px 3%; align-items:center;
+  width:100%; max-height:none; margin:0; padding:8px 4% 12px; overflow:visible;
+  background:linear-gradient(#08132935,#07172eed);
+}
+#theatre.finale-river #reel-stats {
+  grid-area:1 / 1; margin:0; color:#ffd58d; letter-spacing:.07em;
+  font:600 clamp(13px,1.9vmin,21px)/1.3 var(--ui); font-variant-numeric:tabular-nums;
+}
+#theatre.finale-river #mission {grid-area:2 / 1; margin:0; font:600 clamp(14px,2.4vmin,26px)/1.4 var(--serif); text-wrap:balance}
+#theatre.finale-river #commands {grid-area:1 / 2 / 3; margin:0; gap:8px; grid-template-columns:repeat(2,1fr)}
+#theatre.finale-river #commands button {
+  padding:0 clamp(10px,2.5vmin,36px); background:#10233dba; color:#fff3de; border:1px solid #e5ecf264;
+  font-size:clamp(14px,2vmin,21px); min-height:44px; border-radius:5px; white-space:nowrap;
+}
+#theatre.finale-river #commands button.major {color:#322036; background:#ffda99; border-color:#fff0c5}
+.compact #theatre.finale-river #reel-desk {padding:4px 2% 6px}
+.stacked #theatre.finale-river #reel-desk {grid-template:auto auto auto / 100%; text-align:center; padding:6px 3% 10px}
+.stacked #theatre.finale-river #commands {grid-area:3 / 1; margin:6px auto 0; width:min(100%,520px)}
+.stacked #theatre.finale-river #replay {font-size:0}
+.stacked #theatre.finale-river #replay::before {content:"↻"; font:22px/1 var(--ui)}
 #theatre #commands .finale-grid button {
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   padding:5px 2px; background:#142845; border:1px solid #839abe70; color:#fff0cd;
@@ -118,7 +164,14 @@
   display:flex; align-items:center; justify-content:center; min-height:44px; border:1px solid #ffce82;
   background:#ffdc99; color:#10213d; font-weight:700; text-decoration:none;
 }
-.leaf-grid .anniversary-ticket { grid-column:1 / -1; overflow-wrap:anywhere }
+.anniversary-prints { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:44px }
+.stacked .anniversary-prints { grid-template-columns:100% }
+#book-pages .anniversary-prints button {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px;
+  width:100%; min-height:48px; padding:8px 12px; margin-top:10px; text-align:left;
+  background:#1e4255; color:#ffe3a5; border:1px solid #c09350; font-weight:700;
+}
+#book-pages .anniversary-prints small { font-size:13px; color:#fff5db; overflow-wrap:anywhere }
 .finale-night .picture::after {
   content:""; position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;
   background:#080f20; animation:finale-night 1.9s steps(8) forwards;

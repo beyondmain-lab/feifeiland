@@ -1,9 +1,3 @@
-.heart-heading {
-  grid-column:1/-1; font:800 17px/1.5 var(--serif); letter-spacing:.08em;
-  color:#ffe3ce; border-top:1px dashed var(--rule); padding:12px 0 4px;
-}
-.heart-heading::before { content:"♥"; color:#ff9880; margin-right:.6em }
-.heart-poster { grid-column:span 3 }
 #theatre.heart-play {
   --trim:#f2a69999; --copy:#f4d8e2; --accent:#ffc89c;
   --tile:#773e60; --shade:#40233e; --action:#a5385b;
@@ -106,7 +100,6 @@
   40% { transform:translate(-50%,-50%) scale(1.28) }
   to { transform:translate(-50%,-50%) scale(.25); opacity:.25 }
 }
-.stacked .heart-heading { margin:6px 0 10px }
 .stacked .heart-match #screening { display:flex; flex-direction:column; padding:10px; grid-gap:0 }
 .stacked .heart-match #screening>* { flex:none; width:100% }
 .stacked .heart-match .film-gate { align-self:center; max-width:300px }
@@ -133,5 +126,9 @@
 .low .wide-play.heart-match #cue { font-size:12px }
 .low .wide-play.heart-match .reel-foot { display:none }
 .low #theatre.wide-play.heart-match[open] { grid-template-rows:48px minmax(0,1fr) }
-.low .wide-play.heart-match .heart-puzzle { max-width:calc(var(--play-h) - 103px); align-self:center }
+.low .wide-play.heart-match .heart-puzzle {
+  max-width:calc(var(--play-h) - 103px);
+  /* 比棋盘还矮的内嵌窗口从顶部滚动，保留目标栏和第一行棋子。 */
+  align-self:start; align-self:safe center;
+}
 .low .wide-play.heart-match .film-gate { max-width:calc((var(--play-h) - 187px) * 1.7 + 12px) }

@@ -1,11 +1,3 @@
-/* 独立的一卷四季手账。前两部的海报与操作面板沿用原样。 */
-#posters .detour-card { grid-column:1/-1; display:flex; align-items:center }
-.detour-card .still-frame { width:46%; flex:none }
-.detour-card .editor-poster { height:140px; object-position:50% 65% }
-.detour-card .film-label { padding-left:24px }
-.stacked .detour-card .still-frame { width:38% }
-.stacked .detour-card .film-label { padding:4px 14px 4px 10px }
-.stacked .detour-card .editor-poster { height:84px }
 #theatre[data-reel="detour"] {
   --trim:#d7b2899c; --copy:#e9dfcb; --accent:var(--season,#ffcb8e);
   --tile:#36566a; --shade:#183246; --action:#865034;

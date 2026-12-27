@@ -1,12 +1,13 @@
 // 页面共用同一个方向。只保存本页的选择，宿主自己转为横屏时取消额外旋转。
 const IslandViewport = (() => {
   'use strict'
-  function measure(w,h,manual) {
+  function measure(w,h,manual,freeWidth=w,freeHeight=h) {
     const canTurn=h>w && h>=480
     const turned=canTurn && manual
-    const width=turned?h:w, height=turned?w:h
-    const landscape=width>height && width>=480
-    return {canTurn,turned,width,height,landscape,compact:landscape && height<=560}
+    // 方向由窗口决定，排版按去除安全区后的空间决定。窄平板同样需要紧凑的双栏。
+    const width=turned?freeHeight:freeWidth, height=turned?freeWidth:freeHeight
+    const landscape=turned || (w>h && w>=480)
+    return {canTurn,turned,width,height,landscape,compact:landscape && (height<=560 || width<760)}
   }
   // 画面顺时针旋转后，右方对应屏幕下方，下方对应屏幕左方。
   function point(rect,x,y,turned) {
@@ -55,17 +56,25 @@ const IslandViewport = (() => {
   let current
   function init() {
     const root=document.documentElement
+    const size=document.createElement('div')
+    size.className='viewport-size'
+    size.setAttribute('aria-hidden','true')
+    document.body.appendChild(size)
     const buttons=document.querySelectorAll('.rotate-view')
     guardPlayArea(document.getElementById('explore'))
     guardPlayArea(document.getElementById('theatre'))
     function update(manual) {
-      current=measure(window.innerWidth,window.innerHeight,manual)
+      const w=window.innerWidth,h=window.innerHeight
+      const next=measure(w,h,manual,size.offsetWidth || w,size.offsetHeight || h)
+      if(current && Object.keys(next).every(key=>next[key]===current[key]))return
+      current=next
       const {turned,canTurn,landscape,compact,height}=current
       root.classList.toggle('turned',turned)
       root.classList.toggle('stacked',!landscape)
       root.classList.toggle('short',height<=640)
       root.classList.toggle('compact',compact)
       root.classList.toggle('low',compact && height<=400)
+      root.classList.toggle('narrow',current.width<=690)
       for (const button of buttons) {
         button.hidden=!canTurn
         button.textContent=turned?'竖屏':'横屏'
@@ -75,8 +84,11 @@ const IslandViewport = (() => {
       window.dispatchEvent(new Event('islandlayout'))
     }
     for (const button of buttons) button.addEventListener('click',()=>update(!current.turned))
-    window.addEventListener('resize',()=>update(current.turned))
+    const refresh=()=>update(current.turned)
+    window.addEventListener('resize',refresh)
     update(false)
+    if(window.ResizeObserver)new ResizeObserver(refresh).observe(size)
+    return refresh
   }
   return {init,measure,point,delta,canvasX,protectTouch,get current(){return current}}
 })()

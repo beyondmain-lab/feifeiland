@@ -3,7 +3,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
   const $=id=>document.getElementById(id)
   const {program,progress,fresh,act,fly,waves}=ReelRules
   const titles={
-    finale:['像素菲',FinaleRules.title,'终章',null,18],
+    finale:['像素菲',FinaleRules.title,FinaleRules.anniversary.edition,null,18],
     cover:['韩雪','今天也想准时下班','时尚编辑部',null,3],
     cloud:['穗禾','穗羽扇','云桥跑酷',null,2,'穗羽扇，完成！'],
     lantern:['萧情','萧府灯俗志','民俗探秘',null,21,'灯会重明'],
@@ -26,8 +26,13 @@ function createTheatre(state,store,rewards,onMap,onHome) {
   const art={}, {paint,cloudOpening}=createReelPainter(canvas,art)
   const opening=createOpening({film,canvas,desk,preview,detail:id=>bill.status(id),state})
   const finale=createFinaleView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,toMap,opening,
-    preview,toHome:()=>{film.close();onHome()}})
-  const bill=createBill({film,state,program,titles,extras,start:launch,element,rewards,previewFilm:preview,preload,paintPoster})
+    preview,count,toHome:()=>{film.close();onHome()}})
+  const bill=createBill({film,state,program,extras,start:launch,element,rewards,previewFilm:preview,preload,paintPoster})
+  const cards=createFilmCards({state,preview,open,preload,paint:paintCard})
+  film.addEventListener('click',event=>{
+    const link=event.target.closest('[data-film-card]')
+    if(link)cards.inspect(link.dataset.filmCard)
+  })
   let loading, session, frame=0, last=0, effect=0
   const held=new Map()
   const bridge=createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,start,rewards})
@@ -93,6 +98,18 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     s.still=true
     if(id==='duel')s.fight={mode:'title',number:0,taken:0}
     drawEntrance(target,createReelPainter(target,art),s)
+  }
+  // 只用独立画布和新快照，不改变正在结算的关卡、进度或相机。
+  function paintCard(target,id,coast){
+    if(id==='finale')return drawCurtainCall(target,art.people,coast)
+    if(id==='cloud'){
+      const s=fresh(id)
+      s.done=true
+      const best=ReelRules.cloudKeepsake(state.films,state.fan) || []
+      s.taken=ReelRules.feathers.filter(f=>best.includes(f.key)).map(f=>f.cloud)
+      return createReelPainter(target,art).paint(s,3.2)
+    }
+    paintPoster(target,id)
   }
   function drawEntrance(target,painter,s){
     if(s.id==='cloud')return painter.cloudOpening()
@@ -166,6 +183,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     menu()
     film.showModal()
     if(id==='finale' && entry==='ticket' && state.finaleTicket)start(id,'ticket')
+    else if(id==='finale' && entry==='photo' && state.finalePhoto)start(id,'photo')
     else if (id) launch(id)
     else {
       IslandSound.scene('menu')
@@ -174,12 +192,12 @@ function createTheatre(state,store,rewards,onMap,onHome) {
       bill.focus()
     }
   }
-  // 地图沿用选片页的标题、图集行和剧场年份，番外无需正片编号。
+  // 主线与终章共用收藏编号。三个番外保持独立。
   function preview(id) {
-    const item=program.find(entry=>entry.id===id)
-    if(!item && !progress.extras.includes(id) && id!=='finale')return null
+    const item=progress.filmRoll.find(entry=>entry.id===id)
+    if(!item && !progress.extras.includes(id))return null
     const [who,name,kind,,row]=titles[id] || extras[id]
-    const edition=item?String(item.year):id==='finale'?kind:'番外'+'一二三'[progress.extras.indexOf(id)]
+    const edition=item?'胶片 '+item.film:'番外'+'一二三'[progress.extras.indexOf(id)]
     return {who,name,row,edition,kind}
   }
   $('showtime').addEventListener('click',()=>open())
@@ -269,7 +287,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
       return
     }
     if (session!==s || !film.open) return
-    if(id==='finale')return review==='ticket'?finale.show(art.people,true):finale.show(art.people)
+    if(id==='finale')return review==='ticket'||review==='photo'?finale.show(art.people,review):finale.show(art.people)
     if(id==='qin')return qin.show()
     function begin(){
       if(session!==s || !film.open)return
@@ -450,8 +468,11 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     }
     if(s.id!=='lantern' && !s.letterOpen)showClosing(film,first)
     // 样刊可切换盖章，赏灯模式会自行收起印章。
-    if(s.id==='cover' || s.id==='lantern')
-      element('span',objects,'film-stamp',s.id==='lantern'?closingLabel(s.id,first):'菲光胶片  '+ReelRules.filmNumber(s.id))
+    if(s.id==='lantern'){
+      const stamp=element('button',objects,'film-stamp',closingLabel(s.id,first)+' ›')
+      stamp.dataset.filmCard=s.id
+    }
+    if(s.id==='cover')element('span',objects,'film-stamp','菲光胶片  '+ReelRules.filmNumber(s.id))
     $('replay').hidden=true
     stats.textContent=''
     mission.textContent=s.id==='cover'?'今日工作日报':titles[s.id][5]
@@ -495,5 +516,5 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     }
     focusScreen()
   }
-  return {open,preview}
+  return {open,preview,cards}
 }

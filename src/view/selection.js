@@ -158,10 +158,18 @@ const billScenes={
   kiss:'city',date:'garden',detour:'studio'
 }
 // 192 × 108 原画上的脚点，取各场景的云台、台阶或地面。
-const billFeet={editor:94,forest:57,garden:86,stage:83,shop:91,bedroom:90,river:94,corridor:94,city:95,office:91,study:94,studio:93}
-function posterScene(id,scenes=IslandAlbum.scenes){
+const billFeet={forest:57,garden:86,stage:83,river:94,corridor:94,city:95,office:91,studio:93}
+function posterScene(id,scenes=IslandAlbum.posterScenes){
   if(id==='finale')return './assets/island/cape-wide1.png'
   return scenes.find(item=>item.image.split('/').pop().split('.')[0]===billScenes[id]).image
+}
+// 剧照与人物签名在同一块可用空间内排版。竖屏下边界是文字，横屏是胶片带。
+function posterFrame(width,height,top,infoTop,stripHeight,stacked,people){
+  const bottom=stacked?infoTop:height-stripHeight
+  const room=Math.max(0,bottom-top)
+  const scale=people?Math.max(0,Math.min(4,Math.floor(height/186),
+    Math.floor(width*.26/(people*33)),Math.floor((room-10)/38))):0
+  return {top,height:room,feet:bottom-10,scale}
 }
 function posterRows(reel,people=IslandAlbum.people){
   if(reel.row!=null)return [reel.row]
@@ -183,7 +191,7 @@ function posterArt(host,id,reel){
   }
   host.appendChild(cast)
 }
-function createBill({film,state,program,titles,extras,start,element,rewards,previewFilm,preload,paintPoster}) {
+function createBill({film,state,program,extras,start,element,rewards,previewFilm,preload,paintPoster}) {
   const $=id=>document.getElementById(id)
   const {draw}=IslandAlbum
   const tabs=$('bill-tabs'),strip=$('bill-strip'),cast=$('bill-cast'),scene=$('bill-scene')
@@ -253,16 +261,16 @@ function createBill({film,state,program,titles,extras,start,element,rewards,prev
     return posterRows(previewFilm(id))
   }
   function status(id){
-    if(!progress.available(state,id))return '还需通过 '+progress.missing(state).length+' 个年份'
+    if(!progress.available(state,id))return '还差 '+progress.missing(state).length+' 张胶片'
     if(!progress.unlocked(state,id))return '待探索 · '+IslandTrails.stops.find(v=>v.id===progress.locationFor(id)).name
     if(id==='finale')return state.finale?'已点亮 · 可回看':'十段回忆'
-    if(id==='qin')return '胶片 '+ReelRules.filmNumber(id)+(state.qin?' · 最佳 '+state.qin.score/10+'%'+(state.qin.full?' · 全连':''):' · 特演')
+    if(id==='qin')return state.qin?'最佳 '+state.qin.score/10+'%'+(state.qin.full?' · 全连':''):'特演'
     if(extras[id]){
       const count=id==='detour'?state.detour.seen:id==='kiss'?state.heart.scenes:state.heart.gifts.filter(n=>n===HeartRules.goal).length
       const total=(id==='detour'?DetourRules.chapters:id==='kiss'?HeartRules.places:HeartRules.dates).length
       return count+' / '+total
     }
-    return '胶片 '+ReelRules.filmNumber(id)+(state.films.includes(id)?' · 已收藏':' · 已解锁')
+    return state.films.includes(id)?'已收藏':'已解锁'
   }
   const preview=createPortraitPreview(frame=>{
     Array.from(cast.children).forEach(cell=>draw(cell,Number(cell.dataset.row),frame,scale))
@@ -274,16 +282,23 @@ function createBill({film,state,program,titles,extras,start,element,rewards,prev
   function layout(){
     if(!active() || !selected || !grid.hidden)return
     center()
-    if(!cast.children.length)return
     const stacked=!IslandViewport.current.landscape
     const w=scene.clientWidth,h=scene.clientHeight
     if(frames.has(selected)){
+      // 按实际的片名和胶片带位置留白。终章没有底部胶片带。
+      const shot=posterFrame(w,h,tabs.offsetTop+tabs.offsetHeight,info.offsetTop,strip.offsetHeight,stacked,cast.children.length)
+      scene.style.setProperty('--shot-top',shot.top+'px')
+      scene.style.setProperty('--shot-height',shot.height+'px')
+      cast.hidden=!shot.scale
+      if(cast.hidden){preview.stop();return}
       // 详情页保留会眨眼的角色签名，放在剧照右下，不重复遮住画面中央的人物。
-      scale=Math.max(1,Math.min(4,Math.floor(h/186)))
-      cast.style.top=(stacked?info.offsetTop-6:h-strip.offsetHeight-10)+'px'
+      scale=shot.scale
+      cast.style.top=shot.feet+'px'
       preview.show()
       return
     }
+    cast.hidden=false
+    if(!cast.children.length)return
     const foot=stacked?info.offsetTop-16:Math.round(h*(selected==='cloud' ? .53 : .65))
     const anchor=billFeet[billScenes[selected]]
     const unit=Math.max(w/192,foot/anchor,(h*(stacked ? .64 : .77)-foot)/(108-anchor))
@@ -306,9 +321,8 @@ function createBill({film,state,program,titles,extras,start,element,rewards,prev
   }
   function choose(id){
     selected=last[group]=id
-    const [who,name,kind]=titles[id] || extras[id]
-    const year=program.find(item=>item.id===id)
-    $('bill-year').textContent=year?year.year:group===1?'番外':'终章'
+    const {who,name,kind,edition}=previewFilm(id)
+    $('bill-year').textContent=edition
     $('bill-title').textContent=name
     $('bill-title').classList.toggle('long-title',name.length>5)
     $('bill-kind').textContent=who+(id==='finale'?'':' · '+kind)
@@ -360,18 +374,18 @@ function createBill({film,state,program,titles,extras,start,element,rewards,prev
     strip.hidden=group===2
     strip.classList.toggle('extras',group===1)
     for(const key of group===2?[]:groups[group]){
-      const [who,title]=titles[key] || extras[key]
+      const {who,name:title,edition}=previewFilm(key)
       const b=element('button',strip,'bill-thumb')
       b.dataset.id=key
       const locked=!progress.unlocked(state,key),done=progress.cleared(state,key)
       b.classList.toggle('bill-locked',locked)
-      b.setAttribute('aria-label',[who,title,done?'已通关':locked?'未解锁':'已解锁',status(key)].join(' '))
+      b.setAttribute('aria-label',[edition,who,title,done?'已通关':locked?'未解锁':'已解锁',status(key)].join(' '))
       const shot=element('span',b,'bill-shot')
       shot.setAttribute('aria-hidden','true')
       if(done)element('span',shot,'bill-stamp','★')
       else if(locked)element('span',shot,'bill-lock')
       element('span',b,'',group===1?title:who)
-      if(!group)element('small',b,'',String(program.find(item=>item.id===key).year))
+      if(!group)element('small',b,'',edition)
       b.addEventListener('click',()=>choose(key))
     }
     choose(id)
@@ -418,4 +432,4 @@ function createBill({film,state,program,titles,extras,start,element,rewards,prev
   }
   return {show:id=>{setGrid(true);show(id || selected || years[0])},layout,focus,stop,status}
 }
-if(typeof module!=='undefined')module.exports={travelerPage,billScenes,billFeet,posterScene,posterRows}
+if(typeof module!=='undefined')module.exports={travelerPage,billScenes,billFeet,posterScene,posterRows,posterFrame}

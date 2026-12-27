@@ -1,9 +1,19 @@
 /* 先在根节点用宿主的物理边距计算可用区域，子元素再使用转向后的宽高。 */
 :root {
   --view-width:100vw;
+  --free-span:calc(100vw - 2 * var(--side));
   --free-length:calc(100 * var(--unit) - var(--top) - var(--bottom));
   --center-y:calc(50 * var(--unit) + (var(--top) - var(--bottom)) / 2);
   --edge:var(--side);
+}
+/* 在旋转前读取 CSS 计算好的安全区，包含宿主边距与动态地址栏。 */
+.viewport-size {
+  position:fixed; top:0; left:0; width:var(--free-span); height:var(--free-length);
+  visibility:hidden; pointer-events:none;
+}
+body {
+  --usable-width:calc(var(--view-width) - 2 * var(--side));
+  --usable-height:calc(100 * var(--unit) - var(--top) - var(--bottom));
 }
 .turned, .turned body { overflow:hidden }
 .turned body {

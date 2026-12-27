@@ -26,9 +26,8 @@
 .cape:after {content:"";background:linear-gradient(180deg,rgba(5,20,50,.45),rgba(5,20,50,.06) 42%,transparent 53%,transparent 65%,rgba(6,18,41,.84)),linear-gradient(100deg,rgba(3,25,49,.24),transparent 58%)}
 .cape-heading,.cape-nav {position:absolute;left:var(--margin);right:var(--margin);text-shadow:0 2px 3px #08193377}
 .cape-heading {top:calc(var(--top) + 10 * var(--unit))}
-.cape-heading div {font:700 clamp(11px,1.8 * var(--unit),23px)/1.2 'Courier New',monospace;letter-spacing:.19em;display:flex;align-items:center;gap:1em}
-.cape-heading b {display:flex;align-items:center;gap:1em;color:#ffbd80}
-.cape-heading b:after {content:"";display:block;width:2.5em;height:1px;background:currentColor}
+.cape-heading div {font:700 clamp(11px,min(1.8 * var(--unit),var(--usable-width) * .035),23px)/1.2 'Courier New',monospace;letter-spacing:.12em;display:flex;align-items:center;gap:.6em;white-space:nowrap}
+.cape-heading b {color:#ffbd80}
 .cape-heading img {margin:calc(2.2 * var(--unit)) 0;width:51%;max-width:calc(83 * var(--unit));filter:drop-shadow(0 3px #0b28474d)}
 .cape-heading p {font-size:clamp(14px,2.65 * var(--unit),32px);letter-spacing:.18em;text-shadow:0 1px 3px #082338}
 .stage:not(.exploring) .top-actions {
@@ -91,11 +90,10 @@ html.compact .cape-heading {top:calc(var(--top) + 9 * var(--unit))}
 .compact .cape-nav div {gap:1.5em}
 .compact .cape-nav button {gap:.4em}
 .low .cape-nav #start {font-size:1.45em}
-@media(max-width:650px) and (orientation:landscape), (max-height:650px) and (orientation:portrait){
-  html:not(.stacked) .cape-nav div {gap:1.2em}
-  html:not(.stacked) .cape-nav #start {font-size:1.22em}
-  .stacked .cape-nav {bottom:calc(var(--bottom) + 2 * var(--unit));gap:0}
-}
+.compact.narrow .cape-nav {left:var(--gutter);right:var(--gutter)}
+.compact.narrow .cape-nav div {gap:clamp(6px,var(--usable-width) * .023,16px)}
+.compact.narrow .cape-nav #start {font-size:1.22em}
+.short.stacked .cape-nav {bottom:calc(var(--bottom) + 2 * var(--unit));gap:0}
 @media(min-aspect-ratio:27/10), (max-aspect-ratio:10/27) and (orientation:portrait){
   html:not(.stacked) .cape {background-position:50% 38%}
   html:not(.stacked) .cape-heading img {width:calc(81 * var(--unit))}
@@ -117,17 +115,15 @@ html.compact .cape-heading {top:calc(var(--top) + 9 * var(--unit))}
 
 /* 窄横屏优先给码头和标题留高度。转向后的可用宽度还需扣除宿主安全区。 */
 @media (max-width:510px) and (orientation:landscape), (max-height:510px) and (orientation:portrait) {
-  .compact .cape-nav {left:var(--gutter);right:var(--gutter)}
-  html.compact .cape-nav div {gap:.7em}
   .compact .cape-nav div svg {display:none}
 }
-.short.stacked .cape-heading div,.low .cape-heading div {display:none}
+.short.stacked .cape-heading div,.low .cape-heading div {font-size:11px;letter-spacing:.06em}
+.short.stacked .cape-heading img,.low .cape-heading img {margin-top:3px}
 html.low .cape-heading {top:calc(var(--top) + 5 * var(--unit))}
 html.low .cape-heading img {max-width:calc(63 * var(--unit))}
 html.low[data-platform="xhs"] .cape-heading p {display:none}
 @supports not (width:clamp(1px,2px,3px)) {
   .cape-heading div {font:700 13px/1.2 monospace}
-  .cape-heading b:after {margin:0 1em}
   .cape-heading p,.cape-nav {font-size:14px}
   .cape-nav div button + button {margin-left:12px}
   .cape-nav div svg {margin-right:4px}

@@ -45,7 +45,7 @@ const LanternRules=(()=>{
   function fresh() {
     return {area:0,mode:'intro',pages:[],seen:[],note:false,stage:0,solved:[],riddle:0,placed:[],
       draft:defaultWish,wish:'',extra:false,ending:-1,free:false,day:2,paper:0,skin:0,decor:[1,2,1,2,1],walker:2,
-      tool:0,flow:0,bookPage:0,tip:opening,sound:'',dim:false}
+      tool:0,flow:0,bookPage:0,hintTarget:-1,tip:opening,sound:'',dim:false}
   }
   function lit(s){return s.placed.length===symbols.length}
   function destination(s) {
@@ -80,6 +80,7 @@ const LanternRules=(()=>{
   function inspect(s,i) {
     const p=places[s.area]
     if(!p.objects[i])return
+    s.hintTarget=-1
     const id=s.area+'-'+i
     if(!s.seen.includes(id))s.seen.push(id)
     s.tip=p.clues[i]
@@ -103,7 +104,7 @@ const LanternRules=(()=>{
     s.ending=i;s.done=true;s.mode='end';s.tip=endings[i][1];s.sound=i===1?'river':'final'
   }
   function visit(s,a) {
-    s.area=a;s.mode='explore';s.scenery=false
+    s.area=a;s.mode='explore';s.scenery=false;s.hintTarget=-1
     if(s.free){s.tip=['挑一张喜欢的灯纸，再做一盏灯。','灯楼亮了，铜铃也响了。','选下方的动作，再点画面中任一位置。','灯俗志还留在书案上。','写一份祝福，送它去远方。'][a];return}
     const p=places[a]
     if(!s.pages.includes(a)){s.tip='点一点'+p.name+'里的物件，找出灯俗残页。';return}
@@ -136,12 +137,13 @@ const LanternRules=(()=>{
       if(a==='inspect' && !s.free){inspect(s,i);return}
       if(s.extra){
         if(a==='pass' && s.note)end(s,2)
-        if(a==='hint')s.tip='找找书架前挂着的卷轴。'
+        if(a==='hint' && !s.note){s.hintTarget=1;s.tip='找找书架前挂着的卷轴。'}
         return
       }
       if(a==='hint' && !s.free){
         const p=places[s.area]
-        s.tip=!s.pages.includes(s.area)?'看看「'+p.objects[p.page]+'」附近。':goal(s)+'。'
+        s.hintTarget=s.pages.includes(s.area)?-1:p.page
+        s.tip=s.hintTarget>=0?'看看「'+p.objects[p.page]+'」附近。':goal(s)+'。'
         return
       }
       if(['make','guess','array','wish'].includes(a)){
@@ -170,7 +172,9 @@ const LanternRules=(()=>{
       if(s.stage===5){s.mode='explore';s.tip=s.free?'新灯做好啦，去庭院挂起来吧。':'灯要先有骨架，再有光，才会稳稳地亮起来。去灯楼猜谜吧。'}
     }
     if(s.mode==='guess'){
-      if(a==='riddle' && riddles[i] && !s.solved.includes(i))s.riddle=i
+      if(a==='riddle' && riddles[i] && !s.solved.includes(i)){
+        s.riddle=i;s.tip='读一读灯上的谜面，点选答案。'
+      }
       if(a!=='answer' || !riddles[i])return
       if(i!==s.riddle){s.tip='再想想，谜面里藏着提示。';return}
       s.solved.push(i);s.sound='ding';s.tip='答对了！灯亮了。'
@@ -180,6 +184,7 @@ const LanternRules=(()=>{
     if(s.mode==='array' && a==='symbol' && symbols[i]){
       if(i!==s.placed.length){s.tip='顺着诗句找下一盏。月照水面，花随风起，星落灯前。';return}
       s.placed.push(i);s.sound='ding'
+      s.tip=symbols[i]+'灯亮了，继续找诗中的下一个图案吧。'
       if(lit(s)){s.mode='explore';s.tip='灯楼亮了！还有最后一站，带着莲花灯去河边许愿吧。'}
     }
     if(s.mode==='wish' && a==='release' && unlock(s,'wish')){

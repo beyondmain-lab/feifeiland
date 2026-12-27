@@ -1,9 +1,4 @@
 /* 韩雪的工位：薄荷桌沿、粉色页签和手账纸。 */
-.editor-poster {
-  display:block; width:100%; height:155px; height:clamp(95px,19 * var(--unit),182px);
-  object-fit:cover; object-position:50% 43%; image-rendering:pixelated;
-}
-.stacked .editor-poster { height:80px; height:clamp(60px,10vh,110px) }
 /* 以可用的横向尺寸为基准，手动转向也按逻辑宽高计算。 */
 #theatre[data-reel="cover"][open] {
   --ink:#512d40; --edge:#774258; --berry:#b73558; --accent:var(--ink);
@@ -224,10 +219,10 @@
 .stacked #theatre[data-reel="cover"] #commands { overflow:visible; font-size:15px; flex:none }
 .stacked #theatre[data-reel="cover"] .tick { min-height:34px; font-size:15px }
 @supports (grid-template-rows:subgrid) {
-  .stacked #theatre[data-reel="cover"][open] { display:grid; grid-template:repeat(4,max-content) / 100% }
-  .stacked #theatre[data-reel="cover"] #screening {
+  .stacked #theatre[data-reel="cover"][open]:not(.closing-frame) { display:grid; grid-template:repeat(4,max-content) / 100% }
+  .stacked #theatre[data-reel="cover"]:not(.closing-frame) #screening {
     grid-area:2 / 1 / 5; display:grid; grid-template-rows:subgrid; grid-gap:0;
   }
-  .stacked #theatre[data-reel="cover"] .reel-foot { grid-area:3 / 1; position:relative }
-  .stacked #theatre[data-reel="cover"] #reel-desk { grid-row:3; margin-top:6px }
+  .stacked #theatre[data-reel="cover"]:not(.closing-frame) .reel-foot { grid-area:3 / 1; position:relative }
+  .stacked #theatre[data-reel="cover"]:not(.closing-frame) #reel-desk { grid-row:3; margin-top:6px }
 }

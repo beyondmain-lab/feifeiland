@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="./src/view/settings.css">
   <link rel="stylesheet" href="./src/view/life.css">
   <link rel="stylesheet" href="./src/view/opening.css">
+  <link rel="stylesheet" href="./src/view/film-cards.css">
   <script defer src="./src/platform/web.js"></script>
   <script defer src="./src/core/trails.js"></script>
   <script defer src="./src/core/editor.js"></script>
@@ -79,6 +80,7 @@
   <script defer src="./src/view/cloud.js"></script>
   <script defer src="./src/view/keepsakes.js"></script>
   <script defer src="./src/view/opening.js"></script>
+  <script defer src="./src/view/film-cards.js"></script>
   <script defer src="./src/view/theatre.js"></script>
   <script defer src="./src/view/map.js"></script>
   <script defer src="./src/view/campus.js"></script>
@@ -91,7 +93,7 @@
   <main class="stage">
     <div class="cape" aria-hidden="true"><span class="cape-star"></span></div>
     <header class="cape-heading">
-      <div lang="en"><b>10TH</b> ANNIVERSARY</div>
+      <div lang="en"><b id="anniversary-years"></b> · 10TH ANNIVERSARY</div>
       <h1><img src="./assets/island/cape-logo.png" alt="菲来岛上看看"></h1>
       <p>十年潮汐，一座自由的岛</p>
     </header>
@@ -127,7 +129,7 @@
     <section id="explore" aria-label="菲来岛漫游地图" hidden>
       <div id="viewport" role="group" aria-label="点选地面或地点沿路行走，拖动查看地图">
         <div id="terrain">
-          <img src="./assets/island/trail-map.png" alt="从南岸码头经九个年份地标到北岸星光舞台，赤伞东侧的爱心长椅通往三部番外">
+          <img src="./assets/island/trail-map.png" alt="从南岸码头经九个主线地标到北岸星光舞台，赤伞东侧的爱心长椅通往三部番外">
           <span id="destination" hidden></span>
           <span id="traveler" aria-hidden="true"></span>
         </div>
@@ -296,12 +298,12 @@
       <button id="progress-back" aria-label="返回设置" title="返回设置">←</button>
       <div class="log-memory">
         <div class="log-photo"><img id="progress-coast" alt=""></div>
-        <div class="log-count">年份通关<strong id="progress-count"></strong></div>
-        <ol id="progress-years" aria-label="历年足迹"></ol>
+        <div class="log-count">胶片收集<strong id="progress-count"></strong></div>
+        <ol id="progress-years" aria-label="银幕足迹"></ol>
       </div>
       <div class="log-details">
         <dl id="progress-totals">
-          <div><dt>年份解锁</dt><dd id="progress-opened"></dd></div>
+          <div><dt>主线解锁</dt><dd id="progress-opened"></dd></div>
           <div><dt>番外通关</dt><dd id="progress-extras"></dd></div>
           <div><dt>角色珍藏</dt><dd id="progress-rewards"></dd></div>
         </dl>
@@ -380,6 +382,21 @@
       </div>
     </section>
     <p id="storage-message" class="note" hidden>当前环境无法保存，离开此页后进度可能丢失。</p>
+  </dialog>
+  <dialog id="film-viewer" aria-labelledby="film-heading">
+    <div class="film-mount"></div>
+    <div class="film-tools">
+      <button type="button" class="film-close" aria-label="关闭胶片" autofocus>×</button>
+      <h2 id="film-heading"></h2>
+      <p id="film-caption" role="status"></p>
+      <nav aria-label="翻看已收藏胶片">
+        <button type="button" id="film-prev" aria-label="上一张胶片">‹</button>
+        <span id="film-index"></span>
+        <button type="button" id="film-next" aria-label="下一张胶片">›</button>
+      </nav>
+      <a id="film-save" hidden>保存胶片</a>
+      <button type="button" id="film-replay">重映本片</button>
+    </div>
   </dialog>
   <dialog id="reset-check" aria-labelledby="reset-title" aria-describedby="reset-warning">
     <h3 id="reset-title">重置游戏进度？</h3>

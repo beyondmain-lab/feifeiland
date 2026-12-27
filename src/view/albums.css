@@ -132,9 +132,10 @@
 }
 .compact #motions {
   grid-area:1 / 1 / 3 / 2; margin:0; grid-template-columns:repeat(2,minmax(0,1fr));
+  max-height:clamp(174px,var(--usable-height) - 124px,390px); overflow-y:auto;
   grid-gap:5px; align-self:stretch; padding:2px 0 4px;
 }
-.compact #motions button { min-height:40px; font-size:14px }
+.compact #motions button { min-height:44px; font-size:14px }
 .compact #motions button:first-child { grid-column:span 2; grid-row:auto }
 .compact #album.people-open #actor { grid-area:1 / 2 }
 .compact #album.people-open .album-controls { grid-area:2 / 2 }

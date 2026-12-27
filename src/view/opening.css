@@ -140,6 +140,7 @@
 }
 .stacked #opening-art {
   margin-top:auto; position:relative; flex:none; width:100%;
+  max-width:calc(var(--usable-height) * .72); margin-inline:auto;
   -webkit-mask-image:none; mask-image:none;
 }
 .stacked #opening-copy {
@@ -331,7 +332,14 @@ html:not(.compact) #theatre[open]:is([data-reel=hongluan],[data-reel=neon],[data
 #theatre.cloud-end .fan-actions .result-map:focus-visible {box-shadow:inset 0 0 0 3px var(--stock),inset 0 0 0 5px var(--light)}
 #theatre.closing-frame #screening #commands button.result-map:hover {background:#fff7de}
 #theatre.closing-frame #screening #commands button.result-retry:hover {color:var(--light)}
-.compact #theatre.closing-frame[data-reel] #screening {padding:6px 3%;gap:2%;grid-template-columns:minmax(0,1.35fr) minmax(230px,1fr)}
+.compact #theatre[open].closing-frame[data-reel] {grid-template-rows:auto minmax(0,1fr) auto}
+.compact #theatre.closing-frame[data-reel] #screening {
+  padding:6px 3%;gap:2%;min-height:0;grid-template:minmax(0,1fr) / minmax(0,1.35fr) minmax(230px,1fr);
+}
+.compact #theatre.closing-frame[data-reel] #reel-desk {
+  min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:3px;
+}
+.compact #theatre.closing-frame[data-reel] #reel-desk > * {flex:none}
 .compact #theatre.closing-frame #mission::after {margin:.3em auto}
 .stacked #theatre.closing-frame[data-reel] #screening {grid-template:auto auto / 100%;gap:18px;padding:14px 5%;align-content:center}
 .stacked #theatre.closing-frame[data-reel] .reel-foot {height:auto}

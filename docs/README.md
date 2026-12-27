@@ -11,7 +11,7 @@
 | 初次了解项目 | [项目首页](../README.md) → [业务上下文](../CONTEXT.md) → [路线图](roadmap.md) |
 | 调整配乐和音效 | [全岛声音](gdd.md#全岛声音) → [声音控制](../src/view/audio.js) → [打包要求](release.md) → [计划](plans/active/0020-audio.md) |
 | 回顾或记录重要变更 | [开发变更日志](../CHANGELOG.md) → [维护规则](harness-playbook.md#维护开发变更日志) |
-| 制作素材或搭建场景 | [像素场景指南](pixel-scenes.md) → [角色矩阵](../art-source/pixel/characters.json) 或 [海岛绘制源](../tools/island.cjs) → [验证步骤](../README.md#开发与验证) |
+| 制作素材或搭建场景 | [像素场景指南](pixel-scenes.md) → [角色矩阵](../art-source/pixel/characters.json) 或 [地图绘制源](../tools/map.cjs) → [验证步骤](../README.md#开发与验证) |
 | 导入新人物并制作动效 | [角色原画与锚点](pixel-scenes.md) → [角色动效制作指南](pixel-motion.md) → [角色矩阵](../art-source/pixel/characters.json) |
 | 调整选片、换人、纪念手账 | [界面规范](art-direction.md) → [选片与换人](../src/view/selection.js)及[布局](../src/view/selection.css) → [手账](../src/view/scrapbook.css) → [进度](plans/active/0021-cinema-ui.md) |
 | 修改纪念档案双相册 | [相册素材清单](pixel-scenes.md#相册素材清单) → [相册显示与动作时序](../src/view/albums.js) → [验证步骤](../README.md#三平台打包) |

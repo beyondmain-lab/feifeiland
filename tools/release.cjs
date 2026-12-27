@@ -134,7 +134,7 @@ function collectPreview() {
     if (name !== 'index.html') return bytes
     const html = bytes.toString('utf8')
     if (!html.includes(home)) throw Error('终章预览未找到首页入口')
-    return Buffer.from(html.replace('<title>', '<title>【本地预览 · 第十年】')
+    return Buffer.from(html.replace('<title>', '<title>【本地预览 · 十周年终章】')
       .replace(home, '<script defer src="./src/view/preview-finale.js"></script>\n  ' + home))
   })
 }
@@ -146,7 +146,7 @@ function build(checkOnly) {
   if (!checkOnly) writeOutput({ web, xhs, preview }, archives)
   console.log('网页与 itch.io 共用 %d 个文件，小红书 %d 个文件。', web.size, xhs.size)
   console.log(checkOnly ? '预检通过，未写入文件。' : '已生成 dist/web/、dist/itch.zip、dist/xhs/、dist/xhs.zip，未发布。')
-  if (!checkOnly) console.log('本地直达第十年：dist/preview/index.html（独立存档，不发布）')
+  if (!checkOnly) console.log('本地直达十周年终章：dist/preview/index.html（独立存档，不发布）')
 }
 
 module.exports = { collect, collectPreview, readSource, writeOutput }

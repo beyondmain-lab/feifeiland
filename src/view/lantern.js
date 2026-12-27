@@ -27,7 +27,7 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
   const dock=element('div',document.getElementById('screening'),'lamp-dock')
   head.hidden=dock.hidden=true
   const driftTime=2700
-  let bubble,receipt
+  let receipt
   const audioFiles={night:'./assets/lantern/night.wav',page:'./assets/lantern/page.wav',
     ding:'./assets/lantern/ding.wav',river:'./assets/lantern/river.wav',final:'./assets/lantern/final.wav'}
   const tracks={}
@@ -52,10 +52,10 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
     if(active)labelClose(exitLabel)
     if(active)desk.textContent=objects.textContent=''
     delete film.dataset.lamp
+    film.classList.remove('lamp-guided')
     head.hidden=dock.hidden=true
     head.textContent=dock.textContent=''
     cue.classList.remove('lotus-frame')
-    clearTimeout(bubble)
     clearTimeout(receipt)
     active=false;silence();cancelAnimationFrame(frame)
   }
@@ -72,10 +72,10 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
   function toolbar(s,mode,title,line){
     active=true
     film.dataset.lamp=mode
+    film.classList.toggle('lamp-guided',['explore','make','guess','array'].includes(mode))
     head.textContent=dock.textContent=''
     head.hidden=false
     dock.hidden=mode==='intro' || mode==='book' || s.done
-    clearTimeout(bubble)
     cue.classList.remove('lotus-frame')
     const inner=lanternDismiss(mode)
     labelClose(inner?inner.label:exitLabel)
@@ -150,6 +150,10 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
       const seen=s.seen.includes(s.area+'-'+i)
       const {top,height}=lanternTarget(s.area,i,y)
       const b=mark('inspect:'+i,name+(seen?'，已查看':''),x,top,'inspect'+(seen?' seen':''))
+      if(i===s.hintTarget){
+        b.classList.add('hinted')
+        b.setAttribute('aria-label',name+'，提示物件')
+      }
       b.style.height=height*100/108+'%'
       element('span',b,'lamp-tag',name)
     })
@@ -163,14 +167,11 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
       if(rules.unlock(s,key))forward(key,label+' ›')
     }
     if(target===s.area && !s.note && (s.extra || !s.pages.includes(s.area))){
-      const help=action('hint','','lamp-hint',dock)
-      help.title='提示'
-      help.setAttribute('aria-label','提示')
+      const help=action('hint','提示','lamp-hint',dock)
+      help.title='标出要找的物件'
       icon(help,'hint')
       dock.insertBefore(help,dock.querySelector('.lamp-book'))
     }
-    if(s.tip.indexOf('点一点')===0 || s.tip===rules.goal(s)+'。')cue.textContent=''
-    else if(s.tip)bubble=setTimeout(()=>{cue.textContent=''},5500)
   }
   function book(s) {
     toolbar(s,'book','萧府灯俗志','线索册')
@@ -252,7 +253,7 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
         b.disabled=i<s.stage
         icon(b,i===4?'fire':'supply'+i)
       }
-      if(!s.stage && !s.dim)cue.textContent=''
+      if(s.tip===places[0].record)cue.textContent='按制灯图的顺序点选材料，可翻线索册查看。'
     }else if(s.mode==='guess'){
       toolbar(s,'guess','灯楼猜谜','已点亮 '+s.solved.length+' / 3')
       mission.textContent=riddles[s.riddle][0]
@@ -277,9 +278,8 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
         const label=element('span',objects,'lamp-symbol',symbols[v])
         label.style.left=arrayColumns[i]*100/192+'%'
       })
-      cue.textContent=s.tip===places[3].record?'':s.tip.split('。')[0]+'。'
+      cue.textContent=s.tip===places[3].record?'按诗中图案出现的顺序，从左到右点亮五盏灯。':s.tip.split('。')[0]+'。'
     }
-    if(cue.textContent)bubble=setTimeout(()=>{cue.textContent=''},3200)
   }
   function free(s) {
     toolbar(s,s.scenery?'scenery':'free',places[s.area].name,'自在游府 · '+rules.times[s.day])
