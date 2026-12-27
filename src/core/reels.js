@@ -9,19 +9,24 @@ const ReelRules = (() => {
   const huo=typeof module!=='undefined'?require('./huo.js'):HuoRules
   const heart=typeof module!=='undefined'?require('./heart.js'):HeartRules
   const detour=typeof module!=='undefined'?require('./detour.js'):DetourRules
-  // 选片按年份排。胶片号沿用原编号，琴姬特演只记录成绩。
+  // 每年一张菲光胶片。琴姬由已校验的完奏成绩认领，不向旧存档重复写入。
   const program = [
-    {id:'cover',  year:2017,film:'01'},
-    {id:'cloud',  year:2018,film:'02'},
-    {id:'lantern',year:2019,film:'03'},
-    {id:'curtain',year:2020,film:'07'},
-    {id:'hongluan',year:2021,film:'08'},
-    {id:'neon',   year:2022,film:'09'},
-    {id:'duel',   year:2023,film:'05'},
-    {id:'qin',    year:2024},
-    {id:'escape', year:2025,film:'04'}
+    {id:'cover',   year:2017},
+    {id:'cloud',   year:2018},
+    {id:'lantern', year:2019},
+    {id:'curtain', year:2020},
+    {id:'hongluan',year:2021},
+    {id:'neon',    year:2022},
+    {id:'duel',    year:2023},
+    {id:'qin',     year:2024},
+    {id:'escape',  year:2025}
   ]
-  const ids = program.filter(item=>item.film).map(item=>item.id)
+  const ids = program.map(item=>item.id)
+  program.forEach((item,index)=>{item.film=String(index+1).padStart(2,'0')})
+  function filmNumber(id) {
+    const item=program.find(entry=>entry.id===id)
+    return item && item.film
+  }
   const extras=['kiss','date','detour']
   const titles=program.map(item=>item.id).concat(extras,'finale')
   const locationFor=id=>extras.includes(id)?'detour':id
@@ -44,7 +49,10 @@ const ReelRules = (() => {
       qin:null,siyingBest:null,finale:false})
   }
   function missing(state){
-    return program.filter(({id})=>id==='qin'?!state.qin:!state.films.includes(id))
+    return program.filter(({id})=>!cleared(state,id))
+  }
+  function filmCount(state){
+    return (ids.length-missing(state).length)+' / '+ids.length
   }
   function cleared(state,id){
     if(id==='finale')return state.finale && !missing(state).length
@@ -74,7 +82,7 @@ const ReelRules = (() => {
     state.opened.push(id)
     return true
   }
-  const progress={reset:resetProgress,extras,locationFor,missing,cleared,restoreOpened,available,unlocked,premiere,
+  const progress={reset:resetProgress,extras,locationFor,missing,filmCount,cleared,restoreOpened,available,unlocked,premiere,
     treasures,readLife,collectLife}
   function nextReel(current,films,qin){
     const at=program.findIndex(item=>item.id===current)
@@ -83,7 +91,7 @@ const ReelRules = (() => {
       if(id==='qin'?!qin:!films.includes(id))return id
     }
   }
-  const collection = saved => ids.filter(id=>Array.isArray(saved) &&
+  const collection = saved => ids.filter(id=>id!=='qin' && Array.isArray(saved) &&
     (saved.includes(id) || id==='hongluan' && saved.includes('yunxi')))
   const platforms = [[0,48,93],[61,97,77],[112,149,87],[164,203,73],
     [218,250,89],[265,302,76],[316,353,90],[367,422,74]]
@@ -234,7 +242,7 @@ const ReelRules = (() => {
     const rules={cover:editor.act,lantern:festival.act,curtain:curtain.act,escape:huo.act,duel,hongluan:peach.act}
     rules[s.id](s,a)
   }
-  return {ids,program,progress,nextReel,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,cloudKeepsake,
+  return {ids,program,filmNumber,progress,nextReel,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,cloudKeepsake,
     jumpSpeed,gravity,speed,waves,verb}
 })()
 if (typeof module!=='undefined') module.exports=ReelRules

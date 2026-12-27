@@ -1,7 +1,7 @@
 // 地图、海面与茶话会使用同一套格点笔刷。路面和主线地标只从路网取坐标。
 const fs=require('node:fs'), files=require('node:path')
 const {draw,rect:r,dot:d,line:l,path,oval:o,box:b,put,png}=require('./pixels.cjs')
-const {size,roads,stops,main,footlights}=require('../src/core/trails.js')
+const {size,roads,stops,main,footlights,at}=require('../src/core/trails.js')
 const cast=require('../art-source/pixel/characters.json')
 const {floor:F,round:R,abs:A,sin,min,max}=Math
 let seed=823,rand=n=>F((seed=(seed*16807)%2147483647)/2147483647*n)
@@ -100,11 +100,16 @@ function house(x,y,id){
  r(x,y-49,1,4,ink);r(x+1,y-49,6,3,red)
  }
 }
-function chevron(x,y,dir){
- for(let i=0;i<4;i++){
-  let dx=[1,0,-1,0][dir],dy=[0,1,0,-1][dir]
-  for(let a of [-1,1])r(x+i*dx+a*(3-i)*dy,y+i*dy+a*(3-i)*dx,2,2,night?0xffc978:0xb47945)
- }
+// 路标取行进方向，随道路改线。亮边朝上，阴影落在沙面。
+function chevron(s){
+ const p=at(main,s),a=at(main,s-3),b=at(main,s+3)
+ const horizontal=A(b.x-a.x)>A(b.y-a.y)
+ const dx=horizontal?Math.sign(b.x-a.x):0,dy=horizontal?0:Math.sign(b.y-a.y)
+ for(const [offset,color] of [[1,0xd5934c],[0,0xfff4ce],[-1,0xb96836]])
+  for(let i=-3;i<=3;i++){
+   const tip=1-A(i)+offset
+   d(p.x+tip*dx-i*dy,p.y+tip*dy+i*dx,color)
+  }
 }
 function boat(x,y){
  r(x-10,y+1,19,1,water[3]);r(x-6,y+3,14,1,water[2]);sprite(masks.boat,x-7,y-10,{a:ink,w:milk,r:red})
@@ -276,11 +281,11 @@ return draw(W,H,()=>{
    if(z<0 && z>-5 &&!rand(12))d(x,y,0xeea359)
   }
   const site=id=>stops.find(v=>v.id===id)
-  // 钟楼之后的路单独铺设，使旧路线的随机纹理、树位和其他素材保持不变。
+  // 植被留白和沙粒密度按控制点计算，不随弯道采样密度变化。
   const gate=site('escape'),stage=site('finale')
   const nodes=stops.filter(v=>v.road===main && v.id!=='dock' && v!==stage)
-  const lines=roads.map(line=>line.vertices.map(({x,y})=>[x,y]))
-  const split=main.vertices.indexOf(gate)
+  const lines=roads.map(line=>line.points)
+  const split=main.points.findIndex(p=>p[2]===gate.id)
   const approach=lines[0].slice(split)
   lines[0]=lines[0].slice(0,split+1)
   const near=(x,y,ps,range)=>ps.some(([u,v],i)=>{
@@ -292,21 +297,43 @@ return draw(W,H,()=>{
    if(rand(9)){r(x,y,3,1,grass[rand(2)?4:5]);d(x+2,y-1,grass[5])}
    else flower(x,y,[milk,pink,0xffdc31][rand(3)])
   }
-  function strokeRoad(ps,w,s){
-   for(let a=0;a<ps.length-1;a++){
-   const [x,y]=ps[a],[u,v]=ps[a+1]
-   const n=max(A(x-u),A(y-v))
-   for(let j=0;j<=n;j++)o(R(x+(u-x)*j/n),R(y+(v-y)*j/n),w,w,s)
+  // 层层内收，避免在岔口、转角和地标前场留下一圈接缝。
+  function paving(line,layers){
+   const spine=[]
+   for(let s=0;s<=line.length;s+=.5)spine.push(at(line,s))
+   for(const [inset,color] of layers){
+    const w=line.radius-inset
+    for(const p of spine)o(R(p.x),R(p.y),w,w,color)
+    if(line===main)for(const p of [...nodes,stage]){
+     if(p.name)o(p.x,p.y,w+4,w+1,color)
+    }
    }
   }
-  for(const [index,ps] of lines.entries()){
-   const w=roads[index].radius
-   strokeRoad(ps,w+1,w===3?0xb69754:0xc28a48)
-   strokeRoad(ps,w,w===3?0xffe7aa:road[1]);strokeRoad(ps,w-1,w===3?0xffe7aa:road[2])
-   for(let i=1;i<ps.length;i++){
-   const [x,y]=ps[i-1],[X,Y]=ps[i]
-   for(let j=0;j<14;j++){let q=rand(100)/100;r(x+(X-x)*q+rand(w)-2,y+(Y-y)*q+rand(w)-2,2,1,rand(2)?road[1]:milk)}
-   }}
+  // 支路的浅石板夹着草缝，栈桥上另铺木板。
+  for(const line of roads.slice(1)){
+   paving(line,[[0,0x95c268],[1,0xc4db82]])
+   const count=R(line.length/6)
+   for(let i=1;i<=count;i++){
+    const p=at(line,line.length*i/count),x=R(p.x),y=R(p.y)
+    const w=i%3===0?2:3
+    o(x,y+1,w,2,0x999057);o(x,y,w,2,i%2?0xffe8b2:0xffdfa1)
+    r(x-w+1,y-1,w+1,1,0xfff9d9)
+   }
+  }
+  paving(main,[[-1,0xc28b4f],[0,0xf4b964],[1,0xffe5a2],[2,road[2]]])
+  // 沿里程均匀分配砂砾。偏移取法线方向，避免碎石溢出斜坡。
+  const grains=lines.reduce((sum,ps)=>sum+(ps.length-1)*14,0)
+  for(let j=0;j<grains;j++){
+   const s=(j+rand(100)/100)*main.length/grains
+   const p=at(main,s),a=at(main,s-1),b=at(main,s+1)
+   const shift=(rand(11)-5)/Math.hypot(b.x-a.x,b.y-a.y)
+   const x=R(p.x-(b.y-a.y)*shift),y=R(p.y+(b.x-a.x)*shift)
+   const w=rand(3),shade=rand(8)
+   if(shade>4)continue
+   if(!shade && w===2){
+    r(x-2,y,5,1,road[1]);r(x-1,y-1,3,2,road[3]);r(x-1,y-1,2,1,milk)
+   }else r(x-1,y,w+1,1,shade<3?road[3]:road[1])
+  }
   dock(site('dock').x,site('dock').y-5)
 
   for(let i=0;i<140;i++){
@@ -336,10 +363,6 @@ return draw(W,H,()=>{
    if(y>=248 || (A(x-stage.x)<34 && y<stage.y+10) || near(x,y-8,approach,15))return
    tree(x,y,type)
   })
-  strokeRoad(approach,main.radius+1,0xc28a48)
-  strokeRoad(approach,main.radius,road[1])
-  strokeRoad(approach,main.radius-1,road[2])
-  chevron(gate.x-19,gate.y,2)
   for(const [x,y] of [[218,78],[198,84],[187,76],[178,74]]){
    r(x-1,y,3,1,milk);r(x,y-1,1,3,milk);d(x,y,honey)
   }
@@ -399,7 +422,9 @@ return draw(W,H,()=>{
   for(const [x,y] of [[126,51],[137,33],[390,269],[407,264],[30,104]]){
    path([x-5,y-2,x-2,y-2,x,y,x+2,y-2,x+5,y-2],milk,2)
   }
-  for(let [x,y,i] of [[178,251,2],[86,203,3],[144,148,3],[185,173,0],[262,208,0],[364,207,0],[375,120,3],[347,106,2],[275,92,3],[261,81,2]])chevron(x,y,i)
+  for(const [id,offset] of [['dock',42],['cover',-32],['cloud',-18],['lantern',-18],
+   ['pier',11],['curtain',39],['hongluan',56],['duel',-18],['duel',44],
+   ['qin',68],['escape',-31],['escape',19]])chevron(main.vertices.find(v=>v.id===id).s+offset)
 
 
 })
@@ -438,7 +463,7 @@ function slate(x,y){
  num('2013',x-7,y-6,milk)
 }
 // 茶桌上的银灰虎斑德文卷毛猫。48 × 35，镜像半脸，双眼高光统一朝左上。
-function devonRex(x,y){
+function devonRex(x,y,colors){
  const half=[
   '...####.................',
   '..#mttt##...............',
@@ -478,6 +503,7 @@ function devonRex(x,y){
  ]
  const fur={'#':0x262332,b:0x424050,m:0x777580,t:0xa6a5ac,f:0xd6c9ba,c:0xfff0db,
   p:0xe4a499,r:0xa9676d,q:0x17141b,g:0x91ac7e,h:0xd4df96,w:0xfffefa}
+ if(colors)Object.assign(fur,colors)
  sprite(half.map(row=>row+[...row].reverse().join('')),x-24,y,fur)
  for(const side of [-1,1]){
   const eye=x+(side===1?7:-12)
@@ -572,9 +598,10 @@ function lounge(dark){
   for(let i=0;i<6;i++)b(6+i*5,86+i%2*2,6,15-i%2*2,[honey,cyan,pink][i%3],cocoa)
   b(42,87,19,12,milk,cocoa);r(48,90,7,2,wood)
   path([13,30,27,43,39,32],honey,2)
-  b(3,42,60,39,0xe99236,ink);r(6,43,54,3,honey);b(8,46,46,34,ink,cocoa)
-  for(const y of [53,63]){o(58,y,3,3,cocoa);o(58,y,2,2,milk)}
-  for(let i=0;i<3;i++)r(55,70+i*3,6,1,wood)
+ const walnut=0x46291b
+ b(3,42,60,39,0xb8682c,walnut);r(6,43,54,3,0xeaa14d);b(8,46,46,34,0x182731,walnut)
+ for(const y of [53,63]){o(58,y,3,3,walnut);o(58,y,2,2,0xfff7de)}
+ for(let i=0;i<3;i++)r(55,70+i*3,6,1,walnut)
   o(193,101,11,3,cocoa);r(191,34,4,68,honey)
   for(let j=0;j<20;j++)r(186-F(j/3),17+j,14+F(j/3)*2,1,j===19?wood:light)
   l(202,37,202,51,honey);o(202,52,1,2,honey)
@@ -626,26 +653,31 @@ function studio(dark){
 
 // 电视逐格切换：海边相遇、独自撑伞、门外有声、帽子小猫、倒置的海。
 function programmes(){
+ const navy=0x10273b,orange=0xf97d1c,sky=0xffc267
+ function heart(x,y){
+  for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]])sprite(masks.heart,x+dx,y+dy,{r:wood,w:wood})
+  sprite(masks.heart,x,y,{r:orange,w:white})
+ }
  return draw(200,28,()=>{
   for(const x of [0,40,160]){
-   r(x,0,40,28,0xff9186);o(x+19,17,8,8,light);r(x,18,40,10,0x7775a0)
+   r(x,0,40,18,sky);r(x,12,40,6,0xff993b);o(x+19,17,8,8,0xffed9c);r(x,18,40,10,0x28677b)
    for(let i=0;i<4;i++)r(x+12+i,19+i*2,13-2*i,1,milk)
    if(x===160){
-    r(x,0,40,9,water[1]);boat(x+21,8);sprite(masks.heart,x+16,18,{r:red,w:white})
+    r(x,0,40,9,water[1]);boat(x+21,8);heart(x+16,18)
     continue
    }
-   for(const u of [13,x===0?26:33]){o(x+u,18,3,4,ink);o(x+u,26,5,6,ink)}
-   if(x===0)sprite(masks.heart,16,3,{r:red,w:white})
-   else{l(51,9,51,24,ink);o(51,9,10,5,red);r(41,10,21,5,0xff9186)}
+   for(const u of [13,x===0?26:33]){o(x+u,18,3,4,navy);o(x+u,26,5,6,navy)}
+   if(x===0)heart(16,3)
+   else{l(51,9,51,24,navy);o(51,9,10,5,0xc24c0c);r(41,10,21,5,sky)}
   }
-  r(80,0,80,28,0x363153);b(90,2,20,26,wood,ink);b(93,5,14,19,chest,ink)
+  r(80,0,80,28,0x244354);b(90,2,20,26,wood,navy);b(93,5,14,19,chest,navy)
   o(105,17,2,2,honey);l(86,8,83,5,milk);l(85,11,81,11,honey)
-  b(125,2,30,27,0x141128,wood)
-  const cat=draw(48,36,()=>devonRex(24,0))
+  b(125,2,30,27,0x091923,wood)
+  const cat=draw(48,36,()=>devonRex(24,0,{'#':navy,b:0x36444a,m:0x727b7a,t:0xa7aeaa,p:0xe3ad65,r:0x9d612e}))
   for(let j=0;j<18;j++)for(let i=0;i<24;i++){
    const c=cat.p[j*96+i*2];if(c>=0)d(128+i,10+j,c)
   }
-  o(140,10,11,6,0xa9a0a8);r(129,11,23,5,0xcfc9cb)
+  o(140,10,11,6,0x8f9b9a);r(129,11,23,5,0xc3ccc7)
   for(let i=0;i<4;i++)r(131+i*5,15,3,3,white)
   for(let i=0;i<3;i++)r(139,1+i,2+i,2,white)
  })

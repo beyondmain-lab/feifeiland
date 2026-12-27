@@ -315,8 +315,16 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     }
     frame=requestAnimationFrame(loop)
   }
-  function portrait(){
-    if(rewards.has('duel'))button('查看姒婴拍立得',()=>rewards.open('duel'),'wide')
+  function portrait(withPhoto=false){
+    if(!rewards.has('duel'))return
+    const link=button('查看姒婴拍立得',()=>rewards.open('duel'),'wide')
+    if(withPhoto){
+      const image=document.createElement('img')
+      image.alt=''
+      image.src=keepsakeItems.find(item=>item.id==='duel').src
+      link.classList.add('portrait-link')
+      link.prepend(image)
+    }
   }
   function report(s){
     const f=s.fight
@@ -324,7 +332,7 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     mission.textContent='赤伞收，归路明。'
     cue.textContent='用时 '+(f.elapsed/60).toFixed(1)+' 秒 · 击破 '+f.kills+' · 烬火 '+f.taken+' · 受伤 '+f.loss
     button('首领连战',()=>start('duel',true),'wide')
-    portrait()
+    portrait(true)
   }
   return {show,report,stop}
 }

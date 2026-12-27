@@ -1,7 +1,7 @@
 // 只核对源数据、离线绘图结果与静态包，不启动首页。
 const assert = require('node:assert/strict')
 const zlib = require('node:zlib')
-const {cast, poses, images, pose, portraits} = require('../tools/albums.cjs')
+const {cast, poses, images, pose, portraits,neonSource} = require('../tools/albums.cjs')
 const {png, pngChunk} = require('../tools/pixels.cjs')
 const {collect, readSource} = require('../tools/release.cjs')
 const library = require('../art-source/pixel/characters.json')
@@ -13,6 +13,20 @@ assert.deepEqual(cast.map(actor=>actor.name),['姒婴','霍染','穗禾','韩雪
   '幽璃','杨心遥','萧情','连清','陆筱杉','徐小慧','朝颜','龙芷'])
 assert.deepEqual(library.characters.map(c=>c.name),cast.map(actor=>actor.name))
 assert.deepEqual([sheet.w,sheet.h],[693,1188])
+// 衣橱不用浏览器读回 PNG，但所有原画、闭眼、转身格必须与相册对应帧逐格一致。
+const wardrobe=require('../src/view/neon-cast.generated.js')
+const baoli=cast.find(actor=>actor.name==='肖宝丽')
+assert.deepEqual(wardrobe.frames[0],library.characters.find(c=>c.name===baoli.name).rows)
+for(const column of [0,2,14,15,16,17,18,19,20]){
+  const source=pose(baoli,column)
+  const pixels=wardrobe.frames[column].join('').split('').map(k=>k==='.'?-1:parseInt(wardrobe.palette[k].slice(1),16))
+  assert.deepEqual(pixels,Array.from(source.p.slice(11*33)),poses[column]+' 请核对衣橱帧')
+}
+for(const files of [web,xhs]){
+  const name='src/view/neon-cast.generated.js',html=files.get('index.html').toString()
+  assert(html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/neon-art.js'))
+  assert.equal(files.get(name).toString().replace(/\r/g,''),neonSource(),'请执行 node tools/albums.cjs 更新衣橱原画')
+}
 for (const id of ['albums','map','theatre']) {
   assert(web.get('src/view/'+id+'.css').toString().includes('background-size:2100% auto'),id+' 图集缩放比例不符')
 }

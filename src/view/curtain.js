@@ -319,7 +319,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
       ticket(s)
       mission.textContent='柳如烟特别公演'
       cue.textContent='穿过四间后台，找回戏票和剧本。每拾一张票，入场券就打一个孔。'
-      command('提起裙摆，出发  ›','begin','wide major')
+      command('提起裙摆，出发','begin','wide major')
       if(state.films.includes('curtain'))button(desk,'自由探班',()=>start('curtain',true),'wide')
       if(state.curtain)command('读信 · 柳如烟的信','letter','wide')
       element('span',note,'curtain-keys','方向键移动 · 空格跳 · E 躲藏')

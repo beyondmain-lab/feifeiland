@@ -148,6 +148,14 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
       shine(145,40);shine(126,29,gold)
     }
   }
+  function opening() {
+    horizon()
+    mist(25,51,milk);mist(153,68,milk)
+    bridge(36,90,114)
+    hero(2,0,86,89,2)
+    plume(46,42,0);plume(117,32,1);plume(129,61,2)
+    shine(55,34);shine(109,24,gold);shine(138,54)
+  }
   function paint(s,t=3.2) {
     if(!s.cutout)horizon()
     if(s.done){finale(s,t);return}
@@ -174,5 +182,5 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     hero(2,col,x,s.y+(col===6?5:col===8?4:0),1,s.facing<0)
     if(s.shield>0){shine(x-13,s.y-17);shine(x+11,s.y-26,gold)}
   }
-  return {paint,fan,plume}
+  return {paint,fan,plume,opening}
 }

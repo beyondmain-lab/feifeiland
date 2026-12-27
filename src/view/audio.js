@@ -198,9 +198,11 @@ const IslandSound=(()=>{
   }
   function reflectMute(){
     document.getElementById('audio-muted').checked=settings.muted
-    const button=document.getElementById('reel-sound')
-    button.setAttribute('aria-pressed',String(settings.muted))
-    button.textContent=settings.muted?'开声音':'静音'
+    document.getElementById('settings').classList.toggle('is-muted',settings.muted)
+    for(const button of document.querySelectorAll('#reel-sound, #cape-sound')){
+      button.setAttribute('aria-pressed',String(settings.muted))
+      button.title=settings.muted?'开启声音':'全部静音'
+    }
   }
   function toggle(){
     settings.muted=!settings.muted
@@ -213,7 +215,7 @@ const IslandSound=(()=>{
     settings=prefs;save=store
     const mute=document.getElementById('audio-muted')
     reflectMute()
-    document.getElementById('reel-sound').addEventListener('click',toggle)
+    for(const button of document.querySelectorAll('#reel-sound, #cape-sound'))button.addEventListener('click',toggle)
     mute.addEventListener('change',toggle)
     for(const channel of ['music','fx','sea']){
       const slider=document.getElementById('audio-'+channel)
@@ -232,7 +234,7 @@ const IslandSound=(()=>{
     },true)
     document.addEventListener('click',e=>{
       const button=e.target.closest('button')
-      if(!button || button.disabled || button.closest('#tea, #screening, #reel-sound, #reel-close, #reel-back'))return
+      if(!button || button.disabled || button.closest('#tea, #screening, #reel-sound, #cape-sound, #reel-close, #reel-back'))return
       if(button.closest('#panel') && !button.matches('.close'))fx('page')
       else fx(button.matches('.close,#home')?'back':'tap')
     },true)

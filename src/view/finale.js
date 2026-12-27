@@ -1,5 +1,5 @@
 'use strict'
-function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state,store,start,toMap}){
+function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state,store,start,toMap,opening}){
   const rules=FinaleRules,total=rules.questions.length
   const screen=desk.parentNode.parentNode
   function poster(preview,src){
@@ -8,7 +8,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
     portrait.src=src
   }
   function stop(){
-    film.classList.remove('finale-lit','finale-dim','finale-gallery')
+    film.classList.remove('finale-lit','finale-dim','finale-gallery','closing-frame')
     screen.removeAttribute('aria-describedby')
   }
   function show(people){
@@ -38,6 +38,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
       turn(next)
     }
     function render(){
+      opening.hide()
       stop()
       const {phase,lit,wrong}=s
       const gallery=phase==='gallery',ending=phase==='end'
@@ -82,19 +83,21 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
         mission.textContent=q.line
         button(lit===total-1?'走向终局':'继续前行',()=>turn(rules.next(s)),'major wide')
       }else if(ending){
+        film.classList.add('closing-frame')
         stats.textContent='十年胶片，终成星河。'
         mission.textContent=rules.ending
         element('span',mission,'finale-farewell',rules.farewell)
         button('查看纪念立绘',()=>turn({phase:'gallery',lit:total}),'major wide')
-        button('再答一次',()=>turn(rules.begin()))
-        button('回到地图',toMap)
+        button('再答一次',()=>turn(rules.begin()),'result-retry')
+        button('回到地图',toMap,'result-map')
       }else{
         stats.textContent=''
         mission.textContent=rules.skin
         button('返回结局',()=>turn({phase:'end',lit:total}),'wide')
       }
       film.scrollTop=screen.scrollTop=desk.parentNode.scrollTop=0
-      screen.focus({preventScroll:true})
+      if(phase==='intro')opening.show('finale')
+      else screen.focus({preventScroll:true})
     }
     render()
   }

@@ -1,5 +1,7 @@
 'use strict'
-// 192 × 108。独立绘制衣橱与海报，导出不依赖外部图片或字体。
+// 衣橱、头像和海报共用相册格稿。预览与导出都只向画布写像素，无需读取图片。
+const neonCast=typeof module!=='undefined'?require('./neon-cast.generated.js'):NeonCast
+const neonGrip={x:35,y:77}
 function drawNeon(canvas,s,fx={}){
   const R=typeof module!=='undefined'?require('../core/neon.js'):NeonRules
   const g=canvas.getContext('2d')
@@ -13,18 +15,19 @@ function drawNeon(canvas,s,fx={}){
     try{draw()}finally{g.restore()}
   }
   const dark='#211528',wine='#75344a',rose='#f66379',pink='#ffa9b1',peach='#ffe6b8',gold='#edb65f',
-    aqua='#8be8d1',teal='#1f6069',ivory='#fff7dc',skin='#fcefe7',shade='#e9b4a3'
+    aqua='#8be8d1',teal='#1f6069',ivory='#fff7dc',skin=neonCast.palette.F
   const colors=[
     ['#601730','#ac2443','#ed6a66'],['#133c3d','#136455','#66ae83'],['#718eaa','#def4ef','#ffffff'],
     ['#9b522c','#e9ac55','#ffe99a'],['#a55c74','#f19caa','#ffdfd0'],['#4c676a','#8ab2ab','#dce6ce']
   ]
   const [shadow,silk,light]=colors[dress]
+  const {palette,frames}=neonCast
   const accent=[gold,pink,peach,rose,aqua][p.frame]
   const pose=fx.action,progress=fx.t||0,arc=sin(progress*PI)
-  const turn=pose==='turn'?Math.min(6,Math.floor(progress*7)):0
-  const back=turn===3,side=turn===2||turn===4,angle=turn===1||turn===5
+  const turn=pose==='turn'?14+Math.min(6,Math.floor(progress*7)):0
+  const frameIndex=turn||(fx.blink||pose==='ear'?2:0)
   const bw=print&&p.format===4,film=print&&p.format===2,press=print&&p.format===0
-  const cx=bonus?116:print?[126,108,96,116,96][p.format]:96
+  const cx=bonus?126:print?[131,108,96,128,96][p.format]:96
   const gray={}
   function color(c){
     if(!bw || c[0]!=='#')return c
@@ -141,84 +144,79 @@ function drawNeon(canvas,s,fx={}){
       }
     }
   }
-  function hairdo(){
-    const black='#171522',base='#2b2631',glow='#57414b'
-    circle(0,32,21,black);circle(0,32,19,base)
-    for(let i=-1;i<=1;i++)circle(i*10,22+Math.abs(i)*3,10,base)
-    if(hair<2){
-      for(const d of [-1,1])for(let i=0;i<4;i++){
-        const x=d*(16+i%2*2),y=34+i*7
-        circle(x,y,7,black);circle(x,y-1,6,base)
-        if(hair===0)line(x-3,y-2,x+1,y-4,glow,2)
-        else r(x-4,y-2,8,1,glow)
-      }
-    }else if(hair===3){
-      for(const x of [-22,12]){r(x,30,11,17,black);r(x+1,30,9,14,base);r(x+2,43,6,2,glow)}
-    }else{
-      circle(hair===2?-14:12,46,9,black);circle(hair===2?-15:13,45,7,base)
-      if(hair===2){line(-24,43,-8,39,gold,2);flower(-21,42,pink)}
-      else {r(12,46,9,2,gold);r(20,46,2,6,peach)}
-    }
-    for(let i=0;i<3;i++){
-      const x=-13+i*9,y=17+Math.abs(i-1)*3
-      r(x,y,6,2,glow);r(x+4,y+2,4,2,glow)
-    }
-  }
-  function face(){
-    for(let j=0;j<21;j++){
-      const w=Math.min(14,7+j,29-j)
-      r(-w,26+j,w*2+1,1,j===20?shade:skin)
-    }
-    for(const d of [-1,1]){
-      const x=8*d
-      r(x-4,35,9,2,'#18151c')
-      if(fx.blink || pose==='ear')r(x-3,39,7,1,dark)
-      else{r(x-2,36,6,5,'#181818');r(x-2,39,6,2,'#444444')}
-      r(x-3,41,7,2,'#ffd8d9');r(15*d-1,36,3,6,skin)
-      if(jewel===2 || jewel===5){
-        circle(16*d,42,1,gold)
-        if(jewel===2){r(16*d,43,1,5,gold);circle(16*d,47,2,teal);r(16*d,46,1,2,aqua)}
-        else circle(16*d,44,2,ivory)
+  // 正面原画占 x=7…25，y=4…26。图集的行列仍以原始 33 格画布为准。
+  function portrait(size,foot,headOnly=false){
+    const rows=frames[headOnly?0:frameIndex]
+    const left=-Math.floor(16.5*size),top=foot-27*size
+    const cell=(x,y,c)=>r(left+x*size,top+y*size,size,size,c)
+    const front=headOnly||!turn
+    const bun=hair===2||hair===4
+    for(let y=0;y<rows.length;y++){
+      if(headOnly && y>20)break
+      for(let x=0;x<rows[y].length;x++){
+        const key=rows[y][x]
+        if(key==='.')continue
+        let c=palette[key]
+        if(key==='i' && dress){
+          c=x===16 && y===23?light:y===24 && x===14?shadow:silk
+        }
+        if(front){
+          // 只剪发尾。脸侧、眼睛、腮红和领口均从原格读取。
+          const edge=Math.abs(x-16)
+          if(edge>=5 && (bun && y>=20 || hair===3 && y>=22))continue
+          if(edge>=5 && (bun && y===19 || hair===3 && y===21))c=palette.X
+          if(hair===3 && y===12 && edge<=3)c=palette.K
+        }else if((bun||hair===3) && y>=(bun?21:22) && y<=24){
+          // 转身时只修剪衣领外侧的头发，保留图集中的侧身和背身轮廓。
+          const center=[17,19,16,16,16,13,15][turn-14]
+          if(key!=='i' && Math.abs(x-center)>4)continue
+        }
+        cell(x,y,c)
       }
     }
-    const c=['#c32438','#aa5f68','#dc552c','#da2d68','#f19697','#da8b82'][lip]
-    r(-2,43,5,2,c)
-    if(print||pose==='smile'){r(-3,42,1,2,c);r(3,42,1,2,c);r(-1,43,3,1,ivory)}
-    if(hair===0){
-      for(const d of [-1,1]){circle(14*d,27,6,'#2b2631');r(14*d-3,24,6,2,'#57414b')}
-      line(-14,29,4,21,'#2b2631',3)
-    }else if(hair===1){
-      for(let i=0;i<3;i++)for(let j=-15;j<16;j++)
-        r(j,20+i*3+2*sin(j*.28+i*.5),1,2,i%2?'#71515b':'#38262e')
-    }else if(hair===3)for(let i=-3;i<=3;i++)r(i*4-2,22,4,8+Math.abs(i%2),'#2b2631')
+    if(hair===1){
+      for(let i=0;i<2;i++)for(let x=10;x<=22;x++){
+        const y=8+2*i+Math.floor((x-10+i*2)/3)%2
+        cell(x,y,palette.H)
+      }
+    }else if(bun){
+      const x=front?7:[8,9,12,16,20,23,24][turn-14]
+      for(let j=-2;j<=2;j++){
+        const w=2-(Math.abs(j)===2?1:0)
+        for(let i=-w;i<=w;i++)cell(x+i,18+j,Math.abs(i)===w||Math.abs(j)===2?palette.X:palette.K)
+      }
+      cell(x-1,17,palette.H);cell(x,17,palette.H)
+      if(hair===2){cell(x-1,16,gold);cell(x,16,pink);cell(x+1,17,gold)}
+    }
     if(jewel===3){
-      for(let i=0;i<4;i++){line(16,28,19+i*3,10+i*4,i%2?aqua:ivory,2)}
-      flower(16,28,gold)
+      for(let i=0;i<5;i++){
+        cell(23+i,12-i,ivory)
+        if(i<4)cell(24+i,12-i,aqua)
+      }
+      cell(23,12,gold);cell(23,13,wine)
     }
-  }
-  function garment(){
+    if(!front)return
     for(const d of [-1,1]){
-      r(5*d-2,84,5,13,skin);r(5*d-3,95,7,4,shadow);r(5*d-2,95,4,1,gold)
+      if(jewel===2||jewel===5)cell(16+6*d,19,ivory)
+      if(jewel===2){cell(16+6*d,20,gold);cell(16+6*d,21,aqua)}
     }
-    for(let j=0;j<44;j++){
-      const w=j<5?6+j*2:j<15?15-(j-5)*.43:11+Math.min(5,(j-15)*.23)
-      const slit=j>33&&!back?(j-33)*.4:0
-      r(-w,47+j,w*2+1-slit,1,dark)
-      r(-w+1,47+j,w*2-1-slit,1,shadow)
-      r(-w+3,47+j,w*2-6-slit,1,silk)
-      if(j>4 && j<39)r(-w+4,47+j,2,1,light)
+    // 自然妆保留原画留白。唇色和微笑局限在两颊之间。
+    if(!headOnly && (lip!==5||print)){
+      const tint=['#c32438','#aa5f68','#dc552c','#da2d68','#f19697','#da8b82'][lip]
+      const x=left+16*size,y=top+19*size
+      r(x,y+1,size,2,tint)
+      if(print){r(x-1,y,1,2,tint);r(x+size,y,1,2,tint)}
     }
-    r(-5,44,11,7,skin);box(-6,47,13,5,silk,shadow);r(-5,47,11,1,gold)
-    if(!back){
-      line(0,49,10,56,gold);line(10,56,9,64,gold)
-      for(let j=0;j<3;j++)r(5+j*2,53+j*3,4,1,light)
-      if(jewel===1)for(let i=0;i<9;i++)circle(-12+3*i,51+round(7*sin(PI*i/8)),1,ivory)
+    if(headOnly)return
+    if(jewel===1){
+      for(let i=-2;i<=2;i++)cell(16+i,22-Math.floor(Math.abs(i)/2),ivory)
     }
-    if(dress!==5){
-      line(-10,85,5,67,shadow)
-      for(const [x,y] of [[-8,82],[-3,75],[5,68]]){flower(x,y,light);r(x+4,y-4,2,2,gold)}
-      r(-14,88,25,1,light)
-    }else r(-11,63,23,2,shadow)
+    if(jewel===4){
+      for(const d of [-1,1]){
+        cell(16+4*d,22,ivory);cell(16+4*d,23,ivory)
+        cell(16+5*d,23,gold)
+      }
+    }
   }
   function object(k,x,y,d){
     if(k===1){
@@ -245,24 +243,24 @@ function drawNeon(canvas,s,fx={}){
       r(x-4,y-2,9,3,gold)
     }
   }
+  const size=film||bw?3:4,foot=film?85:bw?89:neonGrip.y+5*size
   function model(){
-    g.translate(cx,film?-2:0)
-    if(turn>=4)g.scale(-1,1)
-    if(side)g.scale(.63,1)
-    else if(angle)g.scale(.88,1)
-    hairdo();garment()
-    if(back){circle(0,33,18,'#2b2631');r(-10,36,21,2,'#57414b')}
-    else face()
+    g.translate(cx,0)
+    portrait(size,foot)
+    if(turn)return
     for(const d of [-1,1]){
-      const k=hands[d===-1?0:1],lift=pose==='bag' && k===2?11*arc:0
-      const x=d*(k?24:17),y=(k?67:72)-lift
-      const up=pose==='ear' && d===1
-      const ax=up?x+arc:x,ay=up?y-28*arc:y
+      const k=hands[d===-1?0:1],up=pose==='ear' && d===(hands[1]&&!hands[0]?-1:1)
+      if(!k&&!up)continue
+      const sleeveY=foot-5*size
+      const x=d*(size===3?27:neonGrip.x)
+      const y=sleeveY-(pose==='bag' && k===2?round(9*arc):0)
       const hand=jewel===4?ivory:skin
-      line(12*d,54,18*d,64,shadow,5);line(12*d,54,18*d,63,silk,4)
-      line(18*d,63,ax,ay,hand,4);circle(ax+1,ay,2,hand)
-      if(jewel===4)r(18*d,63,5,2,gold)
-      if(!back)object(k,ax+1,ay,d)
+      // 从袖口伸出短手。优先用空手整理耳坠。
+      const hx=up?round(d*(6*size)):x,hy=up?sleeveY-round(2*size*arc):y
+      line(3*size*d,sleeveY,hx,hy,dark,size+1)
+      line(3*size*d,sleeveY+1,hx,hy+1,dress?silk:palette.i,size-1)
+      r(hx-1,hy,size,size,hand)
+      if(k)object(k,hx,hy,d)
     }
   }
   function poster(){
@@ -311,7 +309,7 @@ function drawNeon(canvas,s,fx={}){
       box(151,7,32,33,dark,gold)
       layer(()=>{
         g.beginPath();g.rect(153,9,28,29);g.clip()
-        g.translate(167,3);g.scale(.7,.7);hairdo();face()
+        g.translate(167,0);portrait(1,36,true)
       })
       star(151,7,gold);star(182,39,gold)
     }
@@ -327,7 +325,7 @@ function drawNeon(canvas,s,fx={}){
         line(cx+23*sin(a),44+23*cos(a),cx+40*sin(a),44+40*cos(a),ivory,2)
       }
     }
-    r(cx-22,97,45,3,dark)
+    r(cx-5*size,foot,10*size,2,dark)
     layer(model)
     if(print)poster()
     else mirror()

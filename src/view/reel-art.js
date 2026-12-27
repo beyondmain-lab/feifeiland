@@ -117,5 +117,5 @@ function createReelPainter(canvas,art) {
     const paints={escape,duel}
     paints[s.id](s,fx || 0)
   }
-  return {paint}
+  return {paint,cloudOpening:cloud.opening}
 }

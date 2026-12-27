@@ -26,10 +26,13 @@
 .keepsake-lock { width:26px; height:21px; background:#976749; position:relative; margin-top:10px }
 .keepsake-lock::before { content:""; position:absolute; bottom:100%; left:4px; width:10px; height:10px; border:4px solid #976749; border-bottom:0; border-radius:8px 8px 0 0 }
 .keepsake-lock::after { content:""; position:absolute; width:4px; height:8px; background:#ffe7b3; top:6px; left:11px }
-.keepsake-envelope {
-  width:70%; color:#ffedb5; font-size:24px; line-height:2.6; background:linear-gradient(30deg,#ffdfad 49%,transparent 50%),
-    linear-gradient(-30deg,#ffdfad 49%,transparent 50%),#df9961;
-  border:3px double #955036; text-shadow:0 0 3px #772431,0 1px 5px #641725;
+.keepsake-slot.keepsake-envelope {
+  background:radial-gradient(ellipse at 48% 36%,#346962,#133b3e 70%,#102831);
+  box-shadow:inset 0 0 0 4px #153638,inset 0 0 0 5px #d6af6e94;
+}
+.keepsake-envelope canvas {
+  display:block; width:100%; height:100%; min-width:0; min-height:0;
+  object-fit:contain; image-rendering:pixelated;
 }
 .keepsake-new { position:absolute; right:-4px; top:8px; color:white; font:800 13px/22px monospace; background:#b83915; padding:0 6px; transform:rotate(5deg) }
 dialog.keepsake-viewer {
@@ -43,10 +46,32 @@ dialog.keepsake-viewer::backdrop { background:#0c1429d9 }
 .keepsake-label strong { display:block; font:800 22px/1.4 var(--serif) }
 .keepsake-frame { position:relative }
 .keepsake-frame img { width:100%; height:auto; max-height:max(110px,var(--space) - 188px); object-fit:contain; image-rendering:auto }
-.keepsake-letter { white-space:pre-line; text-align:left; padding:12px; background:#fff9eb; font-family:var(--serif) }
-.keepsake-actions { display:flex; flex-wrap:wrap; row-gap:6px; justify-content:center; margin-top:12px }
-.keepsake-actions button { min-height:44px; padding:6px 16px; background:#165459; color:#fff9eb; border-radius:3px }
-.keepsake-actions button+button { background:#873d2c; margin-left:8px }
+.keepsake-letter {
+  color:#49342f; text-align:left; font:500 16px/1.85 var(--serif);
+  padding:1em 1.15em 1em 1.65em; border-block:1px solid #d4ad76;
+  background:linear-gradient(90deg,transparent 1em,#ba415643 1em,#ba415643 calc(1em + 1px),transparent calc(1em + 1px)),
+    linear-gradient(transparent calc(100% - 1px),#93613a24 calc(100% - 1px))
+    0 1em / 100% 1.85em #fff9e9;
+}
+.keepsake-letter span { display:block; white-space:pre-line }
+.keepsake-letter span+span { margin-top:1.85em }
+.keepsake-letter span:first-child,.keepsake-letter span:last-child {
+  color:#832742; font-weight:700;
+}
+.keepsake-letter span:last-child { text-align:right; letter-spacing:.18em }
+.keepsake-actions {
+  display:flex; flex-wrap:wrap; gap:4px; justify-content:center;
+  margin-top:12px; border-top:1px solid #935d343d;
+}
+.keepsake-actions button {
+  min-height:44px; min-width:44px; padding:5px 10px; font:600 14px/1.4 var(--ui); color:#165459;
+}
+.keepsake-actions button+button { color:#873d2c }
+.keepsake-actions button:only-child { font-size:16px; padding-inline:20px }
+.keepsake-actions button:active { transform:translateY(2px) }
+@media (hover:hover) {
+  .keepsake-actions button:hover { text-decoration:underline; text-underline-offset:4px }
+}
 .revealing .keepsake-frame::after {
   content:""; position:absolute; inset:0; background:#fff9e9; opacity:0; pointer-events:none;
   animation:develop-paper 1.25s ease-out;
@@ -67,7 +92,7 @@ dialog.keepsake-viewer::backdrop { background:#0c1429d9 }
 .compact .keepsake-frame img,.compact .keepsake-viewer p { max-height:calc(var(--space) - 52px); overflow:auto }
 .compact .keepsake-label { grid-column:2; align-self:end }
 .compact .keepsake-actions { grid-column:2; align-self:start; display:grid; grid-gap:8px; margin:0 }
-.compact .keepsake-actions button+button { margin:0 }
+.compact .keepsake-actions button+button { border-top:1px solid #935d3429 }
 @media (max-width:365px) {
   .stacked #panel.book-open #album-tabs button { font-size:12px }
 }

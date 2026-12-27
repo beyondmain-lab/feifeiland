@@ -8,23 +8,35 @@
 .cape,.cape:after {position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none}
 .cape {background:center 47% / cover no-repeat url(../../assets/island/cape-wide0.png); image-rendering:pixelated}
 .night .cape {background-image:url(../../assets/island/cape-wide1.png)}
+.cape::before {
+  content:"";position:absolute;top:62%;left:13%;width:8px;height:2px;
+  background:#fff9db;box-shadow:12px 4px #d3fff8,-8px 8px #fff9db;
+  animation:cape-ripple 4.8s steps(6) infinite alternate;
+}
+@keyframes cape-ripple {
+  from {opacity:.2;transform:translateX(-6px)}
+  to {opacity:.95;transform:translateX(6px)}
+}
 .cape:after {content:"";background:linear-gradient(180deg,rgba(5,20,50,.45),rgba(5,20,50,.06) 42%,transparent 53%,transparent 65%,rgba(6,18,41,.84)),linear-gradient(100deg,rgba(3,25,49,.24),transparent 58%)}
 .cape-heading,.cape-nav {position:absolute;left:var(--margin);right:var(--margin);text-shadow:0 2px 3px #08193377}
-.cape-heading {top:calc(var(--top) + 13 * var(--unit))}
+.cape-heading {top:calc(var(--top) + 10 * var(--unit))}
 .cape-heading div {font:700 clamp(11px,1.8 * var(--unit),23px)/1.2 'Courier New',monospace;letter-spacing:.19em;display:flex;align-items:center;gap:1em}
-.cape-heading b {display:flex;align-items:center;gap:1em;color:#ffaf62}
+.cape-heading b {display:flex;align-items:center;gap:1em;color:#ffbd80}
 .cape-heading b:after {content:"";display:block;width:2.5em;height:1px;background:currentColor}
-.cape-heading img {margin:calc(2.2 * var(--unit)) 0; width:43%;filter:drop-shadow(0 3px #0b28474d)}
-.cape-heading p {font-size:clamp(14px,2.5 * var(--unit),32px);letter-spacing:.18em}
+.cape-heading img {margin:calc(2.2 * var(--unit)) 0;width:51%;max-width:calc(83 * var(--unit));filter:drop-shadow(0 3px #0b28474d)}
+.cape-heading p {font-size:clamp(14px,2.65 * var(--unit),32px);letter-spacing:.18em;text-shadow:0 1px 3px #082338}
 .stage:not(.exploring) .top-actions {
   background:none;box-shadow:none;right:calc(var(--side) + var(--view-width) * .035);top:calc(var(--top) + 3 * var(--unit)); padding:0;z-index:2;
   flex-direction:row;gap:6px;
 }
 .cape-nav,.cape-nav div,.cape-nav button {display:flex;align-items:center}
 .cape-nav {justify-content:space-between;bottom:calc(var(--bottom) + 7 * var(--unit));font-size:clamp(16px,2.45 * var(--unit),29px)}
-.cape-nav div {gap:2em}
+.cape-nav div {position:relative;gap:2em;text-shadow:0 2px 3px #061c35}
 .cape-nav button {min-height:44px;letter-spacing:.09em;gap:.55em;white-space:nowrap;text-shadow:inherit}
-.cape-nav div svg {fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:1.15em;height:1.15em}
+.cape-nav div svg,#cape-sound svg {fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:1.15em;height:1.15em}
+#cape-sound {width:var(--toolbar);height:var(--toolbar);filter:drop-shadow(0 1px 2px #102b4280)}
+#cape-sound svg {display:block;margin:auto;width:51%;height:51%}
+.exploring #cape-sound,#cape-sound[aria-pressed="true"] .sound-on,#cape-sound[aria-pressed="false"] .sound-off {display:none}
 .cape-nav #start {
   font-size:1.6em; width:9.375em; min-width:155px; max-width:100%; min-height:46px;
   display:block; position:relative; overflow:hidden; color:inherit;
@@ -52,13 +64,16 @@
   html.turned .cape{background-image:url(../../assets/island/cape-square0.png)}
   html.turned.night .cape{background-image:url(../../assets/island/cape-square1.png)}
 }
-.stacked .cape-heading {top:calc(var(--top) + 14 * var(--unit))}
-.stacked .cape-heading img {width:89%;margin:calc(1.7 * var(--unit)) 0}
+.stacked .cape-heading {top:calc(var(--top) + 13 * var(--unit));text-align:center}
+.stacked .cape-heading div {justify-content:center}
+.stacked .cape-heading img {width:93%;margin:calc(1.7 * var(--unit)) auto}
 .stacked .cape-heading p {font-size:clamp(14px,3.75vw,23px)}
 .stacked .cape-nav {bottom:calc(var(--bottom) + 5.5 * var(--unit));flex-direction:column;align-items:stretch;gap:calc(2.5 * var(--unit));font-size:clamp(14px,3.75vw,24px)}
 .stacked .cape-nav div {gap:0;justify-content:space-between}
 .stacked .cape-nav #start {align-self:center;font-size:1.72em}
 .stacked .cape-nav button {gap:.38em;letter-spacing:.035em}
+.cape-nav div button {flex-direction:column;justify-content:center;gap:.32em;min-width:44px}
+.cape-nav div svg {width:1.4em;height:1.4em;filter:drop-shadow(0 1px 2px #082338)}
 html.compact .cape-heading {top:calc(var(--top) + 9 * var(--unit))}
 .compact .cape-heading img {margin:calc(1.8 * var(--unit)) 0}
 .compact .cape-heading p {font-size:13px}
@@ -68,11 +83,9 @@ html.compact .cape-heading {top:calc(var(--top) + 9 * var(--unit))}
 .low .cape-nav #start {font-size:1.45em}
 @media(max-width:650px) and (orientation:landscape), (max-height:650px) and (orientation:portrait){
   html:not(.stacked) .cape-nav div {gap:1.2em}
-  html:not(.stacked) .cape-nav div svg {display:none}
   html:not(.stacked) .cape-nav #start {font-size:1.22em}
   .stacked .cape-nav {bottom:calc(var(--bottom) + 2 * var(--unit));gap:0}
 }
-@media(max-width:370px){.stacked .cape-nav div svg {display:none}}
 @media(min-aspect-ratio:27/10), (max-aspect-ratio:10/27) and (orientation:portrait){
   html:not(.stacked) .cape {background-position:50% 38%}
   html:not(.stacked) .cape-heading img {width:calc(81 * var(--unit))}
@@ -92,15 +105,64 @@ html.compact .cape-heading {top:calc(var(--top) + 9 * var(--unit))}
  html.stacked .cape-nav #start {font-size:1.45em}
 }
 
-/* 极窄的横屏把次要操作排在主操作下方。 */
+/* 窄横屏优先给码头和标题留高度。转向后的可用宽度还需扣除宿主安全区。 */
 @media (max-width:510px) and (orientation:landscape), (max-height:510px) and (orientation:portrait) {
-  .compact .cape-nav {flex-direction:column;align-items:flex-start}
-  .compact .cape-nav div {width:100%;justify-content:space-between}
+  .compact .cape-nav {left:var(--gutter);right:var(--gutter)}
+  html.compact .cape-nav div {gap:.7em}
+  .compact .cape-nav div svg {display:none}
 }
+.short.stacked .cape-heading div,.low .cape-heading div {display:none}
+html.low .cape-heading {top:calc(var(--top) + 5 * var(--unit))}
+html.low .cape-heading img {max-width:calc(63 * var(--unit))}
+html.low[data-platform="xhs"] .cape-heading p {display:none}
 @supports not (width:clamp(1px,2px,3px)) {
   .cape-heading div {font:700 13px/1.2 monospace}
   .cape-heading b:after {margin:0 1em}
   .cape-heading p,.cape-nav {font-size:14px}
   .cape-nav div button + button {margin-left:12px}
   .cape-nav div svg {margin-right:4px}
+}
+
+/* 前景以菜单顶边为参照，留出人物脚下至按钮之间的距离。
+   1em 是一格栈桥，画布 200×220，人物与猫的脚线都在第 36 行。 */
+.cape-welcome {
+  position:absolute;left:45%;bottom:calc(100% + 11 * var(--unit));height:0;
+  font-size:calc(.36 * var(--unit));width:200em;margin-left:-100em;
+  pointer-events:none;image-rendering:pixelated;
+}
+.cape-pier,.cape-host,.cape-cat {position:absolute;display:block}
+.cape-pier {left:0;top:-36em;width:100%;height:220em;background:url(../../assets/island/cape-jetty0.png) center / 100% 100% no-repeat}
+.night .cape-pier {background-image:url(../../assets/island/cape-jetty1.png)}
+.cape-welcome::after {
+  content:"";position:absolute;top:0;left:calc(100em - var(--view-width));width:calc(2 * var(--view-width));
+  height:calc(42 * var(--unit));background:linear-gradient(transparent,#07182bb8 67%,#07182b);
+}
+/* 21 列动作图集，第 19 行恐龙帽。按整格切换，不拉伸人物。 */
+.cape-host {width:99em;height:132em;left:40em;top:-111em;overflow:hidden}
+.cape-host img {
+  position:absolute;left:0;top:-1800%;width:2100%;max-width:none;height:auto;
+  animation:cape-blink 5.2s step-end infinite;
+}
+.cape-cat {
+  width:40em;height:30em;left:115em;top:-30em;
+  background:url(../../assets/island/cape-kitten.png) 0 0 / 300% 100% no-repeat;
+  animation:cape-tail 3.6s step-end infinite;
+}
+@keyframes cape-blink {
+  0%,80%,100% {left:0}
+  76%,79% {left:-100%}
+  77% {left:-200%}
+}
+@keyframes cape-tail {
+  0%,65%,100% {background-position:0 0}
+  45%,60% {background-position:50% 0}
+  50% {background-position:100% 0}
+}
+.stacked .cape-welcome {left:50%;font-size:calc(.28 * var(--unit));bottom:calc(100% + 7 * var(--unit))}
+.compact .cape-welcome {font-size:calc(.32 * var(--unit))}
+.short.stacked .cape-welcome {font-size:calc(.23 * var(--unit));bottom:calc(100% + 4 * var(--unit))}
+.prefs-active .cape-welcome,.prefs-active .cape::before {display:none}
+.still .cape::before {animation:none}
+@media (prefers-reduced-motion:reduce) {
+  .cape-host img,.cape-cat,.cape::before {animation:none}
 }

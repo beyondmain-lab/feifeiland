@@ -118,13 +118,14 @@ function createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine}){
   function actor(s,x,y,size){
     const moving=s.phase==='walk',action=s.poseTime>0?s.pose:-1
     const turn=action===1||s.spin>0
-    const bob=action===3?4:0
+    const bob=action===3
     const frame=turn?14+Math.min(6,Math.floor((1-Math.min(1,(s.spin||s.poseTime)/.75))*7)):
       s.blink>0||action===3?2:s.makeup>0?1:moving && s.y<92?(s.vy<0?6:8):
       moving && s.moving?10+Math.floor(s.walk/5)%4:!s.still && s.t%3<.13?1:0
     g.save();g.translate(round(x),round(y));g.scale(size,size)
     rect(-9,0,19,2,'#25172688')
-    if(action===3)g.scale(1,.8)
+    // 鞠躬使用闭眼帧和提裙礼，整人下移一格，保持原来的头身比。
+    if(bob)g.translate(0,1)
     hero(9,frame,0,0,1,moving && s.left)
     if(!turn){
       const [dress,scarf,hair]=s.style
@@ -137,7 +138,7 @@ function createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine}){
         line(4,-5,9,-10,dresses[dress],2);disk(10,-11,1,'#ffe3d2')
         if(s.makeup){rect(7,-11,3,2,red);shine(-11,-15)}
       }
-      if(action===2){
+      if(action===2||bob){
         for(const d of [-1,1]){
           line(0,-4,8*d,-6,dresses[dress],2);line(0,-2,8*d,-5,gold);disk(8*d,-6,1,cream)
         }

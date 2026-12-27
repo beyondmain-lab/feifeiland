@@ -1,5 +1,5 @@
 'use strict'
-function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,toMap,focusScreen}){
+function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,count,toMap,focusScreen,opening}){
   const Q=QinScore, keys=['KeyD','KeyF','KeyJ','KeyK']
   const names=['初见','远行','归梦'], strings=[62,64,66,69]
   const pointers=new Map()
@@ -56,7 +56,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     return clock?ctx.currentTime:performance.now()/1000
   }
   function stop(){
-    film.classList.remove('qin-live')
+    film.classList.remove('qin-live','closing-frame')
     current=null;mode=''
     pointers.clear()
     cancelAnimationFrame(frame)
@@ -72,7 +72,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     return b
   }
   function panel(){
-    film.classList.remove('qin-live')
+    film.classList.remove('qin-live','closing-frame')
     desk.className=''
     desk.textContent=objects.textContent=''
     desk.parentNode.scrollTop=0
@@ -124,8 +124,10 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     button('开始演奏',()=>begin(false),'major wide')
     button('自由拨弦',()=>begin(true))
     volume()
+    opening.show('qin')
   }
   function begin(free){
+    opening.hide()
     cancelAnimationFrame(frame)
     current=Object.assign(Q.fresh(),{free,lights:[0,0,0,0],t:0})
     if(free)current.notes=[]
@@ -275,13 +277,17 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     if(!old || state.qin.score!==old.score || state.qin.full!==old.full)store()
     stop();panel()
     mode='done'
+    count()
+    if(!old)IslandSound.fx('stamp')
+    element('span',objects,'film-stamp','菲光胶片  '+ReelRules.filmNumber('qin'))
+    film.classList.add('closing-frame')
     stats.textContent='准确率 '+result.score/10+'%  ·  最长连击 '+s.best
     mission.textContent=result.title+(result.full?'  ·  全连花雨':'')
     cue.textContent='绝妙 '+s.perfect+'   清音 '+s.good+'   失弦 '+s.miss
-    note.textContent='乐曲已收录  ·  最佳 '+state.qin.score/10+'%'+(document.getElementById('storage-message').hidden?'':'（仅本次有效）')
-    button('再奏一曲',()=>begin(false),'major wide')
+    note.textContent='菲光胶片 '+ReelRules.filmNumber('qin')+(old?' 已收藏':' 新解锁')+'  ·  最佳 '+state.qin.score/10+'%'+(document.getElementById('storage-message').hidden?'':'（仅本次有效）')
+    button('再奏一曲',()=>begin(false),'result-retry wide')
     button('自由拨弦',()=>begin(true))
-    button('回到地图',toMap)
+    button('回到地图',toMap,'result-map')
     const first=performance.now()
     function ending(){
       const t=(performance.now()-first)/1000

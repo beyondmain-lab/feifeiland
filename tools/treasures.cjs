@@ -1,5 +1,6 @@
 // 生活物品与取景地。所有颜色使用不带透明通道的 RGB，人物沿用原版格稿。
-const {draw,rect:r,dot:d,oval:o,box:b,line:l,path}=require('./pixels.cjs')
+const pixel=require('./pixels.cjs')
+const {draw,rect:r,dot:d,oval:o,box:b,line:l,path}=pixel
 const cast=require('../art-source/pixel/characters.json')
 const ink=0x202036,black=0x131827,steel=0x566280,sky=0x8ddbec,blue=0x347ba4,
   foam=0xfff5dc,white=0xfffffd,gold=0xffc45d,orange=0xf97d1c,red=0xc34649,
@@ -34,6 +35,52 @@ function bike(){
     for(const x of [9,15])o(x,1,1,1,wood)
     o(12,4,4,3,wood);o(12,4,3,2,oak);o(12,5,1,1,foam)
     d(10,4,ink);d(14,4,ink);d(12,5,ink)
+  })
+}
+// 每人一行，依次为向左、向右、戴盔向左、戴盔向右，各六帧。
+// 坐垫上沿 y=33，前后轮触地 y=51。翻转车身后再戴头盔，字始终正读。
+function riders(){
+  const vehicle=bike(),cap=helmet()
+  const color=c=>parseInt(cast.palette[c].slice(1),16)
+  return draw(45*24,52*cast.characters.length,()=>{
+    cast.characters.forEach(({rows},row)=>{
+      const cloth=Array.from(rows[24].slice(13,20)).find(c=>c!=='.')
+      const coat=cloth?color(cloth):steel
+      for(let frame=0;frame<6;frame++){
+        const down=frame===1||frame===4?1:0
+        const rider=draw(45,52,()=>{
+          pixel.put(vehicle,0,26)
+          // 轮毂高光绕轴转动，轮胎最下沿固定。
+          const [dx,dy]=[[3,0],[2,-3],[-2,-3],[-3,0],[-2,3],[2,3]][frame]
+          for(const x of [7,37]){
+            l(x,44,x+dx,44+dy,0x8da4bd)
+            l(x,44,x-dx,44-dy,steel)
+            d(x+dx,44+dy,white);d(x,44,foam)
+          }
+          // 复用原画头发、表情、衣领和上身，衣摆在座面收住。
+          rows.slice(0,26).forEach((line,y)=>Array.from(line).forEach((c,x)=>{
+            if(c!=='.')d(x+13,y+8+down,color(c))
+          }))
+          // 侧坐，膝盖朝前，靴子踩在踏板上。
+          path([31,34+down,24,34+down,22,36,22,41],black,5)
+          path([31,35+down,25,35+down,23,37,23,39],coat,3)
+          r(23,40,3,3,steel);r(20,43,7,3,black);r(20,44,3,1,steel)
+          r(18,46,10,1,steel)
+          // 车把连接手套，小熊仍在手套前方。
+          path([15,34,18,29,21,29],black,2)
+          l(17,31,19,29,steel)
+          path([25,29+down,23,31+down,19,29],black,4)
+          path([26,30+down,24,32+down,21,30],coat,2)
+          b(18,28,5,5,0xffddc6,black)
+          d(20,29,white)
+        })
+        for(let variant=0;variant<4;variant++){
+          const right=variant%2===1,x=(variant*6+frame)*45,y=row*52
+          pixel.put(rider,x,y,right)
+          if(variant>=2)pixel.put(cap,x+(right?2:16),y+2+down)
+        }
+      }
+    })
   })
 }
 function pendant(lit){
@@ -90,40 +137,81 @@ function landmarks(port,pier,shop){
   r(shop.x-16,shop.y-9,12,3,ink);r(shop.x-17,shop.y-11,3,3,oak);r(shop.x-11,shop.y-9,8,1,steel)
 }
 
+// 中央保留 192 × 108 的道具坐标，上方多留天空，两翼延伸到宽屏边缘。
 function scenic(key){
-  return draw(192,108,()=>{
+  const at=fn=>(x,y,...args)=>fn(x+144,y+108,...args)
+  const r=at(pixel.rect),b=at(pixel.box),o=at(pixel.oval)
+  const l=(x,y,u,v,...args)=>pixel.line(x+144,y+108,u+144,v+108,...args)
+  const path=(points,...args)=>pixel.path(points.map((v,i)=>v+(i%2?108:144)),...args)
+  return draw(480,270,()=>{
     const indoor=key==='dance'||key==='academy'
-    r(0,0,192,108,indoor?0xffdbab:sky)
-    r(0,31,192,16,0xbef0df);r(0,47,192,29,blue);r(0,50,192,16,0x59bdc6)
-    for(let i=0;i<17;i++)r(i*37%190,48+i*7%16,i%9+3,1,i%2?foam:sky)
-    for(const x of [27,104,170]){
+    const skyBands=indoor?[0x6286b0,0x91b4d1,0xf4bd9d,0xffdbab]:[0x448ab9,0x66bdd9,sky,0xc0edeb]
+    skyBands.forEach((c,i)=>r(-144,-108+i*39,480,39,c))
+    o(145,-17,17,17,0xffe3ae);o(145,-17,14,14,foam)
+    for(const x of [-112,-39,11,68,128,222,276,330]){
+      const y=Math.abs(x*13)%54-58
+      o(x,y,21,3,foam);o(x+8,y-4,11,6,foam);r(x-26,y+2,63,2,foam)
+      r(x+19,y+6,23,1,foam)
+    }
+    for(const x of [56,73,84,239,-48]){
+      const y=x%19-19
+      path([x-4,y,x,y+2,x+3,y-1],steel)
+    }
+    r(-144,31,480,16,0xbef0df);r(-144,47,480,29,blue);r(-144,50,480,16,0x59bdc6)
+    for(let i=0;i<47;i++)r(i*37%480-144,48+i*7%16,i%9+3,1,i%2?foam:sky)
+    for(const x of [-110,-38,27,104,170,246,301]){
       o(x,21,13,3,foam);o(x+4,18,7,5,foam);r(x-18,23,40,2,foam)
     }
-    for(let i=0;i<14;i++)r(i*14,61,4,17,shade)
-    b(0,61,192,5,oak,shade)
-    for(let y=74;y<108;y+=8){
-      r(0,y,192,8,shade);r(0,y+1,192,7,y%16===2?oak:0xd47b50);r(0,y+1,192,1,0xffc684)
-      for(let x=3*y%47;x<192;x+=47){r(x,y,1,8,wood);r(x+5,y+4,12,1,oak)}
+    for(let i=-10;i<24;i++)r(i*14,61,4,17,shade)
+    b(-144,61,480,5,oak,shade)
+    for(let y=74;y<162;y+=8){
+      r(-144,y,480,8,shade);r(-144,y+1,480,7,y%16===2?oak:0xd47b50);r(-144,y+1,480,1,0xffc684)
+      for(let x=3*y%47-188;x<336;x+=47){r(x,y,1,8,wood);r(x+5,y+4,12,1,oak)}
+    }
+    for(const x of [-123,-48,216,285]){
+      o(x,84,18,3,wood);b(x-2,6,5,78,steel)
+      b(x-8,1,17,20,gold);r(x-5,3,10,15,foam);r(x,2,1,18,oak)
+      b(x-10,-2,21,5,ink);o(x,-4,7,4,ink);b(x-5,71,11,13,steel)
     }
     if(indoor){
-      for(const x of [0,53,106,159]){
+      // 围墙后的树冠和教学楼。
+      for(let x=-150;x<336;x+=36){
+        const y=Math.abs(x)%19
+        r(x,y+8,33,52,0xb37667);r(x-1,y+7,35,3,shade)
+        for(let j=0;j<3;j++)for(let k=0;k<4;k++)b(x+3+8*k,y+13+j*11,5,8,foam,wood)
+        o(x,49,24,19,0x245267);o(x-11,42,14,12,0x398278);o(x,35,10,8,mint)
+      }
+      for(let x=-159;x<336;x+=53){
         b(x,26,11,49,foam,wood);b(x-1,17,13,10,oak,wood)
         for(let j=3;j<53;j+=4)r(x+j,34,1,39,steel)
       }
-      b(0,15,192,6,red,shade);b(0,27,192,5,oak,shade)
-      b(65,4,42,26,foam,shade);o(85,16,10,10,red);o(85,16,7,7,foam)
+      b(-144,15,480,6,red,shade);b(-144,27,480,5,oak,shade)
+      b(86,1,42,26,foam,shade);o(107,14,10,10,red);o(107,14,7,7,foam)
+      if(key==='academy'){
+        for(const [x,y] of [[104,11],[110,11],[104,17],[110,17]])o(x,y,2,2,red)
+        l(109,22,119,22,red,2)
+      }
       if(key==='dance'){
-        path([80,11,85,16,91,11,85,17,82,22],wood,2)
+        path([102,9,107,14,113,9,107,15,104,20],wood,2)
         b(5,12,64,68,wood);b(8,15,58,60,0xb9e5dc)
         for(let j=0;j<3;j++){l(11+j*17,55,26+j*17,22,foam,3);r(25+j*20,15,2,60,oak)}
         for(const x of [14,59,165])b(x,51,4,39,oak,shade)
         b(0,51,183,5,oak,shade);r(1,52,180,1,foam)
       }else{
         b(4,4,34,60,foam);b(7,7,28,47,blue);o(21,25,10,10,gold);r(10,45,22,4,ink)
+        // 电影海报里的海岛与灯塔。
+        o(18,43,10,3,ink);r(16,27,5,15,foam);r(15,24,7,4,red);r(16,21,5,3,ink)
+        r(17,22,3,2,foam);r(16,32,5,3,red);r(11,49,16,1,gold)
         for(let i=0;i<5;i++)r(10+i*4,56,2,2,red)
+        o(51,95,25,3,0x985144)
         for(const x of [51,69]){o(x,23,9,9,ink);o(x,23,7,7,steel);o(x,23,3,3,foam)}
         for(const x of [42,60,78])l(60,43,x,82,ink,3)
         b(45,31,30,17,steel);b(73,34,8,11,ink);r(80,31,5,17,ink);r(48,35,10,3,gold)
+        for(const x of [51,69]){
+          for(const [u,v] of [[-4,0],[4,0],[0,-4],[0,4]])o(x+u,23+v,2,2,ink)
+          o(x,23,1,1,red)
+        }
+        r(47,32,25,1,0x9aa4bb);r(63,36,6,6,ink);r(64,37,4,2,red);r(83,32,1,14,sky)
       }
     }else if(key==='lake'){
       b(153,32,9,24,foam);b(151,30,13,4,red);b(153,22,9,9,gold);r(151,19,13,4,ink)
@@ -163,6 +251,7 @@ function scenic(key){
 }
 function images(){
   const props=trinkets()
+  props.ride=riders()
   return Object.keys(props).map(k=>['life-'+k,props[k]]).concat(
     ['dock','shop','dance','academy','lake'].map(k=>['life-'+k,scenic(k)]))
 }

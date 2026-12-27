@@ -689,8 +689,8 @@ function turn(rows, actor, angle) {
   }
 }
 
-function pose(actor, index) {
-  const {name, eyes, lash, seam, gem} = actor
+function poseRows(actor, index) {
+  const {name, eyes, lash, gem} = actor
   const original = lib.characters.find(c => c.name === name).rows
   const rows = original.map(row=>[...row])
   const airborne = index >= 6 && index <= 8
@@ -811,6 +811,12 @@ function pose(actor, index) {
   }
   if (index>=10 && index<14) walk(rows,actor,index-10)
   if (index>=14) turn(rows,actor,index-14)
+  return rows
+}
+function pose(actor,index) {
+  const {name,seam}=actor
+  const rows=poseRows(actor,index)
+  const airborne=index>=6 && index<=8
   const lift = airborne ? [5,8,4][index-6] : 0
   // 上抬在 44 格高的图集里完成，给原画第 0 行的发冠留出一格。
   const passing = index===11 || index===13
@@ -859,7 +865,23 @@ function portraits() {
   })
   return [...stills,['strip',strip]]
 }
+// 衣橱导出 PNG 需要一张未被本地文件跨源限制污染的画布。
+// 直接带入相册的格稿和用到的颜色，保留换装时逐格替换的能力。
+function neonSource(){
+  const actor=cast.find(a=>a.name==='肖宝丽')
+  const frames={},palette={}
+  for(const col of [0,2,14,15,16,17,18,19,20]){
+    frames[col]=poseRows(actor,col).map(row=>{
+      for(const key of row)if(key!=='.')palette[key]=lib.palette[key]
+      return row.join('')
+    })
+  }
+  return '// 由 node tools/albums.cjs 导出肖宝丽相册帧，勿手改。\n'+
+    'const NeonCast='+JSON.stringify({frames,palette},null,2)+'\n'+
+    "if(typeof module!=='undefined')module.exports=NeonCast\n"
+}
 if (require.main === module) {
+  fs.writeFileSync(path.join(__dirname,'../src/view/neon-cast.generated.js'),neonSource())
   // 首批原画的 PNG 带有独立色彩信息，保留原始文件。新增人物由矩阵生成。
   for(const [name,img] of portraits()) {
     const file=path.join(output,'characters',name+'.png')
@@ -872,4 +894,4 @@ if (require.main === module) {
     console.log(id,img.w,img.h)
   }
 }
-module.exports = {images,cast,poses,pose,portraits}
+module.exports = {images,cast,poses,pose,portraits,neonSource}

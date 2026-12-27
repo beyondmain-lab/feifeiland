@@ -132,7 +132,7 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
     bg.drawImage(canvas,0,0,192,108)
     const stage=element('div',ending,'fan-farewell')
     const heading=element('div',stage,'fan-heading')
-    element('span',heading,'film-number','菲光胶片 02')
+    element('span',heading,'film-number','菲光胶片 '+ReelRules.filmNumber('cloud'))
     element('h2',heading,'','穗羽扇，完成！')
     const line=element('div',heading,'fan-total')
     feathers.forEach((f,i)=>{
@@ -152,7 +152,12 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
       figure.drawImage(canvas,0,0,384,216)
     }
     const prize=element('div',ending,'fan-prize')
-    const card=element('button',prize,'fan-card')
+    // 相片和操作栏在同一张纸上，分别响应点击和键盘焦点。
+    const sheet=element('div',prize,'fan-keepsake')
+    sheet.tabIndex=-1
+    sheet.setAttribute('role','group')
+    sheet.setAttribute('aria-label','穗禾 · 杀青纪念，'+report.title)
+    const card=element('button',sheet,'fan-card')
     const original=keepsakeItems.find(item=>item.id==='cloud')
     card.setAttribute('aria-label','查看穗禾的拍立得、幕后照和云海')
     element('strong',card,'',report.title)
@@ -172,9 +177,9 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
         '.......ttt..tt..','.........tttt...','..........tt....','...........tt...'],
       {t:'#38948f',g:'#f2b552',b:'#29588e'})
     }
-    const actions=element('div',prize,'fan-actions')
-    element('button',actions,'','再玩一次').addEventListener('click',()=>start('cloud'))
-    const back=element('button',actions,'sail-action','回到地图')
+    const actions=element('div',sheet,'fan-actions')
+    element('button',actions,'result-retry','再玩一次').addEventListener('click',()=>start('cloud'))
+    const back=element('button',actions,'result-map','回到地图')
     back.addEventListener('click',toMap)
     const skyBack=element('button',ending,'sky-return','返回穗羽扇')
     skyBack.hidden=true
@@ -184,14 +189,15 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
       card.focus({preventScroll:true})
     })
     let rolling=report.play
-    const skip=element('button',stage,'fan-skip','跳过 ›')
+    const skip=element('button',stage,'fan-skip','跳过')
     function complete(){
+      const skipping=document.activeElement===skip
       cancelAnimationFrame(animation)
       rolling=false
       ending.classList.remove('unfolding')
       skip.hidden=true
       renderAt(3.2)
-      if(document.activeElement===skip)card.focus({preventScroll:true})
+      if(skipping)sheet.focus({preventScroll:true})
     }
     skip.addEventListener('click',complete)
     card.addEventListener('click',()=>{
@@ -214,7 +220,8 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
       }
       unfold(begin)
     }else complete()
-    back.focus({preventScroll:true})
+    const focus=rolling?skip:sheet
+    focus.focus({preventScroll:true})
   }
   return {show,update,stop,release,souvenir}
 }

@@ -70,30 +70,15 @@ dialog h2::before,dialog h2::after {
 }
 dialog p { margin:14px 0; font-weight:500; line-height:1.7 }
 dialog .primary { margin:16px auto 0; font-size:18px; min-height:48px }
-.note,#guide { font-size:14px; color:var(--muted) }
-#count { font-size:14px; color:var(--accent); letter-spacing:.12em; font-weight:700 }
-#cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
-#cards button {
-  background:#173854; border:1px solid var(--rule); padding:6px 6px 9px;
-  box-shadow:0 3px 6px #825a3121; border-radius:2px;
-}
-#cards button { font:700 15px/1.4 var(--serif); transition:transform .14s }
-#cards button:disabled { color:var(--muted); background:transparent; border:1px dashed #aab6b2; box-shadow:none; cursor:default }
-#cards img { width:100%; object-fit:contain; background:linear-gradient(#aadced,#f5ebc3) }
-#cards img { height:78px; padding:6px 0; margin-bottom:7px }
-#cards button:disabled img { background:none; filter:grayscale(1); opacity:.5 }
+.note { font-size:14px; color:var(--muted) }
 
 .compact dialog { padding:18px 18px 20px; max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 22px) }
 .compact dialog h2 { margin:0 35px 14px; font-size:21px }
 .compact dialog p { margin:8px 0; font-size:14px }
 .compact dialog .primary { margin-top:12px; min-height:44px }
-.compact #cards img { height:clamp(36px,13 * var(--unit),64px); margin-bottom:4px }
-.compact #cards button { padding:6px 3px }
 @media (max-width:420px) {
   dialog { padding-inline:14px }
   dialog h2 { font-size:21px; margin-inline:36px }
-  #cards { gap:5px }
-  #cards img { height:56px }
   label { padding-inline:6px }
 }
 
@@ -103,6 +88,5 @@ dialog .primary { margin:16px auto 0; font-size:18px; min-height:48px }
     --toolbar:44px; --top:0px; --bottom:0px; --side:0px;
     --gutter:calc(var(--side) + 12px);
   }
-  #cards { grid-gap:5px }
 }
 :root[data-platform="xhs"] { --top:56px; --bottom:16px }

@@ -89,11 +89,12 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     const old=s.mode,tab=s.tab
     const wasHidden=R.hidden(s.book)
     const write=R.act(s,s.book,key)
+    s.justSaved=a==='save' && write && R.cleared(s.book)
     if(write){
       if(R.cleared(s.book) && !state.films.includes('neon')){
         state.films.push('neon');count()
         IslandSound.fx('stamp')
-        s.tip+=' · 胶片 09 和自由搭配已解锁'
+        s.tip+=' · 胶片 '+ReelRules.filmNumber('neon')+' 和自由搭配已解锁'
       }
       if(!wasHidden && R.hidden(s.book))s.tip+=' · 「自有光芒」已开放'
       s.badge=!!s.book.looks[4];store()
@@ -155,7 +156,9 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     if(look.hands.includes(4)){
       const left=look.hands[0]===4
       const cam=button(objects,'','move:flash','neon-camera')
-      cam.setAttribute('aria-label','按下手中的相机');cam.style.left=left?'38%':'63%'
+      cam.setAttribute('aria-label','按下手中的相机')
+      cam.style.left=(96+(left?-neonGrip.x:neonGrip.x))*100/192+'%'
+      cam.style.top=neonGrip.y*100/108+'%'
       button(row,'闪光','move:flash')
     }
     if(free)button(row,'换时辰','time')
@@ -211,7 +214,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     if(R.cleared(book))button(desk,'穿上这套','wear','wide')
     if(book.looks[4])button(desk,'查看隐藏海报','bonus','wide')
     button(desk,'导出图片','export','wide')
-    if(R.cleared(book) && !s.confirm)element('button',desk,'major wide','回到地图').addEventListener('click',toMap)
+    if(R.cleared(book) && !s.confirm)element('button',desk,'result-map wide','回到地图').addEventListener('click',toMap)
     button(desk,s.confirm?'确认移除这张海报':'移除这张','remove','wide')
     if(s.confirm)button(desk,'取消移除','page:'+s.index,'wide')
     const next=book.looks.findIndex((o,i)=>!o&&(i<4||R.hidden(book)))
@@ -238,7 +241,18 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     note.textContent=''
     button(note,IslandSound.muted?'开声音':'静音','mute')
     const draw={dress:wardrobe,edit,album,themes,bonus}
-    draw[s.mode](s)
+    if(s.justSaved){
+      film.classList.add('closing-frame')
+      stats.textContent='菲光胶片 '+ReelRules.filmNumber('neon')+' · 已收藏'
+      mission.textContent='这张海报，留作纪念'
+      cue.textContent=s.tip
+      element('button',desk,'wide','打开衣橱相册 · '+s.book.photos.length+' 张').addEventListener('click',()=>{
+        s.justSaved=false
+        render()
+      })
+      button(desk,'再搭一套','theme:-1','result-retry')
+      element('button',desk,'result-map','回到地图').addEventListener('click',toMap)
+    }else draw[s.mode](s)
     const look=R.current(s).look
     canvas.setAttribute('aria-label','肖宝丽 · '+look.wear.map((v,i)=>i===4?look.hands.map(k=>R.options[4][k]).join('、'):R.options[i][v]).join(' · '))
     animate()

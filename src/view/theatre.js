@@ -1,7 +1,7 @@
 function createTheatre(state,store,rewards,onMap) {
   'use strict'
   const $=id=>document.getElementById(id)
-  const {ids,program,progress,fresh,act,fly,waves}=ReelRules
+  const {program,progress,fresh,act,fly,waves}=ReelRules
   const titles={
     finale:['像素菲',FinaleRules.title,'终章',null,18],
     cover:['韩雪','今天也想准时下班','时尚编辑部',null,3],
@@ -23,16 +23,17 @@ function createTheatre(state,store,rewards,onMap) {
   const extras={kiss:['陆筱杉 × 黎雯','偷偷心动','长按 · 偷吻'],date:['陆筱杉 × 黎雯','今天约会去','三消 · 约会'],
     detour:['陆筱杉 × 黎雯','顺路而已','三消 · 都市小剧场']}
   const objects=$('objects'), mission=$('mission'), cue=$('cue'), stats=$('reel-stats')
-  const art={}, {paint}=createReelPainter(canvas,art)
-  const finale=createFinaleView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,start,toMap})
-  const bill=createBill({film,state,program,titles,extras,start,element,finale,rewards,peopleFile:files.people})
+  const art={}, {paint,cloudOpening}=createReelPainter(canvas,art)
+  const opening=createOpening({film,canvas,desk,preview,detail:id=>bill.status(id),state})
+  const finale=createFinaleView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,start,toMap,opening})
+  const bill=createBill({film,state,program,titles,extras,start:launch,element,finale,rewards,peopleFile:files.people,previewFilm:preview})
   let loading, session, frame=0, last=0, effect=0
   const held=new Map()
   const bridge=createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,start,rewards})
   const peach=createPeachView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,paint,render})
   const detour=createDetourView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,toMap})
   const heart=createHeartView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,toMap})
-  const qin=createQinView({film,canvas,art,objects,stats,mission,desk,cue,note:$('reel-note'),element,state,store,toMap,focusScreen})
+  const qin=createQinView({film,canvas,art,objects,stats,mission,desk,cue,note:$('reel-note'),element,state,store,count,toMap,focusScreen,opening})
   const huo=createHuoView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,paint,render,start})
   const editor=createEditorView({canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,press})
   const lantern=createLanternView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,paint,state,start,render})
@@ -82,6 +83,9 @@ function createTheatre(state,store,rewards,onMap) {
     const el=document.createElement(tag)
     el.className=cls
     el.textContent=text || ''
+    if(tag==='button' && el.classList.contains('result-retry')){
+      el.prepend($('result-retry-icon').content.cloneNode(true))
+    }
     parent.appendChild(el)
     return el
   }
@@ -92,6 +96,8 @@ function createTheatre(state,store,rewards,onMap) {
     }
   }
   function cleanup() {
+    film.classList.remove('closing-frame')
+    opening.hide()
     rewards.cancel()
     bridge.stop()
     bill.stop()
@@ -112,7 +118,7 @@ function createTheatre(state,store,rewards,onMap) {
     session=null
   }
   function count() {
-    $('film-count').textContent='胶片 '+state.films.length+' / '+ids.length
+    $('film-count').textContent='胶片 '+progress.filmCount(state)
   }
   function menu() {
     const previousId=session && session.id
@@ -132,18 +138,18 @@ function createTheatre(state,store,rewards,onMap) {
     $('reel-note').textContent='在地图上开演解锁，已通关片目可再次体验。'
     bill.show(previousId)
     film.scrollTop=0
-    if(film.open)$('bill-play').focus({preventScroll:true})
+    if(film.open)bill.focus()
   }
   function open(id) {
     if(id && !progress.unlocked(state,id))return onMap(id,true)
     menu()
     film.showModal()
-    if (id) start(id)
+    if (id) launch(id)
     else {
       IslandSound.scene('menu')
       IslandSound.fx('reel')
       bill.layout()
-      $('bill-play').focus({preventScroll:true})
+      bill.focus()
     }
   }
   // 地图沿用选片页的标题、图集行和剧场年份，番外无需正片编号。
@@ -152,7 +158,7 @@ function createTheatre(state,store,rewards,onMap) {
     if(!item && !progress.extras.includes(id) && id!=='finale')return null
     const [who,name,kind,,row]=titles[id] || extras[id]
     const edition=item?String(item.year):id==='finale'?kind:'番外'+'一二三'[progress.extras.indexOf(id)]
-    return {who,name,row,edition}
+    return {who,name,row,edition,kind}
   }
   $('showtime').addEventListener('click',()=>open())
   $('reel-close').addEventListener('click',()=>film.close())
@@ -164,7 +170,11 @@ function createTheatre(state,store,rewards,onMap) {
     IslandSound.scene($('explore').hidden?'home':'map')
     IslandSound.fx('back')
   })
-  async function start(id,review=false,ending=-1) {
+  // 只有地图和片单进入片头。局内重玩、看云海和已解锁模式延续各片原来的路径。
+  function launch(id,review=false) {
+    return start(id,review,-1,!review)
+  }
+  async function start(id,review=false,ending=-1,entering=false) {
     // 选片和快捷入口只导航。首演登记只由地图上的开演按钮执行。
     if(!progress.unlocked(state,id)){
       film.close()
@@ -219,11 +229,23 @@ function createTheatre(state,store,rewards,onMap) {
     if (session!==s || !film.open) return
     if(id==='finale')return finale.show(art.people)
     if(id==='qin')return qin.show()
-    s.ready=true
-    if(id==='detour')return detour.show(art.people)
-    if(extras[id])return heart.show(id,art.people)
-    render()
-    if (id==='cloud' && !s.done) frame=requestAnimationFrame(animate)
+    function begin(){
+      if(session!==s || !film.open)return
+      opening.hide()
+      s.ready=true
+      if(id==='detour')return detour.show(art.people)
+      if(extras[id])return heart.show(id,art.people)
+      render()
+      if(id==='cloud' && !s.done)frame=requestAnimationFrame(animate)
+    }
+    if(entering && opening.direct(id)){
+      if(id==='cloud')cloudOpening()
+      else if(id==='detour')DetourArt.draw(canvas,art.people,0,1)
+      else if(extras[id])HeartArt.draw(canvas,art.people,id==='kiss'?0:5,.6)
+      else paint(s)
+      return opening.show(id,begin)
+    }
+    begin()
   }
   function press(key) {
     const s=session
@@ -314,15 +336,15 @@ function createTheatre(state,store,rewards,onMap) {
     const key={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',KeyA:'left',KeyD:'right',Space:'jump'}[e.code]
     if (!key || e.altKey || e.ctrlKey || e.metaKey) return
     e.preventDefault()
-    if (e.type==='keyup') held.delete(e.code)
-    else if (!e.repeat) {
+    if (!e.repeat) {
       held.set(e.code,key)
       session.aim=null
       if (key==='jump') press('jump')
     }
   }
   film.addEventListener('keydown',keyboard)
-  film.addEventListener('keyup',keyboard)
+  // 按下方向键后再按修饰键，也要释放原来的方向或跳跃。
+  film.addEventListener('keyup',e=>held.delete(e.code))
   window.addEventListener('blur',resetInput)
   document.addEventListener('visibilitychange',resetInput)
   function animate(now) {
@@ -391,14 +413,15 @@ function createTheatre(state,store,rewards,onMap) {
       bridge.souvenir(s,first,paint,toMap,!before.includes('behind') && rewards.has('behind'))
       return
     }
-    element('span',objects,'film-stamp','菲光胶片  '+program.find(item=>item.id===s.id).film)
+    film.classList.toggle('closing-frame',s.id!=='lantern' && !s.letterOpen)
+    element('span',objects,'film-stamp','菲光胶片  '+ReelRules.filmNumber(s.id))
     $('replay').hidden=true
     stats.textContent=first?'菲光胶片 · 已收藏':'重映结束 · 已收藏'
     mission.textContent=s.id==='cover'?'今日工作日报':titles[s.id][5]
     cue.textContent=''
-    const again=element('button',desk,'','再玩一次')
+    const again=element('button',desk,'result-retry',s.id==='hongluan'?'重新制作':'再玩一次')
     again.addEventListener('click',()=>start(s.id))
-    const next=element('button',desk,'major','回到地图')
+    const next=element('button',desk,'result-map','回到地图')
     next.addEventListener('click',toMap)
     $('reel-note').textContent=!$('storage-message').hidden?'存储不可用，仅本次打开有效。':
       s.id==='escape'?'回到云城钟楼，沿路向西去星光舞台。':'回到地图，选择下一站。'
@@ -407,18 +430,17 @@ function createTheatre(state,store,rewards,onMap) {
     if(s.id==='lantern')lantern.report(s)
     if(s.id==='curtain')curtain.report(s)
     if(s.id==='duel' && s.fight)siying.report(s)
-    if(s.id==='hongluan'){
-      peach.draw(s)
-      again.textContent='重新制作'
-    }
+    if(s.id==='hongluan')peach.draw(s)
     if(next.isConnected)next.focus({preventScroll:true})
     if(!s.review)rewards.celebrate(before,0)
   }
   function render() {
+    film.classList.remove('closing-frame')
     const s=session
     if(s.id==='cover')clearTimeout(idle)
     const focused=document.activeElement
     const old=focused && focused.dataset.action
+    opening.hide()
     desk.className=''
     desk.textContent=objects.textContent=''
     cue.textContent=s.tip
@@ -426,6 +448,7 @@ function createTheatre(state,store,rewards,onMap) {
     if(s.done) {finish(s);focusScreen();return}
     const drawPanel={cover,escape:huo.show,cloud:bridge.show,duel,hongluan:peach.draw,neon:neon.show,lantern:lantern.show,curtain:curtain.show}
     drawPanel[s.id](s)
+    if(opening.isIntro(s))return opening.show(s.id)
     if(old) {
       if(s.id==='lantern' && s.mode==='wish'){
         if(matchMedia('(pointer:fine)').matches)desk.querySelector('input').focus({preventScroll:true})

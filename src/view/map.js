@@ -4,7 +4,11 @@ function resolveIslandTraveler(people, name) {
   return people.find(person => person.name===name) || people.find(person => person.name==='韩雪') || people[0]
 }
 
-function createIslandMap(state, places, theatre, visit, controls) {
+// 沿路里程转为车轮转角。南北路段延续上一次朝向，避免垂直路段抖动。
+function ridingPose(distance,scale,unit,dx,right){
+  return {frame:Math.floor(distance*scale/(unit*8))%6,right:dx===0?right:dx>0}
+}
+function createIslandMap(state, theatre, visit, controls) {
   'use strict'
   const {openPanel,store} = controls
   const $ = id => document.getElementById(id)
@@ -68,13 +72,16 @@ function createIslandMap(state, places, theatre, visit, controls) {
   }
   function arrive(stop) {
     IslandSound.fx('arrive')
-    visit(stop)
     present(stop,requested)
   }
   function present(stop,id,focus=true) {
     showing=stop===bench && progress.extras.includes(id)?id:stop.id
     const reel=theatre.preview(showing)
-    if (!reel) return
+    const item=progress.treasures[stop.id]
+    if(!reel && !item)return
+    $('arrival-art').hidden=!reel
+    $('arrival-item').hidden=!!reel
+    if(!reel)$('arrival-item').src=controls.lifeArt(stop.id)
     benchShows.hidden=stop!==bench
     card.classList.toggle('at-bench',stop===bench)
     if(stop===bench)choices.forEach((b,i)=>{
@@ -85,24 +92,28 @@ function createIslandMap(state, places, theatre, visit, controls) {
     })
     side.hidden=stop!==umbrella && stop!==bench && stop.id!=='escape'
     side.textContent=stop.id==='escape'?'去'+onward(stop).next.name+' ›':stop===umbrella?'岔路 · 爱心长椅 ›':'‹ 返回赤伞'
-    const blocked=!progress.available(state,showing),done=progress.cleared(state,showing)
+    const blocked=reel && !progress.available(state,showing),done=reel && progress.cleared(state,showing)
     const remaining=progress.missing(state)
-    $('arrival-title').textContent=reel.name
-    $('arrival-cast').textContent=blocked?'还差 '+remaining.length+' 年 · '+remaining[0].year+' 未完成':
+    $('arrival-title').textContent=reel?reel.name:stop.name
+    $('arrival-cast').textContent=!reel?(state.life.items.includes(item)?'自由探索 · 已收藏':'自由探索'):blocked?'还差 '+remaining.length+' 年 · '+remaining[0].year+' 未完成':
       reel.edition+' · '+(done?'★ 已通关':reel.who)
-    $('arrival-play').textContent=blocked?'去补完':done?'再次体验':progress.unlocked(state,showing)?'进入':'开演'
+    $('arrival-play').textContent=!reel?'去看看':blocked?'去补完':done?'重映':progress.unlocked(state,showing)?'进入':'开演'
     const art=$('arrival-art')
     art.dataset.stop=stop.id
-    art.style.setProperty('--cast-row',reel.row || 0)
+    art.style.setProperty('--cast-row',reel && reel.row || 0)
     $('journey').hidden=true
     card.hidden=false
     if(focus)$('arrival-play').focus({preventScroll:true})
   }
   $('arrival-play').addEventListener('click',()=>{
     if(card.hidden || !showing)return
+    if(progress.treasures[showing])return visit(position)
     if(!progress.available(state,showing))return travelTo(progress.missing(state)[0].id)
     if(progress.premiere(state,showing,position.id))store()
     theatre.open(showing)
+  })
+  panel.addEventListener('close',()=>{
+    if(visible() && !panel.open && !card.hidden && position.id===showing && progress.treasures[showing])present(position,showing,false)
   })
   $('theatre').addEventListener('close',()=>{
     if(!visible())return
@@ -118,6 +129,7 @@ function createIslandMap(state, places, theatre, visit, controls) {
   const stage=$('explore').parentElement
   let lastWidth=0, lastHeight=0
   let frame = 0, last = 0, traveled = 0, path, returning = false
+  let ridingRight=false
   const visible = () => !$('explore').hidden
   const signs = stops.map(stop => {
     const button = document.createElement('button')
@@ -166,7 +178,7 @@ function createIslandMap(state, places, theatre, visit, controls) {
     const feet=clamp(h*.56,135,h-118)
     camera(w/2-cx*scale,feet-position.y*scale)
   }
-  function draw(column) {
+  function draw(column,dx=0) {
     player.classList.toggle('wear-cap',state.life.helmet)
     player.classList.toggle('on-bike',state.life.ride)
     // 从其他地点回看相册时只改变画面，关闭后恢复旅人的真实落点。
@@ -174,6 +186,13 @@ function createIslandMap(state, places, theatre, visit, controls) {
     player.style.left=Math.round(at.x*scale)+'px'
     player.style.top=Math.round(at.y*scale)+'px'
     const unit=Number(player.dataset.scale)
+    if(state.life.ride){
+      const pose=ridingPose(target && !state.still?traveled:0,scale,unit,dx,ridingRight)
+      ridingRight=pose.right
+      player.classList.toggle('ride-right',ridingRight)
+      player.style.setProperty('--ride-row',traveler.row)
+      player.style.setProperty('--ride-frame',pose.frame)
+    }
     player.style.backgroundPosition=(-column*33*unit)+'px '+(-traveler.row*44*unit)+'px'
     if (follow) center()
   }
@@ -197,6 +216,7 @@ function createIslandMap(state, places, theatre, visit, controls) {
     plane.style.height=size[1]*scale+'px'
     view.style.backgroundSize=64*scale+'px '+64*scale+'px'
     view.classList.toggle('mini',full)
+    view.classList.toggle('named',full && scale>=1.55)
     const unit=full ? Math.max(1,Math.floor(scale*.56)) : clamp(Math.round(scale*.57),2,5)
     player.dataset.scale=unit
     player.style.width=33*unit+'px'
@@ -232,8 +252,7 @@ function createIslandMap(state, places, theatre, visit, controls) {
       const playable=!!theatre.preview(stop.id)
       const done=playable && ids.every(id=>progress.cleared(state,id))
       const visited=ids.some(id=>progress.unlocked(state,id))
-      const keepsake=state.found.includes(places.findIndex(place=>place.id===stop.id))
-      b.classList.toggle('found',!playable && (keepsake || state.life.items.includes(progress.treasures[stop.id])))
+      b.classList.toggle('found',!playable && state.life.items.includes(progress.treasures[stop.id]))
       b.classList.toggle('screened',visited && !done)
       b.classList.toggle('finished',done)
       b.classList.toggle('unseen',playable && !visited && progress.available(state,stop.id))
@@ -265,10 +284,11 @@ function createIslandMap(state, places, theatre, visit, controls) {
         if (reached.name && !returning) arrive(reached)
         return
       }
+      const oldX=position.x
       position=path.sample(traveled)
       const boardwalk=position.road===lakeRoad || (position.road===dockRoad && position.s<dockRoad.vertices[1].s)
       if(!state.life.ride)IslandSound.fx(boardwalk?'wood':position.road.junction?'grass':'step')
-      draw(state.life.ride?0:10+Math.floor(traveled/5)%4)
+      draw(state.life.ride?0:10+Math.floor(traveled/5)%4,position.x-oldX)
     }
     last=now
     frame=requestAnimationFrame(tick)
@@ -347,7 +367,10 @@ function createIslandMap(state, places, theatre, visit, controls) {
       mode(false)
       if (!site && !panel.open) $('onward').focus({preventScroll:true})
     },
-    enter() { mode(false); describe() },
+    enter() {
+      mode(IslandViewport.current.landscape && view.clientWidth>=900 && view.clientHeight>=710)
+      describe()
+    },
     travelTo,
     reset() {
       gesture=null
@@ -367,10 +390,11 @@ function createIslandMap(state, places, theatre, visit, controls) {
       dismiss()
       mode(false)
       stop()
-      $('onward').focus({preventScroll:true})
+      if(position.name && theatre.preview(id))present(position,id)
+      else $('onward').focus({preventScroll:true})
     },
     leave() { gesture=null; dismiss(); stop() },
     refresh(){describe();if(visible())draw(0)}
   }
 }
-if (typeof module!=='undefined') module.exports={resolveIslandTraveler}
+if (typeof module!=='undefined') module.exports={resolveIslandTraveler,ridingPose}

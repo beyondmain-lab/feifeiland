@@ -34,7 +34,7 @@ const NeonRules=(()=>{
   }
   function fresh(){
     return {mode:'dress',tab:0,side:0,theme:0,index:0,confirm:false,tip:'',
-      look:{wear:[4,0,0,1,0,0],hands:[0,0],time:2},format:1,caption:1,frame:0}
+      look:{wear:[0,0,0,5,0,0],hands:[0,0],time:2},format:1,caption:1,frame:0}
   }
   function copyLook(o){return {wear:o.wear.slice(),hands:o.hands.slice(),time:o.time}}
   function validLook(o){

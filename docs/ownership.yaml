@@ -30,10 +30,10 @@ modules:
     tests: []
     checks: [docs, mapping]
 
-  - id: ideas_preview
+  - id: ideas_exclusion
     status: active
-    paths: [docs/ideas/anniversary.md, index.html, src/view/albums.js, src/view/ideas.css, src/view/ideas.generated.js, tools/ideas.cjs, tools/release.cjs, tests/ideas.cjs]
-    responsibility: 从候选构思生成公开的文字脑洞，核对三平台包中的页签、正文和样式
+    paths: [docs/ideas/anniversary.md, index.html, src/view/albums.js, tools/release.cjs, tests/ideas.cjs]
+    responsibility: 核对纪念册页签，防止设计草稿进入三平台运行包
     manual_docs: [README.md, docs/ideas/anniversary.md, docs/release.md]
     generated_docs: []
     tests: [tests/ideas.cjs]
@@ -50,7 +50,7 @@ modules:
 
   - id: theatre
     status: active
-    paths: [index.html, src/core/reels.js, src/core/finale.js, "src/view/finale*.js", src/view/finale.css, src/core/huo.js, "src/view/huo*.js", src/view/huo.css, src/core/editor.js, src/core/lantern.js, src/core/curtain.js, src/core/siying.js, src/core/neon.js, src/core/heart.js, src/core/detour.js, "src/view/detour*.js", src/view/detour.css, src/core/qin.js, "src/view/qin*.js", src/view/qin.css, "src/view/heart*.js", src/view/heart.css, "src/view/neon*.js", src/view/neon.css, "src/view/siying*.js", src/view/siying.css, "src/view/curtain*.js", src/view/curtain.css, "assets/curtain/**", "assets/neon/**", "src/view/lantern*.js", src/view/lantern.css, "assets/lantern/**", src/view/home.js, src/view/selection.js, src/view/selection.css, src/view/theatre.js, src/view/theatre.css, src/view/reel-art.js, src/view/stick.js, src/view/cloud-art.js, src/view/cloud.js, src/view/cloud.css, assets/cloud/suihe.jpg, assets/cloud/behind.jpg, assets/siying/portrait.jpg, src/view/keepsakes.js, src/view/keepsakes.css, src/core/hongluan.js, "src/view/hongluan*.js", src/view/hongluan.css, "src/view/editor*.js", src/view/editor.css, tests/reels.cjs, docs/gdd.md, "assets/pixel/**"]
+    paths: [index.html, src/core/reels.js, src/core/finale.js, "src/view/finale*.js", src/view/finale.css, src/core/huo.js, "src/view/huo*.js", src/view/huo.css, src/core/editor.js, src/core/lantern.js, src/core/curtain.js, src/core/siying.js, src/core/neon.js, src/core/heart.js, src/core/detour.js, "src/view/detour*.js", src/view/detour.css, src/core/qin.js, "src/view/qin*.js", src/view/qin.css, "src/view/heart*.js", src/view/heart.css, "src/view/neon*.js", src/view/neon.css, "src/view/siying*.js", src/view/siying.css, "src/view/curtain*.js", src/view/curtain.css, "assets/curtain/**", "assets/neon/**", "src/view/lantern*.js", src/view/lantern.css, "assets/lantern/**", src/view/home.js, src/view/selection.js, src/view/selection.css, src/view/theatre.js, src/view/theatre.css, src/view/opening.js, src/view/opening.css, src/view/reel-art.js, src/view/stick.js, src/view/cloud-art.js, src/view/cloud.js, src/view/cloud.css, assets/cloud/suihe.jpg, assets/cloud/behind.jpg, assets/siying/portrait.jpg, src/view/keepsakes.js, src/view/keepsakes.css, src/core/hongluan.js, "src/view/hongluan*.js", src/view/hongluan.css, "src/view/editor*.js", src/view/editor.css, tests/reels.cjs, docs/gdd.md, "assets/pixel/**"]
     responsibility: 角色选片、场景画面、小游戏与收藏回看
     manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/plans/active/0006-role-theatre.md, docs/plans/active/0022-homecoming.md, docs/plans/active/0023-keepsakes.md, docs/plans/active/0007-editor.md, docs/plans/active/0008-suiyu-fan.md, docs/plans/active/0009-lanterns.md, docs/plans/active/0010-curtain.md, docs/plans/active/0019-hongluan.md, docs/plans/active/0012-siying.md, docs/plans/active/0013-neon.md, docs/plans/active/0014-heart.md, docs/plans/active/0017-detour.md, docs/plans/active/0016-huo.md, docs/plans/active/0015-qin.md, docs/release.md]
     generated_docs: []
@@ -68,7 +68,7 @@ modules:
 
   - id: pixel_art
     status: active
-    paths: [docs/art-direction.md, tools/cape.cjs, docs/pixel-scenes.md, docs/pixel-motion.md, "art-source/pixel/**", "assets/pixel/**", tools/pixels.cjs, tools/scenes.cjs, tools/albums.cjs, tests/albums.cjs, "src/view/albums.*"]
+    paths: [docs/art-direction.md, tools/cape.cjs, docs/pixel-scenes.md, docs/pixel-motion.md, "art-source/pixel/**", "assets/pixel/**", tools/pixels.cjs, tools/scenes.cjs, tools/albums.cjs, src/view/neon-cast.generated.js, tests/albums.cjs, "src/view/albums.*"]
     responsibility: 像素角色源数据、动效制作、导出素材与场景搭建流程
     manual_docs: [docs/art-direction.md, docs/pixel-scenes.md, docs/pixel-motion.md, docs/README.md, README.md]
     generated_docs: []

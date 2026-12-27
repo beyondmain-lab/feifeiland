@@ -6,9 +6,20 @@ const IslandTrails = (() => {
   const stops = []
   // 节点的坐标是脚下的落点，点击范围向上覆盖地标本体。
   const widths = {academy:33,dance:33,lake:12,light:32,dock:12,detour:19,shop:19,finale:27}
+  // 只修圆主路的普通折角。站点和岔口必须精确经过，木栈桥保持直板拼接。
+  function bend([x,y,id],i,points) {
+    if (id || !i || i===points.length-1) return [points[i]]
+    const [a,b]=points[i-1], [c,d]=points[i+1]
+    const before=Math.hypot(a-x,b-y), after=Math.hypot(c-x,d-y)
+    const trim=Math.min(12,before*.45,after*.45)
+    return Array.from({length:6},(_,j)=>{
+      const t=j/5, u=trim*(1-t)**2/before, v=trim*t*t/after
+      return [x+(a-x)*u+(c-x)*v,y+(b-y)*u+(d-y)*v]
+    })
+  }
   function road(points, junction) {
-    const line = { vertices:[], length:0, junction, radius:junction?3:6 }
-    for (const [x,y,id,name] of points) {
+    const line = { points, vertices:[], length:0, junction, radius:junction?4:7 }
+    for (const [x,y,id,name] of junction ? points : points.flatMap(bend)) {
       const last = line.vertices[line.vertices.length-1]
       if (last) line.length += distance(last,{x,y})
       const v = { x,y,s:line.length,road:line,id,name }
@@ -30,7 +41,7 @@ const IslandTrails = (() => {
     [163,158],[178,173],[182,173,'pier'],[202,173],[218,190],[233,190,'curtain','露天剧场'],
     [244,190],[264,210],[278,210],[301,231],[320,231,'hongluan','桃林食铺'],
     [332,231],[355,208],[389,208],[403,194],[403,181,'neon','霓虹衣橱'],
-    [389,181],[376,168],[361,149,'fork'],[361,130],[390,106,'duel','赤伞破阵'],
+    [389,181],[376,168],[361,149,'fork'],[382,130],[390,106,'duel','赤伞破阵'],
     [341,106],[320,127],[320,139],[302,139,'qin','湖畔琴台'],[281,139],
     [281,106],[275,100],[275,81],[228,81,'escape','云城钟楼'],
     [189,81],[172,64,'finale','星光舞台']

@@ -1,44 +1,26 @@
-// 只编译脚本并检查内容，不执行页面脚本。
+// 设计草稿仅保留在仓库，检查页面和两个独立的打包文件集。
 const assert = require('node:assert/strict')
-const { Script } = require('node:vm')
-const { ideasScript } = require('../tools/ideas.cjs')
 const { collect, readSource } = require('../tools/release.cjs')
 const draft = 'docs/ideas/anniversary.md'
-const generated = 'src/view/ideas.generated.js'
-const style = 'src/view/ideas.css'
-const source = name => readSource(name).toString().replace(/\r\n/g,'\n')
-const headings = [...source(draft).matchAll(/^## (.+)$/gm)].map(m => m[1])
-
-function chapters(script) {
-  new Script(script, { filename:generated })
-  const parts = [...script.matchAll(/^document\.getElementById\('ideas'\)\.insertAdjacentHTML\('beforeend', (".*")\)$/gm)]
-  assert.equal(parts.length, 1)
-  return JSON.parse(parts[0][1])
-}
 
 function checkPage(page) {
   const tabs = [...page.matchAll(/data-album="(\w+)"/g)].map(m => m[1])
-  assert.deepEqual(tabs, ['films','keepsakes','box','schools','extras','souvenirs','scenes','people','ideas'])
-  assert.equal((page.match(/id="ideas"/g) || []).length, 1)
-  assert(page.includes('href="./' + style + '"'))
-  assert.equal(page.split('src="./' + generated + '"').length, 2)
-  assert(page.indexOf(generated) < page.indexOf('src/view/albums.js'))
+  assert.deepEqual(tabs, ['films','keepsakes','box','schools','extras','scenes','people'])
+  assert(!page.includes('id="souvenirs"'))
+  assert(!page.includes('id="ideas"'))
+  assert(!page.includes('文字脑洞'))
   assert(!page.includes('data-design-only'))
 }
 
-const script = source(generated)
-assert.equal(script, ideasScript(), '文字脑洞已变化，请执行 node tools/ideas.cjs')
-const html = chapters(script)
-assert.deepEqual([...html.matchAll(/<details><summary>(.*?)<\/summary>/g)].map(m => m[1]), headings)
-checkPage(source('index.html'))
-const escaped = chapters(ideasScript(() =>
-  Buffer.from('## 示例\n\n<script>危险</script>\n\n| 地点 | 说明 |\n| --- | --- |\n| 小岛 | A & B |')))
-assert(escaped.includes('&lt;script&gt;危险&lt;/script&gt;'))
-assert(escaped.includes('A &amp; B'))
+checkPage(readSource('index.html').toString())
 for (const bundle of [collect(), collect(true)]) {
   checkPage(bundle.get('index.html').toString())
-  assert.equal(bundle.get(generated).toString(), script)
-  assert.equal(bundle.get(style).toString(), source(style))
+  for (const [name,bytes] of bundle) {
+    assert(!/\/ideas\.(generated\.js|css)$/.test(name),name)
+    if (/\.(js|css|html)$/.test(name)) {
+      assert(!/文字脑洞|设计草稿 · 玩法待定|ideas\.generated\.js|#ideas\b/.test(bytes.toString()),name)
+    }
+  }
   assert(!bundle.has(draft))
 }
-console.log('文字脑洞共 %d 节，正文转义、页签与三平台资源一致性检查通过。', headings.length)
+console.log('纪念册七个页签及三平台设计草稿隔离检查通过。')
