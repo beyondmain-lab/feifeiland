@@ -3,7 +3,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
   const R=NeonRules
   const sounds={jazz:'./assets/neon/jazz.wav',shutter:'./assets/neon/shutter.wav',pearls:'./assets/neon/pearls.wav',cloth:'./assets/curtain/cloth.wav'}
   const tracks={}
-  const swatches={0:['#a9233f','#19614f','#ddf0f0','#edba67','#ec99a5','#8ab2ab'],
+  const swatches={0:['#a9233f','#19614f','#ddf0f0','#edba67','#80a6df','#8ab2ab'],
     3:['#c32438','#aa5f68','#dc552c','#da2d68','#f19697','#da8b82']}
   let active=null,timer=0,frame=0
   function pause(){Object.keys(tracks).forEach(k=>tracks[k].pause())}

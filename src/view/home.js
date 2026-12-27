@@ -33,6 +33,7 @@
       state.heart=HeartRules.read(saved.heart)
       state.detour=DetourRules.read(saved.detour)
       state.finale=FinaleRules.read(saved.finale)
+      if(state.finale)state.finaleTicket=FinaleRules.readTicket(saved.finaleTicket)
       state.qin=QinScore.read(saved.qin)
       if(state.films.includes('duel') && Number.isSafeInteger(saved.siyingBest) && saved.siyingBest>0)state.siyingBest=saved.siyingBest
       if(state.films.includes('lantern'))state.festival=LanternRules.collection(saved.festival)
@@ -47,6 +48,7 @@
   } catch (error) { storageUnavailable() }
   // 异步写入按操作顺序完成，读写失败后保留本次会话，避免覆盖旧记录。
   function store() {
+    stage.classList.toggle('anniversary',state.finale)
     if (!canWrite) return
     const snapshot = JSON.stringify(state)
     pending = pending.then(() => canWrite && platform.write(key, snapshot)).catch(storageUnavailable)
@@ -57,6 +59,7 @@
   IslandSound.init(state.audio,store)
 
   function applySettings() {
+    stage.classList.toggle('anniversary',state.finale)
     for (const opt of ['night','still']) {
       root.classList.toggle(opt,state[opt])
       $('#' + opt).checked = state[opt]
@@ -97,7 +100,7 @@
     explore(true)
     if(travel)map.travelTo(id)
     else map.rejoin(id)
-  })
+  },()=>explore(false))
   const campus=createCampusGallery(panel,openPanel,active=>map.frameCampus(active))
   const map = createIslandMap(state, theatre, stop => {
     if (stop.id==='light') return openTea(stop)

@@ -1,7 +1,7 @@
 // 只负责镜头、指针和人物表现。路程计算独立于屏幕像素和浏览器。
 function resolveIslandTraveler(people, name) {
-  // 按名字记忆，避免将相册显示顺序误当作图集行号。旧存档沿用韩雪。
-  return people.find(person => person.name===name) || people.find(person => person.name==='韩雪') || people[0]
+  // 优先恢复已保存的人物。首次登岛按名字定位本人，不依赖相册排序。
+  return people.find(person => person.name===name) || people.find(person => person.name==='王一菲') || people[0]
 }
 
 // 沿路里程转为车轮转角。南北路段延续上一次朝向，避免垂直路段抖动。

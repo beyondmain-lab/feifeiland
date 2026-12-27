@@ -126,15 +126,30 @@ function writeOutput(dirs, archives = {}) {
   for (const [name, data] of Object.entries(archives)) fs.writeFileSync(path.join(dist,name), data)
 }
 
-function build(checkOnly) {
-  const web = collect(), xhs = collect(true)
-  const archives = { 'itch.zip': zip(web), 'xhs.zip': zip(xhs) }
-  if (!checkOnly) writeOutput({ web, xhs }, archives)
-  console.log('网页与 itch.io 共用 %d 个文件，小红书 %d 个文件。', web.size, xhs.size)
-  console.log(checkOnly ? '预检通过，未写入文件。' : '已生成 dist/web/、dist/itch.zip、dist/xhs/、dist/xhs.zip，未发布。')
+// 单独收集预览页，正式网页及两个 ZIP 不带预览脚本或预设进度。
+function collectPreview() {
+  const home = '<script defer src="./src/view/home.js"></script>'
+  return collect(false, name => {
+    const bytes = readSource(name)
+    if (name !== 'index.html') return bytes
+    const html = bytes.toString('utf8')
+    if (!html.includes(home)) throw Error('终章预览未找到首页入口')
+    return Buffer.from(html.replace('<title>', '<title>【本地预览 · 第十年】')
+      .replace(home, '<script defer src="./src/view/preview-finale.js"></script>\n  ' + home))
+  })
 }
 
-module.exports = { collect, readSource, writeOutput }
+function build(checkOnly) {
+  const web = collect(), xhs = collect(true)
+  const preview = collectPreview()
+  const archives = { 'itch.zip': zip(web), 'xhs.zip': zip(xhs) }
+  if (!checkOnly) writeOutput({ web, xhs, preview }, archives)
+  console.log('网页与 itch.io 共用 %d 个文件，小红书 %d 个文件。', web.size, xhs.size)
+  console.log(checkOnly ? '预检通过，未写入文件。' : '已生成 dist/web/、dist/itch.zip、dist/xhs/、dist/xhs.zip，未发布。')
+  if (!checkOnly) console.log('本地直达第十年：dist/preview/index.html（独立存档，不发布）')
+}
+
+module.exports = { collect, collectPreview, readSource, writeOutput }
 if (require.main === module) {
   const args = process.argv.slice(2)
   if (args.length && (args.length !== 1 || args[0] !== '--check')) throw Error('用法 node tools/release.cjs [--check]')

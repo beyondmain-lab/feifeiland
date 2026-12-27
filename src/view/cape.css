@@ -8,6 +8,12 @@
 .cape,.cape:after {position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none}
 .cape {background:center 47% / cover no-repeat url(../../assets/island/cape-wide0.png); image-rendering:pixelated}
 .night .cape {background-image:url(../../assets/island/cape-wide1.png)}
+.anniversary .cape .cape-star {
+  position:absolute; top:14%; left:80%; z-index:1; width:19px; height:23px;
+  background:#f97d1c; filter:drop-shadow(0 0 4px #ffcc6e);
+  clip-path:polygon(40% 0,60% 0,60% 26%,73% 26%,73% 40%,100% 40%,100% 60%,73% 60%,73% 74%,60% 74%,60% 100%,40% 100%,40% 74%,27% 74%,27% 60%,0 60%,0 40%,27% 40%,27% 26%,40% 26%);
+}
+.stacked .anniversary .cape .cape-star { top:28%; left:82% }
 .cape::before {
   content:"";position:absolute;top:62%;left:13%;width:8px;height:2px;
   background:#fff9db;box-shadow:12px 4px #d3fff8,-8px 8px #fff9db;

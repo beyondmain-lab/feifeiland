@@ -15,13 +15,58 @@ const HeartRules=(()=>{
     ['雨伞','同一把伞','黎雯：伞怎么都歪到我这边了？\n陆筱杉：那你再靠近一点嘛。'],
     ['爱心','晚安吻','陆筱杉：还没到家呢，怎么就说晚安？\n黎雯：想听你说，明天见。']
   ]
+  // 旧档每种礼物满六件即收录，沿用这一标记供选片和纪念册读取。
   const size=5, goal=6
+  const bounded=(value,max)=>Number.isInteger(value)?Math.min(max,Math.max(0,value)):0
+  function target(index){
+    return {points:36+4*index,moves:5+Math.floor(index/2)}
+  }
+  function progress(index,raw={}){
+    const need=target(index)
+    return {points:bounded(raw.points,need.points),moves:bounded(raw.moves,need.moves)}
+  }
+  function cleared(index,run){
+    const need=target(index)
+    return run.points>=need.points && run.moves>=need.moves
+  }
+  // 一次有效交换只有一步。所有掉落连消都计分，最多结算当前关。
+  function earn(index,run,rounds,bonus){
+    if(!rounds.length || cleared(index,run))return run
+    let points=run.points
+    for(const {board,hit} of rounds){
+      for(const cell of hit)points+=board[cell]===bonus?2:1
+    }
+    return progress(index,{points,moves:run.moves+1})
+  }
+  function nextDate(gifts){
+    const index=gifts.findIndex(n=>n<goal)
+    if(index<0)return null
+    // 旧版未集满的礼物按比例折算为该关起始积分。
+    return {index,points:Math.floor(target(index).points*gifts[index]/goal),moves:0}
+  }
+  function dateMove(book,rounds){
+    const level=book.level || nextDate(book.gifts)
+    if(!level || !rounds.length || cleared(level.index,level))return book
+    const index=level.index
+    const next=Object.assign({index},earn(index,level,rounds,index))
+    const gifts=book.gifts.slice()
+    if(cleared(index,next))gifts[index]=goal
+    return Object.assign({},book,{gifts,level:next})
+  }
   function read(raw){
     const gifts=raw && Array.isArray(raw.gifts)?raw.gifts:[]
-    return {
+    const book={
       scenes:raw && Number.isInteger(raw.scenes)?Math.max(0,Math.min(places.length,raw.scenes)):0,
       gifts:dates.map((_,i)=>Number.isInteger(gifts[i])?Math.max(0,Math.min(goal,gifts[i])):0)
     }
+    const level=raw && raw.level
+    if(level && Number.isInteger(level.index) && dates[level.index]){
+      const index=level.index, saved=progress(index,level)
+      if(book.gifts.slice(0,index).every(n=>n===goal) && (book.gifts[index]===goal)===cleared(index,saved)){
+        book.level=Object.assign({index},saved)
+      }
+    }
+    return book
   }
   function scene(index){
     return {index,time:0,near:0,charge:0,phase:'quiet',caught:false,complete:false}
@@ -68,11 +113,17 @@ const HeartRules=(()=>{
     moved[a]=board[b];moved[b]=board[a]
     return matches(moved).length?moved:null
   }
-  function hint(board){
+  function hint(board,bonus){
+    let first=null
     for(let i=0;i<board.length;i++){
-      for(const j of [i+1,i+size])if(exchange(board,i,j))return [i,j]
+      for(const j of [i+1,i+size]){
+        const next=exchange(board,i,j)
+        if(!next)continue
+        if(bonus===undefined || matches(next).some(k=>next[k]===bonus))return [i,j]
+        if(!first)first=[i,j]
+      }
     }
-    return null
+    return first
   }
   function deal(random=Math.random){
     for(let attempt=0;attempt<12;attempt++){
@@ -99,23 +150,20 @@ const HeartRules=(()=>{
     }
     return next
   }
-  function swap(board,a,b,gifts,random=Math.random){
+  function swap(board,a,b,random=Math.random){
     let moved=exchange(board,a,b)
     if(!moved)return null
-    const counts=gifts.slice(), unlocked=[], rounds=[]
+    const rounds=[]
     let hit=matches(moved)
     while(hit.length && rounds.length<20){
       rounds.push({board:moved,hit})
-      for(const i of hit){
-        const k=moved[i]
-        if(counts[k]<goal && ++counts[k]===goal)unlocked.push(k)
-      }
       moved=drop(moved,hit,random)
       hit=matches(moved)
     }
     const redeal=hit.length>0 || !hint(moved)
-    return {board:redeal?deal(random):moved,rounds,unlocked,gifts:counts,redeal}
+    return {board:redeal?deal(random):moved,rounds,redeal}
   }
-  return {places,dates,goal,size,read,scene,tick,adjacent,matches,hint,deal,swap}
+  return {places,dates,goal,size,read,scene,tick,adjacent,matches,hint,deal,swap,
+    target,progress,cleared,earn,nextDate,dateMove}
 })()
 if(typeof module!=='undefined')module.exports=HeartRules

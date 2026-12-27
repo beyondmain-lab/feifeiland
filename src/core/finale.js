@@ -21,14 +21,14 @@ const FinaleRules=(()=>{
       options:['导演','表演','编剧'],answer:1,
       line:'从舞蹈到表演，是我勇敢选择的新方向。'},
     {group:'香蜜岁月',ask:'毕业后，我参演的爆款古装剧是？',
-      options:['《香蜜沉沉烬如霜》','《陈情令》','《琉璃》'],answer:0,
+      options:['《香蜜沉沉烬如霜》','《她独美》','《二十九》'],answer:0,
       line:'《香蜜沉沉烬如霜》。还记得云海里的那把羽扇吗？'},
     {group:'香蜜岁月',ask:'在《香蜜沉沉烬如霜》中，我饰演的角色是？',
       options:['锦觅','穗禾','润玉'],answer:1,
       line:'穗禾让更多人看见了我。'},
     {group:'重新被看见',ask:'在都市情感短剧《二十九》中，我饰演的角色是？',
       options:['袁裴','陆筱杉','庄皓'],answer:1,
-      line:'是陆筱杉。那间小小的包店，你也来过吧？'},
+      line:'是陆筱杉。翻开四季手账，还能看见那段顺路的故事。'},
     {group:'重新被看见',ask:'在《以她之韧》中，我饰演的角色是？',
       options:['霍染','穗禾','韩雪'],answer:0,
       line:'陆筱杉和霍染，都是我认真走过的角色。'},
@@ -51,7 +51,29 @@ const FinaleRules=(()=>{
   function next(s){
     return s.phase==='memory'?{phase:'question',lit:s.lit,wrong:false}:s
   }
+  // 题间停留不改变灯数，跳过和完成都回到相同的下一题。
+  function interlude(lit){
+    return lit===4?'album':lit===questions.length-1?'stars':null
+  }
+  const meetings=[
+    ['穗禾','云海里的那把扇子，还记得我们初见的那一天。'],
+    ['陆筱杉','绕了一点路，刚好遇见你。'],
+    ['姒婴','那天撑开的赤伞，也为你留了一半。'],
+    ['另一个角色','原来，故事里还有一个属于你的开场。'],
+    ['一次偶遇','谢谢那一次偶然，让我们在小岛重逢。'],
+    ['今天','那么，从今天开始认识，也刚刚好。']
+  ]
+  const wish='愿你永远自由，永远热烈。'
+  function clean(text,max){
+    return Array.from(text.replace(/[\u0000-\u001f\u007f]/g,' ').trim()).slice(0,max).join('')
+  }
+  function readTicket(data){
+    if(!data || !Number.isInteger(data.met) || !meetings[data.met] ||
+      typeof data.name!=='string' || typeof data.message!=='string')return null
+    return {met:data.met,name:clean(data.name,12)||'岛上旅人',message:clean(data.message,36)||wish}
+  }
   function read(saved){return saved===true}
-  return {title,skin,opening,ending,farewell,retry,questions,begin,answer,next,read}
+  return {title,skin,opening,ending,farewell,retry,questions,begin,answer,next,read,
+    interlude,meetings,wish,readTicket}
 })()
 if(typeof module!=='undefined')module.exports=FinaleRules

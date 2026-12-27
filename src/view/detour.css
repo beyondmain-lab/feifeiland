@@ -21,7 +21,6 @@
 [data-reel="detour"] #commands .detour-page { text-align:left; padding-left:9px; border-left:5px solid var(--season) }
 #theatre.detour-story #cue { color:#412e38; background:#fce9ca; padding:12px; border-left:4px solid var(--accent) }
 #theatre.detour-story .detour-aside { background:#efd4b3; color:#693d37; border-left:2px solid #aa614c }
-[data-reel="detour"] .detour-target strong { color:var(--accent); font-variant-numeric:tabular-nums }
 #theatre[data-reel="detour"] .heart-board button[aria-pressed=true] { box-shadow:inset 0 0 0 3px #ffe494; background:#724a50 }
 [data-reel="detour"] #reel-stats { line-height:1.5 }
 .detour-story #reel-desk { display:flex; flex-direction:column }
@@ -37,14 +36,8 @@
 #theatre[data-reel="detour"] .heart-board button { background:#396378 }
 #theatre[data-reel="detour"] .heart-board button:nth-child(2n) { background:#2e5068 }
 #theatre[data-reel="detour"] .heart-board button.pop { background:#fbce7f }
-.detour-target { display:flex; align-items:center; font-size:14px; color:#fff6d8; padding:0 5px }
-.detour-target .heart-icon { width:23px; margin-right:6px }
-.detour-target strong { margin-left:auto; letter-spacing:.08em }
-[data-reel="detour"] .heart-meter { display:block; height:5px; margin:4px 0 8px; accent-color:#e89745 }
-[data-reel="detour"] .heart-meter::-webkit-progress-value { background:#e89745 }
 .wide-play[data-reel="detour"] .heart-puzzle { max-width:calc(var(--play-h) - 153px) }
 .low .wide-play[data-reel="detour"] .heart-puzzle { max-width:calc(var(--play-h) - 112px); min-width:172px }
-.wide-play[data-reel="detour"] .heart-meter { margin:1px 0 4px; height:3px }
 .wide-play.detour-story #cue { font-size:14px; margin-top:4px }
 .wide-play.detour-story .detour-aside { margin-top:5px; padding:3px 6px; font-size:12px }
 .wide-play.detour-story #commands { margin:8px 0 4px }

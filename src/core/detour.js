@@ -52,28 +52,43 @@ const DetourRules=(()=>{
       detail:'手机上弹出一条提醒。回家路上，给 Seven 带猫粮。'
     }
   ]
-  const step=12,limit=chapters.length*step
+  const match=typeof module!=='undefined'?require('./heart.js'):HeartRules
+  const legacyStep=12
+  // 只为升级前已经攒下、尚未阅读的幕数保留旧积分。新关不结转。
+  function start(seen,credit=0){
+    const run={seen,points:0,moves:0}
+    if(seen===chapters.length)return run
+    if(credit>=legacyStep){
+      Object.assign(run,match.target(seen))
+      if(credit>legacyStep)run.credit=credit-legacyStep
+    }else run.points=Math.floor(match.target(seen).points*credit/legacyStep)
+    return run
+  }
   function read(raw){
-    const points=raw && Number.isInteger(raw.points)?Math.max(0,Math.min(limit,raw.points)):0
-    const seen=raw && Number.isInteger(raw.seen)?Math.max(0,Math.min(Math.floor(points/step),raw.seen)):0
-    return {points,seen}
+    if(!raw)return start(0)
+    const seen=Number.isInteger(raw.seen)?Math.max(0,Math.min(chapters.length,raw.seen)):0
+    if(raw.moves===undefined){
+      const points=Number.isInteger(raw.points)?Math.max(0,Math.min(legacyStep*chapters.length,raw.points)):0
+      const pages=Math.min(seen,Math.floor(points/legacyStep))
+      return start(pages,points-pages*legacyStep)
+    }
+    if(seen===chapters.length)return start(seen)
+    const run=Object.assign({seen},match.progress(seen,raw))
+    if(ready(run) && Number.isInteger(raw.credit) && raw.credit>0)
+      run.credit=Math.min(raw.credit,(chapters.length-seen-1)*legacyStep)
+    return run
   }
   function ready(run){
-    return run.seen<chapters.length && run.points>=(run.seen+1)*step
+    return run.seen<chapters.length && match.cleared(run.seen,run)
   }
-  // 一次交换内的连消都按开局时的主题计分。溢出留给下一幕，按已读位置逐幕播放。
   function earn(run,rounds){
     const chapter=chapters[run.seen]
-    if(!chapter || ready(run))return run
-    let points=run.points
-    for(const {board,hit} of rounds){
-      for(const index of hit)points+=board[index]===chapter.bonus?2:1
-    }
-    return {seen:run.seen,points:Math.min(limit,points)}
+    if(!chapter || ready(run) || !rounds.length)return run
+    return Object.assign({seen:run.seen},match.earn(run.seen,run,rounds,chapter.bonus))
   }
   function finish(run){
-    return ready(run)?{points:run.points,seen:run.seen+1}:run
+    return ready(run)?start(run.seen+1,run.credit):run
   }
-  return {tokens,chapters,step,limit,read,ready,earn,finish}
+  return {tokens,chapters,read,ready,earn,finish}
 })()
 if(typeof module!=='undefined')module.exports=DetourRules

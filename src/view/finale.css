@@ -75,3 +75,52 @@
 .finale-gallery #commands button { padding:0 12px }
 #theatre.wide-play.finale-gallery #screening { grid-template-rows:minmax(0,1fr) 44px }
 .wide-play.finale-gallery .film-gate { max-width:calc((var(--play-h) - 187px) * 16 / 9 + 12px) }
+
+/* 合影需要给最右侧的人留下完整轮廓。 */
+#theatre[data-opening=finale] #opening-art {
+  box-sizing:border-box; width:55%; padding:0 1%; -webkit-mask-image:none; mask-image:none;
+}
+#theatre[data-opening=finale] #opening-art #film-art {
+  -webkit-mask-image:none; mask-image:none; max-height:78%;
+}
+.stacked #theatre[data-opening=finale] #opening-art { width:100%; padding:0 3% }
+.stacked #theatre[data-opening=finale] #opening-art #film-art { max-height:none }
+.finale-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
+.finale-sky { position:absolute; top:0; left:0; width:100%; height:100% }
+#theatre .finale-sky button {
+  position:absolute; transform:translate(-50%,-50%); width:12%; height:22%; min-height:0;
+  background:transparent; padding:0; border:0; box-shadow:none; touch-action:manipulation;
+}
+#theatre #commands .finale-grid button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:5px 2px; background:#142845; border:1px solid #839abe70; color:#fff0cd;
+}
+.finale-grid span { color:#ffc685; font:600 13px/1.3 monospace }
+.finale-grid span:not(.portrait)::before { content:'✦ '; color:#97aece }
+#theatre #commands .finale-grid button:disabled {
+  opacity:1; color:#ffecbe; border-color:#ffd692; background:#684035;
+}
+.finale-grid button:disabled span::before { color:#ffdb86 }
+.finale-progress { min-height:1.5em; color:#ffda95; font-size:14px }
+.finale-field { display:block; color:#ffdaa0; font-size:14px }
+.finale-field input,.finale-field textarea {
+  display:block; box-sizing:border-box; width:100%; min-height:44px; margin-top:5px;
+  border:1px solid #f0c995a1; border-radius:5px; padding:.55em .75em; font:500 16px/1.5 var(--ui);
+  color:#202742; background:#fff2d7; user-select:text; -webkit-user-select:text; resize:vertical;
+}
+.finale-field textarea { min-height:5.8em }
+.finale-field :focus,.finale-save:focus-visible { outline:2px solid #ffa349; outline-offset:2px }
+.finale-print {
+  position:absolute; top:0; left:0; width:100%; height:100%; z-index:2;
+  pointer-events:auto; -webkit-touch-callout:default; user-select:auto; -webkit-user-select:auto;
+}
+.finale-save {
+  display:flex; align-items:center; justify-content:center; min-height:44px; border:1px solid #ffce82;
+  background:#ffdc99; color:#10213d; font-weight:700; text-decoration:none;
+}
+.leaf-grid .anniversary-ticket { grid-column:1 / -1; overflow-wrap:anywhere }
+.finale-night .picture::after {
+  content:""; position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;
+  background:#080f20; animation:finale-night 1.9s steps(8) forwards;
+}
+@keyframes finale-night { 0%,55% { opacity:1 } 100% { opacity:0 } }

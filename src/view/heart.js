@@ -1,17 +1,17 @@
 'use strict'
 function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,store,toMap}){
-  const {places,dates,goal,size}=HeartRules
-  let people,frame,timer,held,drag,last,book,puzzle
+  const {places,dates,goal}=HeartRules
+  let people,frame,held,last,book,puzzle
   const panel=desk.parentNode
   function release(){
-    held=drag=null
+    held=null
+    if(puzzle)puzzle.release()
     last=0
   }
   function stop(){
     release()
-    clearTimeout(timer)
     cancelAnimationFrame(frame)
-    if(puzzle){puzzle.remove();puzzle=null}
+    if(puzzle){puzzle.stop();puzzle=null}
     film.classList.remove('heart-play','heart-match','heart-alert','closing-frame')
   }
   function reset(){
@@ -146,139 +146,66 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
     HeartArt.token(image.getContext('2d'),k,0,0,3)
   }
   function date(){
-    let board=HeartRules.deal()
-    let counts=book.gifts.slice()
-    let selected=-1,busy=false
+    let board=HeartRules.deal(), replay=false
+    let run=book
+    function save(next){
+      run=next
+      if(!replay){
+        Object.assign(book,run)
+        store()
+      }
+    }
     function album(){
       reset()
       stats.textContent='陆筱杉 × 黎雯'
       mission.textContent='约会簿 · '+book.gifts.filter(n=>n===goal).length+' / '+dates.length
-      cue.textContent='约会簿保留在本机。收齐后也可以重新玩一局。'
+      cue.textContent='约会簿保留在本机，随时可以翻看。'
       draw(9,.8)
       canvas.setAttribute('aria-label','两个人的约会簿')
       dates.forEach(([name,title],i)=>{
-        const b=button(book.gifts[i]===goal?title:name+' '+book.gifts[i]+'/'+goal,
+        const b=button(book.gifts[i]===goal?title:'第 '+(i+1)+' 关 · '+name,
           ()=>memory(i,{label:'回约会簿',run:album}))
         b.disabled=book.gifts[i]<goal
       })
-      const done=counts.every(v=>v===goal)
+      const done=run.gifts.every(v=>v===goal)
       film.classList.toggle('closing-frame',done)
-      button(done?'再约一次':'继续消除',()=>{
-        if(done){counts=dates.map(()=>0);board=HeartRules.deal()}
+      button(done?'再约一次':'继续本关',()=>{
+        if(done){replay=true;run=HeartRules.read();board=HeartRules.deal()}
         grid()
       },done?'result-retry':'major').focus({preventScroll:true})
       if(done)button('回到地图',toMap,'result-map')
       footer('重玩不会清空已解锁的约会。')
     }
     function grid(){
+      const level=run.level || HeartRules.nextDate(run.gifts)
+      if(!level)return album()
+      const i=level.index
       reset()
-      selected=-1;busy=false
-      stats.textContent='约会簿  /  '+counts.filter(n=>n===goal).length+' 段 · 各集 '+goal+' 个'
-      mission.textContent='横竖三消，每种收集 '+goal+' 个'
-      canvas.setAttribute('aria-label','陆筱杉与黎雯 · 花店门口')
-      draw(5,0)
-      footer('可滑动或依次点两格。离开保留收集数量，棋盘重新发牌。')
+      stats.textContent='约会簿 · 已收录 '+run.gifts.filter(n=>n===goal).length+' / '+dates.length
+      mission.textContent='第 '+(i+1)+' 关 · '+dates[i][1]
+      canvas.setAttribute('aria-label','陆筱杉与黎雯 · '+dates[i][1])
+      draw(i+5,0)
+      footer('有效交换算一步，连消多得分。步数与积分都达标就能赴约。')
       film.classList.add('heart-match')
-      puzzle=element('div',panel.parentNode,'heart-puzzle')
-      const track=element('div',puzzle,'heart-track')
-      const tiles=element('div',puzzle,'heart-board')
-      const cells=[]
-      function progress(){
-        track.textContent=''
-        dates.forEach(([name],k)=>{
-          const cell=element('span',track,counts[k]===goal?'met':'')
-          cell.style.setProperty('--gift',100*counts[k]/goal+'%')
-          cell.setAttribute('aria-label',name+' '+counts[k]+' / '+goal)
-          icon(cell,k);element('b',cell,'',counts[k]===goal?'✓':String(counts[k]))
-        })
-      }
-      function showBoard(values,hit=[]){
-        values.forEach((k,i)=>{
-          const cell=cells[i]
-          cell.textContent=''
-          icon(cell,k)
-          cell.setAttribute('aria-label',(Math.floor(i/size)+1)+'行'+(i%size+1)+'列 '+dates[k][0])
-          cell.className=hit.includes(i)?'pop':''
-          cell.setAttribute('aria-pressed',String(i===selected))
-        })
-      }
-      function choose(i){
-        if(busy)return
-        const a=selected
-        selected=-1
-        if(!HeartRules.adjacent(a,i)){
-          selected=a===i?-1:i
-          IslandSound.fx('pop')
-          showBoard(board)
-          cue.textContent=selected<0?'已取消。':'选好'+dates[board[i]][0]+'，再选相邻的一格。'
-          return
+      puzzle=storyBoard({element,button,screen:panel.parentNode,cue,state,index:i,bonus:i,
+        tokens:dates.map(d=>d[0]),icon,board,run:level,album,albumLabel:'约会簿',
+        advance(move){
+          board=move.board
+          save(HeartRules.dateMove(run,move.rounds))
+          return run.level
+        },
+        openStory(){
+          save(Object.assign({},run,{level:null}))
+          const next=HeartRules.nextDate(run.gifts)
+          memory(i,{label:next?'下一关 · '+dates[next.index][1]:'看约会簿',run:()=>{
+            if(!next)return album()
+            board=HeartRules.deal()
+            grid()
+          }})
         }
-        const result=HeartRules.swap(board,a,i,counts)
-        if(!result){
-          IslandSound.fx('miss')
-          showBoard(board)
-          cue.textContent='没有连成三个，换一对试试。'
-          return
-        }
-        busy=true
-        counts=result.gifts
-        board=result.board
-        const saved=book.gifts.map((n,k)=>Math.max(n,counts[k]))
-        if(saved.some((n,k)=>n>book.gifts[k])){book.gifts=saved;store()}
-        progress()
-        const rounds=result.rounds
-        cue.textContent=(rounds.length>1?rounds.length+' 连消！':'配对成功！')+(result.redeal?'已自动换盘。':'')
-        function reveal(){
-          if(!result.unlocked.length)return counts.every(n=>n===goal)?album():grid()
-          const k=result.unlocked.shift()
-          memory(k,{label:result.unlocked.length?'下一段':counts.every(n=>n===goal)?'看约会簿':'继续消除',run:reveal})
-        }
-        function settle(n){
-          if(n<rounds.length)IslandSound.fx('match',n)
-          if(!state.still && n<rounds.length){
-            showBoard(rounds[n].board,rounds[n].hit)
-            timer=setTimeout(()=>settle(n+1),210)
-          }else if(result.unlocked.length)reveal()
-          else{showBoard(board);busy=false}
-        }
-        settle(0)
-      }
-      for(let i=0;i<board.length;i++){
-        const cell=element('button',tiles,'')
-        cells.push(cell)
-        cell.addEventListener('click',e=>{if(e.detail===0)choose(i)})
-        cell.addEventListener('pointerdown',e=>{
-          if(busy || e.button!==0 || !e.isPrimary)return
-          e.preventDefault()
-          cell.setPointerCapture(e.pointerId)
-          drag={id:e.pointerId,x:e.clientX,y:e.clientY}
-        })
-        cell.addEventListener('pointerup',e=>{
-          if(!drag || e.pointerId!==drag.id)return
-          const d=IslandViewport.delta(e.clientX-drag.x,e.clientY-drag.y,IslandViewport.current.turned)
-          drag=null
-          if(Math.max(Math.abs(d.x),Math.abs(d.y))<12)return choose(i)
-          const j=i+(Math.abs(d.x)>Math.abs(d.y)?Math.sign(d.x):Math.sign(d.y)*size)
-          if(HeartRules.adjacent(i,j)){selected=i;choose(j)}
-        })
-        for(const event of ['pointercancel','lostpointercapture'])
-          cell.addEventListener(event,e=>{if(drag && e.pointerId===drag.id)drag=null})
-      }
-      tiles.addEventListener('contextmenu',e=>e.preventDefault())
-      button('提示',()=>{
-        if(busy)return
-        selected=-1
-        showBoard(board)
-        for(const i of HeartRules.hint(board))cells[i].classList.add('suggest')
-        cue.textContent='交换两格金框里的物品。'
       })
-      button('约会簿',()=>{if(!busy)album()})
-      progress()
-      showBoard(board)
-      cue.textContent='滑动或点选相邻两格，交换约会小物。'
     }
-    if(counts.every(v=>v===goal))album()
-    else grid()
+    grid()
   }
   function show(id,sheet){
     book=state.heart
@@ -287,4 +214,137 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
     else date()
   }
   return {show,stop,release}
+}
+
+// 两卷手账共用五色棋盘。进度按有效交换保存，连消结束才开放剧情入口。
+function storyBoard({element,button,screen,cue,state,index,bonus,tokens,icon,board,run,advance,album,albumLabel,openStory}){
+  const {size,adjacent,hint,swap,target,cleared}=HeartRules
+  const need=target(index)
+  cue.textContent='相邻交换连成三个，'+tokens[bonus]+'双倍。步数不限。'
+  let busy=false,selected=-1,drag,timer
+  function release(){drag=null}
+  const root=element('div',screen,'heart-puzzle')
+  const track=element('div',root,'match-goals')
+  const double=element('span',track,'match-double')
+  icon(double,bonus)
+  element('b',double,'','×2')
+  double.setAttribute('aria-label',tokens[bonus]+'双倍积分')
+  function counter(key,unit,label){
+    const cell=element('div',track,'match-goal')
+    const text=element('b',cell,'')
+    const meter=element('progress',cell,'')
+    meter.max=need[key]
+    meter.setAttribute('aria-label',label)
+    return ()=>{
+      meter.value=run[key]
+      text.textContent=run[key]+'/'+need[key]+unit
+      cell.classList.toggle('met',run[key]===need[key])
+    }
+  }
+  const steps=counter('moves','步','有效消除步数'),score=counter('points','分','本关积分')
+  const field=element('div',root,'match-field')
+  const tiles=element('div',field,'heart-board')
+  const cells=[]
+  function draw(values,hit=[]){
+    cells.forEach((cell,i)=>{
+      const k=values[i]
+      cell.className=hit.includes(i)?'pop':''
+      cell.setAttribute('aria-pressed',String(i===selected))
+      if(cell.dataset.kind===String(k))return
+      cell.dataset.kind=k
+      cell.setAttribute('aria-label',(Math.floor(i/size)+1)+'行'+(i%size+1)+'列 '+tokens[k])
+      cell.textContent=''
+      icon(cell,k)
+    })
+  }
+  function complete(){
+    busy=true
+    suggest.hidden=journal.hidden=true
+    for(const cell of cells)cell.disabled=true
+    cue.textContent='两个目标都完成了，点开这一页吧。'
+    const seal=element('div',field,'match-seal')
+    const open=element('button',seal,'')
+    element('small',open,'','第 '+(index+1)+' 关通过')
+    element('strong',open,'','查看剧情 ›')
+    open.addEventListener('click',openStory)
+    open.focus({preventScroll:true})
+  }
+  function choose(j){
+    if(busy)return
+    const a=selected
+    selected=-1
+    if(!adjacent(a,j)){
+      selected=j===a?-1:j
+      IslandSound.fx('pop')
+      draw(board)
+      cue.textContent=selected<0?'已取消选择。':'选中了'+tokens[board[j]]+'，再选相邻的一格。'
+      return
+    }
+    const move=swap(board,a,j)
+    if(!move){
+      IslandSound.fx('miss')
+      draw(board)
+      cue.textContent='还连不成三个，换一对试试。'
+      return
+    }
+    busy=true
+    const before=run.points
+    run=advance(move)
+    board=move.board
+    steps();score()
+    const left=need.moves-run.moves
+    const gain=cleared(index,run)?'目标完成！':run.points===need.points?'积分已满，还差 '+left+' 步':
+      '本次 +'+(run.points-before)+' 分'+(left?'':'，还差 '+(need.points-run.points)+' 分')
+    cue.textContent=(move.rounds.length>1?move.rounds.length+' 连消 · ':'')+gain+(move.redeal?'，已自动换盘。':'')
+    function settle(n){
+      const round=move.rounds[n]
+      if(round)IslandSound.fx('match',n)
+      if(!state.still && round){
+        draw(round.board,round.hit)
+        timer=setTimeout(()=>settle(n+1),200)
+        return
+      }
+      draw(board)
+      if(cleared(index,run)){
+        IslandSound.fx('stamp')
+        complete()
+      }else busy=false
+    }
+    settle(0)
+  }
+  for(let j=0;j<board.length;j++){
+    const cell=element('button',tiles,'')
+    cells.push(cell)
+    cell.addEventListener('click',e=>{if(e.detail===0)choose(j)})
+    cell.addEventListener('pointerdown',e=>{
+      if(busy || !e.isPrimary || e.button!==0)return
+      e.preventDefault()
+      cell.setPointerCapture(e.pointerId)
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+    })
+    cell.addEventListener('pointerup',e=>{
+      if(!drag || drag.id!==e.pointerId)return
+      const d=IslandViewport.delta(e.clientX-drag.x,e.clientY-drag.y,IslandViewport.current.turned)
+      release()
+      if(Math.max(Math.abs(d.x),Math.abs(d.y))<12)return choose(j)
+      const b=j+(Math.abs(d.x)>Math.abs(d.y)?Math.sign(d.x):size*Math.sign(d.y))
+      if(adjacent(j,b)){selected=j;choose(b)}
+    })
+    for(const name of ['pointercancel','lostpointercapture'])
+      cell.addEventListener(name,e=>{if(drag && e.pointerId===drag.id)release()})
+  }
+  tiles.addEventListener('contextmenu',e=>e.preventDefault())
+  draw(board)
+  steps();score()
+  const suggest=button('提示',()=>{
+    if(busy)return
+    selected=-1
+    draw(board)
+    for(const j of hint(board,bonus))cells[j].classList.add('suggest')
+    cue.textContent='交换两个金框中的棋子。'
+  })
+  const journal=button(albumLabel,()=>{if(!busy)album()})
+  if(cleared(index,run))complete()
+  function stop(){clearTimeout(timer);release();root.remove()}
+  return {release,stop}
 }
