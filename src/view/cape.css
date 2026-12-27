@@ -1,0 +1,106 @@
+/* 灯塔海岸。手动旋转后按逻辑宽高选取构图。 */
+.stage.exploring > .cape, .stage.exploring > .cape-heading, .stage.exploring > .cape-nav {display:none}
+.stage:not(.exploring) {
+  --margin:calc(var(--side) + var(--view-width) * .065);
+  border:0; padding:0; box-shadow:none; min-height:268px; display:block;
+  color:#fffdf7; background:#122844;
+}
+.cape,.cape:after {position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none}
+.cape {background:center 47% / cover no-repeat url(../../assets/island/cape-wide0.png); image-rendering:pixelated}
+.night .cape {background-image:url(../../assets/island/cape-wide1.png)}
+.cape:after {content:"";background:linear-gradient(180deg,rgba(5,20,50,.45),rgba(5,20,50,.06) 42%,transparent 53%,transparent 65%,rgba(6,18,41,.84)),linear-gradient(100deg,rgba(3,25,49,.24),transparent 58%)}
+.cape-heading,.cape-nav {position:absolute;left:var(--margin);right:var(--margin);text-shadow:0 2px 3px #08193377}
+.cape-heading {top:calc(var(--top) + 13 * var(--unit))}
+.cape-heading div {font:700 clamp(11px,1.8 * var(--unit),23px)/1.2 'Courier New',monospace;letter-spacing:.19em;display:flex;align-items:center;gap:1em}
+.cape-heading b {display:flex;align-items:center;gap:1em;color:#ffaf62}
+.cape-heading b:after {content:"";display:block;width:2.5em;height:1px;background:currentColor}
+.cape-heading img {margin:calc(2.2 * var(--unit)) 0; width:43%;filter:drop-shadow(0 3px #0b28474d)}
+.cape-heading p {font-size:clamp(14px,2.5 * var(--unit),32px);letter-spacing:.18em}
+.stage:not(.exploring) .top-actions {
+  background:none;box-shadow:none;right:calc(var(--side) + var(--view-width) * .035);top:calc(var(--top) + 3 * var(--unit)); padding:0;z-index:2;
+  flex-direction:row;gap:6px;
+}
+.cape-nav,.cape-nav div,.cape-nav button {display:flex;align-items:center}
+.cape-nav {justify-content:space-between;bottom:calc(var(--bottom) + 7 * var(--unit));font-size:clamp(16px,2.45 * var(--unit),29px)}
+.cape-nav div {gap:2em}
+.cape-nav button {min-height:44px;letter-spacing:.09em;gap:.55em;white-space:nowrap;text-shadow:inherit}
+.cape-nav div svg {fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:1.15em;height:1.15em}
+.cape-nav #start {
+  font-size:1.6em; width:9.375em; min-width:155px; max-width:100%; min-height:46px;
+  display:block; position:relative; overflow:hidden; color:inherit;
+}
+.cape-nav #start img {width:100%;position:relative;z-index:1}
+.cape-nav .ferry-frame {position:absolute;left:0;top:0;width:100%;height:100%;stroke:none}
+.cape-nav button:active {transform:translateY(2px)}
+@media(hover:hover){.cape-nav button:not(#start):hover {color:#ffc076}.cape-nav #start:hover {filter:brightness(1.2)}}
+.cape-nav #start:focus-visible {outline:2px solid var(--signal);outline-offset:4px}
+.cape-nav #start:active {filter:brightness(1.28)}
+@media(max-aspect-ratio:13/10) and (min-aspect-ratio:3/4){
+  html:not(.turned) .cape {background-image:url(../../assets/island/cape-square0.png)}
+  html.night:not(.turned) .cape {background-image:url(../../assets/island/cape-square1.png)}
+  html:not(.turned) .cape-heading img {width:58%}
+}
+@media(max-aspect-ratio:3/4){
+  html:not(.turned) .cape {background-image:url(../../assets/island/cape-phone0.png);background-position:58% 50%}
+  html.night:not(.turned) .cape {background-image:url(../../assets/island/cape-phone1.png)}
+}
+@media(min-aspect-ratio:21/10),(max-aspect-ratio:10/21){
+  html.turned .cape,html:not(.stacked) .cape {background-image:url(../../assets/island/cape-pan0.png)}
+  html.night.turned .cape,html.night:not(.stacked) .cape {background-image:url(../../assets/island/cape-pan1.png)}
+}
+@media(min-aspect-ratio:10/13) and (max-aspect-ratio:1/1) {
+  html.turned .cape{background-image:url(../../assets/island/cape-square0.png)}
+  html.turned.night .cape{background-image:url(../../assets/island/cape-square1.png)}
+}
+.stacked .cape-heading {top:calc(var(--top) + 14 * var(--unit))}
+.stacked .cape-heading img {width:89%;margin:calc(1.7 * var(--unit)) 0}
+.stacked .cape-heading p {font-size:clamp(14px,3.75vw,23px)}
+.stacked .cape-nav {bottom:calc(var(--bottom) + 5.5 * var(--unit));flex-direction:column;align-items:stretch;gap:calc(2.5 * var(--unit));font-size:clamp(14px,3.75vw,24px)}
+.stacked .cape-nav div {gap:0;justify-content:space-between}
+.stacked .cape-nav #start {align-self:center;font-size:1.72em}
+.stacked .cape-nav button {gap:.38em;letter-spacing:.035em}
+html.compact .cape-heading {top:calc(var(--top) + 9 * var(--unit))}
+.compact .cape-heading img {margin:calc(1.8 * var(--unit)) 0}
+.compact .cape-heading p {font-size:13px}
+.compact .cape-nav {bottom:calc(var(--bottom) + 3 * var(--unit));font-size:14px}
+.compact .cape-nav div {gap:1.5em}
+.compact .cape-nav button {gap:.4em}
+.low .cape-nav #start {font-size:1.45em}
+@media(max-width:650px) and (orientation:landscape), (max-height:650px) and (orientation:portrait){
+  html:not(.stacked) .cape-nav div {gap:1.2em}
+  html:not(.stacked) .cape-nav div svg {display:none}
+  html:not(.stacked) .cape-nav #start {font-size:1.22em}
+  .stacked .cape-nav {bottom:calc(var(--bottom) + 2 * var(--unit));gap:0}
+}
+@media(max-width:370px){.stacked .cape-nav div svg {display:none}}
+@media(min-aspect-ratio:27/10), (max-aspect-ratio:10/27) and (orientation:portrait){
+  html:not(.stacked) .cape {background-position:50% 38%}
+  html:not(.stacked) .cape-heading img {width:calc(81 * var(--unit))}
+}
+
+
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio:3/4){
+ html.stacked .cape-heading {top:calc(var(--top) + 11 * var(--unit))}
+ html.stacked .cape-heading img {width:72%}
+ html.stacked .cape-heading p {font-size:clamp(12px,3vw,21px);letter-spacing:.08em}
+ html.stacked .cape {background-position:58% 31%}
+}
+@media (max-height:480px){
+ html.stacked .cape-heading {top:calc(var(--top) + 56px)}
+ html.stacked .cape-heading p {display:none}
+ html.stacked .cape-heading img {width:62%}
+ html.stacked .cape-nav #start {font-size:1.45em}
+}
+
+/* 极窄的横屏把次要操作排在主操作下方。 */
+@media (max-width:510px) and (orientation:landscape), (max-height:510px) and (orientation:portrait) {
+  .compact .cape-nav {flex-direction:column;align-items:flex-start}
+  .compact .cape-nav div {width:100%;justify-content:space-between}
+}
+@supports not (width:clamp(1px,2px,3px)) {
+  .cape-heading div {font:700 13px/1.2 monospace}
+  .cape-heading b:after {margin:0 1em}
+  .cape-heading p,.cape-nav {font-size:14px}
+  .cape-nav div button + button {margin-left:12px}
+  .cape-nav div svg {margin-right:4px}
+}

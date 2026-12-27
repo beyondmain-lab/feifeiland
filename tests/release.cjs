@@ -1,4 +1,4 @@
-// 仅加载适配器，使用普通对象模拟宿主。禁止在这里加载首页脚本或控制浏览器。
+// 用普通对象检查适配器和声音配置。禁止在这里加载首页脚本或控制浏览器。
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
 const { collect, readSource } = require('../tools/release.cjs')
@@ -69,8 +69,94 @@ async function testAdapters() {
   assert.deepEqual({ ...insets }, { top:68, bottom:20, side:12 })
 }
 
+function testSound() {
+  const sound = require('../src/view/audio.js')
+  const defaults = { music:70, fx:85, sea:45, muted:false }
+  assert.deepEqual(sound.read(), defaults)
+  assert.deepEqual(sound.read({ music:'0', fx:Infinity, muted:'false' }), defaults)
+  assert.deepEqual(sound.read({ music:0, fx:140, sea:-1, muted:true }), { music:0, fx:100, sea:0, muted:true })
+  const silent = {track:null, sea:0, fx:0}
+  assert.deepEqual(sound.mix('map', defaults, false), silent)
+  assert.deepEqual(sound.mix('cloud', {...defaults, muted:true}, true), silent)
+  const home = sound.mix('home', defaults, true)
+  assert.deepEqual(home, {track:'./assets/sound/island.wav', sea:.45, fx:.85})
+  assert.deepEqual(sound.mix('map', defaults, true), home)
+  assert.equal(sound.mix('menu', defaults, true).sea, 0)
+  // 只检查排程和采样，不创建音频设备、不播放声音。
+  for (const random of [0, .5, 1]) {
+    const sources = []
+    const engine = {
+      currentTime:2, sampleRate:100,
+      createGain:()=>({gain:{}, connect(){}, disconnect(){}}),
+      createBuffer(_, n){
+        const data = new Float32Array(n)
+        return {getChannelData:()=>data}
+      },
+      createBufferSource(){
+        const node = {connect(){}, start(time){this.time=time}, stop(){this.stopped=true}}
+        sources.push(node)
+        return node
+      }
+    }
+    const sea = sound.sea(engine, ()=>random)
+    const first = sources[0], interval = 20+15*random
+    assert.equal(first.time, 2+interval)
+    const samples = first.buffer.getChannelData(0)
+    assert.equal(samples.length, (4+2*random)*engine.sampleRate)
+    assert(samples.every(v=>Math.abs(v)<=.1921))
+    assert(Math.abs(samples[0])+Math.abs(samples[samples.length-1])<1e-6)
+    if(random!==.5) assert(Math.abs(samples[samples.length/2])>.19)
+    engine.currentTime = first.time+4+2*random
+    first.onended()
+    assert.equal(sources[1].time, first.time+interval)
+    sea.stop()
+    assert(sources[1].stopped)
+    assert.equal(sources[1].onended, null)
+  }
+  assert.equal(sound.mix('map', {...defaults, music:0}, true).track, null)
+  for (const id of ['qin','hongluan','neon','lantern','curtain'])
+    assert.deepEqual(sound.mix(id, defaults, true), {track:null, sea:0, fx:.85})
+  for (const id of ['cover','cloud','duel','escape','kiss','date','detour']) {
+    const mix = sound.mix(id, defaults, true)
+    assert.match(mix.track, /^\.\/assets\/sound\/\w+\.wav$/)
+    assert.equal(mix.sea, 0)
+  }
+  const track = {}
+  sound.volume(track, 'music', .5)
+  assert.deepEqual(track, { muted:false, volume:.35 })
+  sound.volume(track, 'fx', 0)
+  assert.deepEqual(track, { muted:true, volume:0 })
+}
+
+// 只核对静态入口和 PNG 头。昼暮图必须成对，转屏后仍使用相同的逻辑画幅。
+function testCinema(files) {
+  const html = files.get('index.html').toString()
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])
+  assert.equal(new Set(ids).size, ids.length, '页面存在重复 ID')
+  for (const id of ['start','showtime','archives','prefs','time','fullscreen','collection','map-prefs',
+    'here','directions','next-stop','next-cast','onward','arrival-play','arrival-side','overview','locate',
+    'reel-back','reel-close','reel-sound','commands','cue','replay']) assert(ids.includes(id), id)
+  for (const style of ['cape','cinema','map','theatre','albums','ideas','viewport'])
+    assert(files.has('src/view/'+style+'.css'), style)
+  const checkSize = (name,w,h) => {
+    const png = files.get('assets/island/cape-'+name+'.png')
+    assert(png, name)
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)], [w,h], name)
+  }
+  for (const [name,w,h] of [['wide',480,270],['phone',248,452],['square',344,344],['pan',576,248]]) {
+    checkSize(name+'0',w,h)
+    checkSize(name+'1',w,h)
+    assert(!files.get('assets/island/cape-'+name+'0.png').equals(files.get('assets/island/cape-'+name+'1.png')))
+  }
+  checkSize('logo',111,16)
+  checkSize('ferry',300,90)
+  checkSize('sail',19,20)
+  checkSize('rotate',24,26)
+}
+
 function testPackages() {
   const web = collect(), xhs = collect(true)
+  testCinema(web)
   assert(web.has('src/platform/web.js') && !web.has('src/platform/xhs.js'))
   assert(xhs.has('src/platform/xhs.js') && !xhs.has('src/platform/web.js'))
   assert.match(xhs.get('index.html').toString(), /data-platform="xhs"/)
@@ -84,12 +170,23 @@ function testPackages() {
       return name === file ? Buffer.from(bytes.toString().replace(from, to)) : bytes
     }), reason)
   }
-  corrupt('index.html', './assets/island/title.png', '../title.png', /越界/)
-  corrupt('index.html', 'title.png', 'Title.png', /大小写/)
+  corrupt('index.html', './assets/island/cape-logo.png', '../cape-logo.png', /越界/)
+  corrupt('index.html', 'cape-logo.png', 'Cape-logo.png', /大小写/)
   corrupt('index.html', '<head>', '<head><script>alert(1)</script>', /内联/)
   corrupt('index.html', './assets/', 'https://example.org/', /外部地址/)
-  corrupt('src/view/home.css', 'clouds.png', 'missing.png', /缺失/)
+  corrupt('src/view/cape.css', 'cape-wide0.png', 'missing.png', /缺失/)
   corrupt('src/view/home.js', 'flowers.png', 'missing.png', /缺失/)
+  const html = web.get('index.html').toString()
+  const entry = html.indexOf('src/view/audio.js')
+  assert(entry > 0 && entry < html.indexOf('src/view/theatre.js'))
+  for (const channel of ['music','fx','sea','muted']) assert(html.includes('id="audio-'+channel+'"'))
+  for (const id of ['island','office','cloud','peach','battle','tower','date']) {
+    const track = web.get('assets/sound/'+id+'.wav')
+    assert(track && track.length > 16 * 32000 && track.length < 37 * 32000)
+    assert.equal(track.readUInt32LE(40), track.length-44)
+  }
+  corrupt('src/view/audio.js', 'office.wav', 'unknown.wav', /非运行文件/)
+  corrupt('assets/sound/island.wav', 'RIFF', 'BAD!', /无效配乐 WAV/)
   corrupt('src/view/lantern.js', 'river.wav', 'missing.wav', /非运行文件/)
   corrupt('assets/lantern/page.wav', 'RIFF', 'BAD!', /无效灯会 WAV/)
   corrupt('src/view/curtain.js', 'record.wav', 'missing.wav', /非运行文件/)
@@ -102,6 +199,7 @@ function testPackages() {
 
 async function run() {
   await testAdapters()
+  testSound()
   testPackages()
   console.log('平台适配器和打包规则测试通过。')
 }

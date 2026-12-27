@@ -1,0 +1,56 @@
+/* 公共控件先于各片加载。画布触点、战斗招式和棋盘不使用这套按钮。 */
+:root {
+  --cue-bg:#193e5a;
+  --rim:#fff3d779;
+  --button:linear-gradient(180deg,#214668b8,#0d2845db);
+  --lit:linear-gradient(180deg,#295579e0,#103351e6);
+}
+.sail-action,.deck-button,#panel .pixel:not(.close),.tea-snacks button,
+#commands button,.lantern-nav button,.lamp-book,.neon-file,.sy-pause {
+  color:var(--cream); background:var(--button);
+  border:1px solid var(--rim); border-radius:4px;
+  box-shadow:inset 0 1px #ffffff12,0 2px 0 #061c3259;
+  text-shadow:0 1px 2px #081e37aa;
+}
+.sail-action,.deck-button,#panel .primary {
+  min-height:44px; padding:0 16px;
+}
+.sail-action,#panel .primary,#commands button.major,#commands .jump,.neon-file {
+  border-color:#fff3d7ce; background:var(--lit);
+}
+.sail-action {
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(#081e3799,#081e37cf);
+}
+.sail-action::before {
+  content:""; flex:none; width:31px; height:24px; margin-right:10px;
+  border-right:1px solid #ffefcf70;
+  background:url(../../assets/island/cape-sail.png) left center/23px 24px no-repeat;
+  image-rendering:pixelated;
+}
+#panel .sail-action { margin-left:auto; margin-right:auto }
+#commands button[aria-pressed="true"],#commands button[aria-current="true"],
+.lantern-nav button[aria-current],#panel #zoom[aria-pressed="true"] {
+  border-color:var(--signal); box-shadow:inset 0 -2px var(--signal);
+  color:var(--cream); background:#214867;
+}
+#commands button.major,#commands .jump,.neon-file { box-shadow:inset 3px 0 var(--signal) }
+@media (hover:hover) {
+  .sail-action:hover,.deck-button:hover,#panel .pixel:not(.close):hover,
+  .lantern-nav button:hover,.lamp-book:hover,
+  .tea-snacks button:hover,.reel-top button:hover,#replay:hover,#cards button:enabled:hover {
+    border-color:var(--accent); color:var(--accent);
+  }
+  .top-actions button:hover { background-color:#ffffff1f }
+  #commands button:enabled:hover { border-color:var(--accent) }
+}
+.sail-action:active,.deck-button:active,#panel .pixel:active,.top-actions button:active,
+.camera-tools button:active,.reel-top button:active { transform:translateY(2px) }
+#panel .close,#panel .rotate-view { color:var(--cream) }
+#panel .close:hover,#panel .rotate-view:hover { color:var(--accent) }
+#panel .pixel:focus-visible,.sail-action:focus-visible,.deck-button:focus-visible {
+  outline:2px solid var(--signal); outline-offset:2px;
+}
+@media (max-width:360px) {
+  .stacked .sail-action::before { width:25px; background-size:19px 20px; margin-right:6px }
+}

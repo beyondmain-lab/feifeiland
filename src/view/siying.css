@@ -1,17 +1,10 @@
 /* 赤伞破阵，控制区和游戏画面分开，避免遮住敌人。 */
-#theatre[data-reel="duel"] {
-  --accent:#ffcb80; background:#271a2b; color:#ffedcd; border-color:#dc9560;
-  box-shadow:0 5px #853e43,0 15px 50px #190c2e88;
-}
-[data-reel="duel"] .reel-top { background:#671d37; border-color:#c08153 }
-[data-reel="duel"] .reel-foot { border-color:#a35852; color:#e9bf9f }
-[data-reel="duel"] #film-count { background:#341832; border-color:#b48259 }
-[data-reel="duel"] #reel-stats { color:#ffce82; letter-spacing:0 }
+[data-reel="duel"] #reel-stats { letter-spacing:0 }
 [data-reel="duel"] #mission { min-height:0; font-size:19px }
-[data-reel="duel"] #cue { font-size:14px; color:#f5d9c8; line-height:1.45; min-height:0 }
+[data-reel="duel"] #cue { font-size:14px; line-height:1.45; min-height:0 }
 [data-reel="duel"] .film-gate { box-shadow:0 0 0 2px #ae6849; background:#140e1d }
 /* 金属镶边和内层漆面分开绘制，四角各退两级像素。 */
-[data-reel="duel"] #commands button,.sy-pause {
+#commands.sy-pad button {
   --edge:#cf8f5c; --lip:#844940; --face:#4d293a; --base:#341d32;
   --cut:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,
     calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,
@@ -23,7 +16,7 @@
   box-shadow:inset 0 -3px #100d1e; color:#fff0cd; font-weight:700;
   text-shadow:0 2px #210f20; letter-spacing:.04em;
 }
-[data-reel="duel"] #commands button::before,.sy-pause::before {
+#commands.sy-pad button::before {
   content:""; position:absolute; z-index:-1; top:2px; right:2px; bottom:5px; left:2px;
   clip-path:var(--cut); background:linear-gradient(var(--face) 48%,var(--base) 48%);
   box-shadow:inset 0 0 0 1px #1e112a,inset 0 3px #ffdf9226,inset 0 -3px #170f273d;
@@ -34,14 +27,7 @@
 [data-reel="duel"] #commands button.major.wide {
   padding:7px 25px 10px; letter-spacing:.15em; font-size:17px;
 }
-[data-reel="duel"] #commands .major.wide::after {
-  content:""; position:absolute; left:0; right:0; top:0; bottom:0; pointer-events:none;
-  background:linear-gradient(#ffdb91,#ffdb91) left 12px center/9px 3px no-repeat,
-    linear-gradient(#ffdb91,#ffdb91) left 15px center/3px 9px no-repeat,
-    linear-gradient(#ffdb91,#ffdb91) right 12px center/9px 3px no-repeat,
-    linear-gradient(#ffdb91,#ffdb91) right 15px center/3px 9px no-repeat;
-}
-#theatre[data-reel="duel"] #commands button:focus-visible,.sy-pause:focus-visible {
+#theatre #commands.sy-pad button:focus-visible {
   --edge:#fff; --lip:#fff; --face:#864735; outline:none;
 }
 @media (hover:hover) {
@@ -104,7 +90,7 @@
 #theatre #commands.sy-pad button.held,#theatre #commands.sy-pad button:active,.sy-pause:active {
   transform:translateY(2px); --edge:#fff1ad; --lip:#cb8c56; box-shadow:inset 0 -1px #100d1e;
 }
-#theatre #commands.sy-pad button.held::before,#theatre #commands.sy-pad button:active::before,.sy-pause:active::before {
+#theatre #commands.sy-pad button.held::before,#theatre #commands.sy-pad button:active::before {
   bottom:3px; box-shadow:inset 0 3px #210f2b55,inset 0 0 12px #ffba6544;
 }
 @media (pointer:coarse) { .sy-pad kbd { display:none } }

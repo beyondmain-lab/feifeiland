@@ -1,7 +1,7 @@
 'use strict'
 function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,render}){
   const rules=HuoRules
-  let current,frame,last,drag,buttons,sound,muted=false,peek,trigger
+  let current,frame,last,drag,buttons,sound,peek,trigger
   const keys=new Set()
   function reset(){
     cancelAnimationFrame(frame)
@@ -9,17 +9,21 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     drag=peek=trigger=null
     last=0
   }
+  function silence(){
+    if(sound && sound.close)Promise.resolve(sound.close()).catch(()=>{})
+    sound=null
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
   function stop(){
     reset()
     current=buttons=null
     film.classList.remove('huo-play')
     mission.classList.remove('huo-danger')
-    if(sound && sound.close)Promise.resolve(sound.close()).catch(()=>{})
-    sound=null
+    silence()
   }
   // 瞬态噪声、低频回响和金属余音，均由本地生成。首个按下事件解锁声音。
   function audio(){
-    if(muted)return
+    if(document.hidden || !IslandSound.level('fx'))return
     const Audio=window.AudioContext || window.webkitAudioContext
     if(!Audio)return
     if(!sound)sound=new Audio()
@@ -46,8 +50,10 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
         }
       }
       const src=ctx.createBufferSource()
-      src.buffer=clip;src.connect(ctx.destination);src.start()
-    }catch(e){muted=true}
+      const gain=ctx.createGain()
+      gain.gain.value=IslandSound.level('fx')
+      src.buffer=clip;src.connect(gain);gain.connect(ctx.destination);src.start()
+    }catch(e){/* 无音频时仍可射击。 */}
   }
   function button(key,label,cls=''){
     const b=element('button',desk,cls,label)
@@ -60,8 +66,9 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     const s=current
     if(!s || !film.open || s.done || (s.phase==='clear' && key!=='next'))return
     if(key==='mute'){
-      muted=!muted
-      if(!muted)effect()
+      IslandSound.toggle()
+      if(IslandSound.muted)silence()
+      else effect()
       sync(s);return
     }
     const before=s.phase,shots=s.shots,bolt=s.bolt,reloading=s.reload
@@ -116,7 +123,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     if(buttons.cover)text(buttons.cover,s.covered?'起身':'掩护')
     text(buttons.focus,s.slow?'执棋 '+Math.ceil(s.slow)+'s':'执棋 '+s.stones+'/3')
     buttons.focus.disabled=s.stones<3 || !!s.slow
-    text(buttons.mute,muted?'静音':'音效')
+    text(buttons.mute,IslandSound.muted?'开声音':'静音')
     text(cue,s.flash?s.tip:s.slow?'落子，无悔。':s.scope?'拖动微调 · 松手击发':'')
   }
   function update(now){

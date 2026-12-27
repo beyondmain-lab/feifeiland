@@ -68,18 +68,18 @@ modules:
 
   - id: pixel_art
     status: active
-    paths: [docs/pixel-scenes.md, docs/pixel-motion.md, "art-source/pixel/**", "assets/pixel/**", tools/pixels.cjs, tools/scenes.cjs, tools/albums.cjs, tests/albums.cjs, "src/view/albums.*"]
+    paths: [docs/art-direction.md, tools/cape.cjs, docs/pixel-scenes.md, docs/pixel-motion.md, "art-source/pixel/**", "assets/pixel/**", tools/pixels.cjs, tools/scenes.cjs, tools/albums.cjs, tests/albums.cjs, "src/view/albums.*"]
     responsibility: 像素角色源数据、动效制作、导出素材与场景搭建流程
-    manual_docs: [docs/pixel-scenes.md, docs/pixel-motion.md, docs/README.md, README.md]
+    manual_docs: [docs/art-direction.md, docs/pixel-scenes.md, docs/pixel-motion.md, docs/README.md, README.md]
     generated_docs: []
     tests: [tests/albums.cjs, tests/release.cjs]
     checks: [config, docs, tests, build]
 
   - id: view
     status: active
-    paths: [index.html, "src/view/**", "assets/island/**", tools/island.cjs]
+    paths: [index.html, "src/view/**", "assets/island/**", tools/island.cjs, tools/cape.cjs, art-source/pixel/cape.json, docs/art-direction.md]
     responsibility: 渲染、输入转换和界面反馈
-    manual_docs: [README.md, docs/roadmap.md, docs/pixel-scenes.md, docs/release.md, docs/gdd.md]
+    manual_docs: [README.md, docs/art-direction.md, docs/roadmap.md, docs/pixel-scenes.md, docs/release.md, docs/gdd.md]
     generated_docs: []
     tests: [tests/release.cjs, tests/map.cjs, tests/reels.cjs]
     checks: [static, config, docs, tests, build]
@@ -95,7 +95,7 @@ modules:
 
   - id: release
     status: active
-    paths: ["assets/lantern/**", "assets/curtain/**", "assets/neon/**", tools/release.cjs, tools/zip.cjs, tests/release.cjs, .github/workflows/pages.yml, docs/release.md]
+    paths: ["assets/lantern/**", "assets/curtain/**", "assets/neon/**", "assets/sound/**", src/view/audio.js, tools/release.cjs, tools/zip.cjs, tests/release.cjs, .github/workflows/pages.yml, docs/release.md]
     responsibility: 静态预检、三平台打包和可选 Pages 部署
     manual_docs: [README.md, docs/release.md, docs/harness-playbook.md]
     generated_docs: []

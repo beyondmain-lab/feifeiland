@@ -1,35 +1,36 @@
 /* 角色剧场：选片像一张场刊，放映时将画面和操作台并排。 */
-#home-menu #showtime img { height:1.2em; object-fit:contain }
 #theatre {
   width:94vw; max-width:980px; padding:0; text-align:left;
   max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 20px);
   width:calc(var(--view-width) - 2 * var(--side) - 20px);
-  background:#fff6df; background:var(--stationery); border:3px solid #ffedbd;
-  border-radius:10px; box-shadow:0 5px #c39868,0 18px 65px #13283c80;
+  background:linear-gradient(145deg,#1c456680,transparent 55%),var(--surface);
   overscroll-behavior:contain; user-select:none; -webkit-user-select:none;
 }
 #theatre::backdrop { background:#091e34c7 }
 #theatre button { min-height:44px }
 .reel-top,.reel-foot { display:flex; align-items:center; padding:13px 21px }
-.reel-top { color:#fff5d6; background:#16384f; border-bottom:4px solid #e9b85c }
+.reel-top { color:var(--cream); background:#071c33a6; border-bottom:1px solid var(--rule) }
 .reel-top small,#reel-stats,.reel-no {
   font:700 12px/1.3 "Courier New",monospace; letter-spacing:.12em;
 }
-.reel-top small { display:block; color:#fbd184; margin-bottom:2px }
-#reel-title { display:block; margin:0; font:800 26px/1.2 var(--serif); letter-spacing:.09em }
+.reel-top small { display:block; color:var(--accent); margin-bottom:2px }
+#reel-title { display:block; margin:0; font:800 26px/1.2 var(--ui); letter-spacing:.09em }
 #reel-title::before,#reel-title::after { display:none }
-#film-count { margin-left:auto; font-size:14px; background:#0e2d41; padding:5px 10px; border:1px dashed #82a9b4; border-radius:4px }
-#reel-back { padding:0 12px 0 0; margin-right:14px; border-right:1px dashed #7fa4b3; color:#ffe2a7 }
+#film-count { margin-left:auto; font-size:14px; color:var(--muted); padding:5px 10px; border:1px solid var(--rule); border-radius:4px }
+#reel-back { padding:0 12px 0 0; margin-right:14px; border-right:1px solid var(--rule); color:var(--cream) }
+#reel-sound { flex:none; min-width:44px; margin-left:6px; font-size:14px; color:var(--muted) }
+#reel-sound[aria-pressed=true] { color:#fff; border-bottom:2px solid var(--signal) }
+.stacked #reel-sound { margin-left:2px; font-size:13px }
 #reel-close { width:44px; margin-left:12px; font:500 28px/1 system-ui }
-#theatre button:focus-visible { outline:3px solid #ef952a; outline-offset:1px }
+#theatre button:focus-visible { outline:3px solid var(--signal); outline-offset:1px }
 #posters {
   display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-gap:16px;
   padding:22px 24px 16px;
 }
 .poster {
   position:relative; grid-column:span 2; min-width:0; overflow:hidden; text-align:left;
-  border-radius:5px; padding:5px; border:1px solid #cfb890; box-shadow:0 3px #cead7d;
-  background:#fffcef; color:var(--navy);
+  border-radius:5px; padding:5px; border:1px solid var(--rule);
+  background:#102f4b; color:var(--cream);
 }
 .still-frame { display:block; position:relative; overflow:hidden; background:#174358 }
 .still-frame img { width:100%; height:155px; height:clamp(95px,19 * var(--unit),182px); object-fit:cover }
@@ -41,12 +42,16 @@
 .reel-no,.stamped { position:absolute; padding:3px 7px; color:#fff5d3; background:#18364c }
 .reel-no { left:5px; top:5px; border-radius:3px }
 .stamped { right:4px; bottom:5px; font-size:12px; background:#146a5d; border:1px solid #fff0c2; transform:rotate(-5deg) }
-.film-label { display:block; padding:9px 25px 8px 10px }
-.film-label strong { display:block; font:800 20px/1.25 var(--serif); letter-spacing:.06em }
-.film-label small { color:#96603d; font-size:13px; display:block; margin-bottom:3px }
-.film-label::after { content:"›"; position:absolute; right:16px; bottom:13px; color:var(--accent); font:700 30px/1 system-ui }
-.reel-foot { border-top:1px dashed #c6ae86; padding:10px 23px; color:#506574; font-size:14px }
-#reel-note { flex:1 }
+.film-label { display:block; padding:9px 10px 8px }
+.film-label strong { display:block; font:800 20px/1.25 var(--ui); letter-spacing:.06em }
+.film-label small { color:var(--muted); font-size:13px; display:block; margin-bottom:3px }
+
+.reel-foot { border-top:1px solid var(--rule); padding:10px 23px; color:var(--muted); font-size:14px }
+#reel-note { flex:1; min-width:0 }
+.reel-top > div { min-width:0; overflow-wrap:anywhere }
+.reel-top > button { flex:none }
+#film-count { white-space:nowrap }
+#reel-desk { min-width:0 }
 #replay { margin-left:10px; color:var(--accent); padding:0 3px }
 #screening {
   display:grid; grid-template-columns:minmax(0,1.8fr) minmax(276px,1fr); align-items:center;
@@ -81,39 +86,28 @@
   font:900 15px/1 system-ui;
 }
 #objects .inspected { color:white; background:radial-gradient(circle,#237b63 0 34%,#fff9ce 36% 40%,transparent 42%) }
-#reel-stats { color:#ab452c; font-size:14px; letter-spacing:.04em; margin-bottom:10px }
-#mission { display:block; font:800 21px/1.45 var(--serif); min-height:2.9em }
+#reel-stats { color:var(--accent); font-size:14px; letter-spacing:.04em; margin-bottom:10px }
+#mission { display:block; font:800 21px/1.45 var(--ui); min-height:2.9em }
 #commands { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-gap:10px; margin:18px 0 12px }
-#commands button {
-  background:#fffcf1; border-radius:5px; color:#23465d; font-size:15px;
-  border:1px solid #ae9770; box-shadow:0 3px #c6b08e; padding:5px 2px;
-}
-#commands button.major { color:#fffbea; background:#bb462e; border-color:#b84331; box-shadow:0 3px #842f29 }
+#commands button { font-size:15px; padding:5px 2px }
 #commands button:disabled { opacity:.48; cursor:default }
 #commands .wide { grid-column:1 / -1 }
-.fan-gallery {
-  grid-column:1/-1; border:1px solid #9ebbc3; background:#e5f6f3;
-  font-weight:700; color:#275a73; border-radius:6px;
-}
-#theatre[data-reel="cloud"] { background:#f5fbfb; border-color:#fff0cf; --accent:#336476 }
-[data-reel="cloud"] .reel-top { background:#38496a; border-color:#ebbd73 }
+.fan-gallery { grid-column:1/-1; color:var(--cream); border:1px solid var(--rim); background:var(--button); border-radius:4px }
 [data-reel="cloud"] .film-gate { background:#2a4864; box-shadow:0 4px #84afbd }
-[data-reel="cloud"] #reel-stats { color:#146861; letter-spacing:.02em }
+[data-reel="cloud"] #reel-stats { letter-spacing:.02em }
 [data-reel="cloud"] #mission { min-height:0 }
 [data-reel="cloud"] #cue { min-height:1.6em }
-[data-reel="cloud"] .reel-foot { border-color:#acc6ce }
 #commands.cloud-pad { grid-template-columns:1fr 1fr .5fr 1.45fr; touch-action:none }
 #commands.cloud-pad button {
   min-height:62px; touch-action:none; -webkit-touch-callout:none; font-size:19px;
-  background:#e2f4fa; color:#325377; border:2px solid #83a7c5; border-radius:14px; box-shadow:0 4px #477189;
 }
-#commands.cloud-pad button.major { grid-column:4; color:#fff8da; background:#296d78; border-color:#255769; box-shadow:0 4px #1b4057 }
+#commands.cloud-pad button.major { grid-column:4 }
 #commands.cloud-pad button:active { transform:translateY(3px); box-shadow:none }
 #commands button:not(:disabled):active,.poster:active { transform:translateY(2px); box-shadow:none }
-#cue { font-size:14px; min-height:3em; color:#546b74; line-height:1.5 }
+#cue { font-size:14px; min-height:3em; color:var(--muted); font-weight:500; line-height:1.5 }
 @media (hover:hover) {
-  .poster:hover { border-color:var(--accent); background:#ffedc5 }
-  #commands button:not(:disabled):hover { filter:brightness(.94) }
+  .fan-gallery:hover,.poster:hover { border-color:var(--accent); background:#214763 }
+  #commands button:not(:disabled):hover { filter:brightness(1.1) }
   #objects .prop:hover { background-color:#ffda7788 }
 }
 .stacked .reel-top, .stacked .reel-foot { padding:9px 12px }
@@ -130,7 +124,6 @@
 .stacked .film-label { padding:4px 10px }
 .stacked .film-label small { font-size:12px }
 .stacked .film-label strong { font-size:17px }
-.stacked .film-label::after { right:9px; top:50%; transform:translateY(-50%); height:30px }
 .stacked #screening { grid-template-columns:100%; padding:12px; grid-gap:18px }
 .stacked #reel-stats { margin-bottom:5px }
 .stacked #mission { font-size:18px; min-height:0 }
@@ -138,7 +131,7 @@
 .stacked #cue { min-height:1.5em }
 .stacked .reel-foot { font-size:12px }
 @media (max-width:355px) {
-  #theatre:not([data-reel="menu"]) #film-count,.film-label::after { display:none }
+  #theatre:not([data-reel="menu"]) #film-count { display:none }
   .film-label small { font-size:11px }
   .film-label { padding:4px 6px }
 }
@@ -213,3 +206,20 @@
 .stacked [data-reel="cloud"]:not(.collected) #reel-desk { display:flex; flex-direction:column }
 .stacked [data-reel="cloud"] #commands.cloud-pad { order:1; margin:6px 0 }
 .stacked [data-reel="cloud"] #cue { margin-top:4px }
+
+/* 手动转向和自然横屏共用紧凑标题栏，避免双行文字压住画面。 */
+.compact #reel-kicker,.stacked #reel-kicker { display:none }
+.compact #theatre:not([data-reel="menu"]) #film-count { display:none }
+.compact #theatre:not([data-reel="menu"]) #reel-sound,
+.stacked #theatre:not([data-reel="menu"]) #reel-sound { margin-left:auto }
+.reel-top > div { margin-right:auto }
+.compact .reel-top .rotate-view { margin-left:2px }
+.compact #reel-title { letter-spacing:.03em }
+@media (max-width:570px) and (orientation:landscape), (max-height:650px) and (orientation:portrait) {
+  .compact #reel-back { margin-right:6px; padding-right:6px; font-size:14px }
+  .compact #reel-title { font-size:16px; letter-spacing:0 }
+}
+@media (max-width:380px) {
+  .stacked #reel-title { letter-spacing:0; font-size:16px }
+  .stacked .reel-top { padding:6px }
+}

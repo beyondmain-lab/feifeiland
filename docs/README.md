@@ -7,13 +7,14 @@
 | 任务 | 阅读顺序 |
 | --- | --- |
 | 初次了解项目 | [项目首页](../README.md) → [业务上下文](../CONTEXT.md) → [路线图](roadmap.md) |
+| 调整配乐和音效 | [全岛声音](gdd.md#全岛声音) → [声音控制](../src/view/audio.js) → [打包要求](release.md) → [计划](plans/active/0020-audio.md) |
 | 回顾或记录重要变更 | [开发变更日志](../CHANGELOG.md) → [维护规则](harness-playbook.md#维护开发变更日志) |
 | 制作素材或搭建场景 | [像素场景指南](pixel-scenes.md) → [角色矩阵](../art-source/pixel/characters.json) 或 [海岛绘制源](../tools/island.cjs) → [验证步骤](../README.md#开发与验证) |
 | 导入新人物并制作动效 | [角色原画与锚点](pixel-scenes.md) → [角色动效制作指南](pixel-motion.md) → [角色矩阵](../art-source/pixel/characters.json) |
 | 修改纪念档案双相册 | [相册素材清单](pixel-scenes.md#相册素材清单) → [相册显示与动作时序](../src/view/albums.js) → [验证步骤](../README.md#三平台打包) |
 | 调整全局横竖屏 | [方向规则](gdd.md#横屏操作) → [窗口与坐标](../src/view/viewport.js) → [方向样式](../src/view/viewport.css) → [地图测试](../tests/map.cjs)和[剧场测试](../tests/reels.cjs) |
 | 调整登岛地图 | [地图计划](plans/active/0018-island-landmarks.md) → [路网](../src/core/trails.js) → [像素绘制](../tools/map.cjs) → [镜头与行走](../src/view/map.js) → [地图测试](../tests/map.cjs) |
-| 调整海岛和子页面 | [页面入口](../index.html) → [信笺样式与首页](../src/view/letter.css) → [探索与弹窗](../src/view/home.css) / [相册](../src/view/albums.css) / [文字脑洞](../src/view/ideas.css) → [像素素材源](../tools/island.cjs) |
+| 统一界面、修改首页与子页 | [美术规范](art-direction.md) → [入口](../index.html) → [海岸首页](../src/view/cape.css) / [基础与弹窗](../src/view/home.css) / [公共控件](../src/view/cinema.css) → [计划](plans/active/0021-cinema-ui.md) |
 | 修改平台适配、资源路径或打包 | [三平台规范](release.md) → [命令与产物](../README.md#三平台打包) → [打包工具](../tools/release.cjs) → [代码测试](../tests/release.cjs) |
 | 继续开发 | [路线图](roadmap.md) → 对应执行计划 → Git 差异与实际文件 |
 | 查阅未定创意 | [需求池](roadmap.md#需求池) → [王一菲出道十周年像素游戏构思](ideas/anniversary.md)（仅供讨论） → [文字脑洞](../README.md#文字脑洞) |
@@ -38,6 +39,7 @@
 | 信息 | 维护位置 |
 | --- | --- |
 | 工作边界、Git 规范与交付要求 | [AGENTS.md](../AGENTS.md)，[CLAUDE.md](../CLAUDE.md) 只引用它 |
+| 公共界面的色彩、排版、控件和首页绘图约定 | [美术规范](art-direction.md) |
 | 游戏术语、实体关系和已确认需求 | [CONTEXT.md](../CONTEXT.md) |
 | 项目进度、需求池与计划索引 | [roadmap.md](roadmap.md) |
 | 已实现的重要变化与发布记录 | [CHANGELOG.md](../CHANGELOG.md) |

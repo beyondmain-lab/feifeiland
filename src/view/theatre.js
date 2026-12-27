@@ -28,7 +28,7 @@ function createTheatre(state,store) {
   const peach=createPeachView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,paint,render})
   const detour=createDetourView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu})
   const heart=createHeartView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu})
-  const qin=createQinView({film,canvas,art,objects,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu,addNext})
+  const qin=createQinView({film,canvas,art,objects,stats,mission,desk,cue,note:$('reel-note'),element,state,store,menu,addNext,focusScreen})
   const huo=createHuoView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,paint,render})
   const editor=createEditorView({canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,press})
   const lantern=createLanternView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,paint,state,start,render})
@@ -81,6 +81,12 @@ function createTheatre(state,store) {
     parent.appendChild(el)
     return el
   }
+  // 重绘会移除触发切换的按钮，焦点落到页面后剧场就收不到方向键等快捷键。
+  function focusScreen() {
+    if (film.open && session && !film.contains(document.activeElement)) {
+      $('screening').focus({preventScroll:true})
+    }
+  }
   function cleanup() {
     qin.stop()
     heart.stop()
@@ -105,6 +111,10 @@ function createTheatre(state,store) {
     film.classList.remove('collected')
     count()
     film.dataset.reel='menu'
+    if(film.open){
+      IslandSound.scene('menu')
+      IslandSound.fx('back')
+    }
     layout()
     shelf.hidden=false
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=true
@@ -184,6 +194,7 @@ function createTheatre(state,store) {
     menu()
     film.showModal()
     if (id) start(id)
+    else {IslandSound.scene('menu');IslandSound.fx('reel')}
   }
   // 地图沿用选片页的标题、图集行和剧场年份，番外无需正片编号。
   function preview(id) {
@@ -196,7 +207,12 @@ function createTheatre(state,store) {
   $('reel-close').addEventListener('click',()=>film.close())
   $('reel-back').addEventListener('click',menu)
   $('replay').addEventListener('click',()=>{if (session) start(session.id)})
-  film.addEventListener('close',()=>{if (!film.open) cleanup()})
+  film.addEventListener('close',()=>{
+    if(film.open)return
+    cleanup()
+    IslandSound.scene($('explore').hidden?'home':'map')
+    IslandSound.fx('back')
+  })
   async function start(id,review=false,ending=-1) {
     cleanup()
     film.classList.remove('collected')
@@ -223,6 +239,8 @@ function createTheatre(state,store) {
     }
     const [who,name,kind]=extras[id] || titles[id]
     film.dataset.reel=id
+    IslandSound.scene(id)
+    IslandSound.fx('reel')
     layout()
     $('reel-title').textContent=name
     $('reel-kicker').textContent=who+'   /   '+kind
@@ -233,8 +251,8 @@ function createTheatre(state,store) {
     mission.textContent='装入胶片…'
     resetReelCanvas(canvas)
     canvas.setAttribute('aria-label',who+' · '+name)
-    film.scrollTop=$('reel-desk').scrollTop=0
-    $('reel-back').focus({preventScroll:true})
+    film.scrollTop=$('screening').scrollTop=$('reel-desk').scrollTop=0
+    $('screening').focus({preventScroll:true})
     try {await preload()} catch(error) {
       loading=null
       if (session===s) mission.textContent='场景未能载入，请点重新开始。'
@@ -254,7 +272,21 @@ function createTheatre(state,store) {
     const from=s.walker
     const oldMode=s.mode
     if(s.id==='lantern')lantern.before()
+    const paired=s.id==='cover' && s.sorted.length+s.tested.length
     act(s,key)
+    if(s.id==='cover'){
+      let sound='tap'
+      if(s.reaction==='eat')sound='crunch'
+      else if(s.reaction==='drawer' || s.reaction==='cup')sound=s.reaction
+      else if(s.reaction==='found')sound='arrive'
+      else if(key==='next')sound=s.step===4?'stamp':'page'
+      else if(key==='pc' || key.startsWith('style:'))sound='key'
+      else if(key.startsWith('move:') || key.startsWith('drop:')){
+        sound=paired===s.sorted.length+s.tested.length?'miss':s.step===1?'key':'pop'
+      }
+      IslandSound.fx(sound)
+    }
+    if(s.id==='duel')IslandSound.fx(s.hit?'hit':({sword:'sword',umbrella:'fan',evade:'wind',burst:'field'})[key])
     if(s.id==='lantern'){
       if(s.done)s.skin=s.ending===1?2:s.ending===0?1:0
       if(s.mode!==oldMode || key.startsWith('go:'))film.scrollTop=$('reel-desk').scrollTop=0
@@ -379,7 +411,13 @@ function createTheatre(state,store) {
     }
     if(!document.hidden) {
       s.moving=!!dir && !state.still
+      const {ground,vy,gust}=s,feathers=s.taken.length
       fly(s,dir,dt,keys.includes('jump') || s.aim!=null)
+      if(s.vy<0 && vy>=0)IslandSound.fx('jump')
+      if(ground<0 && s.ground>=0)IslandSound.fx('land')
+      if(s.gust>gust)IslandSound.fx('wind')
+      if(s.taken.length>feathers)IslandSound.fx('feather',feathers)
+      if(s.done)IslandSound.fx('fan')
       if(s.ground>=0 && !s.buffer && s.aim!=null) {
         const [start,end]=ReelRules.platforms[s.ground]
         if(s.aim<start || s.aim>end) s.aim=null
@@ -425,7 +463,10 @@ function createTheatre(state,store) {
   function finish(s) {
     held.clear()
     const first=!state.films.includes(s.id)
-    if (first) state.films.push(s.id)
+    if (first) {
+      state.films.push(s.id)
+      IslandSound.fx('stamp')
+    }
     const previous=state.fan
     if(s.id==='cloud' && !s.review)state.fan=ReelRules.bestFan(previous,ReelRules.fanColors(s.taken))
     const earned=s.id==='lantern'?LanternRules.memories(s).filter(i=>!state.festival.includes(i)):[]
@@ -470,7 +511,7 @@ function createTheatre(state,store) {
     desk.textContent=objects.textContent=''
     cue.textContent=s.tip
     paint(s)
-    if(s.done) {finish(s);return}
+    if(s.done) {finish(s);focusScreen();return}
     const drawPanel={cover,escape:huo.show,cloud,duel,hongluan:peach.draw,neon:neon.show,lantern:lantern.show,curtain:curtain.show}
     drawPanel[s.id](s)
     if(old) {
@@ -481,6 +522,7 @@ function createTheatre(state,store) {
       const b=film.querySelector('[data-action="'+old+'"]') || desk.querySelector('button')
       if(b) b.focus({preventScroll:true})
     }
+    focusScreen()
   }
   return {open,preview}
 }

@@ -1,24 +1,15 @@
-#theatre[data-reel="escape"] {
-  background:#112a31; color:#fbefd0; border-color:#d5aa6c;
-  box-shadow:0 5px #70513a,0 18px 65px #08121ec9;
-}
-[data-reel="escape"] .reel-top { background:#0a1a24; border-color:#bf9054 }
 [data-reel="escape"] .film-gate { background:#0b1820; box-shadow:0 0 0 2px #9b754f }
-[data-reel="escape"] #reel-stats { color:#ffd686; letter-spacing:.04em; font-size:15px }
-[data-reel="escape"] #mission { color:#fff1ce; min-height:0; font-size:20px }
+[data-reel="escape"] #reel-stats { letter-spacing:.04em; font-size:15px }
+[data-reel="escape"] #mission { min-height:0; font-size:20px }
 [data-reel="escape"] #mission.huo-danger { color:#ff9375 }
-[data-reel="escape"] #cue,[data-reel="escape"] .reel-foot { color:#c2ddce }
-[data-reel="escape"] .reel-foot { border-color:#8e7049 }
-[data-reel="escape"] #replay { color:#ffd686 }
-[data-reel="escape"] #commands button {
-  color:#efedce; background:#235058; border-color:#628584; box-shadow:0 3px #091822;
-  font-weight:700; touch-action:manipulation;
-}
-[data-reel="escape"] #commands button.major { color:#361c1d; background:#f5bc70; border-color:#ffe6ab }
+[data-reel="escape"] #replay { color:var(--accent) }
+[data-reel="escape"] #commands button { font-weight:700; touch-action:manipulation }
 [data-reel="escape"] .huo-route {
   padding:10px 0; margin-bottom:4px; border-block:1px solid #a28150;
   color:#efcb8d; font-size:14px; line-height:1.65; font-weight:700;
 }
+/* 战斗中的静音键还负责中止局内音效，暂停和结算时再用剧场顶栏。 */
+#theatre.huo-play #reel-sound { display:none }
 #theatre.huo-play #film-art { cursor:crosshair; touch-action:none; -webkit-touch-callout:none }
 /* 作战时释放右侧栏，操作层只有按钮接收事件，镜内区域仍可拖动。 */
 #theatre.huo-play #screening {
@@ -50,8 +41,7 @@
 #theatre.huo-play #commands button {
   position:absolute; min-height:44px; border-radius:6px; pointer-events:auto;
   touch-action:none; -webkit-touch-callout:none; padding:4px 10px; font-size:14px;
-  background:rgba(12,48,53,.92); color:#ffebbe; border:1px solid #d7b575;
-  box-shadow:0 2px #06141c,inset 0 0 0 2px #152e34;
+  background:var(--surface);
 }
 #theatre.huo-play #commands [data-huo="fire"] {
   right:12px; bottom:10px; min-width:98px; background:#893143; font-size:16px;

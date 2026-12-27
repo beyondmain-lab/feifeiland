@@ -24,7 +24,9 @@
 
 **试玩穗羽扇**　[直接进入云桥](index.html#cloud)，左右移动，长按跳得更高。到扇架即可通关，集齐两根白羽和一根金羽可获得完整穗羽扇。选片页可以回看收藏。
 
-**全局横屏**　手机可直接横过来。如果窗口保持竖屏，点首页右上角「横屏」，将手机向左转。地图、纪念档案、设置和角色剧场会沿用这个方向，也能随时点「竖屏」恢复。切换不重开游戏，刷新后跟随窗口。
+**声音设置**　首次点击后尝试播放。首页或地图的设置可调配乐、音效、环境声，剧场里的静音选择对全岛生效。详见[全岛声音](docs/gdd.md#全岛声音)。
+
+**全局横屏**　手机可直接横过来。如果窗口保持竖屏，点首页右上角的旋转图标，将手机向左转。地图、纪念档案、设置和角色剧场会沿用这个方向，也能随时点旋转图标或「竖屏」恢复。切换不重开游戏，刷新后跟随窗口。
 
 打开[海岛首页 Demo](index.html)，点「登上小岛」从南岸码头出发。点地面、建筑或地名，人物会沿路行走。也可以按底部提示逐站前进，途中能停下或改道。到达后点「开演」进入对应游戏，路过不会打断行走。也可[直接登岛](index.html#map)或[预览肥肥茶话会](index.html#tea)。直接预览不触发纪念物收集。
 
@@ -57,11 +59,11 @@
 
 开发者可直接用浏览器打开 `index.html`。页面从 `src/core/`、`src/view/`、`src/platform/`、`assets/island/`、`assets/lantern/`、`assets/curtain/`、`assets/neon/` 和 `assets/pixel/` 加载本地文件，无需安装依赖、构建或启动服务器。设置与收集进度尽量保存在当前环境，存储不可用时仅在本次打开期间保留。
 
-首页海岛由 [tools/island.cjs](tools/island.cjs) 绘制，执行 `node tools/island.cjs`。修改[漫游路线](src/core/trails.js)或[地图绘制源](tools/map.cjs)后执行 `node tools/map.cjs`，同步更新 `assets/island/` 下的地图、海水、两校纪念照、茶桌昼夜图和点心图集。不要手改 PNG。页面运行不需要 Node。
+[首页灯塔、标题和帆船](docs/art-direction.md#如何复现)由 `node tools/cape.cjs` 离线绘制。修改[纪念物和工具图标](tools/island.cjs)后执行 `node tools/island.cjs`。修改[漫游路线](src/core/trails.js)或[地图绘制源](tools/map.cjs)后执行 `node tools/map.cjs`，同步更新 `assets/island/` 下的地图、海水、两校纪念照、茶桌昼夜图和点心图集。不要手改 PNG。页面运行不需要 Node。
 
 相册的[场景图块](tools/scenes.cjs)和[角色动作](tools/albums.cjs)共用[像素画布](tools/pixels.cjs)。修改后执行 `node tools/albums.cjs`，同步交付 `assets/pixel/scenes/` 和 `assets/pixel/characters/` 中的单图、静态横排图与动作图集。改公共画布时同时复核海岛。素材清单与分层建议见[场景指南](docs/pixel-scenes.md#相册素材清单)。
 
-静态验证可执行 `node --check src/view/home.js` 与 `node --check tools/island.cjs`。由开发者检查横竖屏、登岛与返回、档案、昼夜切换和减少动效。
+静态验证可执行 `node --check src/view/home.js` 、`node --check tools/cape.cjs` 与 `node --check tools/island.cjs`。由开发者检查横竖屏、登岛与返回、档案、昼夜切换和减少动效。
 
 ## 三平台打包
 
@@ -71,7 +73,7 @@
 | --- | --- |
 | `node tools/release.cjs` | 一次生成全部平台产物，包含静态预检 |
 | `node tools/release.cjs --check` | 只做内存预检，不写文件 |
-| `node tests/release.cjs` | 检查适配器、异常处理及打包规则，不加载游戏 |
+| `node tests/release.cjs` | 检查适配器、界面入口、昼暮素材、异常处理及打包规则，不加载游戏 |
 | `node tests/albums.cjs` | 核对静止原画、动作与图集覆盖、落点、场景尺寸和包内素材，不加载页面 |
 | `node tests/map.cjs` | 核对主路与支路、任意两站间的路径、建筑落点、横竖屏坐标与拖动方向及打包素材 |
 | `node tests/reels.cjs` | 核对角色规则、对话分支、横竖屏布局选择与落点换算、胶片兼容和剧场资源引用 |

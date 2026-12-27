@@ -1,21 +1,16 @@
 .heart-heading {
   grid-column:1/-1; font:800 17px/1.5 var(--serif); letter-spacing:.08em;
-  color:#81304e; border-top:1px dashed #c79794; padding:12px 0 4px;
+  color:#ffe3ce; border-top:1px dashed var(--rule); padding:12px 0 4px;
 }
-.heart-heading::before { content:"♥"; color:#c43d62; margin-right:.6em }
-.heart-poster { grid-column:span 3; border-color:#d89198; background:#fff3ec }
-.heart-poster .film-label small { color:#8e3b58 }
-#theatre.heart-play { background:#fff2e6; border-color:#ffdcac; --accent:#943854 }
-.heart-play .reel-top { background:#522947; border-color:#efaa83 }
+.heart-heading::before { content:"♥"; color:#ff9880; margin-right:.6em }
+.heart-poster { grid-column:span 3 }
 .heart-play .film-gate { background:#492542; box-shadow:0 4px #c9827c }
 .heart-play #film-count { display:none }
 .heart-play .rotate-view,.heart-play .rotate-view[hidden]+#reel-close { margin-left:auto }
-.heart-play #reel-stats { color:#983958; margin-bottom:4px }
-.heart-play #mission { color:#542b46; min-height:0; font-size:18px }
-.heart-play #cue { white-space:pre-line; color:#743758; line-height:1.65; min-height:0 }
+.heart-play #reel-stats { margin-bottom:4px }
+.heart-play #mission { min-height:0; font-size:18px }
+.heart-play #cue { white-space:pre-line; line-height:1.65; min-height:0 }
 .heart-play #commands { margin:12px 0; grid-gap:9px }
-.heart-play #commands button { color:#74314b; border-color:#db9e94; box-shadow:0 2px #cf9489 }
-.heart-play #commands button.major { background:#a5315a; color:#fff9e5; border-color:#8f214f; box-shadow:0 3px #6c2544 }
 .heart-play #commands .heart-hold {
   font-size:19px; min-height:60px; touch-action:none; -webkit-touch-callout:none;
 }
@@ -25,7 +20,7 @@
 .heart-meter::-webkit-progress-value { background:#d64068 }
 .heart-recall { display:flex; flex-wrap:wrap; justify-content:center; margin:0 -3px }
 #commands .heart-recall button { flex:1 0 auto; padding:3px 6px; margin:3px; font-size:13px }
-#commands .heart-recall button[aria-current=true] { background:#ffdfb0; border-color:#bc6945 }
+#commands .heart-recall button[aria-current=true] { background:#274b68; border-color:var(--signal) }
 .heart-match #screening {
   grid-template-columns:minmax(0,1.45fr) minmax(255px,1fr);
   grid-template-rows:auto auto; grid-gap:10px 18px;

@@ -718,6 +718,8 @@ for (let i=1;i<platforms.length;i++) {
 }
 for(const xhs of [false,true]) {
   const files=collect(xhs), html=files.get('index.html').toString()
+  assert.match(html, /<div id="screening"[^>]*tabindex="-1"/, '剧场操作区需要可恢复的键盘焦点')
+  assert.match(files.get('src/view/huo.css').toString(), /\.huo-play #reel-sound\s*\{\s*display:\s*none/, '霍染作战时仅显示局内静音键')
   for(const name of ['src/core/detour.js','src/view/detour-art.js','src/view/detour.js','src/view/detour.css'])
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
   assert(files.get('src/view/theatre.js').toString().includes('detour.show(art.people)'))

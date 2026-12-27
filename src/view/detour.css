@@ -1,29 +1,13 @@
 /* 独立的一卷四季手账。前两部的海报与操作面板沿用原样。 */
-#posters .detour-card {
-  grid-column:1/-1; display:flex; align-items:center;
-  background:#f5f2db; border-color:#ae9d75;
-}
+#posters .detour-card { grid-column:1/-1; display:flex; align-items:center }
 .detour-card .still-frame { width:46%; flex:none }
 .detour-card .editor-poster { height:140px; object-position:50% 65% }
 .detour-card .film-label { padding-left:24px }
-.detour-card .film-label small { color:#346970 }
 .stacked .detour-card .still-frame { width:38% }
 .stacked .detour-card .film-label { padding:4px 14px 4px 10px }
 .stacked .detour-card .editor-poster { height:84px }
-#theatre[data-reel="detour"] {
-  --accent:#935032; background:#fff7e5; border-color:#ffdea6;
-}
-[data-reel="detour"] .reel-top { background:#204855; border-color:#e5aa76 }
 [data-reel="detour"] .film-gate { background:#213a48; box-shadow:0 4px #a88b69 }
-[data-reel="detour"] #mission { color:#223e4d }
-[data-reel="detour"] #reel-stats { color:#99502f; line-height:1.5 }
-[data-reel="detour"] #cue { color:#355263 }
-[data-reel="detour"] #commands button {
-  color:#285366; background:#fffef5; border-color:#a19e82; box-shadow:0 2px #b9aa83;
-}
-[data-reel="detour"] #commands button.major {
-  background:#246965; color:#fffbee; border-color:#185050; box-shadow:0 3px #133a3e;
-}
+[data-reel="detour"] #reel-stats { line-height:1.5 }
 .detour-story #reel-desk { display:flex; flex-direction:column }
 .detour-story #reel-desk>* { flex:none }
 .detour-story #commands { order:2 }

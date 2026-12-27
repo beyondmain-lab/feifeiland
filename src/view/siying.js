@@ -76,10 +76,21 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     if(s.fight && s.fight.mode==='won')s.done=true
     render()
   }
+  function attack(f,key){
+    const {cut,hits,field,cool,vy,mode}=f
+    R.action(f,key)
+    if(mode!=='play')return
+    if(f.cut>cut)IslandSound.fx('sword',f.chain)
+    if(f.hits>hits)IslandSound.fx('hit')
+    if(f.cool>cool)IslandSound.fx('fan')
+    if(f.field>field)IslandSound.fx('field')
+    if(f.vy>vy && key==='jump')IslandSound.fx('jump')
+    if(f.mode==='finish')IslandSound.fx('finish')
+  }
   function press(key){
     if(!current)return
     const f=current.fight,old=f.mode
-    R.action(f,key)
+    attack(f,key)
     if(f.mode!==old)refresh()
   }
   function pause(){
@@ -188,8 +199,13 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     const dir=Number(keys.includes('right'))-Number(keys.includes('left'))
     while(carry>=1000/60){
       carry-=1000/60
-      if(keys.includes('sword') && !f.cut)R.action(f,'sword')
+      if(keys.includes('sword') && !f.cut)attack(f,'sword')
+      const {hits,hp,guard,taken,energy}=f
       R.tick(f,dir,keys.includes('guard'))
+      if(f.taken>taken)IslandSound.fx('arrive')
+      if(f.guard && (!guard || f.energy>energy))IslandSound.fx('guard')
+      else if(f.hp<hp || f.hits>hits)IslandSound.fx(f.parry?'guard':'hit')
+      if(f.mode==='clear')IslandSound.fx('stamp')
       if(f.mode!==mode){refresh();return}
     }
     if(mode==='play')hud(f)

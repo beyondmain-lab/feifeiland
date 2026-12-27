@@ -7,17 +7,19 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
   pantry.hidden=steps.hidden=true
   const replay=document.getElementById('replay')
   const order='我想要一份带着桃花香气的糕点。'
-  let active=null, frame=0, last=0, pointer, reading, muted=false, context
-  const sounds={song:'./assets/lantern/night.wav',water:'./assets/lantern/river.wav',
+  let active=null, frame=0, last=0, pointer, reading, context
+  const sounds={song:'./assets/sound/peach.wav',water:'./assets/lantern/river.wav',
     petals:'./assets/lantern/page.wav',bell:'./assets/lantern/ding.wav'}
   const tracks={}
   function hush(){
     Object.keys(tracks).forEach(k=>tracks[k].pause())
-    if(context && context.state==='running')context.suspend().catch(()=>{})
+    // 舍弃尚未播完的蒸汽声，恢复后不再续播。
+    if(context && context.close)Promise.resolve(context.close()).catch(()=>{})
+    context=null
   }
   // 木勺与蒸汽用短促的滤波噪声，其他声音复用随包的原创素材。
   function kitchen(steam){
-    if(!window.AudioContext)return
+    if(!window.AudioContext || !IslandSound.level('fx'))return
     if(!context)context=new AudioContext()
     if(context.state==='suspended')context.resume().catch(()=>{})
     const length=steam ? .76:.3, buffer=context.createBuffer(1,Math.floor(context.sampleRate*length),context.sampleRate)
@@ -30,23 +32,23 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
     filter.frequency.setValueAtTime(steam?2600:380,at)
     filter.frequency.linearRampToValueAtTime(steam?4400:900,at+length)
     gain.gain.setValueAtTime(.001,at)
-    gain.gain.linearRampToValueAtTime(steam ? .07:.19,at+length*.18)
+    gain.gain.linearRampToValueAtTime((steam ? .07:.19)*IslandSound.level('fx'),at+length*.18)
     gain.gain.exponentialRampToValueAtTime(.001,at+length)
     noise.connect(filter).connect(gain).connect(context.destination)
     noise.start()
   }
   function play(key){
-    if(!active || muted || document.hidden)return
+    if(!active || IslandSound.muted || document.hidden)return
     try{
       if(key==='stir'||key==='steam')return kitchen(key==='steam')
       const a=tracks[key] || (tracks[key]=new Audio(sounds[key]))
       if(key==='song'){
         if(!a.paused)return
         a.loop=true
-        a.volume=.23
+        IslandSound.volume(a,'music',.36)
       }else{
         a.currentTime=0
-        a.volume=.52
+        IslandSound.volume(a,'fx',.52)
       }
       const p=a.play()
       if(p)p.catch(()=>{})
@@ -57,7 +59,6 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
     active=null
     cancelAnimationFrame(frame)
     hush()
-    if(context){context.close().catch(()=>{});context=null}
     pantry.textContent=steps.textContent=''
     pantry.hidden=steps.hidden=true
     replay.textContent='重新开始'
@@ -155,11 +156,11 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
     pantry.textContent=steps.textContent=''
     if(!s.done){
       note.textContent=''
-      const sound=element('button',note,'peach-sound',muted?'开启声音':'静音')
+      const sound=element('button',note,'peach-sound',IslandSound.muted?'开启声音':'静音')
       sound.addEventListener('click',()=>{
-        muted=!muted
-        sound.textContent=muted?'开启声音':'静音'
-        if(muted)hush()
+        IslandSound.toggle()
+        sound.textContent=IslandSound.muted?'开启声音':'静音'
+        if(IslandSound.muted)hush()
         else play('song')
       })
     }

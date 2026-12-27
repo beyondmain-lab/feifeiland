@@ -48,6 +48,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
     grid()
   }
   function story(i,review){
+    IslandSound.fx(review?'page':'stamp')
     const c=chapters[i]
     reset(heading(i),c.title,c.before,'一页手账 · '+(i+1)+' / '+chapters.length)
     film.classList.add('detour-story')
@@ -134,12 +135,14 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
       selected=-1
       if(!adjacent(a,j)){
         selected=j===a?-1:j
+        IslandSound.fx('pop')
         draw(board)
         cue.textContent=selected<0?'已取消选择。':'选中了'+tokens[board[j]]+'，再选相邻的一格。'
         return
       }
       const move=swap(board,a,j,tokens.map(()=>0))
       if(!move){
+        IslandSound.fx('miss')
         draw(board)
         cue.textContent='还连不成三个，换一对试试。'
         return
@@ -152,6 +155,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
       cue.textContent=(move.rounds.length>1?move.rounds.length+' 连消 · ':'')+'本次 +'+(run.points-before)+(move.redeal?'，已自动换盘。':' 分')
       function settle(j){
         const round=move.rounds[j]
+        if(round)IslandSound.fx('match',j)
         if(!state.still && round){
           draw(round.board,round.hit)
           timer=setTimeout(()=>settle(j+1),200)

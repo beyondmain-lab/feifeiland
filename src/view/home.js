@@ -30,6 +30,7 @@
     })
     const saved = JSON.parse(await platform.read(key))
     if (saved) {
+      state.audio = saved.audio
       state.night = saved.night === true
       state.films = ReelRules.collection(saved.films)
       state.neon=NeonRules.read(saved.neon)
@@ -51,6 +52,9 @@
     const snapshot = JSON.stringify(state)
     pending = pending.then(() => canWrite && platform.write(key, snapshot)).catch(storageUnavailable)
   }
+
+  state.audio = IslandSound.read(state.audio)
+  IslandSound.init(state.audio,store)
 
   function applySettings() {
     for (const opt of ['night','still']) {
@@ -84,18 +88,6 @@
     full.setAttribute('aria-label',full.title)
   })
 
-  // 同一组位置在小屏仍保持稳定，避免每次切换场景时闪烁跳位。
-  for (let i = 0; i < 60; i++) {
-    const star = document.createElement('i')
-    star.style.left = ((i*73.51+3)%100) + '%'
-    star.style.top = ((i*43.17+7)%100) + '%'
-    star.style.setProperty('--s', (i%3+2) + 'px')
-    star.style.setProperty('--period', (2+i%4) + 's')
-    star.style.setProperty('--delay', (-i*.57) + 's')
-    if (i%3 === 0) star.className = 'cross'
-    $('#sparkles').append(star)
-  }
-
   // 旧存档的三件纪念物保留原顺序，不把路线顺序当作存档编号。
   const previews = {
     dock:['./assets/island/boat.png','沿金色小路去编辑部。两侧的小路通往北舞附中和北京电影学院。'],
@@ -108,6 +100,7 @@
   const map = createIslandMap(state, places, theatre, stop => {
     const i = places.findIndex(place => place.id === stop.id)
     if (i>=0 && !state.found.includes(i)) {
+      IslandSound.fx('stamp')
       state.found.push(i)
       map.refresh()
       store()
@@ -143,6 +136,7 @@
   for (const button of document.querySelectorAll('#tea button[data-tea]')) {
     button.addEventListener('click', () => {
       const key = button.dataset.tea
+      IslandSound.fx(({cup:'cup',cat:'purr',hat:'jump',mochi:'pop'})[key] || 'crunch')
       const lines = replies[key]
       teaLine.textContent = lines[turns[key]++ % lines.length]
       teaPop.textContent = ''
@@ -157,7 +151,8 @@
     if (stage.classList.contains('exploring') === active) return
     if (!active) map.leave()
     stage.classList.toggle('exploring',active)
-    $('#map-prefs').hidden = $('#explore').hidden = !active
+    IslandSound.scene(active?'map':'home')
+    $('#collection').hidden = $('#map-prefs').hidden = $('#explore').hidden = !active
     if (active) map.enter()
     ;(active ? $('#onward') : $('#start')).focus({preventScroll:true})
   }

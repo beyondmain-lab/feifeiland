@@ -1,120 +1,61 @@
 /* 时间与构图只影响展示，所有图块都使用本地资源。 */
 :root {
-  --ink: #192943;
   --unit: 1vh;
-  --horizon: 44%;
+  --signal:#f97d1c;
+  --cream:#fff8ea;
+  --text:#f8f6f0;
+  --accent:#ffc18b;
+  --muted:#bed3e2;
+  --rule:#a3cbe04d;
+  --glass:rgba(8,30,55,.82);
+  --surface:rgba(8,30,55,.96);
+  --serif:"Songti SC","STSong","SimSun",serif;
+  --ui:system-ui,"Microsoft YaHei",sans-serif;
   --top: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
   --side: max(env(safe-area-inset-left, 0px),env(safe-area-inset-right, 0px));
   --toolbar: clamp(44px,5.8vmin,64px);
-  --tools-width: calc(2 * var(--toolbar) + 12px);
   --gutter: max(12px, 2.4vmin, var(--side) + 8px);
-  --headroom: max(var(--top) + 10px, 4 * var(--unit));
 }
 @supports (height: 100dvh) {
   :root { --unit: 1dvh }
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
-body { -webkit-text-size-adjust:100%; margin: 0; background: #18789b; color: var(--ink); font: 700 16px/1.5 system-ui,"Microsoft YaHei",sans-serif }
-img, .world *, .icon { image-rendering: pixelated }
+body { -webkit-text-size-adjust:100%; margin: 0; background: #081e37; color:var(--text); font:700 16px/1.5 var(--ui) }
+img, .icon { image-rendering: pixelated }
 img { display: block; user-select: none; pointer-events: none }
 button, input { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 h1,h2,p { margin: 0 }
 button { padding: 0; border: none; background: none }
 button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 5px; box-shadow: 0 0 0 9px #17558b }
 .stage {
-  position: relative; isolation: isolate; overflow: hidden; user-select: none;
-  display:grid; grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
-  row-gap: clamp(8px,1.65 * var(--unit),28px);
-  width:100%; height:calc(100 * var(--unit)); min-height:300px;
-  padding: var(--headroom) var(--side) max(calc(var(--bottom) + 14px),5 * var(--unit));
+  position:relative; isolation:isolate; overflow:hidden; user-select:none;
+  width:100%; height:calc(100 * var(--unit)); color:var(--cream);
 }
-.world,.sky,.clouds,.sea,#sparkles { position: absolute; top:0; right:0; bottom:0; left:0 }
-.world { z-index: -1; overflow: hidden; background-color: #83d8ed }
-.sky { bottom: auto; height: var(--horizon); background: linear-gradient(#218ed9 0%,#51baf0 50%,#91def1 79%,#ffe9ae) }
-.clouds {
-  bottom: calc(100% - var(--horizon)); top: auto; height: calc(41 * var(--unit));
-  background: url(../../assets/island/clouds.png) center bottom / auto 100% repeat-x;
+.top-actions { position:absolute; display:flex; align-items:center }
+.top-actions .icon,.close { width:var(--toolbar); min-height:var(--toolbar) }
+.top-actions .icon {
+  background-position:center; background-size:44%; background-repeat:no-repeat;
+  filter:brightness(0) invert(1) drop-shadow(0 1px 2px #102b4280);
 }
-.sea { top: var(--horizon); background: url(../../assets/island/sea.png) center top / auto 100% repeat-x }
-.sailboat,.far-boat,.gulls { position: absolute }
-.sailboat { width: min(8vw, 12vh); left: 6%; top: 59%; animation: bob 4s steps(5) infinite }
-.far-boat { width: min(4.1vw, 5.8vh); right: 8%; top: calc(var(--horizon) + 2%); transform: scaleX(-1); opacity: .9 }
-.gulls { width: min(12vw,18vh); top: 26%; left: 72%; animation: soar 12s ease-in-out infinite }
-#sparkles i {
-  position: absolute; background: #fffcdc; width: var(--s); height: var(--s);
-  animation: glint var(--period) steps(3) var(--delay) infinite;
-}
-#sparkles .cross { box-shadow: 0 var(--s) #fffcdc,0 calc(-1 * var(--s)) #fffcdc,var(--s) 0 #fffcdc,calc(-1 * var(--s)) 0 #fffcdc }
-/* 标题和操作区先占位，岛屿按原图比例适配余下的行。 */
-.scene-slot {
-  grid-area:2 / 1; min-width:0; min-height:0; container-type:size;
-  display:grid; align-items:center; justify-items:center; grid-template:minmax(0,1fr) / minmax(0,1fr);
-}
-.scene { position:relative; width:min(98%,96 * var(--unit)) }
-@supports (width: 1cqh) {
-  .scene { width:min(98cqw, 100cqh * 300 / 164) }
-}
-.island { width: 100%; height: auto; aspect-ratio: 300 / 164 }
-.heart {
-  position:absolute; top: 4%; left: 73%; width:5.4%;
-  animation: bob 2s steps(4) infinite;
-}
-.light {
-  position: absolute; left: 30.4%; top: 13%; width: 12%; aspect-ratio: 1;
-  transform: translate(-50%,-50%); background: radial-gradient(#fffcc2aa,transparent 65%);
-  animation: glint 4s ease-in-out infinite;
-}
-.pixel {
-  position:relative; display:flex; align-items:center; justify-content:center;
-  white-space:nowrap; min-height:44px; padding:0 1em; border:1px solid var(--rule);
-  border-radius:4px; background-color:#fffdf1; color:var(--navy);
-  font:700 17px/1.4 var(--serif); letter-spacing:.055em; transition:transform .12s,background-color .12s;
-}
-.primary { background-color:transparent; border:0; color:var(--accent); isolation:isolate }
-.primary::before {
-  content:""; position:absolute; z-index:-1; left:8%; right:8%; top:51%; height:.73em;
-  background:#ffdf83; clip-path:var(--marker);
-}
-.primary::after { content:"→"; margin-left:.38em; font-family:monospace }
-.top-actions { position:absolute; right:var(--gutter); top:var(--headroom); display:flex; gap:12px }
-.icon, .close {
-  width:var(--toolbar); min-height:var(--toolbar); padding:0;
-  background-position: center 44%; background-size: 53%; background-repeat: no-repeat;
-}
-#time { background-image: url(../../assets/island/moon.png) }
-#fullscreen { background-image: url(../../assets/island/expand.png) }
-@media (hover:hover) {
-  .pixel:hover { color:var(--accent); background-color:#f9e9c7; transform:translateY(-1px) }
-  #cards button:enabled:hover { transform:translateY(-3px) }
-}
-.pixel:active { transform:translateY(1px) }
-.night .sky { background: linear-gradient(#10163c,#273774 55%,#956399 89%,#ffad83) }
-.night .clouds { filter: brightness(.62) hue-rotate(36deg) saturate(1.3) }
-.night .sea { filter: hue-rotate(40deg) brightness(.55) }
-.night .island,.night .sailboat,.night .far-boat { filter: brightness(.81) hue-rotate(14deg) }
-.night .light { width: 23%; background: radial-gradient(#ffffdc 0 8%,#ffdf62aa 11%,#ffbb4933 38%,transparent 70%) }
-.night #time { background-image: url(../../assets/island/sun.png) }
-.night .gulls { visibility: hidden }
-@keyframes bob { 50% { transform: translateY(-6%) } }
-@keyframes soar { 50% { transform: translate(-18%,10%) } }
-@keyframes glint { 0%,100% { opacity:.16 } 45%,56% { opacity:1 } }
-.still * { transition: none !important; animation: none !important }
+.top-actions .rotate-view { font-size:0; background-image:url(../../assets/island/cape-rotate.png); background-size:24px 26px }
+#time { background-image:url(../../assets/island/moon.png) }
+.night #time { background-image:url(../../assets/island/sun.png) }
+#fullscreen { background-image:url(../../assets/island/expand.png) }
+.still * { transition:none !important; animation:none !important }
 
 dialog {
   width:calc(var(--view-width) - 2 * var(--gutter)); max-width:460px;
   max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 32px);
   top:var(--top); bottom:var(--bottom); overflow:auto; overscroll-behavior:contain;
-  color:var(--navy); text-align:center; padding:24px 24px 28px;
-  border:1px solid #e5d2ad; border-radius:5px; box-shadow:var(--letter-shadow);
-  background:var(--airmail) center 5px/calc(100% - 12px) 6px no-repeat,
-    var(--airmail) center bottom 5px/calc(100% - 12px) 6px no-repeat,var(--stationery);
-  background-attachment:local;
+  color:var(--text); text-align:center; padding:24px 24px 28px;
+  border:1px solid #fff3d792; border-radius:6px; box-shadow:0 14px 48px #06142766;
+  background:linear-gradient(155deg,#26527355,transparent 52%),var(--surface);
 }
-dialog::backdrop { background:#0c344d88 }
+dialog::backdrop { background:#04162c94 }
 dialog button:focus-visible,dialog input:focus-visible,summary:focus-visible {
-  outline:3px solid #1967a0; outline-offset:1px; box-shadow:none;
+  outline:3px solid var(--signal); outline-offset:1px; box-shadow:none;
 }
 .close {
   position:absolute; top:13px; right:12px; width:44px; min-height:44px;
@@ -122,7 +63,7 @@ dialog button:focus-visible,dialog input:focus-visible,summary:focus-visible {
 }
 dialog h2 {
   display:flex; justify-content:center; align-items:center; margin:0 32px 18px;
-  font:800 24px/1.45 var(--serif); letter-spacing:.12em;
+  font:800 24px/1.45 var(--ui); letter-spacing:.12em;
 }
 dialog h2::before,dialog h2::after {
   content:""; flex:0 1 1.35em; margin:0 .6em; height:3px; border-block:1px solid #80a7b0;
@@ -132,87 +73,38 @@ dialog .primary { margin:16px auto 0; font-size:18px; min-height:48px }
 .note,#guide { font-size:14px; color:var(--muted) }
 #settings label {
   display:flex; justify-content:space-between; align-items:center;
-  padding:18px 8px; border-top:1px dashed var(--rule); cursor:pointer;
+  padding:11px 8px; border-top:1px solid var(--rule); cursor:pointer;
 }
-#settings label:last-of-type { border-bottom:1px dashed var(--rule) }
-#settings input {
+#settings label:last-of-type { border-bottom:1px solid var(--rule) }
+#settings input[type=range] {
+  flex:1; min-width:0; height:36px; margin:0 12px; accent-color:var(--signal); touch-action:pan-y;
+}
+#settings output { min-width:4ch; text-align:right; font-variant-numeric:tabular-nums }
+#settings input[type=checkbox] {
   -webkit-appearance:none; appearance:none; margin:0; width:50px; height:28px;
-  padding:3px; border:1px solid #849da6; border-radius:16px; background:#bbcbd0;
+  padding:3px; border:1px solid #849da6; border-radius:16px; background:#3c536b;
 }
-#settings input::after {
+#settings input[type=checkbox]::after {
   content:""; display:block; width:20px; height:20px; border-radius:50%; background:#fffbed;
   box-shadow:0 1px 3px #17395170; transition:transform .14s;
 }
-#settings input:checked { background:#347d84; border-color:#27616a }
+#settings input:checked { background:var(--signal); border-color:#ffbe82 }
 #settings input:checked::after { transform:translateX(22px) }
 #count { font-size:14px; color:var(--accent); letter-spacing:.12em; font-weight:700 }
 #cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
 #cards button,.photo {
-  background:#fffef5; border:1px solid #dac9a8; padding:6px 6px 9px;
+  background:#173854; border:1px solid var(--rule); padding:6px 6px 9px;
   box-shadow:0 3px 6px #825a3121; border-radius:2px;
 }
 #cards button { font:700 15px/1.4 var(--serif); transition:transform .14s }
 #cards button:disabled { color:var(--muted); background:transparent; border:1px dashed #aab6b2; box-shadow:none; cursor:default }
 #cards img,.photo img { width:100%; object-fit:contain; background:linear-gradient(#aadced,#f5ebc3) }
 #cards img { height:78px; padding:6px 0; margin-bottom:7px }
-#cards button:disabled img { background:none; filter:brightness(.3); opacity:.26 }
+#cards button:disabled img { background:none; filter:grayscale(1); opacity:.5 }
 .photo { position:relative; width:80%; margin:0 auto; transform:rotate(-1.4deg) }
 .photo img { height:min(150px,24vh); padding:8px }
-.photo::after { content:""; font-size:7px; pointer-events:none }
 #caption { white-space:pre-line; font:600 17px/1.9 var(--serif); margin:20px 0 0 }
 
-/* 平板与接近方形的窗口：两侧的船避开岛礁，菜单保持一行。 */
-@media (max-aspect-ratio: 3/2) {
-  .sailboat { top:calc(var(--horizon) + 2%); left:3%; width:6vw }
-  .far-boat { right:3%; width:4vw }
-  .gulls { left:79%; top:24% }
-}
-@media (max-width: 850px) {
-  :root { --tools-width: var(--toolbar) }
-  .top-actions { flex-direction:column; gap:9px }
-}
-@media (orientation:portrait) {
-  :root { --horizon:41% }
-  .stage { padding-block-start:max(8 * var(--unit),var(--top) + 16px) }
-  .clouds { height:36%; background-size:205% auto }
-  .gulls { top:29%; width:15vw }
-}
-
-/* 小屏首页的天空和远景。 */
-@media (max-width:600px) and (min-height:500px) and (orientation:portrait) {
-  :root { --horizon:42% }
-  .stage {
-    padding-block-start: calc(var(--headroom) + var(--toolbar) + clamp(12px,3vh,32px));
-    padding-block-end: max(var(--bottom) + 20px,6 * var(--unit));
-  }
-  .top-actions { flex-direction:row }
-  .gulls { left:75%; top:32%; width:17vw }
-  .sailboat { width:9vw; top:45% }
-  .far-boat { top:44%; width:5.5vw }
-}
-
-/* 小窗口与窄嵌入页。尺寸再小则以纵向滚动保留可点击面积。 */
-@media (max-width:600px) and (max-height:499px),
-       (max-width:600px) and (orientation:landscape) {
-  .stage { padding-block-start:var(--headroom); min-height:340px }
-}
-
-/* 手机横屏：单独的标题菜单列，岛屿占据右侧，避开顶部工具按钮。 */
-@media (max-height:540px) and (min-width:530px) and (min-aspect-ratio:3/2) {
-  :root { --horizon:44%; --headroom:max(10px,var(--top) + 4px) }
-  .stage {
-    min-height:300px; grid-template: 1fr auto auto 1fr / minmax(180px,34%) minmax(0,1fr);
-    padding: var(--headroom) var(--gutter) max(14px,var(--bottom) + 6px);
-    gap:0 2vw;
-  }
-  .top-actions { flex-direction:row }
-  .scene-slot { grid-area:1 / 2 / -1 / 3; margin-top:46px }
-  @supports not (width:1cqh) {
-    .scene { width:min(98%,120 * var(--unit)) }
-  }
-  .gulls { left:45%; top:9%; width:10vw }
-  .sailboat,.far-boat { display:none }
-}
 .compact dialog { padding:18px 18px 20px; max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 22px) }
 .compact dialog h2 { margin:0 35px 14px; font-size:21px }
 .compact dialog p { margin:8px 0; font-size:14px }
@@ -238,28 +130,9 @@ dialog .primary { margin:16px auto 0; font-size:18px; min-height:48px }
 @supports not (width:clamp(1px,2px,3px)) {
   :root {
     --toolbar:44px; --top:0px; --bottom:0px; --side:0px;
-    --headroom:calc(var(--top) + 10px); --gutter:calc(var(--side) + 12px);
+    --gutter:calc(var(--side) + 12px);
   }
-  .stage {
-    padding:var(--headroom) var(--side) calc(var(--bottom) + 18px);
-    grid-row-gap:8px;
-  }
-  .scene { width:96%; max-width:85vh }
-  .sailboat { width:7vw }
-  .far-boat { width:4vw }
-  .gulls { width:12vw }
-  .top-actions { flex-direction:row }
-  .icon + .icon { margin-left:8px }
-  dialog { max-width:460px }
   .photo img { height:24vh; max-height:150px }
   #cards { grid-gap:5px }
-  @media (max-width:600px) {
-    .stage { padding-top:calc(var(--headroom) + 52px); min-height:calc(440px + var(--top) + var(--bottom)) }
-    .scene { max-width:62vh }
-  }
-  @media (max-height:540px) and (min-width:530px) and (min-aspect-ratio:3/2) {
-    .stage { min-height:calc(290px + var(--top) + var(--bottom)); padding:var(--headroom) var(--gutter) calc(var(--bottom) + 10px) }
-    .scene { max-width:98vh }
-  }
 }
 :root[data-platform="xhs"] { --top:56px; --bottom:16px }

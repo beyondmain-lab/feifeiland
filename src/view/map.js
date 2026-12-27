@@ -10,11 +10,14 @@ function createIslandMap(state, places, theatre, visit) {
   const bench=stops.find(stop=>stop.id==='detour')
   const umbrella=bench.road.junction
   side.addEventListener('click',()=>go(position===umbrella?bench:umbrella,position===bench))
-  function dismiss() {
+  function dismiss(returnFocus=false) {
+    const restore=returnFocus || card.contains(document.activeElement)
     card.hidden=true
     $('journey').hidden=false
+    if (restore) $('onward').focus({preventScroll:true})
   }
   function arrive(stop) {
+    IslandSound.fx('arrive')
     visit(stop)
     const reel=theatre.preview(stop.id)
     if (!reel) return
@@ -30,12 +33,10 @@ function createIslandMap(state, places, theatre, visit) {
     $('arrival-play').focus({preventScroll:true})
   }
   $('arrival-play').addEventListener('click',()=>theatre.open(position.id))
-  $('arrival-hide').addEventListener('click',()=>{
-    dismiss()
-    $('onward').focus({preventScroll:true})
-  })
+  $('arrival-hide').addEventListener('click',()=>dismiss(true))
   const clamp = (x,min,max) => Math.max(min,Math.min(x,max))
   let position = stops[0], target = null, gesture = null
+  const dockRoad=position.road,lakeRoad=stops.find(stop=>stop.id==='lake').road
   let scale = 1, x = 0, y = 0, follow = true, full = false
   let lastWidth=0, lastHeight=0
   let frame = 0, last = 0, traveled = 0, path, returning = false
@@ -123,9 +124,12 @@ function createIslandMap(state, places, theatre, visit) {
     const {next,returning:away}=onward(position)
     $('here').textContent=target ? '前往'+(target.name || '路口') : position.name || (away?'林荫小径':'岛上小路')
     $('directions').textContent=target ? '沿路行走中 · 可重新选点' : away ? '沿小径原路返回' : '点地面行走 · 拖动看地图'
-    $('onward').textContent=target ? '停在这里' : (away?'返回':position.id==='escape'?'回到':'去')+(next.name || '主路')+' ›'
+    const reel=!target && !away && theatre.preview(next.id)
+    $('next-cast').textContent=reel ? reel.edition+'  ·  '+reel.who : ''
+    $('next-stop').textContent=target ? '停在这里' : (away?'返回':position.id==='escape'?'回到':'去')+(next.name || '主路')
     signs.forEach((b,i) => {
       const stop=stops[i]
+      b.classList.toggle('upcoming',stop===next && !target && !away)
       b.classList.toggle('current',position===stop && !target)
       b.classList.toggle('selected',stop===target)
       b.classList.toggle('found',state.found.includes(places.findIndex(place=>place.id===stop.id)))
@@ -157,6 +161,8 @@ function createIslandMap(state, places, theatre, visit) {
         return
       }
       position=path.sample(traveled)
+      const boardwalk=position.road===lakeRoad || (position.road===dockRoad && position.s<dockRoad.vertices[1].s)
+      IslandSound.fx(boardwalk?'wood':position.road.junction?'grass':'step')
       draw(10+Math.floor(traveled/5)%4)
     }
     last=now

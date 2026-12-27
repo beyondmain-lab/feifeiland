@@ -5,16 +5,16 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
   const tracks={}
   const swatches={0:['#a9233f','#19614f','#ddf0f0','#edba67','#ec99a5','#8ab2ab'],
     3:['#c32438','#aa5f68','#dc552c','#da2d68','#f19697','#da8b82']}
-  let active=null,muted=false,timer=0,frame=0
+  let active=null,timer=0,frame=0
   function pause(){Object.keys(tracks).forEach(k=>tracks[k].pause())}
   function play(key){
-    if(!active||muted||document.hidden||typeof Audio==='undefined')return
+    if(!active||IslandSound.muted||document.hidden||typeof Audio==='undefined')return
     try{
       const a=tracks[key] || (tracks[key]=new Audio(sounds[key]))
       if(key==='jazz'){
         if(!a.paused)return
-        a.volume=.36;a.loop=true
-      }else{a.currentTime=0;a.volume=.57}
+        IslandSound.volume(a,'music',.36);a.loop=true
+      }else{a.currentTime=0;IslandSound.volume(a,'fx',.57)}
       const pending=a.play()
       if(pending)pending.catch(()=>{})
     }catch(error){/* 无音频的宿主仍支持试穿和收藏。 */}
@@ -74,9 +74,9 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     if(!s)return
     const [a,n]=key.split(':'),i=Number(n)
     if(a==='mute'){
-      muted=!muted
-      if(muted)pause();else play('jazz')
-      note.querySelector('[data-neon="mute"]').textContent=muted?'开声音':'静音'
+      IslandSound.toggle()
+      if(IslandSound.muted)pause();else play('jazz')
+      note.querySelector('[data-neon="mute"]').textContent=IslandSound.muted?'开声音':'静音'
       return
     }
     play('jazz')
@@ -92,6 +92,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     if(write){
       if(R.cleared(s.book) && !state.films.includes('neon')){
         state.films.push('neon');count()
+        IslandSound.fx('stamp')
         s.tip+=' · 胶片 09 和自由搭配已解锁'
       }
       if(!wasHidden && R.hidden(s.book))s.tip+=' · 「自有光芒」已开放'
@@ -227,7 +228,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     active=s;cancel()
     document.getElementById('replay').hidden=true
     note.textContent=''
-    button(note,muted?'开声音':'静音','mute')
+    button(note,IslandSound.muted?'开声音':'静音','mute')
     const draw={dress:wardrobe,edit,album,themes,bonus}
     draw[s.mode](s)
     const look=R.current(s).look
