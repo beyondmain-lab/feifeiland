@@ -223,7 +223,8 @@ for (const files of [web,xhs]) {
   assert(files.has('src/view/life.css') && html.includes('src/view/life.css'))
   assert(html.indexOf('src/view/life.js')>0 && html.indexOf('src/view/life.js')<html.indexOf('src/view/home.js'))
   for(const m of life.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+m[1]+'"'),m[1])
-  assert(life.includes('原曲待接入') && life.includes('IslandSound.love()'))
+  assert(life.includes('【自行去某云听】') && !life.includes('原曲待接入'))
+  assert(life.includes('IslandSound.love()'))
   for(const file of ['selection.css','selection.js','scrapbook.css','campus.css','campus.js']) {
     assert(files.has('src/view/'+file) && html.includes('src/view/'+file))
   }

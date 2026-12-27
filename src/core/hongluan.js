@@ -5,7 +5,7 @@ const PeachRules=(()=>{
   const ingredients=['桃花','米粉','蜂蜜','清水']
   const blossoms=[[24,36],[58,19],[84,41]]
   const petals=[[96,59],[118,75],[110,99],[82,99],[74,75]]
-  const turns=5, steamTime=15
+  const turns=5, steamTime=7
   const zones={1:[56,72],2:[39,61],4:[42,70]}
   const fresh=()=>({
     step:0, picked:[], soaking:false, washes:0, added:[], mixes:[], sweep:0,

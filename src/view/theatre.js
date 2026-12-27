@@ -34,7 +34,7 @@ function createTheatre(state,store,rewards,onMap) {
   const detour=createDetourView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,toMap})
   const heart=createHeartView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,toMap})
   const qin=createQinView({film,canvas,art,objects,stats,mission,desk,cue,note:$('reel-note'),element,state,store,count,toMap,focusScreen,opening})
-  const huo=createHuoView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,paint,render,start})
+  const huo=createHuoView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,render,start})
   const editor=createEditorView({canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,press})
   const lantern=createLanternView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),action,element,paint,state,start,render})
   const curtain=createCurtainView({film,canvas,objects,stats,mission,desk,cue,note:$('reel-note'),element,paint,state,start,render,rewards})

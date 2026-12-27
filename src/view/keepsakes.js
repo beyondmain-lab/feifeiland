@@ -1,13 +1,13 @@
 // 以已校验的通关记录为准。存档只额外记录哪些纪念品已被翻看。
 const keepsakeItems=[
   {id:'cloud',film:'cloud',kind:'拍立得',title:'穗禾的拍立得',hint:'抵达云桥尽头，展开穗羽扇。无需集齐羽毛。',
-    src:'./assets/cloud/suihe.jpg',alt:'穗禾双手比耶，白边上写着杀青快乐。'},
+    src:'./assets/cloud/suihe.jpg',thumb:'./assets/cloud/thumb/suihe.jpg',alt:'穗禾双手比耶，白边上写着杀青快乐。'},
   {id:'behind',film:'cloud',kind:'幕后照',title:'穗禾的幕后照',hint:'在同一趟云桥上收齐两白一金，带着三根羽毛抵达终点。',
-    src:'./assets/cloud/behind.jpg',alt:'手中举着穗禾拍立得的幕后合影。',earned:s=>s.fan && s.fan.length===3},
+    src:'./assets/cloud/behind.jpg',thumb:'./assets/cloud/thumb/behind.jpg',alt:'手中举着穗禾拍立得的幕后合影。',earned:s=>s.fan && s.fan.length===3},
   {id:'letter',film:'curtain',kind:'信件',title:'柳如烟的信',hint:'收齐六张戏票和三页剧本，谢幕时连续完成四个动作。',
     earned:s=>s.curtain===true},
   {id:'duel',film:'duel',kind:'拍立得',title:'姒婴的拍立得',hint:'在《赤伞破阵》中选择「开始闯关」，打通三幕。回合练习不计入。',
-    src:'./assets/siying/portrait.jpg',alt:'手持的拍立得里，白发红衣的姒婴在镜头前比耶。',earned:s=>Number.isSafeInteger(s.siyingBest) && s.siyingBest>0}
+    src:'./assets/siying/portrait.jpg',thumb:'./assets/siying/thumb/portrait.jpg',alt:'手持的拍立得里，白发红衣的姒婴在镜头前比耶。',earned:s=>Number.isSafeInteger(s.siyingBest) && s.siyingBest>0}
 ]
 function unlockedKeepsakes(state){
   return keepsakeItems.filter(item=>state.films.includes(item.film) && (!item.earned || item.earned(state))).map(item=>item.id)
@@ -123,7 +123,9 @@ function createKeepsakes(state,store){
       else if(item.src){
         const image=add(slot,'img','')
         image.alt=''
-        image.src=item.src
+        image.loading='lazy'
+        image.decoding='async'
+        image.src=item.thumb
       }else{
         slot.classList.add('keepsake-envelope')
         drawCurtainLetter(add(slot,'canvas',''))
@@ -160,8 +162,16 @@ function createKeepsakes(state,store){
     if(!earned)add(dialog,'p','',item.hint)
     else if(item.src){
       const frame=add(dialog,'div','keepsake-frame')
-      const photo=add(frame,'img','')
+      // 先显示预览，大图到达时只更新当前弹窗。断网或读取失败仍可看缩略图。
+      const small=add(frame,'img','')
+      small.alt=item.alt
+      small.src=item.thumb
+      const photo=new Image()
       photo.alt=item.alt
+      photo.decoding='async'
+      photo.onload=()=>{
+        if(viewer===dialog)frame.replaceChild(photo,small)
+      }
       photo.src=item.src
     }else{
       const paper=add(dialog,'p','keepsake-letter')

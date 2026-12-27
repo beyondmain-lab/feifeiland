@@ -1,39 +1,47 @@
-// 192 × 108 世界坐标。目标位置与瞄准镜换算供绘制、命中判定共用。
+// 192 × 108 是目标活动区。镜头可越过它取景，中心始终对应实际落点。
 const HuoRules=(()=>{
   'use strict'
   const chapters=[
-    {name:'霍家靶场',order:'按住红靶开镜，拖准后松手射击。每发后点按或左滑拉栓。',goal:6,period:5},
-    {name:'迷雾码头',order:'按住探身，另一指点灯。松开退回掩体。单指可直接按灯，松手射击并回掩体。',goal:8,period:4.8},
-    {name:'午夜钟楼',order:'按住实心红菱，等金环收紧再松手。红圈将合时可掩护。',goal:5,period:4.2}
+    {name:'霍家靶场',order:'拖动画面把红靶移到准星，点「瞄准」放大，微调后点「射击」。每发后点拉栓。',goal:6,period:5},
+    {name:'迷雾码头',order:'找船舱和货箱旁的信号灯。瞄准时自动探身，射击或收镜后躲回掩体。',goal:8,period:4.8},
+    {name:'午夜钟楼',order:'找窗边的实心红菱。开镜等金环收紧再射击，红圈合拢前点掩护。',goal:5,period:4.2}
   ]
-  const windows=[[59,34],[90,34],[154,34],[59,67],[90,67],[154,67]]
+  const windows=[[38,28],[82,28],[158,28],[38,75],[82,75],[158,75]]
+  const rangePairs=[[[75,42],[131,68]],[[43,68],[145,42]],[[60,42],[123,68]]]
+  const dockPairs=[[[67,55],[149,33]],[[39,31],[129,76]],[[68,76],[139,55]],[[48,55],[154,76]]]
+  const zoom=2
+  function view(width,height){
+    const scale=108/Math.max(1,Math.min(width,height))
+    const cx=Math.round(width*scale/2),cy=Math.round(height*scale/2)
+    const ratio=height>width ? .56 : .68
+    return {cx,cy,radius:Math.min(49,cx-5,Math.round(cy*ratio))}
+  }
   const clamp=(n,max)=>Math.max(0,Math.min(max,n))
   function fresh(){
     return {phase:'brief',chapter:0,easy:false,records:[],stones:0,scope:false,covered:false,
       aim:{x:96,y:54},time:0,slow:0,flash:0,hurt:0,tip:'今晚，看来又不能早睡了。'}
   }
+  function targetsFor(chapter,hits){
+    if(chapter===2){
+      const first=[2,3,1,5,0][hits]
+      return [0,1,2].map(i=>{
+        const [x,y]=windows[(first+i*2)%windows.length]
+        return {x,y,fake:i!==0}
+      })
+    }
+    const pairs=chapter===0?rangePairs:dockPairs
+    return pairs[hits/2].map(([x,y])=>({x,y,home:x}))
+  }
   function wave(s){
     s.age=0
-    s.targets=[]
-    if(s.chapter===2){
-      const a=[2,3,1,5,0][s.hits]
-      for(let i=0;i<3;i++){
-        const n=(a+i*2)%windows.length
-        s.targets.push({x:windows[n][0],y:windows[n][1],fake:i!==0})
-      }
-    }else{
-      for(let i=0;i<2;i++){
-        const x=76+70*i
-        s.targets.push({x,y:38+29*((i+s.hits/2)%2),home:x})
-      }
-    }
+    s.targets=targetsFor(s.chapter,s.hits)
   }
   function begin(s){
     const prior=s.records[s.chapter-1]
     Object.assign(s,{phase:'play',hp:3,hits:0,shots:0,chain:0,best:0,score:0,elapsed:0,
       ammo:5,reload:0,cool:0,time:0,flash:0,hurt:0,slow:0,stones:prior?prior.stones:0,
       aim:{x:96,y:54},scope:false,tip:'',result:null,covered:s.chapter===1 && !s.easy,
-      holding:false,holdTime:0,bolt:false,eject:0})
+      holdTime:0,bolt:false,eject:0})
     wave(s)
   }
   function aim(s,x,y){
@@ -41,16 +49,17 @@ const HuoRules=(()=>{
   }
   // 同一落点驱动镜内画面和命中。屏息后消除偏移，减少动效时始终不晃。
   function sight(s){
-    if(!s.holding || s.chapter!==2 || s.still || s.easy)return s.aim
+    if(!s.scope || s.chapter!==2 || s.still || s.easy)return s.aim
     const drift=5*(1-steady(s))
     return {x:s.aim.x+drift*Math.sin(5*s.time),y:s.aim.y+drift*Math.cos(4*s.time)}
   }
   function steady(s){return Math.min(1,s.holdTime/.72)}
-  function project(s,x,y){
-    if(!s.scope)return {x,y}
-    if(Math.hypot(x-96,y-54)>50)return null
+  function project(s,x,y,frame=view(192,108)){
+    const dx=x-frame.cx,dy=y-frame.cy
+    if(s.scope && Math.hypot(dx,dy)>frame.radius)return null
     const center=sight(s)
-    return {x:center.x+(x-96)/2,y:center.y+(y-54)/2}
+    const scale=s.scope?zoom:1
+    return {x:center.x+dx/scale,y:center.y+dy/scale}
   }
   function targetAt(s,x,y){
     const radius=s.easy?13:10
@@ -60,15 +69,17 @@ const HuoRules=(()=>{
     if(s.ammo<5 && !s.reload)s.reload=.85
   }
   function fire(s){
-    if(s.cool || s.reload || s.covered || s.bolt || !s.ammo)return
+    if(!s.scope || s.cool || s.reload || s.covered || s.bolt || !s.ammo)return
     s.ammo--;s.shots++;s.cool=.32;s.flash=.32
     s.bolt=!s.easy && s.chapter===0 && s.ammo>0
     if(!s.bolt)s.eject=.46
     if(!s.ammo)reload(s)
     const {x,y}=sight(s)
     const t=targetAt(s,x,y)
-    const perfect=s.chapter===2 && s.holding && steady(s)===1
+    const perfect=s.chapter===2 && steady(s)===1
     s.result={x,y,hit:!!t && !t.fake,perfect:perfect && !!t && !t.fake}
+    lower(s)
+    if(s.chapter===1 && s.covered && s.ammo<=2)reload(s)
     if(!s.result.hit){
       s.chain=0
       if(s.stones<3)s.stones=0
@@ -94,7 +105,7 @@ const HuoRules=(()=>{
     }else if(!s.targets.length || s.chapter===2)wave(s)
   }
   function lower(s){
-    s.holding=false;s.holdTime=0;s.scope=false
+    s.holdTime=0;s.scope=false
     if(s.chapter===1 && !s.easy)s.covered=true
   }
   function act(s,key){
@@ -112,27 +123,23 @@ const HuoRules=(()=>{
       begin(s);return
     }
     if(s.phase!=='play')return
-    if(key==='hold' && !s.holding && !s.bolt && !s.reload && !s.covered){
-      s.holding=true;s.holdTime=0
+    if(key==='cancel' || (key==='scope' && s.scope)){lower(s);return}
+    if(key==='scope' && !s.bolt && !s.reload && !s.cool){
+      if(s.chapter===1)s.covered=false
+      if(!s.covered){s.scope=true;s.holdTime=0}
     }
-    if(key==='release' && s.holding){
-      fire(s)
-      s.holding=false;s.holdTime=0;s.scope=false
-    }
-    if(key==='cancel')lower(s)
-    if(key==='peek' && s.chapter===1)s.covered=false
+    if(key==='peek' && s.chapter===1 && !s.reload)s.covered=false
     if(key==='hide' && s.chapter===1 && !s.easy){
       lower(s)
       if(s.ammo<=2)reload(s)
     }
-    if(key==='fire' && !s.holding)fire(s)
-    if(key==='reload' && !s.holding){
+    if(key==='fire')fire(s)
+    if(key==='reload' && !s.scope){
       if(s.bolt){
         s.bolt=false;s.eject=.46;s.cool=Math.max(.2,s.cool)
         s.tip='已上膛。'
       }else reload(s)
     }
-    if(key==='scope' && !s.holding && !s.covered && !s.bolt)s.scope=!s.scope
     if(key==='cover' && s.chapter===2 && !s.easy){
       lower(s)
       s.covered=!s.covered;s.scope=false
@@ -148,16 +155,13 @@ const HuoRules=(()=>{
     const world=dt*(s.slow ? .28 : 1)
     s.elapsed+=dt;s.time+=world;s.age+=world
     for(const key of ['cool','flash','hurt','slow','eject'])s[key]=Math.max(0,s[key]-dt)
-    if(s.holding){
-      s.holdTime+=dt
-      if(s.holdTime>=.16 && !s.easy && s.chapter!==1)s.scope=true
-    }
+    if(s.scope && s.chapter===2)s.holdTime+=dt
     if(s.reload){
       s.reload=Math.max(0,s.reload-dt)
       if(!s.reload)s.ammo=5
     }
     if(s.chapter!==2 && (s.chapter || s.hits>=2)){
-      for(const t of s.targets)t.x=Math.round(t.home+Math.sin(s.time*(s.chapter?1.55:1.1)+t.home)*18)
+      for(const t of s.targets)t.x=Math.round(t.home+Math.sin(s.time*(s.chapter?1.25:1.1)+t.home)*(s.chapter?9:18))
     }
     if(!s.chapter || s.age<chapters[s.chapter].period)return
     s.age=0
@@ -180,6 +184,6 @@ const HuoRules=(()=>{
     out.rank=out.accuracy>=95?'S':out.accuracy>=80?'A':out.accuracy>=60?'B':'C'
     return out
   }
-  return {fresh,act,tick,aim,sight,steady,project,targetAt,totals,chapters}
+  return {fresh,act,tick,aim,sight,steady,project,targetAt,totals,chapters,view,zoom,windows,targetsFor}
 })()
 if(typeof module!=='undefined')module.exports=HuoRules

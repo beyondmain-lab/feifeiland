@@ -18,22 +18,24 @@
 [data-reel="hongluan"] .film-gate::before,[data-reel="hongluan"] .film-gate::after { display:none }
 [data-reel="hongluan"] #reel-desk { grid-area:desk; min-width:0 }
 [data-reel="hongluan"] .peach-steps { grid-area:steps; display:grid; grid-template-columns:repeat(6,1fr); gap:5px }
-.peach-pantry button,.peach-steps button {
+.peach-pantry button {
   background:#fff9ec; border:1px solid #e4bf9b; border-radius:7px; font-size:15px; color:#774138;
 }
 .peach-pantry button { padding:6px 1px }
 .peach-pantry small { display:block; color:var(--tea); font-size:13px }
 .peach-tile { width:26px; display:block; image-rendering:pixelated; margin:0 auto 3px }
-.peach-steps .served { background:#edd5b4; color:#465335 }
-.peach-steps .working { box-shadow:inset 0 0 0 2px #abd09e,0 2px #301a27 }
-.peach-steps button { font-weight:700 }
-.peach-steps button:not(.working):not(.served) { background:#553442; color:#edcbbb; border:1px dashed #d59976 }
+.peach-steps { margin:0; padding:0; list-style:none; user-select:none; cursor:default }
+.peach-steps li {
+  display:grid; place-items:center; min-width:0; min-height:36px;
+  font-size:15px; font-weight:700; color:#d5bfba; border-top:3px solid #98797a;
+}
+.peach-steps .served { color:#ffe1b6; border-color:#e9bd8a }
+.peach-steps .working { color:white; background:var(--tea); border-color:#abd09e }
 .peach-pantry button:enabled { box-shadow:inset 0 0 0 2px #a0ca81 }
 .wide-play .peach-tile,.stacked .peach-tile { display:inline-block; width:16px; vertical-align:middle; margin:0 3px 1px 0 }
 .low .peach-tile { display:none }
 .peach-pantry button:enabled { border:2px solid var(--tea); background:#e5f3ce }
-.peach-steps button:disabled,.peach-pantry button:disabled { opacity:1; cursor:default }
-.peach-steps .working { color:white; background:var(--tea); border-color:var(--tea) }
+.peach-pantry button:disabled { opacity:1; cursor:default }
 [data-reel="hongluan"] #reel-stats { letter-spacing:0; font:700 15px/1.35 system-ui }
 .peach-order {
   background:#ffebce; border:3px double #bb725b; padding:9px; margin-bottom:9px; color:#6e3d3a;
@@ -70,7 +72,7 @@
 .wide-play .peach-pantry button { padding:0; font-size:13px }
 .wide-play .peach-pantry small { font-size:11px }
 .wide-play .peach-steps { gap:2px }
-.wide-play .peach-steps button { font-size:12px }
+.wide-play .peach-steps li { font-size:12px }
 .wide-play[data-reel="hongluan"] #mission { font-size:14px }
 .wide-play[data-reel="hongluan"] #reel-stats,.wide-play .peach-reading { font-size:12px }
 .wide-play .peach-order { padding:2px; margin-bottom:4px }
@@ -81,7 +83,7 @@
 }
 .stacked .peach-pantry { grid-template-columns:repeat(4,1fr) }
 .stacked .peach-steps { gap:2px }
-.stacked .peach-steps button { font-size:12px }
+.stacked .peach-steps li { font-size:12px }
 .stacked [data-reel="hongluan"] #film-count { display:none }
 .stacked [data-reel="hongluan"] .rotate-view { margin-left:auto }
 .stacked [data-reel="hongluan"] .rotate-view[hidden]+#reel-close { margin-left:auto }

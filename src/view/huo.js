@@ -1,32 +1,47 @@
 'use strict'
-// 同一主键随枪械状态和屏息进度变换，休闲模式省去手动开镜与掩护。
+// 按键与准星分离。开镜、收镜和射击都是显式操作。
 function huoControls(s,steady){
-  const left=s.easy?null:['scope','peek','cover'][s.chapter]
-  const hidden=left==='cover' && s.covered
-  const breathing=left==='cover' && s.holding
-  const side=left==='scope'?(s.scope?'收镜':'开镜'):
-    left==='peek'?(s.covered?'按住探身':'松开躲避'):left==='cover'?(hidden?'起身':'掩护'):''
-  const fire=s.reload?'换弹中':s.bolt?'拉栓':hidden?'掩护中':
-    breathing && steady<1?'屏息':s.holding?'松手射击':'射击'
-  return {left,side,fire,breathing,blocked:!!s.reload || hidden}
+  const side=s.easy || !s.chapter?'':s.chapter===1?(s.covered?'探身':'躲避'):(s.covered?'起身':'掩护')
+  const hidden=s.chapter===2 && s.covered
+  const breathing=s.chapter===2 && s.scope
+  return {side,breathing,scope:s.scope?'收镜':'瞄准',
+    fire:s.reload?'换弹中':s.bolt?'拉栓':'射击',
+    blocked:!!s.reload || hidden || !s.bolt && (!s.scope || !!s.cool),
+    lockScope:!!(s.reload || s.bolt || s.cool || hidden),
+    steady:breathing && steady===1}
 }
-// 画布直接取落点。射击键只取相对位移，开镜后两种拖动均按二倍镜换算。
-function huoAimPoint(drag,p,scope){
-  if(!scope && !drag.relative)return p
-  const gain=scope ? .5 : 1
-  return {x:drag.origin.x+(p.x-drag.start.x)*gain,y:drag.origin.y+(p.y-drag.start.y)*gain}
+function huoAimPoint(drag,p,zoom){
+  // 手指拖的是景物，镜头向反方向移动。使用相邻两次采样，抵达边缘后能立即反拖。
+  return {x:drag.origin.x-(p.x-drag.start.x)/zoom,y:drag.origin.y-(p.y-drag.start.y)/zoom}
 }
 if(typeof module!=='undefined')module.exports={huoControls,huoAimPoint}
 
-function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,render,start}){
+function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,start}){
   const rules=HuoRules
-  let current,frame,last,drag,buttons,sound,peek,trigger,hud
+  let current,frame,last,drag,buttons,sound,hud,view
+  // 作战画布独立适配视口，不改变剧场共享画布的尺寸、裁剪区或变换。
+  const field=document.createElement('canvas')
+  field.className='huo-field'
+  field.setAttribute('role','img')
+  const paintField=createHuoField(field.getContext('2d'))
+  function measure(){
+    if(!hud || !field.isConnected)return
+    const width=field.clientWidth,height=field.clientHeight
+    if(!width || !height)return
+    const next=rules.view(width,height)
+    if(view && next.cx===view.cx && next.cy===view.cy)return
+    view=next
+    drag=null
+    field.width=view.cx*4;field.height=view.cy*4
+  }
+  window.addEventListener('islandlayout',measure)
   const keys=new Set()
   function reset(){
     cancelAnimationFrame(frame)
     if(hud){hud.nav.remove();hud=null}
     keys.clear()
-    drag=peek=trigger=null
+    field.remove()
+    view=drag=null
     last=0
   }
   function silence(){
@@ -79,7 +94,12 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     const b=element('button',parent,cls,label)
     b.dataset.huo=key
     buttons[key]=b
-    if(key!=='fire' && key!=='peek')b.addEventListener('click',()=>command(key))
+    b.addEventListener('click',()=>{
+      if(!current)return
+      if(key==='fire' && current.bolt)command('reload')
+      else if(key==='peek' && !current.covered)command('hide')
+      else command(key)
+    })
     return b
   }
   function command(key){
@@ -92,9 +112,9 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
       sync(s);return
     }
     const before=s.phase,shots=s.shots,bolt=s.bolt,reloading=s.reload
-    if(key==='cover' && s.chapter===2 && !s.easy)trigger=drag=null
+    if(key!=='focus')drag=null
     rules.act(s,key)
-    if(key==='start'||key==='easy'||key==='hold')effect()
+    if(key==='start'||key==='easy'||key==='scope')effect()
     if(s.shots>shots)effect(s.result.hit?'hit':'miss')
     else if((key==='reload' && bolt && !s.bolt) || (!reloading && s.reload))effect('bolt')
     if(before!==s.phase){
@@ -103,7 +123,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
         // 保留顶栏到最后一帧，暂停计时与触控。
         cancelAnimationFrame(frame)
         keys.clear()
-        drag=peek=trigger=null
+        drag=null
         // 只重绘命中反馈，不推进本幕计时或提前显示结算。
         const impactAt=performance.now()
         const end=Object.assign({},s,{done:false,reload:0})
@@ -114,7 +134,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
           if(dt>=.46){s.flash=s.eject=0;render();return}
           end.flash=Math.max(0,s.flash-dt)
           end.eject=Math.max(0,s.eject-dt)
-          paint(end)
+          paintField(end,view)
           frame=requestAnimationFrame(impact)
         }
         impact(impactAt)
@@ -160,15 +180,15 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
       const label=element('span',b,'huo-label')
       return {b,icon,label}
     }
-    const {left}=huoControls(s,rules.steady(s))
-    const side=left?pad(left):null
+    const side=s.easy || !s.chapter?null:pad(dock(s)?'peek':'cover')
     if(side)side.b.classList.add('huo-side')
-    if(left==='peek')bindPeek(side.b)
     const focus=pad('focus')
     for(let i=0;i<3;i++)element('i',focus.icon,'')
-    const fire=pad('fire')
-    bindFire(fire.b)
-    hud={nav,goal,life,rounds,count,hint,gauge,side,focus,fire}
+    const scope=pad('scope'),fire=pad('fire')
+    hud={nav,goal,life,rounds,count,hint,gauge,side,focus,scope,fire}
+    field.setAttribute('aria-label',canvas.getAttribute('aria-label'))
+    canvas.parentNode.appendChild(field)
+    measure()
   }
   function progress(el,n){
     const fill=Math.round(100*Math.max(0,Math.min(1,n)))+'%'
@@ -184,32 +204,32 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     const scene=rules.chapters[s.chapter], left=scene.period-s.age
     const danger=s.chapter && left<2 && !s.covered && !s.easy
     const steady=rules.steady(s),controls=huoControls(s,steady)
-    const {goal,life,rounds,count,hint,gauge,side,focus,fire}=hud
+    const {goal,life,rounds,count,hint,gauge,side,focus,scope,fire}=hud
     text(goal,s.hits+' / '+scene.goal)
     const hearts=!s.easy && s.chapter>0
     text(life,hearts?'♥'.repeat(s.hp)+'♡'.repeat(3-s.hp):s.score+' 分')
     life.classList.toggle('hearts',hearts)
     text(count,s.ammo+' / '+rounds.length)
     rounds.forEach((el,i)=>el.classList.toggle('spent',i>=s.ammo))
-    const guide=s.easy?['点射红靶','点射信号灯','点射实心红菱'][s.chapter]:
-      ['按住瞄准，松手开枪','松开退回掩体','按住红菱，等金环收紧'][s.chapter]
-    text(hint,s.reload?'正在换弹':s.bolt?'点按或左滑拉栓':danger?(dock(s)?'警讯！松开躲避':'警讯！击破或掩护'):
-      s.covered?(dock(s)?'按住探身，或直接点灯':'已掩护，等警讯解除'):
-      controls.breathing?(steady===1?'已屏息，松手射击':'稳住准星…'):
-      s.holding?'松手射击':s.scope?'按住镜内微调':guide)
+    const guide=['红靶','信号灯','实心红菱'][s.chapter]
+    text(hint,s.reload?'换弹中…':s.bolt?'点拉栓，准备下一发':danger?(dock(s)?'警讯将至 · 点躲避':'警讯将至 · 点掩护'):
+      s.covered && !dock(s)?'已掩护 · 等警讯消退':
+      s.scope?(controls.breathing?(controls.steady?'已屏息 · 点射击':'金环收紧后更稳'):'拖动微调 · 点射击'):
+      dock(s) && s.covered?'找信号灯 · 瞄准时探身':'拖动找'+guide+' · 点瞄准')
     mission.classList.toggle('huo-danger',!!danger)
     if(!gauge.hidden)progress(gauge,s.age/scene.period)
+    text(scope.label,controls.scope)
+    if(scope.b.getAttribute('aria-pressed')!==String(s.scope))scope.b.setAttribute('aria-pressed',String(s.scope))
+    disable(scope.b,controls.lockScope)
     text(fire.label,controls.fire)
     disable(fire.b,controls.blocked)
     fire.b.classList.toggle('huo-bolt',s.bolt)
-    fire.b.classList.toggle('huo-pressed',s.holding)
     fire.b.classList.toggle('huo-breath',controls.breathing)
     if(controls.breathing)progress(fire.b,steady)
     if(side){
       text(side.label,controls.side)
-      const on=controls.left==='scope'?s.scope:dock(s)?!s.covered:s.covered
-      side.b.classList.toggle('huo-pressed',on)
-      if(controls.left==='scope')disable(side.b,!!(s.holding || s.reload || s.bolt))
+      side.b.classList.toggle('huo-pressed',dock(s)?!s.covered:s.covered)
+      disable(side.b,dock(s) && !!s.reload)
     }
     text(focus.label,s.slow?Math.ceil(s.slow)+'s':'执棋')
     for(let i=0;i<3;i++)focus.icon.children[i].classList.toggle('lit',i<s.stones)
@@ -218,7 +238,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     const title=s.slow?'执棋生效中':'执棋 '+s.stones+' / 3'
     if(focus.b.getAttribute('aria-label')!==title)focus.b.setAttribute('aria-label',title)
     text(buttons.mute,IslandSound.muted?'开声音':'静音')
-    text(cue,s.flash?s.tip:s.slow?'落子，无悔。':s.scope && s.holding?'拖动微调':'')
+    text(cue,s.flash?s.tip:s.slow?'落子，无悔。':'')
   }
   function update(now){
     const s=current
@@ -230,7 +250,9 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     if(keys.size)rules.aim(s,s.aim.x+axis('ArrowRight','ArrowLeft')*speed,s.aim.y+axis('ArrowDown','ArrowUp')*speed)
     rules.tick(s,dt)
     if(s.phase!=='play'){render();return}
-    sync(s);paint(s)
+    sync(s)
+    if(!view)measure()
+    if(view)paintField(s,view)
     frame=requestAnimationFrame(update)
   }
   function score(records){
@@ -251,7 +273,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     const chapter=rules.chapters[s.chapter]
     stats.textContent='霍家密令   /   0'+(s.chapter+1)
     canvas.setAttribute('aria-label','霍染 · '+chapter.name+' · '+chapter.order)
-    note.textContent='方向键瞄准 · 按住 J 松手射击 · R 拉栓或换弹 · 空格探身或掩护 · Q 执棋 · P 暂停'
+    note.textContent='拖动或方向键移镜 · E / 右键开关镜 · J 射击 · R 拉栓或换弹 · 空格掩护 · Q 执棋 · P 暂停'
     let active
     if(s.phase==='brief'){
       stats.textContent='云城  /  霍家密令'
@@ -259,10 +281,10 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
       cue.textContent=chapter.order
       element('div',desk,'huo-route wide',rules.chapters.map(c=>c.name).join('  ›  '))
       active=button('start','接令 · 出发','major')
-      button('easy','休闲 · 单指点射')
+      button('easy','休闲 · 自动掩护')
     }else if(s.phase==='pause'){
       mission.textContent='行动暂停'
-      cue.textContent=s.easy?'直接点射，自动拉栓和掩护。':chapter.order
+      cue.textContent=s.easy?'拖动找目标，点瞄准再点射击。自动拉栓和掩护。':chapter.order
       active=button('pause','继续行动','major wide')
     }else if(s.phase==='lost'){
       mission.textContent='行踪暴露'
@@ -271,153 +293,67 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     }else if(s.phase==='clear'){
       stats.textContent=chapter.name+' · 完成'
       mission.textContent=s.tip
-      cue.textContent=s.easy?'单指点射，自动掩护。':rules.chapters[s.chapter+1].order
+      cue.textContent=s.easy?'拖动找目标，瞄准后点射击。':rules.chapters[s.chapter+1].order
       element('div',desk,'huo-route wide',score([s.records[s.chapter]]))
       active=button('next','前往'+rules.chapters[s.chapter+1].name,'major wide')
     }else{
       mount(s,chapter)
-      active=buttons.fire
+      active=buttons.scope
       sync(s)
       frame=requestAnimationFrame(update)
     }
+    if(active.disabled)active=film.querySelector('#screening')
     active.focus({preventScroll:true})
   }
   function playing(){
     return current && film.open && current.phase==='play'
   }
   function point(e){
-    const rect=canvas.getBoundingClientRect(), turned=IslandViewport.current.turned
+    const rect=field.getBoundingClientRect(),turned=IslandViewport.current.turned
     const p=IslandViewport.point(rect,e.clientX,e.clientY,turned)
-    return {x:p.x*192/(turned?rect.height:rect.width),y:p.y*108/(turned?rect.width:rect.height)}
+    return {x:p.x*2*view.cx/(turned?rect.height:rect.width),y:p.y*2*view.cy/(turned?rect.width:rect.height)}
   }
-  function raise(id){
-    if(!playing() || !dock(current) || peek!=null)return
-    peek=id;command('peek')
-  }
-  function duck(id){
-    if(peek!==id)return
-    peek=null
-    if(trigger!=null){trigger=drag=null}
-    if(playing())command('hide')
-  }
-  function pull(id){
-    if(!playing() || trigger!=null)return
-    const s=current
-    if(s.bolt)return
-    if(dock(s) && peek==null)command('peek')
-    command('hold')
-    if(s.holding)trigger=id
-    else if(dock(s) && peek==null)command('hide')
-  }
-  function letGo(id,cancel=false){
-    if(!playing() || trigger!==id)return
-    trigger=null
-    command(cancel?'cancel':'release')
-    if(!playing() || !dock(current))return
-    if(peek==null)command('hide')
-    else if(cancel)command('peek')
-  }
-  function bindPeek(b){
-    b.addEventListener('pointerdown',e=>{
-      if(e.button!==0 || peek!=null)return
-      e.preventDefault();b.setPointerCapture(e.pointerId);raise(e.pointerId)
-    })
-    for(const event of ['pointerup','pointercancel','lostpointercapture'])
-      b.addEventListener(event,e=>duck(e.pointerId))
-    b.addEventListener('contextmenu',e=>e.preventDefault())
-  }
-  function bindFire(b){
-    let bolt=null
-    b.addEventListener('pointerdown',e=>{
-      if(!playing() || e.button!==0 || trigger!=null || bolt!=null)return
-      e.preventDefault();b.setPointerCapture(e.pointerId)
-      if(current.bolt)bolt={id:e.pointerId,x:e.clientX,y:e.clientY}
-      else{
-        pull(e.pointerId)
-        if(trigger===e.pointerId)drag={id:e.pointerId,start:point(e),origin:current.aim,relative:true}
-      }
-    })
-    b.addEventListener('pointermove',e=>{if(playing())track(e)})
-    b.addEventListener('pointerup',e=>{
-      if(bolt && bolt.id===e.pointerId){
-        const d=IslandViewport.delta(e.clientX-bolt.x,e.clientY-bolt.y,IslandViewport.current.turned)
-        bolt=null
-        if(Math.abs(d.y)<34 && d.x<14)command('reload')
-      }else if(playing() && drag && drag.id===e.pointerId)endDrag(e)
-    })
-    for(const event of ['pointercancel','lostpointercapture'])
-      b.addEventListener(event,e=>{
-        if(bolt && bolt.id===e.pointerId)bolt=null
-        if(drag && drag.id===e.pointerId)drag=null
-        letGo(e.pointerId,true)
-      })
-    b.addEventListener('contextmenu',e=>e.preventDefault())
-    b.addEventListener('click',e=>{
-      if(e.detail!==0 || !playing())return
-      if(current.bolt)command('reload')
-      else{pull('button');letGo('button')}
-    })
-  }
-  function track(e){
-    if(!drag || drag.id!==e.pointerId)return
-    const p=point(e)
-    const aim=huoAimPoint(drag,p,current.scope)
-    rules.aim(current,aim.x,aim.y)
-    drag.start=p;drag.origin=current.aim
-  }
-  canvas.addEventListener('pointerdown',e=>{
-    if(!playing() || drag || trigger!=null)return
-    if(e.button===2){command('scope');return}
-    if(e.button!==0 || current.bolt)return
+  field.addEventListener('pointerdown',e=>{
+    if(!playing() || !view || drag)return
     e.preventDefault()
+    if(e.button===2){command('scope');return}
+    if(e.button!==0)return
+    field.setPointerCapture(e.pointerId)
     const p=point(e)
-    const world=rules.project(current,p.x,p.y)
-    if(!world)return
-    rules.aim(current,world.x,world.y)
-    pull(e.pointerId)
-    if(trigger!==e.pointerId)return
-    canvas.setPointerCapture(e.pointerId)
-    drag={id:e.pointerId,start:p,origin:current.aim}
+    drag={id:e.pointerId,start:p,x:e.clientX,y:e.clientY,moved:false,
+      outside:current.scope && !rules.project(current,p.x,p.y,view)}
   })
-  canvas.addEventListener('pointermove',e=>{
-    if(!playing())return
-    if(drag)track(e)
-    else if(!current.scope && e.pointerType==='mouse'){
-      const p=point(e)
-      rules.aim(current,p.x,p.y)
-    }
-  })
-  function endDrag(e){
-    track(e)
-    // 竖屏的射击键位于画布下方，按钮拖动以整个操作区为界。
-    const rect=(drag.relative?film.querySelector('#screening'):canvas).getBoundingClientRect()
-    drag=null
-    letGo(e.pointerId,e.clientX<rect.left || e.clientY<rect.top || e.clientX>rect.right || e.clientY>rect.bottom)
+  function track(e){
+    if(!playing() || !drag || drag.id!==e.pointerId)return
+    if(!drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return
+    drag.moved=true
+    const p=point(e)
+    const aim=huoAimPoint({start:drag.start,origin:current.aim},p,current.scope?rules.zoom:1)
+    rules.aim(current,aim.x,aim.y)
+    drag.start=p
   }
-  canvas.addEventListener('pointerup',e=>{
-    if(playing() && drag && drag.id===e.pointerId)endDrag(e)
+  field.addEventListener('pointermove',track)
+  field.addEventListener('pointerup',e=>{
+    if(!playing() || !drag || drag.id!==e.pointerId)return
+    track(e)
+    const close=drag.outside && !drag.moved && current.scope
+    drag=null
+    if(close)command('cancel')
   })
   for(const event of ['pointercancel','lostpointercapture'])
-    canvas.addEventListener(event,e=>{
-      if(drag && drag.id===e.pointerId){drag=null;letGo(e.pointerId,true)}
-    })
-  canvas.addEventListener('contextmenu',e=>{if(playing())e.preventDefault()})
+    field.addEventListener(event,e=>{if(drag && drag.id===e.pointerId)drag=null})
+  field.addEventListener('contextmenu',e=>e.preventDefault())
   film.addEventListener('keydown',e=>{
     if(!current || !film.open || e.altKey || e.metaKey || e.ctrlKey)return
     if(!playing() && !(current.phase==='pause' && e.code==='KeyP'))return
     if(e.code.startsWith('Arrow')){e.preventDefault();keys.add(e.code);return}
-    const key={KeyJ:'hold',KeyR:'reload',KeyE:'scope',KeyQ:'focus',Space:'cover',KeyP:'pause'}[e.code]
+    const key={KeyJ:'fire',KeyR:'reload',KeyE:'scope',KeyQ:'focus',Space:'cover',KeyP:'pause'}[e.code]
     if(!key)return
     e.preventDefault()
     if(e.repeat)return
-    if(key==='hold')pull('key')
-    else if(key==='cover' && dock(current))raise('space')
+    if(key==='cover' && dock(current))command(current.covered?'peek':'hide')
     else command(key)
   })
-  film.addEventListener('keyup',e=>{
-    keys.delete(e.code)
-    if(e.code==='Space')duck('space')
-    if(e.code==='KeyJ')letGo('key')
-  })
+  film.addEventListener('keyup',e=>keys.delete(e.code))
   return {show,report,stop,pause}
 }

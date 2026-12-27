@@ -201,13 +201,28 @@ function testPackages() {
   corrupt('index.html', './assets/', 'https://example.org/', /外部地址/)
   corrupt('src/view/cape.css', 'cape-wide0.png', 'missing.png', /缺失/)
   corrupt('src/view/home.js', 'academy.png', 'missing.png', /缺失/)
+  let thumbBytes=0
   for(const file of ['cloud/suihe.jpg','cloud/behind.jpg','siying/portrait.jpg']){
-    const photo='assets/'+file
-    assert.deepEqual(web.get(photo),readSource(photo))
-    assert.deepEqual(xhs.get('critical/'+file),readSource(photo))
-    assert.throws(()=>collect(false,name=>name===photo?readSource(photo).subarray(0,64):readSource(name)),/无效拍立得 JPEG/)
+    const thumb=file.replace('/','/thumb/')
+    for(const version of [file,thumb]){
+      const photo='assets/'+version
+      assert.deepEqual(web.get(photo),readSource(photo))
+      assert.deepEqual(xhs.get('critical/'+version),readSource(photo))
+      assert.throws(()=>collect(false,name=>name===photo?readSource(photo).subarray(0,64):readSource(name)),/无效拍立得 JPEG/)
+    }
+    const small=web.get('assets/'+thumb),large=web.get('assets/'+file)
+    assert(small.length<large.length && large.length<=400*1024,file)
+    thumbBytes+=small.length
+  }
+  assert(thumbBytes<64*1024,'角色珍藏三张缩略图合计应小于 64 KiB')
+  for(const files of [web,xhs]) {
+    assert(![...files.keys()].some(name=>name.startsWith('art-source/')))
+    const rewards=files.get('src/view/keepsakes.js').toString()
+    assert(rewards.includes('image.src=item.thumb') && rewards.includes('photo.src=item.src'))
+    assert(files.get('src/view/siying.js').toString().includes("item.id==='duel').thumb"))
   }
   corrupt('src/view/keepsakes.js','suihe.jpg','other.jpg',/非运行文件/)
+  corrupt('src/view/keepsakes.js','thumb/portrait.jpg','thumb/other.jpg',/非运行文件/)
   corrupt('src/view/campus.js','academy-6.jpg','academy-5.jpg',/非运行文件/)
   corrupt('src/view/campus.js','thumb/dance-1.jpg','thumb/dance-7.jpg',/非运行文件/)
   assert.throws(()=>collect(false,name=>name==='assets/campus/dance-2.jpg'?readSource(name).subarray(0,64):readSource(name)),/无效校园照片 JPEG/)

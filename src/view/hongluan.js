@@ -3,7 +3,8 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
   const rules=PeachRules
   const screen=document.getElementById('screening')
   const pantry=element('div',screen,'peach-pantry')
-  const steps=element('div',screen,'peach-steps')
+  const steps=element('ol',screen,'peach-steps')
+  steps.setAttribute('aria-label','桃花糕制作进度')
   pantry.hidden=steps.hidden=true
   const replay=document.getElementById('replay')
   const order='我想要一份带着桃花香气的糕点。'
@@ -168,13 +169,11 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
     const pick=rules.blossoms.findIndex((_,i)=>!s.picked.includes(i))
     const next=rules.petals.findIndex((_,i)=>!s.shaped.includes(i))
     const ingredient=rules.ingredients.findIndex((_,i)=>!s.added.includes(i))
-    const keys=['pick'+pick,!s.soaking?'soak':'wash',mixing?'stir':'add'+ingredient,
-      'shape'+next,s.burnt?'retrySteam':s.fire?null:'steam',s.plate?'serve':'plate']
     rules.steps.forEach((label,i)=>{
       const current=i===s.step && !s.done
-      const b=button(steps,s,current?keys[i]:null,(i<s.step||s.done?'✓ ':'')+label,current?'working':'')
-      b.classList.toggle('served',i<s.step||s.done)
-      if(current)b.setAttribute('aria-current','step')
+      const complete=i<s.step || s.done
+      const item=element('li',steps,current?'working':complete?'served':'',complete?'✓ '+label:label)
+      if(current)item.setAttribute('aria-current','step')
     })
     rules.ingredients.forEach((name,i)=>{
       const add=s.step===2 && !s.added.includes(i)
@@ -220,9 +219,9 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
       const main=(key,label)=>button(desk,s,key,label,'wide major')
       if(s.step===0){
         rules.blossoms.forEach(([x,y],i)=>{if(!s.picked.includes(i))spot(s,'pick'+i,'采摘桃花 '+(i+1),x,y)})
-        main(keys[0],'摘一朵')
+        main('pick'+pick,'摘一朵')
       }else if(s.step===1){
-        spot(s,keys[1],'水盆',54,84)
+        spot(s,s.soaking?'wash':'soak','水盆',54,84)
         if(!s.soaking)main('soak','放入水盆')
         else{
           gauge(s)
@@ -231,10 +230,10 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
         }
       }else if(s.step===2){
         if(mixing){gauge(s);main('stir','搅拌')}
-        else main(keys[2],'加入'+rules.ingredients[ingredient])
+        else main('add'+ingredient,'加入'+rules.ingredients[ingredient])
       }else if(s.step===3){
         rules.petals.forEach(([x,y],i)=>{if(!s.shaped.includes(i))spot(s,'shape'+i,'捏第'+(i+1)+'瓣',x,y)})
-        main(keys[3],'沿亮点捏一瓣')
+        main('shape'+next,'沿亮点捏一瓣')
       }else if(s.step===4){
         if(s.burnt)main('retrySteam','只重蒸这一笼')
         else if(!s.fire)main('steam','放进蒸笼')
@@ -247,8 +246,9 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
           desk.className='peach-fire'
         }
       }else{
-        main(keys[5],s.plate?'递出桃花糕':'放到木盘上')
-        spot(s,keys[5],'木盘',77,87)
+        const action=s.plate?'serve':'plate'
+        main(action,s.plate?'递出桃花糕':'放到木盘上')
+        spot(s,action,'木盘',77,87)
       }
     }
     if(!s.still || s.step===2 && mixing || s.step===4 && s.fire)frame=requestAnimationFrame(loop)
