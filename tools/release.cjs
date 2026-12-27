@@ -60,7 +60,8 @@ function collect(xhs = false, read = readSource) {
   for (const name of pending) {
     const asset = xhs ? 'critical/' : 'assets/'
     const campus = name.startsWith(asset) && /^campus\/(?:thumb\/)?(dance-[1-6]|academy-[12346])\.jpg$/.test(name.slice(asset.length))
-    const photo = campus || ['cloud/suihe.jpg','cloud/behind.jpg','siying/portrait.jpg'].some(path=>name===asset+path)
+    const photo = campus || (name.startsWith(asset) &&
+      /^(?:cloud\/(?:thumb\/)?(?:suihe|behind)|siying\/(?:thumb\/)?portrait)\.jpg$/.test(name.slice(asset.length)))
     const image = photo || (name.startsWith(asset) && /\.png$/.test(name))
     const audio = name.startsWith(asset) && /^(lantern\/(night|page|ding|river|final)|curtain\/(record|skirt|cloth|clap|final)|neon\/(jazz|shutter|pearls)|sound\/(island|office|cloud|peach|battle|tower|date|pendant))\.wav$/.test(name.slice(asset.length))
     if (!image && !audio && name !== 'index.html' && !/^src\/core\/(trails|reels|huo|editor|lantern|curtain|siying|neon|heart|detour|qin|hongluan|finale)\.js$/.test(name) && name !== (xhs ? xhsAdapter : webAdapter) &&

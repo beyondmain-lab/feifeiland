@@ -4,12 +4,13 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
   const $=id=>document.getElementById(id)
   const {progress,program}=ReelRules
   const panel=$('panel'),pages=$('book-pages'),line=$('life-line'),prop=$('life-prop')
+  const radioHint='【自行去某云听】'
   const scenes={
     dock:['码头保安亭','./assets/island/life-dock.png','欢迎登岛！请出示你的好心情。'],
     shop:['海边小铺','./assets/island/life-shop.png','窗边有刚出炉的仙豆糕，门口停着一辆小黑车。'],
     dance:['北舞附中','./assets/island/life-dance.png','把杆旁边，谁把舞鞋的丝带系成了蝴蝶结？'],
     academy:['北京电影学院','./assets/island/life-academy.png','镜头对准校门，就差一声开拍了。'],
-    lake:['湖畔栈台 · 海边电台','./assets/island/life-lake.png','王一菲《安全岛》 · 原曲待接入，可先收藏黑胶。'],
+    lake:['湖畔栈台 · 海边电台','./assets/island/life-lake.png','王一菲《安全岛》'+radioHint+'，可先收藏黑胶。'],
     light:['海风下午茶','./assets/island/tea-day.png','恐龙帽里藏着一块仙豆糕。'],
     studio:['树影手工房','./assets/island/tea-studio-day.png','点一下挂件，听听它说什么。']
   }
@@ -90,7 +91,7 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
       }else{
         pulse(site==='lake'?'spin':'skip')
         text={dance:['鞋带系好。五、六、七、八！','踮起脚，转一圈，正好踩在拍子上。'][turns%2],
-          academy:'小岛日记，第 '+(turns+1)+' 条，开拍！',lake:'唱针落下了。王一菲《安全岛》原曲待接入。',
+          academy:'小岛日记，第 '+(turns+1)+' 条，开拍！',lake:'唱针落下了。王一菲《安全岛》'+radioHint,
           light:'嗷呜！小恐龙探头。'}[site]
       }
       turns++
@@ -115,7 +116,7 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
     if(site==='lake')action('戴上耳机',event=>{
       const on=view.classList.toggle('listening')
       event.currentTarget.textContent=on?'摘下耳机':'戴上耳机'
-      line.textContent=(on?'戴好耳机，等一首《安全岛》。':'摘下耳机。')+'原曲待接入。'
+      line.textContent=(on?'戴好耳机，听一首《安全岛》':'摘下耳机。')+radioHint
     })
     if(site==='academy'||site==='dance')action('校园相册',()=>campus(site,()=>visit(site,fromBook))).className='life-album'
     $('life-back').textContent=fromBook?'返回百宝箱':'返回地图'

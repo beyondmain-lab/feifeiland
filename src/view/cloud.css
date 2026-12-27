@@ -229,7 +229,7 @@ html:not(.stacked) #theatre.cloud-run #commands .cloud-jump.near:not(:active) { 
 }
 .unfolding .fan-total canvas { animation:light-plume .5s steps(6) both }
 .unfolding .fan-keepsake { animation:cloud-card .65s ease-out 1.35s both }
-.develop-cloud img { animation:develop-cloud .82s ease-out }
+.develop-cloud .keepsake-frame { animation:develop-cloud .82s ease-out }
 @keyframes light-plume { from{opacity:.15;transform:translateY(-50%)} }
 @keyframes cloud-card {
   from { visibility:hidden; transform:translateY(10%); opacity:0 }

@@ -321,7 +321,7 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     if(withPhoto){
       const image=document.createElement('img')
       image.alt=''
-      image.src=keepsakeItems.find(item=>item.id==='duel').src
+      image.src=keepsakeItems.find(item=>item.id==='duel').thumb
       link.classList.add('portrait-link')
       link.prepend(image)
     }
