@@ -82,39 +82,86 @@
 .camera-tools { bottom:calc(var(--bottom) + 15px); right:var(--map-x) }
 .camera-tools button { width:52px; min-height:52px; flex-direction:column; font:600 12px/1.55 var(--ui); text-shadow:inherit }
 .camera-tools button[aria-pressed="true"] { color:var(--accent) }
+/* 换人放在镜头工具上方，窄屏仍给下方的路线按钮留出原有宽度。 */
+#change-traveler {
+  position:absolute; right:0; bottom:calc(100% + 6px); padding:0 0 4px;
+  color:var(--cream); background:var(--glass); border:1px solid var(--rim); border-radius:5px;
+}
+#change-traveler .portrait { margin:-4px 0 -5px }
+@media (hover:hover) {
+  #change-traveler:hover { background:var(--lit); border-color:var(--accent) }
+}
 .travel-note,#arrival { bottom:calc(var(--bottom) + 16px); left:50%; transform:translateX(-50%) }
 .travel-note { flex-direction:column; align-items:flex-start }
 #onward { text-align:left; letter-spacing:.04em; white-space:nowrap; font-size:17px; padding:6px 16px }
 #onward small,#arrival-cast { display:block; font:700 13px/1.4 var(--ui); color:var(--accent) }
 #onward small:empty { display:none }
 #directions { color:#f5faff; font:500 12px/1.5 var(--ui); align-self:center; margin-top:3px }
-#arrival { width:410px; max-width:calc(100% - 2 * var(--map-x) - 222px); padding:5px 4px 5px 10px;
-  background:var(--glass); border:1px solid var(--rule); border-radius:5px }
-#arrival-art {
-  flex:none; width:66px; height:76px; margin-right:10px; image-rendering:pixelated;
-  background:url(../../assets/pixel/characters/motion.png) no-repeat; background-size:2100% auto;
+/* 到站片头。只裁切小像，卡片外侧还要容纳岔路按钮和键盘焦点。 */
+#arrival {
+  width:440px; max-width:calc(100% - 2 * var(--map-x) - 222px);
+  background:linear-gradient(105deg,#102e4bf2,transparent 75%),var(--glass);
+  border:1px solid var(--rim); border-radius:5px;
+  box-shadow:0 4px 0 #05182b55,0 8px 20px #03142640;
 }
-#arrival-art[data-stop="detour"] { background-image:url(../../assets/island/heart-orange.png); background-size:64% }
-#arrival > div { flex:1; min-width:0 }
-#arrival-title { display:block; font-size:19px; line-height:1.4 }
-#arrival-play { padding:0 11px; white-space:nowrap }
+.arrival-still {
+  --still-width:84px;
+  position:relative; flex:none; width:var(--still-width); height:58px; margin:8px 0 8px 6px;
+  background:url(../../assets/island/cape-wide0.png) 37% 53% / 320px 180px;
+  image-rendering:pixelated; pointer-events:none;
+}
+.night .arrival-still { background-image:url(../../assets/island/cape-wide1.png) }
+.arrival-still::before,.arrival-still::after {
+  content:""; position:absolute; left:3px; right:3px; height:3px; top:-6px;
+  color:#c6d9df99; background:var(--sprockets);
+}
+.arrival-still::after { top:auto; bottom:-6px }
+#arrival-art {
+  display:block; width:100%; height:100%;
+  /* 每帧 33 × 44，取首列原画的脸部。窄屏随倍率同步行距和裁切点。 */
+  --scale:3; --crop:40px;
+  background:url(../../assets/pixel/characters/motion.png) no-repeat;
+  background-size:calc(693px * var(--scale)) auto;
+  background-position:calc(var(--still-width) / 2 - 16px * var(--scale)) calc(-44px * var(--scale) * var(--cast-row) - var(--crop));
+}
+#arrival-art[data-stop="detour"] {
+  background:url(../../assets/island/heart-orange.png) center / auto 66% no-repeat;
+}
+#arrival > div { flex:1; min-width:0; padding:6px 10px 6px 16px }
+#arrival-cast { font-variant-numeric:tabular-nums; letter-spacing:.05em; margin-bottom:3px }
+#arrival-title { display:block; font-size:19px; line-height:1.3 }
+#arrival-play {
+  flex:none; padding:0 14px; white-space:nowrap; font-size:17px; letter-spacing:.06em;
+  background:linear-gradient(#276281,#153b5b); border-color:#fff3d7db;
+  box-shadow:inset 0 -3px #09263d80,0 2px #041a2d; border-radius:3px;
+}
+#arrival-play::before { background-size:19px 20px; width:29px }
 #arrival-side { position:absolute; left:0; bottom:calc(100% + 6px); padding:0 14px; font-size:15px }
-#arrival-hide { flex:none; width:44px; height:44px; font-size:24px; line-height:1 }
+#arrival-hide { flex:none; width:44px; height:44px; color:var(--muted) }
+#arrival-hide svg { display:block; margin:auto }
+#arrival-hide:active { transform:translateY(2px) }
 @media (hover:hover) {
+  #arrival-play:hover { border-color:var(--accent); background:linear-gradient(#327395,#154267) }
+  #arrival-hide:hover { color:var(--accent) }
   .map-stop:hover { border-color:var(--signal); background:var(--surface) }
   .island-nav button:hover,.camera-tools button:hover,#collection:hover { color:var(--accent) }
 }
 .compact .stage.exploring { --map-y:calc(var(--top) + 3px) }
-.compact #directions,.compact #arrival-art { display:none }
+.compact #directions { display:none }
 .compact #arrival,.compact .travel-note,.compact .camera-tools { bottom:calc(var(--bottom) + 6px) }
 .compact .camera-tools button { width:44px }
-.compact #arrival-title { font-size:16px }
+.compact #arrival-title,.stacked #arrival-title { font-size:16px }
+.compact .arrival-still,.stacked .arrival-still { --still-width:60px; height:48px }
+.compact #arrival-art,.stacked #arrival-art { --scale:2; --crop:22px }
+.compact #arrival > div,.stacked #arrival > div { padding:5px 6px 5px 10px }
+.compact #arrival-play,.stacked #arrival-play { padding:0 9px; font-size:16px }
 .compact #onward { padding:3px 12px; font-size:15px }
 @media (max-width:690px) and (orientation:landscape), (max-height:690px) and (orientation:portrait), (max-width:690px) and (orientation:portrait) {
   .stage.exploring { --map-x:calc(var(--side) + 6px); --map-y:calc(var(--top) + 5px) }
   .travel-note,#arrival { left:calc(var(--map-x) + 6px); transform:none }
   #arrival { max-width:calc(100% - 2 * var(--map-x) - 102px) }
-  #arrival-art { display:none }
+  #arrival-cast { font-size:12px; letter-spacing:0 }
+  #arrival-play::before { width:25px; margin-right:6px }
   #arrival-title { font-size:16px }
   .camera-tools button { width:44px }
   #here { font-size:15px }
@@ -126,14 +173,19 @@
   .stacked .exploring #fullscreen { position:absolute; top:45px; right:0 }
   .stacked #here { white-space:normal; line-height:1.25; letter-spacing:0 }
   .stacked #onward { font-size:15px; padding:6px 10px; max-width:calc(var(--view-width) - 2 * var(--map-x) - 100px); white-space:normal }
-  .stacked #arrival-cast { font-size:12px }
   .stacked #arrival-play { padding:0 7px }
+}
+@media(max-width:380px) {
+  .stacked #arrival-title { font-size:15px }
+  .stacked #arrival > div { padding-left:7px }
+}
+@media(max-width:359px) {
+  .stacked .arrival-still { display:none }
+  .stacked #arrival > div { padding:8px 6px 8px 12px }
 }
 @media(max-width:350px) {
   .stacked .exploring #time { position:absolute; top:45px; right:44px }
   .stacked .island-nav { max-width:calc(100% - 2 * var(--map-x) - 132px) }
-  .stacked #arrival-title { font-size:15px }
-  .stacked #arrival { padding-left:6px }
 }
 /* 西岸茶桌。触点以 208 × 120 原图定位。 */
 #panel.tea-open {

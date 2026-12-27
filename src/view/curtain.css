@@ -1,5 +1,5 @@
 /* 柳如烟 · 酒红丝绒、黄铜票夹与薄荷色拍点 */
-[data-reel="curtain"] .film-gate { background:#1d1426; box-shadow:0 0 0 2px #ae6849; overflow:hidden }
+[data-reel="curtain"] .film-gate { --film-tint:#de986c; overflow:hidden }
 [data-reel="curtain"] #reel-stats { font-size:14px; letter-spacing:0 }
 [data-reel="curtain"] #mission { min-height:0; font-size:19px }
 [data-reel="curtain"] #cue { font-size:14px; min-height:2.8em; line-height:1.45 }

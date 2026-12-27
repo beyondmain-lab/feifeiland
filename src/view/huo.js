@@ -1,10 +1,30 @@
 'use strict'
-function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,render}){
+// 同一主键随枪械状态和屏息进度变换，休闲模式省去手动开镜与掩护。
+function huoControls(s,steady){
+  const left=s.easy?null:['scope','peek','cover'][s.chapter]
+  const hidden=left==='cover' && s.covered
+  const breathing=left==='cover' && s.holding
+  const side=left==='scope'?(s.scope?'收镜':'开镜'):
+    left==='peek'?(s.covered?'按住探身':'松开躲避'):left==='cover'?(hidden?'起身':'掩护'):''
+  const fire=s.reload?'换弹中':s.bolt?'拉栓':hidden?'掩护中':
+    breathing && steady<1?'屏息':s.holding?'松手射击':'射击'
+  return {left,side,fire,breathing,blocked:!!s.reload || hidden}
+}
+// 画布直接取落点。射击键只取相对位移，开镜后两种拖动均按二倍镜换算。
+function huoAimPoint(drag,p,scope){
+  if(!scope && !drag.relative)return p
+  const gain=scope ? .5 : 1
+  return {x:drag.origin.x+(p.x-drag.start.x)*gain,y:drag.origin.y+(p.y-drag.start.y)*gain}
+}
+if(typeof module!=='undefined')module.exports={huoControls,huoAimPoint}
+
+function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,render,start}){
   const rules=HuoRules
-  let current,frame,last,drag,buttons,sound,peek,trigger
+  let current,frame,last,drag,buttons,sound,peek,trigger,hud
   const keys=new Set()
   function reset(){
     cancelAnimationFrame(frame)
+    if(hud){hud.nav.remove();hud=null}
     keys.clear()
     drag=peek=trigger=null
     last=0
@@ -55,8 +75,8 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
       src.buffer=clip;src.connect(gain);gain.connect(ctx.destination);src.start()
     }catch(e){/* 无音频时仍可射击。 */}
   }
-  function button(key,label,cls=''){
-    const b=element('button',desk,cls,label)
+  function button(key,label,cls='',parent=desk){
+    const b=element('button',parent,cls,label)
     b.dataset.huo=key
     buttons[key]=b
     if(key!=='fire' && key!=='peek')b.addEventListener('click',()=>command(key))
@@ -72,27 +92,32 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
       sync(s);return
     }
     const before=s.phase,shots=s.shots,bolt=s.bolt,reloading=s.reload
+    if(key==='cover' && s.chapter===2 && !s.easy)trigger=drag=null
     rules.act(s,key)
     if(key==='start'||key==='easy'||key==='hold')effect()
     if(s.shots>shots)effect(s.result.hit?'hit':'miss')
     else if((key==='reload' && bolt && !s.bolt) || (!reloading && s.reload))effect('bolt')
     if(before!==s.phase){
       if(s.phase==='clear' && !s.still){
-        reset()
+        sync(s)
+        // 保留顶栏到最后一帧，暂停计时与触控。
+        cancelAnimationFrame(frame)
+        keys.clear()
+        drag=peek=trigger=null
         // 只重绘命中反馈，不推进本幕计时或提前显示结算。
-        const start=performance.now()
+        const impactAt=performance.now()
         const end=Object.assign({},s,{done:false,reload:0})
-        text(mission,s.tip)
+        text(hud.hint,s.tip)
         function impact(now){
           if(current!==s || !film.open)return
-          const dt=(now-start)/1000
+          const dt=(now-impactAt)/1000
           if(dt>=.46){s.flash=s.eject=0;render();return}
           end.flash=Math.max(0,s.flash-dt)
           end.eject=Math.max(0,s.eject-dt)
           paint(end)
           frame=requestAnimationFrame(impact)
         }
-        impact(start)
+        impact(impactAt)
       }else render()
     }else if(s.phase==='play')sync(s)
   }
@@ -103,28 +128,97 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     if(el.textContent!==value)el.textContent=value
   }
   function dock(s){return s.chapter===1 && !s.easy}
+  // 只在换幕时装配操作层。重绘数值时保留按钮本身和指针捕获。
+  function mount(s,chapter){
+    const soundButton=film.querySelector('#reel-sound')
+    const nav=element('div',soundButton.parentNode,'huo-nav')
+    soundButton.parentNode.insertBefore(nav,soundButton)
+    element('span',nav,'huo-scene',chapter.name)
+    button('pause','暂停','',nav)
+    const restart=element('button',nav,'huo-restart','重开')
+    restart.addEventListener('click',()=>start('escape'))
+    button('mute','静音','',nav)
+    stats.textContent=mission.textContent=''
+    const group=element('div',stats,'huo-status')
+    element('span',group,'huo-face').setAttribute('aria-hidden','true')
+    const row=element('div',group,'')
+    element('span',row,'',['试枪','截获信号','取回密函'][s.chapter])
+    const goal=element('span',row,'huo-goal')
+    const life=element('span',row,'huo-life')
+    const ammo=element('div',stats,'huo-ammo')
+    const rounds=[]
+    for(let i=0;i<5;i++)rounds.push(element('i',ammo,''))
+    const count=element('span',ammo,'')
+    const hint=element('span',mission,'')
+    const gauge=element('span',mission,'huo-gauge')
+    gauge.hidden=!s.chapter || s.easy
+    function pad(key){
+      const b=button(key,'')
+      b.className='huo-key'
+      const icon=element('span',b,'huo-glyph')
+      icon.setAttribute('aria-hidden','true')
+      const label=element('span',b,'huo-label')
+      return {b,icon,label}
+    }
+    const {left}=huoControls(s,rules.steady(s))
+    const side=left?pad(left):null
+    if(side)side.b.classList.add('huo-side')
+    if(left==='peek')bindPeek(side.b)
+    const focus=pad('focus')
+    for(let i=0;i<3;i++)element('i',focus.icon,'')
+    const fire=pad('fire')
+    bindFire(fire.b)
+    hud={nav,goal,life,rounds,count,hint,gauge,side,focus,fire}
+  }
+  function progress(el,n){
+    const fill=Math.round(100*Math.max(0,Math.min(1,n)))+'%'
+    if(el.style.getPropertyValue('--fill')!==fill)el.style.setProperty('--fill',fill)
+  }
+  function disable(b,value){
+    if(b.disabled===value)return
+    // 换弹、掩护和执棋冷却期间，键盘焦点不能跟着按钮丢失。
+    if(value && document.activeElement===b)film.querySelector('#screening').focus({preventScroll:true})
+    b.disabled=value
+  }
   function sync(s){
     const scene=rules.chapters[s.chapter], left=scene.period-s.age
     const danger=s.chapter && left<2 && !s.covered && !s.easy
-    const stable=s.holding && s.chapter===2 && !s.easy
-    text(stats,scene.name+'  '+s.hits+'/'+scene.goal+'  ·  '+(s.easy || !s.chapter?s.score+' 分':'♥'.repeat(s.hp)))
-    const goal=s.easy?['点射红靶','点射信号灯','点射实心红菱'][s.chapter]:
-      ['按住瞄准，松手开枪','松手退回掩体','按住红菱，等金环收紧'][s.chapter]
-    text(mission,s.reload?'正在换弹':s.bolt?'点按或左滑拉栓':danger?(dock(s)?'警讯！松开探身':'警讯！击破或掩护'):
-      s.covered?(dock(s)?'按住信号灯，松手射击':'已掩护，等警讯解除'):
-      stable?(rules.steady(s)===1?'已屏息，松手射击':'稳住准星…'):s.holding?'松手射击':goal)
+    const steady=rules.steady(s),controls=huoControls(s,steady)
+    const {goal,life,rounds,count,hint,gauge,side,focus,fire}=hud
+    text(goal,s.hits+' / '+scene.goal)
+    const hearts=!s.easy && s.chapter>0
+    text(life,hearts?'♥'.repeat(s.hp)+'♡'.repeat(3-s.hp):s.score+' 分')
+    life.classList.toggle('hearts',hearts)
+    text(count,s.ammo+' / '+rounds.length)
+    rounds.forEach((el,i)=>el.classList.toggle('spent',i>=s.ammo))
+    const guide=s.easy?['点射红靶','点射信号灯','点射实心红菱'][s.chapter]:
+      ['按住瞄准，松手开枪','松开退回掩体','按住红菱，等金环收紧'][s.chapter]
+    text(hint,s.reload?'正在换弹':s.bolt?'点按或左滑拉栓':danger?(dock(s)?'警讯！松开躲避':'警讯！击破或掩护'):
+      s.covered?(dock(s)?'按住探身，或直接点灯':'已掩护，等警讯解除'):
+      controls.breathing?(steady===1?'已屏息，松手射击':'稳住准星…'):
+      s.holding?'松手射击':s.scope?'按住镜内微调':guide)
     mission.classList.toggle('huo-danger',!!danger)
-    text(buttons.fire,s.bolt?'◀ 拉栓':s.reload?'换弹中':s.holding?'松手射击':'射击 · '+s.ammo)
-    buttons.fire.classList.toggle('huo-bolt',s.bolt)
-    if(buttons.peek){
-      text(buttons.peek,s.covered?'按住探身':'松开躲避')
-      buttons.peek.classList.toggle('huo-up',!s.covered)
+    if(!gauge.hidden)progress(gauge,s.age/scene.period)
+    text(fire.label,controls.fire)
+    disable(fire.b,controls.blocked)
+    fire.b.classList.toggle('huo-bolt',s.bolt)
+    fire.b.classList.toggle('huo-pressed',s.holding)
+    fire.b.classList.toggle('huo-breath',controls.breathing)
+    if(controls.breathing)progress(fire.b,steady)
+    if(side){
+      text(side.label,controls.side)
+      const on=controls.left==='scope'?s.scope:dock(s)?!s.covered:s.covered
+      side.b.classList.toggle('huo-pressed',on)
+      if(controls.left==='scope')disable(side.b,!!(s.holding || s.reload || s.bolt))
     }
-    if(buttons.cover)text(buttons.cover,s.covered?'起身':'掩护')
-    text(buttons.focus,s.slow?'执棋 '+Math.ceil(s.slow)+'s':'执棋 '+s.stones+'/3')
-    buttons.focus.disabled=s.stones<3 || !!s.slow
+    text(focus.label,s.slow?Math.ceil(s.slow)+'s':'执棋')
+    for(let i=0;i<3;i++)focus.icon.children[i].classList.toggle('lit',i<s.stones)
+    disable(focus.b,s.stones<3 || !!s.slow)
+    focus.b.classList.toggle('huo-slow',!!s.slow)
+    const title=s.slow?'执棋生效中':'执棋 '+s.stones+' / 3'
+    if(focus.b.getAttribute('aria-label')!==title)focus.b.setAttribute('aria-label',title)
     text(buttons.mute,IslandSound.muted?'开声音':'静音')
-    text(cue,s.flash?s.tip:s.slow?'落子，无悔。':s.scope?'拖动微调 · 松手击发':'')
+    text(cue,s.flash?s.tip:s.slow?'落子，无悔。':s.scope && s.holding?'拖动微调':'')
   }
   function update(now){
     const s=current
@@ -181,13 +275,8 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
       element('div',desk,'huo-route wide',score([s.records[s.chapter]]))
       active=button('next','前往'+rules.chapters[s.chapter+1].name,'major wide')
     }else{
-      if(dock(s))bindPeek(button('peek','按住探身'))
-      else if(s.chapter===2 && !s.easy)button('cover','掩护')
-      button('focus','执棋')
-      button('mute','音效')
-      button('pause','暂停')
-      active=button('fire','射击','major')
-      bindFire(active)
+      mount(s,chapter)
+      active=buttons.fire
       sync(s)
       frame=requestAnimationFrame(update)
     }
@@ -243,18 +332,23 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
       if(!playing() || e.button!==0 || trigger!=null || bolt!=null)return
       e.preventDefault();b.setPointerCapture(e.pointerId)
       if(current.bolt)bolt={id:e.pointerId,x:e.clientX,y:e.clientY}
-      else pull(e.pointerId)
+      else{
+        pull(e.pointerId)
+        if(trigger===e.pointerId)drag={id:e.pointerId,start:point(e),origin:current.aim,relative:true}
+      }
     })
+    b.addEventListener('pointermove',e=>{if(playing())track(e)})
     b.addEventListener('pointerup',e=>{
       if(bolt && bolt.id===e.pointerId){
         const d=IslandViewport.delta(e.clientX-bolt.x,e.clientY-bolt.y,IslandViewport.current.turned)
         bolt=null
         if(Math.abs(d.y)<34 && d.x<14)command('reload')
-      }else letGo(e.pointerId)
+      }else if(playing() && drag && drag.id===e.pointerId)endDrag(e)
     })
     for(const event of ['pointercancel','lostpointercapture'])
       b.addEventListener(event,e=>{
         if(bolt && bolt.id===e.pointerId)bolt=null
+        if(drag && drag.id===e.pointerId)drag=null
         letGo(e.pointerId,true)
       })
     b.addEventListener('contextmenu',e=>e.preventDefault())
@@ -265,11 +359,10 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
     })
   }
   function track(e){
-    const p=point(e)
     if(!drag || drag.id!==e.pointerId)return
-    if(current.scope){
-      rules.aim(current,drag.origin.x+(p.x-drag.start.x)/2,drag.origin.y+(p.y-drag.start.y)/2)
-    }else rules.aim(current,p.x,p.y)
+    const p=point(e)
+    const aim=huoAimPoint(drag,p,current.scope)
+    rules.aim(current,aim.x,aim.y)
     drag.start=p;drag.origin=current.aim
   }
   canvas.addEventListener('pointerdown',e=>{
@@ -294,12 +387,15 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,paint,re
       rules.aim(current,p.x,p.y)
     }
   })
-  canvas.addEventListener('pointerup',e=>{
-    if(!playing() || !drag || drag.id!==e.pointerId)return
+  function endDrag(e){
     track(e)
-    const p=drag.start
+    // 竖屏的射击键位于画布下方，按钮拖动以整个操作区为界。
+    const rect=(drag.relative?film.querySelector('#screening'):canvas).getBoundingClientRect()
     drag=null
-    letGo(e.pointerId,p.x<0 || p.y<0 || p.x>192 || p.y>108)
+    letGo(e.pointerId,e.clientX<rect.left || e.clientY<rect.top || e.clientX>rect.right || e.clientY>rect.bottom)
+  }
+  canvas.addEventListener('pointerup',e=>{
+    if(playing() && drag && drag.id===e.pointerId)endDrag(e)
   })
   for(const event of ['pointercancel','lostpointercapture'])
     canvas.addEventListener(event,e=>{

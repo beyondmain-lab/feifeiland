@@ -1,15 +1,44 @@
 // 只负责镜头、指针和人物表现。路程计算独立于屏幕像素和浏览器。
-function createIslandMap(state, places, theatre, visit) {
+function resolveIslandTraveler(people, name) {
+  // 按名字记忆，避免将相册显示顺序误当作图集行号。旧存档沿用韩雪。
+  return people.find(person => person.name===name) || people.find(person => person.name==='韩雪') || people[0]
+}
+
+function createIslandMap(state, places, theatre, visit, controls) {
   'use strict'
+  const {openPanel,store} = controls
   const $ = id => document.getElementById(id)
   const {size,stops,destination,route,onward} = IslandTrails
   const view = $('viewport'), plane = $('terrain'), player = $('traveler')
   const overview = $('overview'), marker = $('destination'), panel = $('panel')
+  const {people,draw:portrait} = IslandAlbum
+  const change = $('change-traveler')
+  let traveler = resolveIslandTraveler(people,state.traveler)
+  function showTraveler() {
+    state.traveler = traveler.name
+    change.setAttribute('aria-label','换人，当前为'+traveler.name)
+    portrait(change.firstElementChild,traveler.row,0,1)
+  }
+  showTraveler()
+  const fit=createFittingRoom(panel,person=>{
+    if(person===traveler)return
+    traveler=person
+    showTraveler()
+    draw(0)
+    store()
+  })
+  change.addEventListener('click',()=>{
+    openPanel('travelers','切换人物')
+    fit(traveler,position)
+  })
   const card=$('arrival')
   const side=$('arrival-side')
   const bench=stops.find(stop=>stop.id==='detour')
   const umbrella=bench.road.junction
-  side.addEventListener('click',()=>go(position===umbrella?bench:umbrella,position===bench))
+  side.addEventListener('click',()=>{
+    if(position.id==='escape')theatre.open('finale')
+    else go(position===umbrella?bench:umbrella,position===bench)
+  })
   function dismiss(returnFocus=false) {
     const restore=returnFocus || card.contains(document.activeElement)
     card.hidden=true
@@ -19,15 +48,18 @@ function createIslandMap(state, places, theatre, visit) {
   function arrive(stop) {
     IslandSound.fx('arrive')
     visit(stop)
+    present(stop)
+  }
+  function present(stop) {
     const reel=theatre.preview(stop.id)
     if (!reel) return
-    side.hidden=stop!==umbrella && stop!==bench
-    side.textContent=stop===umbrella?'岔路 · 番外三 ›':'‹ 返回赤伞'
+    side.hidden=stop!==umbrella && stop!==bench && stop.id!=='escape'
+    side.textContent=stop.id==='escape'?'终章 · '+FinaleRules.title:stop===umbrella?'岔路 · 番外三 ›':'‹ 返回赤伞'
     $('arrival-title').textContent=reel.name
     $('arrival-cast').textContent=reel.edition+' · '+reel.who
     const art=$('arrival-art')
     art.dataset.stop=stop.id
-    art.style.backgroundPosition=stop.id==='detour'?'center':'0 '+(-reel.row*88)+'px'
+    art.style.setProperty('--cast-row',reel.row || 0)
     $('journey').hidden=true
     card.hidden=false
     $('arrival-play').focus({preventScroll:true})
@@ -87,7 +119,7 @@ function createIslandMap(state, places, theatre, visit) {
     player.style.left=Math.round(position.x*scale)+'px'
     player.style.top=Math.round(position.y*scale)+'px'
     const unit=Number(player.dataset.scale)
-    player.style.backgroundPosition=(-column*33*unit)+'px '+(-3*44*unit)+'px'
+    player.style.backgroundPosition=(-column*33*unit)+'px '+(-traveler.row*44*unit)+'px'
     if (follow) center()
   }
   function layout() {
@@ -231,7 +263,18 @@ function createIslandMap(state, places, theatre, visit) {
   if (typeof ResizeObserver!=='undefined') new ResizeObserver(layout).observe(view)
   return {
     enter() { mode(false); describe() },
+    rejoin(id) {
+      // 直接从剧场回岛也定位在该片的地标，不代替玩家触发到站收集。
+      gesture=null
+      position=stops.find(stop=>stop.id===(id==='finale'?'escape':id)) || position
+      dismiss()
+      mode(false)
+      stop()
+      if(position.id==='escape' && id!=='finale')present(position)
+      else $('onward').focus({preventScroll:true})
+    },
     leave() { gesture=null; dismiss(); stop() },
     refresh:describe
   }
 }
+if (typeof module!=='undefined') module.exports={resolveIslandTraveler}

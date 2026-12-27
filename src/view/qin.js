@@ -1,5 +1,5 @@
 'use strict'
-function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,menu,addNext,focusScreen}){
+function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,toMap,focusScreen}){
   const Q=QinScore, keys=['KeyD','KeyF','KeyJ','KeyK']
   const names=['初见','远行','归梦'], strings=[62,64,66,69]
   const pointers=new Map()
@@ -268,8 +268,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     note.textContent='乐曲已收录  ·  最佳 '+state.qin.score/10+'%'+(document.getElementById('storage-message').hidden?'':'（仅本次有效）')
     button('再奏一曲',()=>begin(false),'major wide')
     button('自由拨弦',()=>begin(true))
-    button('回到选片',menu)
-    addNext('qin')
+    button('回到地图',toMap)
     const first=performance.now()
     function ending(){
       const t=(performance.now()-first)/1000

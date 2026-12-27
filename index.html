@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./src/view/ideas.css">
   <link rel="stylesheet" href="./src/view/map.css">
   <link rel="stylesheet" href="./src/view/theatre.css">
+  <link rel="stylesheet" href="./src/view/cloud.css">
   <link rel="stylesheet" href="./src/view/huo.css">
   <link rel="stylesheet" href="./src/view/editor.css">
   <link rel="stylesheet" href="./src/view/lantern.css">
@@ -24,6 +25,10 @@
   <link rel="stylesheet" href="./src/view/qin.css">
   <link rel="stylesheet" href="./src/view/viewport.css">
   <link rel="stylesheet" href="./src/view/hongluan.css">
+  <link rel="stylesheet" href="./src/view/finale.css">
+  <link rel="stylesheet" href="./src/view/selection.css">
+  <link rel="stylesheet" href="./src/view/scrapbook.css">
+  <link rel="stylesheet" href="./src/view/keepsakes.css">
   <script defer src="./src/platform/web.js"></script>
   <script defer src="./src/core/trails.js"></script>
   <script defer src="./src/core/editor.js"></script>
@@ -36,6 +41,7 @@
   <script defer src="./src/core/qin.js"></script>
   <script defer src="./src/core/huo.js"></script>
   <script defer src="./src/core/hongluan.js"></script>
+  <script defer src="./src/core/finale.js"></script>
   <script defer src="./src/core/reels.js"></script>
   <script defer src="./src/view/viewport.js"></script>
   <script defer src="./src/view/audio.js"></script>
@@ -49,6 +55,7 @@
   <script defer src="./src/view/hongluan-art.js"></script>
   <script defer src="./src/view/hongluan.js"></script>
   <script defer src="./src/view/siying-art.js"></script>
+  <script defer src="./src/view/stick.js"></script>
   <script defer src="./src/view/siying.js"></script>
   <script defer src="./src/view/neon-art.js"></script>
   <script defer src="./src/view/neon.js"></script>
@@ -62,11 +69,16 @@
   <script defer src="./src/view/huo-art.js"></script>
   <script defer src="./src/view/huo.js"></script>
   <script defer src="./src/view/reel-art.js"></script>
+  <script defer src="./src/view/finale-art.js"></script>
+  <script defer src="./src/view/finale.js"></script>
+  <script defer src="./src/view/selection.js"></script>
+  <script defer src="./src/view/cloud.js"></script>
+  <script defer src="./src/view/keepsakes.js"></script>
   <script defer src="./src/view/theatre.js"></script>
   <script defer src="./src/view/map.js"></script>
-  <script defer src="./src/view/home.js"></script>
   <script defer src="./src/view/ideas.generated.js"></script>
   <script defer src="./src/view/albums.js"></script>
+  <script defer src="./src/view/home.js"></script>
 </head>
 <body>
   <main class="stage">
@@ -110,16 +122,23 @@
       </nav>
       <div id="arrival" role="region" aria-label="到站片目" hidden>
         <button id="arrival-side" class="deck-button" hidden></button>
-        <span id="arrival-art" aria-hidden="true"></span>
+        <span class="arrival-still" aria-hidden="true"><span id="arrival-art"></span></span>
         <div aria-live="polite"><small id="arrival-cast"></small><strong id="arrival-title"></strong></div>
         <button id="arrival-play" class="sail-action">开演</button>
-        <button id="arrival-hide" aria-label="收起片目">⌄</button>
+        <button id="arrival-hide" aria-label="收起片目" title="收起片目">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 5h2v2h2v2h2v2h2V9h2V7h2V5h2M3 15h14"/>
+          </svg>
+        </button>
       </div>
       <div class="travel-note" id="journey">
         <button id="onward" class="sail-action" aria-describedby="directions"><span><small id="next-cast"></small><strong id="next-stop"></strong></span></button>
         <small id="directions"></small>
       </div>
       <div class="camera-tools">
+        <button id="change-traveler" aria-haspopup="dialog" aria-controls="panel">
+          <span class="portrait" aria-hidden="true"></span>换人
+        </button>
         <button id="overview" aria-pressed="false">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15"/></svg>
           <span>全岛</span>
@@ -137,6 +156,21 @@
     <button class="rotate-view" type="button" hidden>横屏</button>
     <button class="pixel close" aria-label="关闭" title="关闭">×</button>
     <h2 id="heading"></h2>
+    <section id="travelers" aria-label="选择岛上人物" hidden>
+      <div id="fitting">
+        <img src="./assets/island/trail-map.png" alt="">
+        <button id="try-actor"><span class="portrait" aria-hidden="true"></span><span id="try-hint"></span></button>
+      </div>
+      <div class="cast-tray">
+        <button id="cast-prev" aria-label="上一组人物">‹</button>
+        <div id="cast-options" role="group" aria-label="预览人物"></div>
+        <button id="cast-next" aria-label="下一组人物">›</button>
+      </div>
+      <div class="cast-apply">
+        <button class="sail-action" id="cast-apply"></button>
+        <span id="cast-page" aria-live="polite"></span>
+      </div>
+    </section>
     <section id="tea" hidden>
       <div class="tea-picture">
         <button data-tea="hat" aria-label="摸摸恐龙帽"></button>
@@ -166,16 +200,24 @@
     <section id="book" hidden>
       <div id="album-tabs" role="group" aria-label="档案分类">
         <button type="button" data-album="souvenirs" aria-pressed="true">纪念物</button>
+        <button type="button" data-album="keepsakes" aria-pressed="false">纪念册</button>
         <button type="button" data-album="scenes" aria-pressed="false">场景相册</button>
         <button type="button" data-album="people" aria-pressed="false">人物相册</button>
         <button type="button" data-album="ideas" aria-pressed="false">文字脑洞</button>
       </div>
+      <div id="keepsakes" hidden></div>
       <div id="ideas"><p>设计草稿 · 玩法待定</p></div>
       <div id="souvenirs">
-        <p id="count"></p>
-        <div id="cards"></div>
-        <p id="guide"></p>
-        <button class="pixel primary sail-action" id="go">去岛上看看</button>
+        <div class="journal-page" aria-live="polite">
+          <div class="print"><img id="journal-photo" alt=""></div>
+          <div class="entry"><strong id="journal-title"></strong><span id="journal-no"></span></div>
+          <p id="guide"></p>
+        </div>
+        <div class="journal-index">
+          <div class="entry"><strong>岛上拾光</strong><span id="count"></span></div>
+          <div id="cards"></div>
+          <button class="pixel primary sail-action" id="go">去岛上看看</button>
+        </div>
       </div>
       <div id="album" hidden>
         <button type="button" id="zoom" class="pixel" aria-pressed="false" hidden>放大</button>
@@ -218,14 +260,38 @@
   </dialog>
   <dialog id="theatre" aria-labelledby="reel-title">
     <header class="reel-top">
-      <button id="reel-back" hidden>‹ 选片</button>
+      <button id="reel-back" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M8 2H6v2H4v2H2v4h2v2h2v2h2M2 8h13"/>
+        </svg>选片
+      </button>
       <div><small id="reel-kicker" lang="en">FEIFEILAND CINEMA</small><h2 id="reel-title">角色剧场</h2></div>
       <span id="film-count"></span>
       <button id="reel-sound" type="button" aria-label="全部静音" hidden>静音</button>
       <button class="rotate-view" type="button" hidden>横屏</button>
       <button id="reel-close" aria-label="关闭角色剧场">×</button>
     </header>
-    <div id="posters"></div>
+    <div id="posters" hidden>
+      <div id="bill-tabs" role="group" aria-label="剧场分类">
+        <button>正片</button><button>番外</button><button>终章</button>
+      </div>
+      <div id="bill-scene" aria-hidden="true">
+        <img alt=""><canvas width="384" height="216" hidden></canvas>
+        <div id="bill-cast"></div>
+      </div>
+      <div id="bill-info">
+        <div aria-live="polite">
+          <span id="bill-year"></span><span id="bill-kind"></span>
+          <h3 id="bill-title"></h3>
+        </div>
+        <div class="bill-actions">
+          <button class="sail-action" id="bill-play">开演</button>
+          <span id="bill-record"></span>
+        </div>
+        <button id="bill-fan" hidden></button>
+      </div>
+      <div id="bill-strip" role="group" aria-label="选择影片"></div>
+    </div>
     <div id="screening" role="group" aria-labelledby="reel-title" tabindex="-1" hidden>
       <div class="film-gate">
         <div class="picture">

@@ -15,6 +15,7 @@
   state.neon=NeonRules.read()
   state.heart=HeartRules.read()
   state.detour=DetourRules.read()
+  state.finale=false
   let platform
   let canWrite = false
   let pending = Promise.resolve()
@@ -30,12 +31,15 @@
     })
     const saved = JSON.parse(await platform.read(key))
     if (saved) {
+      state.seenRewards = saved.seenRewards
       state.audio = saved.audio
+      state.traveler = saved.traveler
       state.night = saved.night === true
       state.films = ReelRules.collection(saved.films)
       state.neon=NeonRules.read(saved.neon)
       state.heart=HeartRules.read(saved.heart)
       state.detour=DetourRules.read(saved.detour)
+      state.finale=FinaleRules.read(saved.finale)
       state.qin=QinScore.read(saved.qin)
       if(state.films.includes('duel') && Number.isSafeInteger(saved.siyingBest) && saved.siyingBest>0)state.siyingBest=saved.siyingBest
       if(state.films.includes('lantern'))state.festival=LanternRules.collection(saved.festival)
@@ -96,7 +100,11 @@
     lake:['./assets/island/boat.png','栈台到这里就结束了。坐下来，看风把湖面吹出一道道波纹。'],
     shop:['./assets/pixel/scenes/shop.png','一盘刚出炉的仙豆糕摆在窗边。咬开薄薄的外皮，里面还是糯叽叽的。']
   }
-  const theatre = createTheatre(state,store)
+  const rewards=createKeepsakes(state,store)
+  const theatre = createTheatre(state,store,rewards,id=>{
+    explore(true)
+    map.rejoin(id)
+  })
   const map = createIslandMap(state, places, theatre, stop => {
     const i = places.findIndex(place => place.id === stop.id)
     if (i>=0 && !state.found.includes(i)) {
@@ -113,7 +121,7 @@
     $('#next').textContent = '回到地图'
     afterMemory = () => panel.close()
     openPanel('memory',stop.name)
-  })
+  }, {openPanel,store})
 
   // 每次落座重新开始，点心和对白不进入存档。
   const replies = {
@@ -157,6 +165,8 @@
     ;(active ? $('#onward') : $('#start')).focus({preventScroll:true})
   }
   function openPanel(id,heading) {
+    panel.classList.toggle('book-open',id==='book')
+    panel.classList.toggle('travelers-open',id==='travelers')
     panel.classList.toggle('tea-open',id==='tea')
     for (const section of panel.querySelectorAll('section')) section.hidden = section.id !== id
     $('#heading').textContent = heading
@@ -165,9 +175,20 @@
     $('.close').focus({preventScroll:true})
   }
   function archive() {
+    rewards.refresh()
     const n = state.found.length
     $('#count').textContent = '已收集 ' + n + ' / ' + places.length
     $('#cards').textContent = ''
+    const photos = [state.night ? './assets/island/cape-wide1.png' : './assets/island/cape-wide0.png',
+      './assets/pixel/scenes/stage.png','./assets/pixel/scenes/editor.png']
+    function read(index) {
+      const place = places[index]
+      $('#journal-photo').src = place ? photos[index] : photos[0]
+      $('#journal-title').textContent = place ? place.title : '小岛的第一站'
+      $('#journal-no').textContent = '0' + (index + 1) + ' / 0' + places.length
+      $('#guide').textContent = place ? place.text : '探访时尚编辑部、肥肥茶话会和露天剧场，留下三份纪念。'
+      Array.from($('#cards').children).forEach((card,i) => card.setAttribute('aria-pressed',String(i===index)))
+    }
     places.forEach((place,i) => {
       const card = document.createElement('button')
       const art = new Image()
@@ -175,23 +196,15 @@
       art.alt = ''
       card.disabled = !state.found.includes(i)
       card.append(art,card.disabled ? '未发现' : place.title)
-      card.addEventListener('click', () => memory(i))
+      card.addEventListener('click', () => read(i))
       $('#cards').append(card)
     })
-    $('#guide').textContent = n === places.length ? '选一件纪念物，重温岛上的片刻。' : '探访时尚编辑部、肥肥茶话会和露天剧场，留下三份纪念。'
+    read(places.findIndex((place,i) => state.found.includes(i)))
     $('#go').textContent = stage.classList.contains('exploring') ? '回到岛上' : '去岛上看看'
     openPanel('book','纪念档案')
   }
   let afterMemory
   $('#next').addEventListener('click', () => afterMemory())
-  function memory(i) {
-    const place = places[i]
-    $('#keepsake').src = place.image
-    $('#caption').textContent = place.text
-    $('#next').textContent = '查看纪念档案'
-    afterMemory = archive
-    openPanel('memory',place.title)
-  }
   for (const id of ['#start','#go']) $(id).addEventListener('click', () => explore(true))
   $('#home').addEventListener('click', () => explore(false))
   for (const id of ['#collection','#archives']) $(id).addEventListener('click', archive)
@@ -209,6 +222,7 @@
   // 预览不触发地点收集。
   if (location.hash==='#tea') openTea(IslandTrails.stops.find(stop => stop.id==='light'))
   if (location.hash==='#theatre') theatre.open()
+  if (location.hash==='#finale') theatre.open('finale')
   if (location.hash==='#editor') theatre.open('cover')
   if (location.hash==='#lantern') theatre.open('lantern')
   if (location.hash==='#curtain') theatre.open('curtain')

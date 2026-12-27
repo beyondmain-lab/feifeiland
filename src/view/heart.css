@@ -4,7 +4,7 @@
 }
 .heart-heading::before { content:"♥"; color:#ff9880; margin-right:.6em }
 .heart-poster { grid-column:span 3 }
-.heart-play .film-gate { background:#492542; box-shadow:0 4px #c9827c }
+.heart-play .film-gate { --film-tint:#ea9da1 }
 .heart-play #film-count { display:none }
 .heart-play .rotate-view,.heart-play .rotate-view[hidden]+#reel-close { margin-left:auto }
 .heart-play #reel-stats { margin-bottom:4px }

@@ -1,0 +1,137 @@
+/* 云桥横屏以 16:9 画布定高，标题与状态浮在天边，留出中间落点。 */
+#theatre[data-reel="cloud"] {
+  --accent:#ffd285; --rule:#ade9ee55; --rim:#acdfe6;
+  --button:linear-gradient(#245c73,#15415b); --lit:linear-gradient(#28677b,#1b475b);
+  background:linear-gradient(135deg,#244869,#102e4b);
+}
+[data-reel="cloud"] .reel-top { background:#163c58 }
+#theatre.cloud-run[open] {
+  --room:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  --key:62px; --bar:44px; --type:12px;
+  display:block; height:auto; max-height:var(--room); overflow:hidden;
+  width:calc(var(--view-width) - 2 * var(--side)); max-width:calc(var(--room) * 16 / 9);
+  border:none; border-radius:0;
+}
+@supports (width:clamp(1px,2vw,10px)) {
+  #theatre.cloud-run[open] {
+    --key:clamp(58px,min(var(--view-width) * .115,var(--room) * .204),184px);
+    --type:clamp(12px,calc(var(--key) * .15),26px);
+    --bar:clamp(44px,calc(var(--key) * .54),96px);
+  }
+}
+#theatre.cloud-run #screening { display:block; position:relative; padding:0 }
+#theatre.cloud-run .film-gate { width:100%; max-width:none; padding:0; border-radius:0; box-shadow:none }
+.cloud-run .film-gate::before,.cloud-run .film-gate::after,.cloud-run .reel-foot,
+.cloud-run #reel-kicker,.cloud-run #film-count,.cloud-run #mission { display:none }
+#theatre.cloud-run .reel-top {
+  position:absolute; top:0; left:0; right:0; z-index:2; height:var(--bar);
+  background:linear-gradient(#192f55e6,#192f5500); border:0; padding:0 1.6%;
+  font-size:var(--type); white-space:nowrap; text-shadow:0 2px 2px #173254;
+}
+.cloud-run .reel-top > div { display:flex; align-items:center }
+.cloud-run .reel-top button { min-width:44px; text-shadow:inherit }
+#theatre.cloud-run #reel-title { font-size:1.37em; font-family:var(--serif) }
+#theatre.cloud-run .reel-top button:not(#reel-close) { padding:0 .55em; margin:0; font-size:1em }
+#theatre.cloud-run .reel-top #reel-back { margin-right:.65em }
+#theatre.cloud-run #reel-close { margin:0 }
+.cloud-run .cloud-restart::before { content:"↻"; margin-right:.3em; color:var(--accent) }
+.cloud-fan,.cloud-mist,.cloud-slot,.cloud-wings { display:block; image-rendering:pixelated; pointer-events:none }
+.cloud-fan { width:3.5em; margin-right:.25em; filter:drop-shadow(0 1px #1b3854) }
+#theatre.cloud-run #reel-desk {
+  position:absolute; top:0; bottom:0; left:0; right:0; margin:0; padding:0; overflow:visible;
+  pointer-events:none; font-size:var(--type);
+}
+#theatre.cloud-run #reel-stats {
+  position:absolute; top:calc(var(--bar) / 2); left:50%; transform:translate(-50%,-50%);
+  z-index:3; display:flex; align-items:center; margin:0; padding:.45em .95em;
+  color:#fffce9; background:#102e4ac9; border-radius:.5em;
+  letter-spacing:0; font:700 1em/1.2 var(--ui); white-space:nowrap;
+}
+.cloud-step { padding:0 .82em 0 .54em; border-right:1px solid #fff0cf9c; font-variant-numeric:tabular-nums }
+.cloud-mist { width:1.95em }
+.cloud-slot { width:1.55em; margin-left:.58em; opacity:.47; filter:saturate(.55) }
+.cloud-slot.found { opacity:1; filter:drop-shadow(0 0 3px #ffea9eb0) }
+#theatre.cloud-run #cue {
+  position:absolute; bottom:2.5%; left:50%; transform:translateX(-50%);
+  width:max-content; max-width:48%; min-height:0; margin:0; text-align:center;
+  padding:.36em 1em; background:#153e58d9; border-radius:.45em; color:#fffce9;
+  font:700 1em/1.3 var(--ui);
+}
+.cloud-run #cue:empty { display:none }
+#theatre.cloud-run #commands {
+  position:absolute; bottom:0; left:0; right:0; display:block; height:calc(1.27 * var(--key));
+  margin:0; pointer-events:none; background:linear-gradient(#20406300,#20406375);
+}
+.cloud-stick,#theatre.cloud-run #commands .cloud-jump {
+  display:flex; position:absolute; align-items:center; border-radius:50%; cursor:pointer;
+  pointer-events:auto; touch-action:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+  user-select:none; -webkit-user-select:none; color:#fffde8;
+}
+.cloud-stick {
+  width:calc(1.08 * var(--key)); height:calc(1.08 * var(--key)); left:3.65%; bottom:calc(.12 * var(--key));
+  justify-content:space-between; border:2px solid #ffefc9cc; background:#122c4b70;
+  box-shadow:inset 0 0 0 3px #24405c5e,inset 0 0 0 4px #b7e5ed88;
+}
+.cloud-stick:focus-visible { outline:3px solid var(--signal) }
+.cloud-stick > *,.cloud-jump > * { pointer-events:none }
+.cloud-knob {
+  position:absolute; left:25%; top:25%; width:50%; height:50%; display:flex; align-items:center; justify-content:center;
+  border:2px solid #ffd285; border-radius:50%; background:#143d5de0; transform:translateX(var(--travel));
+  box-shadow:inset 0 0 0 2px #16344d,inset 0 0 0 3px #bcdadd90,0 2px #14324d88;
+}
+.cloud-knob .cloud-mist { width:63% }
+.cloud-left,.cloud-right { width:12%; height:12%; border:solid #fffae0; border-width:0 .2em .2em 0 }
+.cloud-left { margin-left:9%; transform:rotate(135deg) }
+.cloud-right { margin-right:9%; transform:rotate(-45deg) }
+#theatre.cloud-run #commands .cloud-jump {
+  right:4%; bottom:calc(.13 * var(--key)); width:var(--key); height:var(--key);
+  padding:0; justify-content:center; flex-direction:column; font:800 1.12em/1.1 var(--ui);
+  background:#124460e6; border:2px solid #ffe5a5;
+  box-shadow:0 0 0 1px #315774,inset 0 0 0 3px #12394e,inset 0 0 0 4px #a2e6e4;
+}
+.cloud-wings { width:40%; margin-bottom:.16em }
+.cloud-jump::before,.cloud-jump::after {
+  content:""; position:absolute; left:103%; top:29%; width:26%; height:43%; pointer-events:none;
+  background:#fffdea; filter:drop-shadow(0 2px #437a92);
+  clip-path:polygon(0 25%,100% 0,62% 29%,0 35%,0 49%,78% 39%,48% 60%,0 60%,0 75%,60% 75%,28% 90%,0 84%);
+}
+.cloud-jump::before { left:auto; right:103%; transform:scaleX(-1) }
+#theatre.cloud-run #commands .cloud-jump:active { transform:translateY(2px); background:#236883; border-color:white }
+/* 起点和终点靠近拇指，保留按键轮廓与触点。 */
+html:not(.stacked) .cloud-stick.near { background:#12334b20 }
+html:not(.stacked) .cloud-stick.near[aria-valuenow="0"] .cloud-knob { opacity:.34 }
+html:not(.stacked) #theatre.cloud-run #commands .cloud-jump.near:not(:active) { background:#12446062 }
+.compact .cloud-restart::before { display:none }
+.compact #theatre.cloud-run .reel-top button:not(#reel-close) { padding:0 .22em }
+.compact #theatre.cloud-run #reel-stats { padding:.35em .6em }
+.compact .cloud-slot { width:1.32em; margin-left:.34em }
+.compact .cloud-step { padding:0 .54em }
+@media (max-width:580px) and (orientation:landscape),(max-height:580px) and (orientation:portrait) {
+  .compact #theatre.cloud-run .reel-top #reel-back { font-size:0; margin:0 }
+  .compact .cloud-run #reel-back svg { margin:0 }
+  .compact #theatre.cloud-run #reel-stats { left:44% }
+  .compact #reel-stats .cloud-mist { display:none }
+}
+.stacked #theatre.cloud-run[open] { max-width:720px; --key:84px; --bar:44px; --type:14px; overflow:auto }
+.stacked #theatre.cloud-run .reel-top { position:relative; font-size:13px; padding:0; background:#153752 }
+.stacked #theatre.cloud-run .reel-top button:not(#reel-close) { padding:0; margin:0 }
+.stacked #theatre.cloud-run .reel-top #reel-back { font-size:0 }
+.stacked #theatre.cloud-run #reel-back svg { margin:0 }
+.stacked #theatre.cloud-run #reel-title { font-size:1.08em }
+.stacked .cloud-fan { width:2.7em }
+.stacked .cloud-restart::before { display:none }
+.stacked #theatre.cloud-run #screening { padding-bottom:calc(1.32 * var(--key) + 46px); background:linear-gradient(#244766,#102e4c) }
+.stacked #theatre.cloud-run #cue { bottom:calc(1.26 * var(--key)); max-width:95% }
+.stacked #theatre.cloud-run #reel-stats { top:4px; transform:translateX(-50%); padding:.2em .6em; font-size:12px }
+.stacked #theatre.cloud-run .cloud-stick { left:7% }
+.stacked #theatre.cloud-run #commands .cloud-jump { right:9% }
+@media (max-width:340px) {
+  .stacked #theatre.cloud-run #reel-title { font-size:12px }
+  .stacked .cloud-fan { width:2.2em }
+}
+
+#theatre #commands .cloud-photo {
+  display:flex; justify-content:center; align-items:center; padding:.35em .72em;
+  background:linear-gradient(100deg,#23506a,#15374f); border-color:#ffdf9b;
+}
+.cloud-photo .cloud-enlarge { color:#ffdf9b; margin-left:auto; font-size:.9em }

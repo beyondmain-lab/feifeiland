@@ -3,6 +3,50 @@ const assert=require('node:assert/strict')
 const {ids,fresh,collection,act,fly,camera,platforms,program,nextReel}=require('../src/core/reels.js')
 const {collect}=require('../tools/release.cjs')
 const {measure,canvasX}=require('../src/view/viewport.js')
+// 纪念册读取已校验的存档。回合练习的胶片不能单独解锁姒婴照片。
+{
+  const {unlockedKeepsakes:rewards}=require('../src/view/keepsakes.js')
+  assert.deepEqual(rewards({films:[],siyingBest:1,curtain:true,fan:['白','金','粉']}),[])
+  const legacy={films:['cloud','curtain','duel']}
+  assert.deepEqual(rewards(legacy),['cloud'])
+  for(const siyingBest of [undefined,null,-1,0,1.5,'60'])
+    assert.deepEqual(rewards({...legacy,siyingBest,fan:['白','金']}),['cloud'])
+  const run={...legacy,siyingBest:3600,curtain:true}
+  assert.deepEqual(rewards(run),['cloud','letter','duel'])
+  const all={...run,fan:['白','金','粉']}
+  assert.deepEqual(rewards(all),['cloud','behind','letter','duel'])
+  assert.deepEqual(rewards({...all,siyingBest:3500,seenRewards:['duel']}),rewards(all))
+}
+// 十年归途：只核对独立题目快照，不加载界面或模拟整局操作。
+{
+  const finale=require('../src/core/finale.js')
+  assert.equal(finale.questions.length,10)
+  assert.deepEqual(finale.begin(),{phase:'question',lit:0,wrong:false})
+  assert.equal(finale.questions.map(q=>'ABC'[q.answer]).join(''),'BABBABBAAB')
+  assert(!ids.includes('finale'))
+  assert.equal(finale.read(true),true)
+  for(const old of [undefined,null,false,1,'true',{}])assert.equal(finale.read(old),false)
+  finale.questions.forEach((q,lit)=>{
+    assert.equal(new Set(q.options).size,3)
+    const before=Object.freeze({phase:'question',lit,wrong:false})
+    for(const invalid of [-1,3,1.5,null])assert.equal(finale.answer(before,invalid),before)
+    const retry=finale.answer(before,(q.answer+1)%3)
+    assert.deepEqual(retry,{phase:'question',lit,wrong:true})
+    assert.equal(finale.next(retry),retry)
+    const correct=finale.answer(retry,q.answer)
+    assert.equal(correct.lit,lit+1)
+    assert.equal(correct.wrong,false)
+    assert.equal(finale.answer(correct,q.answer),correct)
+    if(lit===9){
+      assert.equal(correct.phase,'end')
+      assert.equal(finale.next(correct),correct)
+    }else{
+      assert(q.line)
+      assert.equal(correct.phase,'memory')
+      assert.deepEqual(finale.next(correct),{phase:'question',lit:lit+1,wrong:false})
+    }
+  })
+}
 // 只核对窗口尺寸、方向和画布几何，不加载 DOM。
 assert.deepEqual(measure(390,844,false),{canTurn:true,turned:false,width:390,height:844,landscape:false,compact:false})
 assert.deepEqual(measure(390,844,true),{canTurn:true,turned:true,width:844,height:390,landscape:true,compact:true})
@@ -447,6 +491,45 @@ assert.deepEqual(lamps.memories(drift),[])
   const end=transition('escape',{...tower,hits:4,shots:4,aim:tower.targets[0]},'fire')
   assert(end.done && end.records.length===1)
   assert.equal(huo.totals(end.records).rank,'S')
+  // 对照三幕快照核对可见按键，不创建界面或派发事件。
+  const {huoControls,huoAimPoint}=require('../src/view/huo.js')
+  const panel=s=>huoControls(s,huo.steady(s))
+  assert.equal(panel(range).left,'scope')
+  assert.equal(panel(scope).side,'收镜')
+  assert.equal(panel(spent).fire,'拉栓')
+  assert.equal(panel(hit).fire,'换弹中')
+  assert(panel(hit).blocked)
+  assert.equal(panel(dock).side,'按住探身')
+  assert(!panel(dock).blocked)
+  assert.equal(panel(exposed).side,'松开躲避')
+  assert.equal(panel(tower).side,'掩护')
+  assert.equal(panel({...tower,covered:true}).side,'起身')
+  assert(panel({...tower,covered:true}).blocked)
+  assert.equal(panel(breathing).fire,'屏息')
+  assert.equal(panel(steady).fire,'松手射击')
+  for(const s of [range,dock,tower])assert.equal(panel({...s,easy:true}).left,null)
+  const drag={origin:{x:80,y:38},start:{x:165,y:140},relative:true}
+  const point={x:157,y:146}
+  assert.deepEqual(huoAimPoint(drag,point,false),{x:72,y:44})
+  assert.deepEqual(huoAimPoint(drag,point,true),{x:76,y:41})
+  assert.deepEqual(huoAimPoint({...drag,relative:false},point,false),point)
+}
+// 穗禾与姒婴共用的单轴摇杆。只算画面位移，不创建页面或派发触摸事件。
+{
+  const {stickAxis}=require('../src/view/stick.js')
+  const {delta}=require('../src/view/viewport.js')
+  assert.deepEqual(stickAxis(0,50),{offset:0,direction:0})
+  assert.equal(stickAxis(8,50).direction,0)
+  assert.equal(stickAxis(-9,50).direction,-1)
+  assert.deepEqual(stickAxis(94,50),{offset:1,direction:1})
+  assert.deepEqual(stickAxis(-94,50),{offset:-1,direction:-1})
+  assert.equal(stickAxis(10,0).direction,0)
+  for(const turned of [false,true]){
+    const vertical=turned?delta(80,0,true):delta(0,-80,false)
+    const right=turned?delta(0,25,true):delta(25,0,false)
+    assert.equal(stickAxis(vertical.x,50).direction,0)
+    assert.deepEqual(stickAxis(right.x,50),{offset:.5,direction:1})
+  }
 }
 // 姒婴实时版只检查独立规则边界。原回合练习继续走原断言。
 const fight=require('../src/core/siying.js')
@@ -505,7 +588,8 @@ assert.equal(transition('duel',{wave:1,hp:0},'retry').wave,1)
 assert.equal(transition('duel',{wave:0,enemy:1},'sword').wave,1)
 assert(transition('duel',{wave:2,enemy:3,energy:3},'burst').done)
 // 只取单步边界状态，验证云桥落点、空中拾羽、风团与不同完成度的结算。
-const {feathers,winds,windAt,plumeAt,readFan,bestFan,fanColors,rack,
+const {cloudOpening}=require('../src/view/cloud.js')
+const {feathers,winds,windAt,plumeAt,readFan,bestFan,fanColors,rack,cloudKeepsake,
   jumpSpeed,gravity,speed}=require('../src/core/reels.js')
 const cloud=fields=>Object.assign(fresh('cloud'),fields)
 const ground=cloud({x:79,y:76,vy:60,ground:-1})
@@ -553,6 +637,11 @@ for(const i of winds) {
   fly(edge,0,.1)
   assert.equal(edge.ground,i)
 }
+assert.equal(cloudKeepsake([],['白']),null)
+assert.deepEqual(cloudKeepsake(['cloud'],null),[])
+assert.deepEqual(cloudKeepsake(['cloud'],['白','粉']),['白','粉'])
+assert.equal(cloudOpening(3),1)
+for(let i=0;i<3;i++)assert(cloudOpening(i)>=0 && cloudOpening(i)<cloudOpening(i+1))
 for(let mask=0;mask<8;mask++) {
   const taken=feathers.filter((f,i)=>mask & (1<<i)).map(f=>f.cloud)
   const gate=cloud({x:rack,y:platforms[7][2],ground:7,taken})
@@ -560,6 +649,7 @@ for(let mask=0;mask<8;mask++) {
   assert(gate.done)
   assert.equal(gate.tip,'穗羽扇，完成！')
   assert.equal(fanColors(gate.taken).length,taken.length)
+  assert.deepEqual(cloudKeepsake(collection(['cloud','cloud']),fanColors(gate.taken)),fanColors(taken))
 }
 const before=cloud({x:rack-10,y:platforms[7][2],ground:7})
 fly(before,0,.02)
@@ -719,6 +809,11 @@ for (let i=1;i<platforms.length;i++) {
 for(const xhs of [false,true]) {
   const files=collect(xhs), html=files.get('index.html').toString()
   assert.match(html, /<div id="screening"[^>]*tabindex="-1"/, '剧场操作区需要可恢复的键盘焦点')
+  for(const name of ['src/core/finale.js','src/view/finale-art.js','src/view/finale.js','src/view/finale.css'])
+    assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
+  assert(files.get('src/view/home.js').toString().includes("'#finale'"))
+  assert(files.get('src/view/map.js').toString().includes("theatre.open('finale')"))
+  assert(files.get('src/view/theatre.js').toString().includes('finale.show(art.people)'))
   assert.match(files.get('src/view/huo.css').toString(), /\.huo-play #reel-sound\s*\{\s*display:\s*none/, '霍染作战时仅显示局内静音键')
   for(const name of ['src/core/detour.js','src/view/detour-art.js','src/view/detour.js','src/view/detour.css'])
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
@@ -783,6 +878,17 @@ for(const xhs of [false,true]) {
   assert(files.has('src/view/viewport.js') && html.indexOf('src/view/viewport.js')<html.indexOf('src/view/theatre.js'))
   assert(files.get('src/view/viewport.css').toString().includes('rotate(90deg)'))
   assert(files.has('src/view/cloud-art.js') && html.indexOf('src/view/cloud-art.js')>0)
+  for(const path of ['src/view/cloud.css','src/view/cloud.js','src/view/stick.js'])
+    assert(files.has(path) && html.includes(path))
+  assert(html.indexOf('src/view/stick.js')<html.indexOf('src/view/siying.js'))
+  assert(html.indexOf('src/view/cloud.js')<html.indexOf('src/view/theatre.js'))
+  for(const path of ['src/view/keepsakes.js','src/view/keepsakes.css'])
+    assert(files.has(path) && html.includes(path) && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
+  for(const name of ['theatre','qin','neon','detour','heart','finale']){
+    const page=files.get('src/view/'+name+'.js').toString()
+    assert(page.includes('回到地图') && page.includes('toMap'),name)
+    assert(!/addNext|nextReel|['"]下一幕['"]/.test(page),name)
+  }
   assert(html.indexOf('src/view/cloud-art.js')<html.indexOf('src/view/reel-art.js'))
   assert(files.get('src/view/home.js').toString().includes("'#cloud'"))
   const office=files.get('src/view/editor-art.js').toString()

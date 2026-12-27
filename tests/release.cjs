@@ -176,6 +176,13 @@ function testPackages() {
   corrupt('index.html', './assets/', 'https://example.org/', /外部地址/)
   corrupt('src/view/cape.css', 'cape-wide0.png', 'missing.png', /缺失/)
   corrupt('src/view/home.js', 'flowers.png', 'missing.png', /缺失/)
+  for(const file of ['cloud/suihe.jpg','cloud/behind.jpg','siying/portrait.jpg']){
+    const photo='assets/'+file
+    assert.deepEqual(web.get(photo),readSource(photo))
+    assert.deepEqual(xhs.get('critical/'+file),readSource(photo))
+    assert.throws(()=>collect(false,name=>name===photo?readSource(photo).subarray(0,64):readSource(name)),/无效拍立得 JPEG/)
+  }
+  corrupt('src/view/keepsakes.js','suihe.jpg','other.jpg',/非运行文件/)
   const html = web.get('index.html').toString()
   const entry = html.indexOf('src/view/audio.js')
   assert(entry > 0 && entry < html.indexOf('src/view/theatre.js'))

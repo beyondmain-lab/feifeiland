@@ -1,5 +1,5 @@
 'use strict'
-function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state,store,menu}){
+function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state,store,toMap}){
   const {chapters,tokens,step,ready,earn,finish}=DetourRules
   const {deal,hint,adjacent,swap,size}=HeartRules
   const panel=desk.parentNode,screen=panel.parentNode
@@ -69,7 +69,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
         desk.textContent=''
         const last=run.seen===chapters.length
         const again=button('再看一次',()=>story(i,true))
-        const next=button(review || last?'看手账':ready(run)?'下一幕':'继续三消',review?album:resume,'major')
+        const next=button(review || last?'看手账':ready(run)?'继续故事':'继续三消',review?album:resume,'major')
         next.focus({preventScroll:true})
         if(!review && !last)again.textContent='重温这一幕'
       }
@@ -90,7 +90,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
     })
     if(complete){
       button('从春天重玩',()=>{run=DetourRules.read();board=deal();grid()})
-      button('回选片',menu,'major')
+      button('回到地图',toMap,'major')
     }else button(ready(run)?'继续看故事':'继续三消',resume,'major wide')
   }
   function grid(){

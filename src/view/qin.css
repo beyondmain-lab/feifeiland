@@ -1,7 +1,7 @@
 /* 单曲特映不参与胶片计数。四条弦在画面内整列可触。 */
 [data-reel=qin] #film-count { display:none }
 [data-reel=qin] .rotate-view,[data-reel=qin] .rotate-view[hidden]+#reel-close { margin-left:auto }
-[data-reel=qin] .film-gate { background:#342746; box-shadow:0 3px #9a646c }
+[data-reel=qin] .film-gate { --film-tint:#d596ac }
 [data-reel=qin] #reel-stats { font-size:14px }
 [data-reel=qin] #mission { min-height:0; white-space:pre-line }
 [data-reel=qin] #cue { line-height:1.55; white-space:pre-line }

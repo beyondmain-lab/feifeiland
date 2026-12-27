@@ -1,137 +1,186 @@
-/* 赤伞破阵，控制区和游戏画面分开，避免遮住敌人。 */
+/* 赤伞破阵。开场、暂停、结算与练习沿用剧场布局。 */
 [data-reel="duel"] #reel-stats { letter-spacing:0 }
 [data-reel="duel"] #mission { min-height:0; font-size:19px }
 [data-reel="duel"] #cue { font-size:14px; line-height:1.45; min-height:0 }
-[data-reel="duel"] .film-gate { box-shadow:0 0 0 2px #ae6849; background:#140e1d }
-/* 金属镶边和内层漆面分开绘制，四角各退两级像素。 */
-#commands.sy-pad button {
-  --edge:#cf8f5c; --lip:#844940; --face:#4d293a; --base:#341d32;
-  --cut:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,
-    calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,
-    100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),
-    calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),
-    3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
-  position:relative; isolation:isolate; clip-path:var(--cut); border:0; border-radius:0;
-  background:linear-gradient(#ffdfa3 2px,var(--edge) 2px,var(--edge) 55%,var(--lip) 55%);
-  box-shadow:inset 0 -3px #100d1e; color:#fff0cd; font-weight:700;
-  text-shadow:0 2px #210f20; letter-spacing:.04em;
+[data-reel="duel"] .film-gate { --film-tint:#de8869 }
+#theatre[data-reel="duel"] {
+  --accent:#ffce87; --rule:#f0a37352; --muted:#edcfcd;
+  border-color:#b77a60; background:linear-gradient(125deg,#432238,#201327 78%);
+}
+[data-reel="duel"] .reel-top { background:#351324 }
+[data-reel="duel"] #commands:not(.sy-pad) button { background:#442338; border-color:#a46860 }
+[data-reel="duel"] #commands button.major { background:#92283e; border-color:#ffce87; box-shadow:inset 3px 0 #ffc16c }
+
+/* 战斗以画布本身定高。宽度和方向均用逻辑视口，手动转屏保留公共变换。 */
+#theatre.siying-run[open] {
+  --room:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  --sy-key:44px; --sy-bar:44px; --sy-text:12px;
+  display:block; width:calc(var(--view-width) - 2 * var(--side));
+  height:auto; max-height:var(--room); max-width:calc(var(--room) * 16 / 9);
+  border:0; border-radius:0; padding:0; background:#180e20; overflow:hidden;
+}
+@supports (width:clamp(1px,2vw,10px)) {
+  #theatre.siying-run[open] {
+    --sy-key:clamp(44px,min(var(--view-width) * .068,var(--room) * .121),112px);
+    --sy-bar:clamp(44px,calc(var(--sy-key) * .83),78px);
+    --sy-text:clamp(12px,calc(var(--sy-key) * .24),23px);
+  }
+}
+#theatre.siying-run #screening { display:block; position:relative; padding:0 }
+#theatre.siying-run .film-gate { padding:0; width:100%; max-width:none; border-radius:0; box-shadow:none }
+.siying-run .film-gate::before,.siying-run .film-gate::after,
+.siying-run .reel-foot,.siying-run #film-count,.siying-run #reel-kicker { display:none }
+#theatre.siying-run .reel-top {
+  position:absolute; z-index:2; left:0; right:0; top:0; height:var(--sy-bar);
+  padding:0 1.5%; background:#170b19db; white-space:nowrap; font-size:var(--sy-text);
+}
+#theatre.siying-run #reel-title { font-size:1.32em }
+#theatre.siying-run .reel-top button:not(#reel-close) {
+  margin:0; padding:0 .55em; font-size:1em; font-weight:bold; min-width:44px;
+}
+#theatre.siying-run .reel-top #reel-back { margin-right:.85em }
+#theatre.siying-run #reel-close { margin:0 }
+.siying-run .reel-top .sy-nav { display:flex; margin:0; flex:none }
+.sy-chapter { position:absolute; left:50%; transform:translateX(-50%); align-self:center; color:#ffce87; font-weight:800 }
+.sy-chapter::before,.sy-chapter::after { content:"✦"; margin:0 1em; font-size:.8em }
+.sy-break::before { content:""; display:inline-block; height:.86em; width:.3em; border:solid #ffd490; border-width:0 .24em; margin-right:.45em }
+.sy-restart::before { content:"↻"; margin-right:.28em; color:#ffd490 }
+#theatre.siying-run #reel-desk {
+  position:absolute; top:0; bottom:0; right:0; left:0; margin:0; padding:0; overflow:visible;
+  pointer-events:none; font-size:var(--sy-text); line-height:1.22;
+}
+#theatre.siying-run #reel-stats,#theatre.siying-run #mission {
+  position:absolute; top:calc(var(--sy-bar) + 2%); width:30%; margin:0; padding:.48em .85em;
+  color:#fff4d9; font:700 1em/1.2 var(--ui); font-variant-numeric:tabular-nums;
+  background:#1b0e20bf; border-radius:4px; white-space:nowrap;
+}
+.siying-run #reel-stats { left:2%; --ink:#f55255 }
+.siying-run #mission { right:2%; --ink:#7fe6ef }
+.siying-run #mission.sy-boss { --ink:#cb87fa }
+.sy-row { display:flex; justify-content:space-between; align-items:center }
+.sy-track { position:relative; display:block; height:.56em; margin:.4em 0 .25em; background:#59304a }
+.sy-track::before { content:""; display:block; height:100%; width:var(--fill,0%); background:var(--ink); box-shadow:inset 0 2px #ffffff2e }
+.siying-run #reel-stats > .sy-track { background:linear-gradient(to right,#ac686d var(--recover),#613044 var(--recover)) }
+.sy-energy { --ink:#ffca63; color:#ffce87; font-size:.86em; margin-top:.48em }
+.sy-energy .sy-track { flex:1; height:.46em; margin:0 .8em 0 0 }
+.sy-energy .sy-track::after { content:""; position:absolute; left:var(--cost); top:-55%; height:210%; width:2px; background:white }
+#theatre.siying-run #cue {
+  position:absolute; left:50%; bottom:4.6%; transform:translateX(-50%); text-align:center;
+  width:max-content; max-width:calc(100% - 7.8 * var(--sy-key)); line-height:1.3;
+  color:#ffd489; padding:.4em .75em; font-size:1.04em; font-weight:700; background:#1b0b1ed6; border-radius:4px;
+}
+
+/* 单轴摇杆与右侧技能各占独立触点。只有控件接收触摸。 */
+#theatre #commands.sy-pad {
+  position:absolute; display:block; left:0; bottom:0; right:0; height:calc(3.66 * var(--sy-key));
+  --sy-rim:#f6b077; --face:#602531; margin:0; pointer-events:none; touch-action:none;
+}
+.sy-stick,#theatre #commands.sy-pad button {
+  position:absolute; pointer-events:auto; touch-action:none; cursor:pointer; border-radius:50%;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+}
+.sy-pad button > *,.sy-stick > * { pointer-events:none }
+.sy-stick {
+  left:calc(.62 * var(--sy-key)); bottom:calc(.65 * var(--sy-key)); display:flex;
+  width:calc(2.17 * var(--sy-key)); height:calc(2.17 * var(--sy-key)); align-items:center;
+  justify-content:space-between; padding:0 .65em; background:#190d23a6;
+  border:2px solid #ffcd8eac; box-shadow:inset 0 0 0 3px #290f21, inset 0 0 0 4px #ffde9059;
+}
+.sy-stick:focus-visible { outline:3px solid var(--signal) }
+.sy-stick.sy-near { background:#180b221f; border-color:#ffce8f79 }
+.sy-knob {
+  position:absolute; width:44%; height:44%; left:28%; top:28%; border-radius:50%;
+  transform:translateX(var(--travel)); border:2px solid #ffcb7a;
+  background:radial-gradient(circle,#fff2ab 6%,#ffae51 7% 16%,#612536cf 17% 61%,#a45343cd 62% 65%,#371828ef 66%);
+  box-shadow:0 2px 0 2px #170b1acc;
+}
+.sy-near[aria-valuenow="0"] .sy-knob { opacity:.37 }
+.sy-icon { display:block; width:1.55em; height:1.55em; flex:none; image-rendering:pixelated; filter:drop-shadow(0 1px #210d21) }
+.sy-stick .sy-icon { width:1.25em; height:1.25em }
+#theatre #commands.sy-pad button {
+  --size:var(--sy-key); --ring:2px;
+  width:var(--size); height:var(--size); min-height:44px; min-width:44px; display:flex;
+  flex-direction:column; align-items:center; justify-content:center; isolation:isolate;
+  padding:0; color:#fff3d7; white-space:nowrap; font:800 .89em/1.05 var(--ui); letter-spacing:0;
+  background:none; border:var(--ring) solid var(--sy-rim); box-shadow:0 2px 0 2px #19091cb3;
+  text-shadow:0 1px 2px #150914;
 }
 #commands.sy-pad button::before {
-  content:""; position:absolute; z-index:-1; top:2px; right:2px; bottom:5px; left:2px;
-  clip-path:var(--cut); background:linear-gradient(var(--face) 48%,var(--base) 48%);
-  box-shadow:inset 0 0 0 1px #1e112a,inset 0 3px #ffdf9226,inset 0 -3px #170f273d;
+  content:""; position:absolute; left:0; right:0; bottom:0; top:0; z-index:-1;
+  border-radius:50%; background:var(--face); box-shadow:inset 0 0 0 2px #32172b,inset 0 0 0 3px #ffc4788c,inset 0 5px 0 #ffffff26;
 }
-[data-reel="duel"] #commands button.major,[data-reel="duel"] #commands .sy-sword {
-  --edge:#ffca6c; --lip:#c6733f; --face:#b33645; --base:#8d203a; color:#fff8dc;
+#commands.sy-pad.sy-near button:not(.held)::before { opacity:.5 }
+#commands.sy-pad .sy-jump { right:calc(2.7 * var(--sy-key)); bottom:calc(.34 * var(--sy-key)); --face:#243250; --sy-rim:#93c4f1 }
+#commands.sy-pad .sy-fan { right:calc(2.63 * var(--sy-key)); bottom:calc(1.64 * var(--sy-key)); --face:#702139; --sy-rim:#ff827c }
+#commands.sy-pad .sy-guard { right:calc(1.71 * var(--sy-key)); bottom:calc(2.58 * var(--sy-key)); --face:#123343; --sy-rim:#71dbd8 }
+#commands.sy-pad .sy-field { right:calc(.41 * var(--sy-key)); bottom:calc(2.62 * var(--sy-key)) }
+#theatre #commands.sy-pad .sy-sword {
+  right:calc(.68 * var(--sy-key)); bottom:calc(.52 * var(--sy-key)); --size:calc(1.57 * var(--sy-key));
+  --sy-rim:#ffc36b; --face:#891f32; --ring:3px; padding-bottom:.46em; font-size:1.19em;
+  box-shadow:0 0 0 2px #a7472b,0 0 0 3px #ffd07e,0 4px 0 4px #210b1f99;
 }
-[data-reel="duel"] #commands button.major.wide {
-  padding:7px 25px 10px; letter-spacing:.15em; font-size:17px;
-}
-#theatre #commands.sy-pad button:focus-visible {
-  --edge:#fff; --lip:#fff; --face:#864735; outline:none;
-}
-@media (hover:hover) {
-  #theatre[data-reel="duel"] #commands button:not(:disabled):hover,.sy-pause:hover { filter:brightness(1.16) }
-}
-.sy-pause { padding:0 15px 3px; font-size:14px }
-.sy-pause::after { content:""; display:inline-block; height:10px; width:9px; margin-left:7px; border-left:3px solid #ffdb91; border-right:3px solid #ffdb91 }
-.siying-run #screening { grid-template-columns:100%; padding:12px; grid-gap:10px }
-.siying-run .film-gate {
-  width:100%; justify-self:center; max-width:calc((100 * var(--unit) - 346px) * 16 / 9);
-  min-width:45%;
-}
-.siying-run #reel-desk {
-  position:relative; display:grid; grid-template-columns:1fr auto; align-items:center; grid-gap:5px;
-}
-.siying-run #reel-stats,.siying-run #mission,.siying-run #cue { margin:0; font-size:14px }
-.siying-run #cue { grid-column:1/-1; text-align:center }
-.siying-run #commands.sy-pad {
-  margin:0; grid-column:1/-1; grid-template-columns:repeat(2,minmax(44px,70px)) 1fr repeat(3,minmax(44px,74px));
-  grid-template-areas:". . . g u j" "l r . f a a"; grid-gap:6px;
-}
-#theatre #commands.sy-pad button {
-  display:flex; flex-direction:column; justify-content:center; align-items:center; min-width:0;
-  touch-action:none; min-height:60px; padding:4px 1px 8px; font-size:14px; line-height:1.05;
-  user-select:none; -webkit-touch-callout:none; white-space:nowrap; letter-spacing:0;
-}
-.sy-pad button>* { pointer-events:none }
-.sy-icon { display:block; width:24px; height:24px; flex:none; image-rendering:pixelated; filter:drop-shadow(0 2px #210d21) }
-.sy-label { margin-top:3px }
-.sy-pad kbd {
-  position:absolute; top:6px; left:7px; font:700 10px/1 monospace; color:#ffe0a1; opacity:.78;
-}
-.sy-pad .sy-meter {
-  position:absolute; bottom:5px; left:12%; right:12%; height:3px; background:#20162c;
-}
-.sy-meter::before { content:""; display:block; height:100%; width:var(--fill,0%); background:#ffc661 }
-#commands.sy-pad .sy-guard,#commands.sy-pad .sy-jump {
-  --edge:#8fb5bb; --lip:#4c657e; --face:#355369; --base:#26374e;
-}
-#commands.sy-pad .sy-fan { --face:#763042; --base:#541f38; --edge:#fa8978 }
-#commands.sy-pad .sy-fan.cool,#commands.sy-pad .sy-field.sealed {
-  --edge:#8a7582; --lip:#58485f; --face:#443145; --base:#342737; color:#e2cdcf;
-}
-.sy-fan.cool .sy-icon,.sy-field.sealed .sy-icon { opacity:.58 }
-#commands.sy-pad .sy-fan.parrying,#commands.sy-pad .sy-guard.lit {
-  --edge:#a4fff4; --lip:#55b5c0; --face:#16727d; --base:#255469;
-}
-#commands.sy-pad .sy-fan.parrying .sy-icon { opacity:1 }
-#commands.sy-pad .sy-field.lit { --edge:#ffdf70; --lip:#e77a36; --face:#a14c2d; --base:#7f2c28 }
-#commands.sy-pad .sy-field.finish {
-  --edge:#fff4a2; --lip:#ffa539; --face:#ffd46b; --base:#ef9d44; color:#531b2c; text-shadow:none;
-}
-.sy-field.finish .sy-icon { filter:drop-shadow(0 1px #63151b) drop-shadow(0 -1px #63151b) }
-#theatre #commands.sy-pad .sy-sword { flex-direction:row; font-size:16px; letter-spacing:.1em }
-.sy-sword .sy-icon { margin-right:7px }
-.sy-sword .sy-label { margin-top:0 }
-.sy-chain { position:absolute; bottom:9px; display:flex; left:50%; transform:translateX(-50%) }
-.sy-chain i { width:5px; height:5px; transform:rotate(45deg); margin:0 3px; background:#45162d; box-shadow:0 0 0 1px #ee8f66 }
+.sy-sword .sy-icon { width:1.9em; height:1.9em }
+.sy-label { margin-top:.16em }
+.sy-chain { position:absolute; bottom:13%; display:flex }
+.sy-chain i { width:.25em; height:.25em; transform:rotate(45deg); margin:0 .22em; background:#45162d; box-shadow:0 0 0 1px #ee8f66 }
 .sy-chain .filled { background:#fff6c4; box-shadow:0 0 3px 1px #ffbe50 }
-#theatre #commands.sy-pad button.held,#theatre #commands.sy-pad button:active,.sy-pause:active {
-  transform:translateY(2px); --edge:#fff1ad; --lip:#cb8c56; box-shadow:inset 0 -1px #100d1e;
+.sy-pad kbd { position:absolute; top:0; left:-.75em; color:#ffdfac; font:700 11px/1 monospace }
+.sy-meter { position:absolute; left:22%; width:56%; bottom:6%; height:2px; background:linear-gradient(90deg,#fff0ae var(--fill),transparent var(--fill)) }
+@supports (background:conic-gradient(red,blue)) and ((mask:radial-gradient(red,blue)) or (-webkit-mask:radial-gradient(red,blue))) {
+  .sy-meter { left:-2px; right:-2px; top:-2px; bottom:-2px; width:auto; height:auto; border-radius:50%; z-index:1;
+    -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 2px),black calc(100% - 2px));
+    mask:radial-gradient(closest-side,transparent calc(100% - 2px),black calc(100% - 2px));
+    background:conic-gradient(#ffe6a2 var(--fill),#56354b var(--fill)); }
 }
-#theatre #commands.sy-pad button.held::before,#theatre #commands.sy-pad button:active::before {
-  bottom:3px; box-shadow:inset 0 3px #210f2b55,inset 0 0 12px #ffba6544;
+#commands.sy-pad .sy-fan.cool,#commands.sy-pad .sy-field.sealed { --face:#38263e; --sy-rim:#90778b; color:#e2cdcf }
+.sy-fan.cool .sy-icon,.sy-field.sealed .sy-icon { opacity:.55 }
+#commands.sy-pad .sy-fan.parrying,#commands.sy-pad .sy-guard.lit { --sy-rim:#a4fff4; --face:#196975 }
+#commands.sy-pad .sy-fan.parrying .sy-icon { opacity:1 }
+#commands.sy-pad .sy-field.lit { --sy-rim:#ffdf70; --face:#a14c2d }
+#commands.sy-pad .sy-field.finish { --sy-rim:#fffaac; --face:#bb421d }
+#theatre #commands.sy-pad button.held,#theatre #commands.sy-pad button:active {
+  transform:translateY(2px); border-color:#fff7c4; filter:brightness(1.3);
 }
 @media (pointer:coarse) { .sy-pad kbd { display:none } }
-.sy-left { grid-area:l }
-.sy-right { grid-area:r }
-.sy-jump { grid-area:j }
-.sy-fan { grid-area:f }
-.sy-field { grid-area:u }
-.sy-guard { grid-area:g }
-.sy-sword { grid-area:a }
-.stacked .siying-run .film-gate { max-width:100% }
-.stacked .siying-run #reel-stats,.stacked .siying-run #mission { font-size:13px }
-.stacked .siying-run #commands.sy-pad {
-  grid-template-columns:repeat(2,1fr) .2fr repeat(3,1fr); grid-gap:4px;
+
+.compact .sy-pad kbd,.stacked .sy-pad kbd,
+.compact .sy-chapter::before,.compact .sy-chapter::after,.compact .sy-break::before,.compact .sy-restart::before { display:none }
+.compact #theatre.siying-run #reel-stats,.compact #theatre.siying-run #mission { width:36%; padding:.33em .6em }
+.compact #theatre.siying-run #cue { padding:.3em .4em; bottom:2% }
+.low #theatre.siying-run .sy-chapter { position:static; transform:none; margin-right:.5em }
+.low #theatre.siying-run .reel-top > div:first-of-type { flex:1 }
+.low #theatre.siying-run .reel-top button:not(#reel-close) { padding:0 .2em }
+.low #theatre.siying-run .reel-top #reel-back { margin-right:.45em }
+.low #theatre.siying-run #reel-stats,.low #theatre.siying-run #mission { top:calc(var(--sy-bar) + 3px) }
+.low #theatre.siying-run .sy-track { height:4px; margin-top:3px; margin-bottom:2px }
+.low #theatre.siying-run .sy-energy { margin-top:2px }
+.low #theatre.siying-run #cue { max-width:calc(100% - 6.9 * var(--sy-key)); left:45% }
+
+/* 窄竖屏把触点移到画面下方同一块操作区，保留完整的场景宽度。 */
+.stacked #theatre.siying-run[open] { --sy-key:44px; --sy-text:12px; max-width:720px; overflow:auto }
+@supports (width:clamp(1px,2vw,10px)) {
+  .stacked #theatre.siying-run[open] { --sy-key:clamp(44px,12vw,76px) }
 }
-.stacked #theatre #commands.sy-pad button { font-size:13px; min-height:54px }
-.stacked .sy-pad kbd,.wide-play .sy-pad kbd { display:none }
-.wide-play.siying-run #screening {
-  grid-template-columns:100%; grid-template-rows:minmax(0,1fr) 24px;
-  padding:4px 122px 1px 100px; grid-gap:3px;
+.stacked #theatre.siying-run .reel-top { position:relative; padding:0; height:44px }
+.stacked #theatre.siying-run .reel-top #reel-back { font-size:0; margin:0 }
+.stacked #theatre.siying-run #reel-back svg { margin:0 }
+.stacked #theatre.siying-run .reel-top button:not(#reel-close) { padding:0; margin:0 }
+.stacked #theatre.siying-run #reel-title { font-size:13px; margin-left:4px }
+.stacked .sy-break::before,.stacked .sy-restart::before,.stacked .sy-chapter::before,.stacked .sy-chapter::after { display:none }
+.stacked #theatre.siying-run .sy-chapter { position:absolute; top:49px; font-size:11px }
+.stacked #theatre.siying-run #screening {
+  padding-bottom:calc(4 * var(--sy-key) + 42px); background:linear-gradient(#38162c,#180e20);
 }
-.wide-play.siying-run .film-gate { max-width:calc((var(--play-h) - 152px) * 16 / 9 + 12px) }
-.wide-play.siying-run #reel-desk { display:flex; justify-content:center; overflow:visible; position:static; padding:0 }
-.wide-play.siying-run #reel-stats,.wide-play.siying-run #mission { font-size:12px; flex:none; margin:0 5px }
-.wide-play.siying-run #cue {
-  position:absolute; bottom:12px; left:100px; right:90px; overflow:hidden; white-space:nowrap; font-size:13px;
+.stacked #theatre.siying-run #reel-stats,.stacked #theatre.siying-run #mission {
+  top:3px; width:39%; padding:4px; font-size:11px; white-space:normal;
 }
-.wide-play.siying-run #commands.sy-pad {
-  position:absolute; bottom:78px; left:5px; right:5px; pointer-events:none;
-  grid-template-columns:44px 44px 1fr 54px 54px; grid-gap:4px;
-  grid-template-areas:". . . g u" ". . . f j" "l r . a a";
+.stacked #theatre.siying-run #reel-stats { left:1% }
+.stacked #theatre.siying-run #mission { right:1% }
+.stacked .sy-track { height:4px; margin:2px 0 }
+.stacked .sy-energy { margin-top:2px; font-size:10px }
+.stacked #theatre.siying-run #cue { bottom:calc(3.8 * var(--sy-key)); max-width:98%; font-size:13px }
+.stacked .sy-stick { left:3% }
+.stacked #commands.sy-pad.sy-near button:not(.held)::before,.stacked .sy-near .sy-knob { opacity:1 }
+@media (max-width:320px) {
+  .stacked #theatre.siying-run #reel-title { font-size:11px; letter-spacing:0 }
 }
-.wide-play.siying-run #commands.sy-pad button { pointer-events:auto }
-#theatre.wide-play #commands.sy-pad button { min-height:50px; font-size:12px; padding:3px 1px 8px }
-.wide-play .sy-pad .sy-label { margin-top:1px }
-.wide-play .sy-pad .sy-sword .sy-label { margin-top:0 }
-.short #theatre.wide-play #commands.sy-pad .sy-sword { font-size:15px }
-@media (max-height:310px),(max-width:310px) {
-  #theatre.wide-play #commands.sy-pad button { min-height:44px }
-  .wide-play .sy-icon { width:18px; height:18px }
-}
-.wide-play.siying-run .reel-foot { padding:0 6px }
-.wide-play[data-reel="duel"] #mission { font-size:15px }
-.wide-play[data-reel="duel"] #commands { margin:6px 0; grid-gap:6px }

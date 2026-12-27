@@ -1,0 +1,76 @@
+/* 活页纸上的插袋。已收藏的照片按原宽高比完整展示。 */
+#panel.book-open #album-tabs { grid-template-columns:repeat(2,minmax(0,.8fr)) repeat(3,minmax(0,1fr)) }
+#panel.book-open #album-tabs button { white-space:normal; text-wrap:balance }
+#panel.book-open #album-tabs button:nth-child(2):not([aria-pressed=true]) { background:#f5ca83 }
+#panel.book-open #album-tabs .unread::before {
+  content:""; position:absolute; top:2px; right:2px; width:8px; height:8px;
+  background:#d94417; border:1px solid #fff3cd; border-radius:50%;
+}
+#keepsakes { padding:var(--book-edge); color:var(--ink); background:repeating-linear-gradient(transparent 0,transparent 27px,#bd975f38 27px,#bd975f38 28px) }
+.keepsake-count { color:var(--jade); font:800 19px/1.5 var(--serif); margin-bottom:14px }
+.keepsake-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-gap:var(--book-edge) }
+.keepsake-card { position:relative; background:#fff9e9; padding:8px; border:1px solid #dcb88a; box-shadow:2px 4px 0 #67341926 }
+.keepsake-card::before {
+  content:""; position:absolute; width:36%; height:13px; top:-6px; left:32%;
+  transform:rotate(-4deg); background:#e5af63c9;
+}
+.keepsake-card:nth-child(even)::before { background:#85bea6c9; transform:rotate(4deg) }
+.keepsake-card:active { box-shadow:none; top:2px }
+.keepsake-card strong,.keepsake-card small { display:block }
+.keepsake-card small { font-size:13px; color:#8b4626 }
+.keepsake-slot {
+  display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr); place-items:center; height:clamp(106px,29 * var(--unit),320px); margin-bottom:8px;
+  background:repeating-linear-gradient(45deg,#f1dfbf 0,#f1dfbf 7px,#ebd7b5 7px,#ebd7b5 8px);
+}
+.keepsake-slot img { width:100%; height:100%; min-height:0; object-fit:contain; image-rendering:auto; background:#352830 }
+.keepsake-lock { width:26px; height:21px; background:#976749; position:relative; margin-top:10px }
+.keepsake-lock::before { content:""; position:absolute; bottom:100%; left:4px; width:10px; height:10px; border:4px solid #976749; border-bottom:0; border-radius:8px 8px 0 0 }
+.keepsake-lock::after { content:""; position:absolute; width:4px; height:8px; background:#ffe7b3; top:6px; left:11px }
+.keepsake-envelope {
+  width:70%; color:#ffedb5; font-size:24px; line-height:2.6; background:linear-gradient(30deg,#ffdfad 49%,transparent 50%),
+    linear-gradient(-30deg,#ffdfad 49%,transparent 50%),#df9961;
+  border:3px double #955036; text-shadow:0 0 3px #772431,0 1px 5px #641725;
+}
+.keepsake-new { position:absolute; right:-4px; top:8px; color:white; font:800 13px/22px monospace; background:#b83915; padding:0 6px; transform:rotate(5deg) }
+dialog.keepsake-viewer {
+  --space:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  padding:14px; width:calc(var(--view-width) - 2 * var(--side) - 24px); max-width:480px; max-height:calc(var(--space) - 16px);
+  background:linear-gradient(160deg,#fff6dc,#f3dbb2); color:#503328; border:3px double #ad7145;
+}
+dialog.keepsake-viewer::backdrop { background:#0c1429d9 }
+.keepsake-label { margin-bottom:10px }
+.keepsake-label small { color:#9c371a; font-size:14px; letter-spacing:.16em }
+.keepsake-label strong { display:block; font:800 22px/1.4 var(--serif) }
+.keepsake-frame { position:relative }
+.keepsake-frame img { width:100%; height:auto; max-height:max(110px,var(--space) - 188px); object-fit:contain; image-rendering:auto }
+.keepsake-letter { white-space:pre-line; text-align:left; padding:12px; background:#fff9eb; font-family:var(--serif) }
+.keepsake-actions { display:flex; justify-content:center; margin-top:12px }
+.keepsake-actions button { min-height:44px; padding:6px 16px; background:#165459; color:#fff9eb; border-radius:3px }
+.keepsake-actions button+button { background:#873d2c; margin-left:8px }
+.revealing .keepsake-frame::after {
+  content:""; position:absolute; inset:0; background:#fff9e9; opacity:0; pointer-events:none;
+  animation:develop-paper 1.25s ease-out;
+}
+.filing .keepsake-frame,.filing .keepsake-letter { animation:file-paper .24s ease-in forwards }
+@keyframes develop-paper { from { opacity:1 } to { opacity:0 } }
+@keyframes file-paper { to { transform:translateY(25%) scale(.65); opacity:0 } }
+.stacked .keepsake-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.stacked .keepsake-slot { height:clamp(92px,20 * var(--unit),220px) }
+.compact .keepsake-count { font-size:15px; margin-bottom:8px }
+.compact .keepsake-card,.stacked .keepsake-card { padding:5px; font-size:14px }
+.compact .keepsake-slot { height:clamp(60px,100 * var(--unit) - 212px,220px); margin-bottom:4px }
+.compact dialog.keepsake-viewer[open] {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(154px,35%); align-items:center;
+  grid-gap:8px; max-width:760px; padding:8px;
+}
+.compact .keepsake-frame,.compact .keepsake-viewer p { grid-column:1; grid-row:1/3 }
+.compact .keepsake-frame img,.compact .keepsake-viewer p { max-height:calc(var(--space) - 52px); overflow:auto }
+.compact .keepsake-label { grid-column:2; align-self:end }
+.compact .keepsake-actions { grid-column:2; align-self:start; display:grid; grid-gap:8px; margin:0 }
+.compact .keepsake-actions button+button { margin:0 }
+@media (max-width:365px) {
+  .stacked #panel.book-open #album-tabs button { font-size:12px }
+}
+@media (max-width:305px) {
+  .stacked #panel.book-open #album-tabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}

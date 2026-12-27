@@ -2,7 +2,7 @@
 const IslandSound=(()=>{
   'use strict'
   const island='./assets/sound/island.wav',date='./assets/sound/date.wav'
-  const music={home:island,map:island,menu:island,cover:'./assets/sound/office.wav',
+  const music={home:island,map:island,menu:island,finale:island,cover:'./assets/sound/office.wav',
     cloud:'./assets/sound/cloud.wav',duel:'./assets/sound/battle.wav',escape:'./assets/sound/tower.wav',
     kiss:date,date,detour:date}
   function read(saved){

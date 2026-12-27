@@ -1,5 +1,5 @@
 'use strict'
-function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,store,menu}){
+function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,store,toMap}){
   const {places,dates,goal,size}=HeartRules
   let people,frame,timer,held,drag,last,book,puzzle
   const panel=desk.parentNode
@@ -118,7 +118,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
         cue.textContent=words
         canvas.setAttribute('aria-label',place+' · 两人相吻')
         footer('心动留影 '+book.scenes+' / '+places.length+' · 已保留解锁进度')
-        button(final?'回选片':'去'+places[index+1][0],final?menu:()=>kiss(index+1),'major').focus({preventScroll:true})
+        button(final?'回到地图':'去'+places[index+1][0],final?toMap:()=>kiss(index+1),'major').focus({preventScroll:true})
         button('再来一次',()=>kiss(index))
         return
       }
@@ -164,6 +164,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
         if(done){counts=dates.map(()=>0);board=HeartRules.deal()}
         grid()
       },'major').focus({preventScroll:true})
+      if(done)button('回到地图',toMap)
       footer('重玩不会清空已解锁的约会。')
     }
     function grid(){

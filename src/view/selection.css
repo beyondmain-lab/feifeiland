@@ -1,0 +1,192 @@
+/* 全景剧场与试衣镜沿用首页窗口、安全区和手动转屏。 */
+#theatre[data-reel="menu"],#panel.travelers-open {
+  --room-height:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  width:calc(var(--view-width) - 2 * var(--side)); max-width:none;
+  height:var(--room-height); max-height:var(--room-height);
+  padding:0; border:0; border-radius:0; color:var(--cream); background:#081c32;
+}
+#theatre[data-reel="menu"] { --head:72px; --rail:calc(27 * var(--unit)) }
+#theatre[data-reel="menu"] .reel-top {
+  position:relative; z-index:2; height:var(--head); padding:0 3%; border:0;
+  background:transparent; text-shadow:0 2px 4px #021125;
+  pointer-events:none;
+}
+#theatre[data-reel="menu"] .reel-top button { pointer-events:auto }
+#theatre[data-reel="menu"] .reel-foot,#theatre[data-reel="menu"] #reel-kicker { display:none }
+#theatre[data-reel="menu"] #film-count { color:var(--cream) }
+#theatre[data-reel="menu"] #reel-title { font-size:clamp(20px,3.6vmin,42px) }
+#theatre #posters {
+  display:flex; flex-direction:column; position:relative; isolation:isolate; padding:0;
+  height:100%; min-height:320px; margin-top:calc(-1 * var(--head)); grid-gap:0;
+}
+#bill-tabs {
+  display:flex; position:absolute; z-index:3; top:0; left:26%; width:32%;
+  align-items:center; justify-content:space-around; height:var(--head);
+}
+#bill-tabs button {
+  flex:1; max-width:100px; font-size:clamp(15px,2.4vmin,26px);
+  text-shadow:0 1px 3px #031327; color:#d9ecff;
+}
+#bill-tabs [aria-pressed=true] { color:white; box-shadow:inset 0 -3px var(--signal) }
+#bill-scene,#bill-scene::after,#bill-scene img,#bill-scene canvas {
+  position:absolute; left:0; top:0; width:100%; height:100%;
+  object-fit:cover; object-position:58% 53%; image-rendering:pixelated;
+}
+#bill-scene { overflow:hidden; z-index:-1; background:#0a2843 }
+#bill-scene::after {
+  content:''; background:linear-gradient(90deg,#05162dfc,rgba(4,22,45,.66) 24%,transparent 61%),
+    linear-gradient(#06192be3,transparent 25%,transparent 51%,#081b31 77%);
+}
+#bill-cast {
+  position:absolute; left:58%; top:53%; z-index:1; display:flex;
+  transform:translate(-50%,-86.36%); pointer-events:none;
+  filter:drop-shadow(0 4px 0 #09213840);
+}
+#bill-cast .portrait + .portrait,.bill-shot .portrait + .portrait { margin-left:-9% }
+#bill-cast .portrait { position:relative }
+#bill-cast .portrait::after {
+  content:''; position:absolute; top:83%; left:22%; width:56%; height:4%; border-radius:50%;
+  background:#14113163; z-index:-1;
+}
+#bill-info {
+  width:45%; margin:auto 0 auto 4.5%; padding-top:var(--head);
+  text-shadow:0 2px 5px #061327; font-size:17px; font-size:clamp(15px,2.9vmin,30px);
+  line-height:1.35;
+}
+#bill-year { color:var(--accent); padding-right:.7em; margin-right:.7em; border-right:1px solid var(--muted); font-variant-numeric:tabular-nums }
+#bill-title {
+  font-size:3em; font-size:clamp(32px,6.6vw,100px); margin:.2em 0 .48em; line-height:1.12;
+  text-shadow:0 .055em #102c47,0 3px 10px #071426b0; letter-spacing:.025em;
+}
+#bill-title.long-title { font-size:2em; font-size:clamp(22px,4.6vw,67px) }
+.bill-actions { display:flex; align-items:center }
+#bill-play {
+  min-width:7em; min-height:2.6em; font-size:1.12em; letter-spacing:.13em;
+  border-color:#fff3d7; background:linear-gradient(#081e3750,#081e378a);
+}
+#bill-record { font-size:.82em; margin-left:1em; color:#ffe6b2 }
+#bill-fan { font-size:.8em; color:#ffddb0; text-shadow:inherit; text-decoration:underline }
+#theatre[data-reel="menu"] button:hover { color:var(--accent) }
+#bill-strip {
+  position:relative; flex:none; display:flex; align-items:stretch; width:100%; overflow-x:auto;
+  height:var(--rail); min-height:126px; max-height:255px; padding:0 2%; scrollbar-width:thin;
+  background:linear-gradient(transparent,#081b31 54%); overscroll-behavior-x:contain;
+}
+#bill-strip.extras { max-width:780px; margin:0 auto; background:none }
+.bill-thumb {
+  position:relative; display:flex; flex:1 0 11.11%; min-width:84px; flex-direction:column; align-items:center;
+  color:var(--cream); font-size:clamp(14px,3vmin,28px); line-height:1.3; padding:1em 5px 4px;
+}
+.bill-thumb::before,.bill-thumb::after {
+  content:""; position:absolute; left:0; right:0; height:3px; top:4px;
+  color:#a9c8d88c; background:var(--sprockets);
+}
+.bill-thumb::after { top:61% }
+.bill-shot {
+  display:flex; flex:none; align-items:flex-end; justify-content:center; width:100%; height:52%;
+  min-height:32px; overflow:hidden; position:relative; margin-bottom:1.25em; isolation:isolate;
+}
+.bill-shot img { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:-1 }
+.bill-shot .portrait { margin-bottom:-9px }
+.bill-stamp { position:absolute; right:0; top:0; font-size:.8em; padding:0 .2em; color:#ffcb80; background:var(--glass) }
+.bill-thumb[aria-pressed=true] { color:var(--accent) }
+.bill-thumb[aria-pressed=true] .bill-shot { outline:3px solid var(--signal); box-shadow:0 0 0 1px var(--cream) inset }
+.bill-thumb small { font:700 .86em/1.3 monospace; color:var(--muted) }
+.bill-thumb[aria-pressed=true] small { color:inherit }
+#theatre .bill-thumb:focus-visible { outline-offset:-3px }
+#theatre #bill-strip.extras .bill-thumb { flex-basis:33.33%; min-width:125px }
+#posters #bill-scene canvas:not([hidden]) { object-position:50% 50% }
+#bill-scene.ending::after {
+  background:linear-gradient(90deg,#05162df5,transparent 55%),linear-gradient(#06192bca,transparent 26%);
+}
+.stacked #bill-scene.ending::after { background:linear-gradient(#06192bba,transparent 28%,transparent 55%,#06192bef 78%) }
+.compact #theatre[data-reel="menu"] { --rail:calc(28 * var(--unit)); --head:46px }
+.compact #bill-info { font-size:14px }
+.compact #bill-title { font-size:clamp(27px,10vmin,50px); margin:.17em 0 .24em }
+.compact #bill-title.long-title { font-size:clamp(19px,6.2vmin,30px) }
+.compact #bill-strip { min-height:96px }
+.compact .bill-thumb { font-size:13px; min-width:73px; padding-top:10px; line-height:1.12 }
+.compact .bill-shot { margin-bottom:12px; height:48% }
+.compact .bill-thumb small { font-size:11px }
+.compact .bill-thumb::after { top:58% }
+.compact #bill-tabs { left:22%; width:30% }
+.compact #bill-tabs button { font-size:14px }
+.compact #theatre[data-reel="menu"] .reel-top { padding:0 7px }
+.compact #theatre[data-reel="menu"] #reel-title { font-size:17px }
+.compact #theatre[data-reel="menu"] #film-count { padding-right:5px; font-size:12px }
+.compact #theatre[data-reel="menu"] .reel-top button { margin-left:0 }
+.stacked #theatre[data-reel="menu"] { --head:50px; --rail:calc(20 * var(--unit)) }
+.stacked #theatre #posters { min-height:530px }
+.stacked #bill-tabs { top:var(--head); left:6%; width:88%; height:44px }
+.stacked #bill-scene::after { background:linear-gradient(#06192bee,#06192b8a 14%,transparent 38%,#081b31fa 64%) }
+.stacked #bill-info { background:linear-gradient(transparent,#081b31c9 28%,#081b31); text-shadow:0 1px 4px #05172d,0 0 8px #05172d }
+.stacked #bill-cast { left:50%; top:46% }
+.stacked #bill-info { margin:auto 0 10px; padding:0 12px; width:100%; text-align:center; font-size:15px }
+.stacked #bill-title { font-size:32px; margin:.22em 0 .35em }
+.stacked #bill-title.long-title { font-size:26px }
+.stacked .bill-actions { justify-content:center }
+.stacked #bill-strip { max-height:165px }
+.stacked .bill-thumb { min-width:88px; font-size:14px }
+.stacked #theatre[data-reel="menu"] #reel-title { font-size:17px }
+.stacked #theatre[data-reel="menu"] .reel-top { padding:0 9px }
+.stacked #theatre[data-reel="menu"] #film-count { font-size:12px; padding-right:4px }
+.stacked #theatre[data-reel="menu"] .reel-top button { margin:0; padding:0; font-size:13px }
+.stacked #theatre[data-reel="menu"] #reel-close { font-size:23px }
+
+/* 地图按人物脚下的世界坐标取景，预览从不改动真实镜头或当前位置。 */
+#panel.travelers-open { --tray:calc(24 * var(--unit)); --apply:82px }
+#panel.travelers-open #heading,#panel.travelers-open .close,#panel.travelers-open .rotate-view {
+  z-index:2; top:12px; color:var(--cream); border:1px solid var(--rim);
+  background:var(--glass); padding:0 12px; border-radius:4px; min-height:44px;
+}
+#panel.travelers-open #heading { position:absolute; left:12px; margin:0; font-size:18px }
+#panel.travelers-open #heading::before,#panel.travelers-open #heading::after { display:none }
+#panel.travelers-open .rotate-view { right:63px }
+#travelers { display:flex; flex-direction:column; height:100%; min-height:300px }
+#fitting {
+  flex:1; position:relative; overflow:hidden; background:#37b4d0 url(../../assets/island/open-sea.png);
+  image-rendering:pixelated; isolation:isolate;
+}
+#fitting > img { position:absolute; max-width:none; z-index:-1 }
+.night #fitting { background-color:#284881; background-blend-mode:multiply }
+.night #fitting > img { filter:brightness(.75) hue-rotate(28deg) saturate(.86) }
+#try-actor { position:absolute; left:50%; transform:translateX(-50%); min-width:120px }
+#try-actor:disabled { cursor:default }
+#try-actor .portrait { position:relative; margin:auto }
+#try-actor .portrait::after {
+  content:""; position:absolute; top:84%; left:23%; width:54%; height:5%;
+  border-radius:50%; background:#28132952; z-index:-1;
+}
+#try-hint {
+  position:absolute; top:86.36%; left:50%; transform:translateX(-50%);
+  background:var(--glass); font-size:14px; padding:3px 11px; white-space:nowrap; border-radius:4px;
+}
+.cast-tray {
+  display:flex; flex:none; height:var(--tray); min-height:94px; max-height:195px;
+  align-items:stretch; border-top:1px solid var(--rim); background:linear-gradient(#133653,#081c32);
+}
+.cast-tray > button { width:6%; min-width:44px; font-size:32px }
+#cast-options { display:flex; flex:1; min-width:0; padding:9px 0 3px; justify-content:center }
+#cast-options button {
+  position:relative; min-width:0; max-width:170px; flex:1; align-items:center; display:flex;
+  flex-direction:column; justify-content:center; font-size:16px; font-size:clamp(14px,2.8vmin,26px);
+  border:2px solid transparent; border-left-color:var(--rule); border-radius:3px;
+}
+#cast-options .portrait { margin-top:-8px; margin-bottom:-3px }
+#cast-options [aria-pressed=true] { color:var(--accent); border-color:var(--signal); background:#294866 }
+#cast-options [aria-pressed=true]::after {
+  content:"✓"; position:absolute; right:0; top:0; font-size:13px;
+  padding:0 3px; color:#102239; background:var(--signal);
+}
+.cast-apply { display:flex; position:relative; flex:none; height:var(--apply); align-items:center; justify-content:center }
+#cast-apply { min-width:165px; font-size:18px; padding:5px 14px }
+#cast-page { position:absolute; right:5%; font:700 15px monospace; color:var(--muted) }
+.compact #panel.travelers-open { --apply:54px; --tray:calc(25 * var(--unit)) }
+.compact #cast-options button { font-size:14px }
+.compact #panel.travelers-open #heading,.compact #panel.travelers-open .close,.compact #panel.travelers-open .rotate-view { top:4px }
+.stacked #panel.travelers-open { --tray:calc(18 * var(--unit)); --apply:70px }
+.stacked #cast-options button { font-size:14px }
+.stacked #cast-page { right:3%; font-size:12px }
+@media (hover:hover) {
+  #cast-options button:hover,.cast-tray > button:hover { background-color:#21435f }
+}

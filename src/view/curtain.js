@@ -1,5 +1,5 @@
 'use strict'
-function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,element,paint,render,start,state}) {
+function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,element,paint,render,start,state,rewards}) {
   const R=CurtainRules
   const sounds={record:'./assets/curtain/record.wav',final:'./assets/curtain/final.wav',clap:'./assets/curtain/clap.wav',
     jump:'./assets/curtain/skirt.wav',cloth:'./assets/curtain/cloth.wav',bell:'./assets/lantern/ding.wav',paper:'./assets/lantern/page.wav'}
@@ -81,7 +81,9 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
       s.tip='把唱针轻轻放回最外圈。';s.say=2;return
     }
     if(key==='letter'){
-      s.letterOpen=!s.letterOpen;play('paper');change();return
+      s.letterOpen=!s.letterOpen
+      if(s.letterOpen)rewards.read('letter')
+      play('paper');change();return
     }
     const before=s.phase,poster=s.poster
     if(key==='dance'){

@@ -1,8 +1,5 @@
 /* 黄铜边的试衣镜、墨绿丝绒和珊瑚色快门。 */
-[data-reel="neon"] .film-gate { background:#26182b; box-shadow:0 0 0 2px #dba16f,0 5px 0 #0d222b }
-[data-reel="neon"] .film-gate::before,[data-reel="neon"] .film-gate::after {
-  background:repeating-linear-gradient(90deg,#f5c588 0,#f5c588 5px,transparent 5px,transparent 11px)
-}
+[data-reel="neon"] .film-gate { --film-tint:#f5c588 }
 [data-reel="neon"] #reel-stats { margin:0 0 4px; font-size:13px }
 [data-reel="neon"] #mission { font-size:21px; min-height:0; line-height:1.35; letter-spacing:.08em }
 [data-reel="neon"] #commands { grid-gap:6px; margin:10px 0 }

@@ -59,13 +59,17 @@ function collect(xhs = false, read = readSource) {
   let total = 0
   for (const name of pending) {
     const asset = xhs ? 'critical/' : 'assets/'
-    const image = name.startsWith(asset) && /\.png$/.test(name)
+    const photo = ['cloud/suihe.jpg','cloud/behind.jpg','siying/portrait.jpg'].some(path=>name===asset+path)
+    const image = photo || (name.startsWith(asset) && /\.png$/.test(name))
     const audio = name.startsWith(asset) && /^(lantern\/(night|page|ding|river|final)|curtain\/(record|skirt|cloth|clap|final)|neon\/(jazz|shutter|pearls)|sound\/(island|office|cloud|peach|battle|tower|date))\.wav$/.test(name.slice(asset.length))
-    if (!image && !audio && name !== 'index.html' && !/^src\/core\/(trails|reels|huo|editor|lantern|curtain|siying|neon|heart|detour|qin|hongluan)\.js$/.test(name) && name !== (xhs ? xhsAdapter : webAdapter) &&
+    if (!image && !audio && name !== 'index.html' && !/^src\/core\/(trails|reels|huo|editor|lantern|curtain|siying|neon|heart|detour|qin|hongluan|finale)\.js$/.test(name) && name !== (xhs ? xhsAdapter : webAdapter) &&
         !/^src\/view\/[\w/-]+\.(?:js|generated\.js|css)$/.test(name)) throw Error('非运行文件 ' + name)
     const original = image || audio ? 'assets/' + name.slice(asset.length) : name
     let data = read(original)
-    if (image) {
+    if (photo) {
+      if (data.length < 20 || data.toString('hex',0,4)!=='ffd8ffe0' || data.toString('ascii',6,10)!=='JFIF' ||
+          data.readUInt16BE(data.length-2)!==0xffd9) throw Error('无效拍立得 JPEG ' + name)
+    } else if (image) {
       if (data.length < 33 || data.toString('hex', 0, 8) !== '89504e470d0a1a0a') throw Error('无效 PNG ' + name)
     } else if (audio) {
       if (data.length<=44 || data.toString('ascii',0,4)!=='RIFF' || data.toString('ascii',8,16)!=='WAVEfmt ' ||

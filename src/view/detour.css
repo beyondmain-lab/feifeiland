@@ -6,7 +6,7 @@
 .stacked .detour-card .still-frame { width:38% }
 .stacked .detour-card .film-label { padding:4px 14px 4px 10px }
 .stacked .detour-card .editor-poster { height:84px }
-[data-reel="detour"] .film-gate { background:#213a48; box-shadow:0 4px #a88b69 }
+[data-reel="detour"] .film-gate { --film-tint:#d7b289 }
 [data-reel="detour"] #reel-stats { line-height:1.5 }
 .detour-story #reel-desk { display:flex; flex-direction:column }
 .detour-story #reel-desk>* { flex:none }

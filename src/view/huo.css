@@ -1,81 +1,203 @@
-[data-reel="escape"] .film-gate { background:#0b1820; box-shadow:0 0 0 2px #9b754f }
+/* 霍家密令与战斗共用墨青和黄铜，剧情卡片沿用剧场排版。 */
+#theatre[data-reel="escape"] {
+  --accent:#f6bf73; --muted:#c1dbd6; --rule:#86c2af52; --rim:#bfaa7a;
+  --button:linear-gradient(#1b4249,#102b36); --lit:linear-gradient(#58422b,#412f21);
+  background:linear-gradient(125deg,#173f48,#071722 78%);
+}
+[data-reel="escape"] .reel-top { background:#0b222b }
+[data-reel="escape"] .film-gate { --film-tint:#cea577 }
 [data-reel="escape"] #reel-stats { letter-spacing:.04em; font-size:15px }
 [data-reel="escape"] #mission { min-height:0; font-size:20px }
-[data-reel="escape"] #mission.huo-danger { color:#ff9375 }
 [data-reel="escape"] #replay { color:var(--accent) }
 [data-reel="escape"] #commands button { font-weight:700; touch-action:manipulation }
 [data-reel="escape"] .huo-route {
   padding:10px 0; margin-bottom:4px; border-block:1px solid #a28150;
   color:#efcb8d; font-size:14px; line-height:1.65; font-weight:700;
 }
-/* 战斗中的静音键还负责中止局内音效，暂停和结算时再用剧场顶栏。 */
+/* 作战时使用可中止局内音效的静音键。其余阶段恢复剧场顶栏。 */
 #theatre.huo-play #reel-sound { display:none }
+#theatre.huo-play[open] {
+  --room:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  --shot:64px; --bar:44px; --type:12px; --jade:#75dfc2; --brass:#f6bf73;
+  width:calc(var(--view-width) - 2 * var(--side)); max-width:calc(var(--room) * 16 / 9);
+  display:block; height:auto; max-height:var(--room); border:0; border-radius:0; overflow:hidden;
+}
+@supports (width:clamp(1px,2vw,10px)) {
+  #theatre.huo-play[open] {
+    --shot:clamp(62px,min(var(--view-width) * .132,var(--room) * .234),216px);
+    --type:clamp(12px,calc(var(--shot) * .135),27px);
+    --bar:clamp(44px,calc(var(--shot) * .457),90px);
+  }
+}
+#theatre.huo-play #screening { position:relative; display:block; padding:0; background:#07151e }
+#theatre.huo-play .film-gate { width:100%; max-width:none; padding:0; border-radius:0; box-shadow:none }
 #theatre.huo-play #film-art { cursor:crosshair; touch-action:none; -webkit-touch-callout:none }
-/* 作战时释放右侧栏，操作层只有按钮接收事件，镜内区域仍可拖动。 */
-#theatre.huo-play #screening {
-  position:relative; padding:0; grid-gap:0; grid-template-columns:minmax(0,1fr);
-  background:#07151e; isolation:isolate;
+.huo-play .film-gate::before,.huo-play .film-gate::after,.huo-play .reel-foot,
+.huo-play #film-count,.huo-play #reel-kicker { display:none }
+#theatre.huo-play .reel-top {
+  position:absolute; top:0; left:0; right:0; height:var(--bar); z-index:2;
+  padding:0 1.4%; background:#061923ee; border-color:#f6bf7359;
+  font-size:var(--type); white-space:nowrap;
 }
-.huo-play .film-gate {
-  grid-area:1/1; justify-self:center; width:100%; padding:0; border-radius:0;
-  max-width:calc((100 * var(--unit) - var(--top) - var(--bottom) - 176px) * 16 / 9);
+#theatre.huo-play #reel-title { font-size:1.35em }
+#theatre.huo-play .reel-top button:not(#reel-close) {
+  margin:0; padding:0 .6em; font-size:1em; font-weight:bold; min-width:44px;
 }
-.huo-play .film-gate::before,.huo-play .film-gate::after { display:none }
-.huo-play #reel-desk {
-  position:absolute; top:0; left:0; right:0; bottom:0; padding:0; pointer-events:none;
-  overflow:visible; max-height:none;
+#theatre.huo-play .reel-top #reel-back { margin-right:.8em }
+#theatre.huo-play #reel-close { margin:0 }
+.huo-play .reel-top .huo-nav { display:flex; flex:none; margin:0 }
+.huo-nav [data-huo=pause]::before {
+  content:""; display:inline-block; height:.88em; width:.26em; margin-right:.4em;
+  border:solid var(--brass); border-width:0 .24em;
 }
-.huo-play #reel-stats,.huo-play #mission,.huo-play #cue {
-  position:absolute; margin:0; min-height:0; text-align:center; border-radius:4px;
-  padding:4px 9px; background:rgba(5,21,30,.87); font-variant-numeric:tabular-nums;
+.huo-restart::before { content:"↻"; margin-right:.28em; color:var(--brass) }
+.huo-scene { position:absolute; left:50%; transform:translateX(-50%); align-self:center; font-size:1.1em; color:var(--jade) }
+.huo-scene::before,.huo-scene::after { content:"+"; margin:0 1.1em; color:var(--brass) }
+
+/* 只有实际控件接收指针。人物和弹药避开目标的两行高度。 */
+#theatre.huo-play #reel-desk {
+  position:absolute; top:0; left:0; right:0; bottom:0; padding:0; overflow:visible;
+  pointer-events:none; font-size:var(--type); font-variant-numeric:tabular-nums;
 }
-#theatre.huo-play #reel-stats { left:10px; top:12px; font-size:14px }
-#theatre.huo-play #mission {
-  top:10px; left:50%; transform:translateX(-50%); font-size:15px; white-space:nowrap;
+#theatre.huo-play #reel-stats {
+  position:absolute; top:calc(var(--bar) + 2%); left:2.7%; right:2.7%;
+  display:flex; align-items:flex-start; justify-content:space-between;
+  margin:0; color:#fff6dd; letter-spacing:0; font:700 1em/1.3 var(--ui);
 }
-#theatre.huo-play #cue {
-  bottom:15%; left:50%; transform:translateX(-50%); font-size:14px; color:#ffdf9f;
+.huo-status,.huo-ammo { display:flex; align-items:center; background:#061a24cc; border-radius:3px }
+.huo-status { padding:.22em .85em .22em .15em }
+.huo-face {
+  width:3.2em; height:3.72em; margin-right:.35em; image-rendering:pixelated;
+  background:url(../../assets/pixel/characters/motion.png) no-repeat 0 -4.78em;
+  background-size:2100% auto;
 }
-#theatre.huo-play #cue:empty { visibility:hidden }
-#theatre.huo-play #commands { margin:0; display:flex; align-items:center; justify-content:center }
-#theatre.huo-play #commands button {
-  position:absolute; min-height:44px; border-radius:6px; pointer-events:auto;
-  touch-action:none; -webkit-touch-callout:none; padding:4px 10px; font-size:14px;
-  background:var(--surface);
+.huo-goal { color:var(--jade); margin-left:.5em }
+.huo-life { display:block; color:var(--brass); margin-top:.2em }
+.huo-life.hearts { color:#ff8474; letter-spacing:.24em; font-family:system-ui,sans-serif }
+.huo-ammo { padding:.52em .7em; font-family:monospace }
+.huo-ammo span { margin-left:.5em }
+.huo-ammo i { width:.46em; height:1.08em; margin-right:.35em; background:var(--brass); border-radius:.22em .22em 0 0; box-shadow:0 2px #40291c,0 4px var(--brass) }
+.huo-ammo i.spent { --brass:#546d74 }
+#theatre.huo-play #mission,#theatre.huo-play #cue {
+  position:absolute; left:50%; transform:translateX(-50%); text-align:center; margin:0;
+  padding:.33em .75em; width:max-content; max-width:40%; min-height:0; font:700 1em/1.38 var(--ui);
+  color:#fff4d7; text-shadow:0 1px #071820; background:#04161fd6; border-radius:4px;
 }
-#theatre.huo-play #commands [data-huo="fire"] {
-  right:12px; bottom:10px; min-width:98px; background:#893143; font-size:16px;
-  border-color:#ffc678; min-height:52px;
+#theatre.huo-play #mission { bottom:12%; display:flex; flex-direction:column-reverse; align-items:center }
+#theatre.huo-play #mission.huo-danger { color:#ff9a7b }
+.huo-gauge {
+  width:8.5em; height:.3em; margin:.15em 0 .4em;
+  background:linear-gradient(90deg,var(--brass) var(--fill),#46616b var(--fill));
 }
-#theatre.huo-play #commands [data-huo="fire"].huo-bolt {
-  background:#ffcd75; color:#362326; box-shadow:inset 0 -5px #b8763d;
+.huo-gauge::after { content:""; display:block; height:100%; background:repeating-linear-gradient(to right,transparent 0,transparent 8%,#0a2029 8%,#0a2029 10%) }
+.huo-danger .huo-gauge { --brass:#ff7055 }
+#theatre.huo-play #cue { bottom:3%; font-size:.9em; color:var(--jade) }
+#theatre.huo-play #cue:empty { display:none }
+
+#theatre.huo-play #commands {
+  display:block; position:absolute; left:0; right:0; bottom:0; margin:0;
+  height:calc(1.24 * var(--shot)); pointer-events:none;
 }
-#theatre.huo-play #commands [data-huo="focus"] { bottom:10px; left:12px }
-#theatre.huo-play #commands button:first-child:not([data-huo="focus"]) {
-  min-height:52px; left:12px; bottom:10px; font-size:16px;
+#theatre.huo-play #commands .huo-key {
+  position:absolute; bottom:calc(.24 * var(--shot)); width:var(--shot); height:var(--shot);
+  display:flex; flex-direction:column; justify-content:center; align-items:center; isolation:isolate;
+  font:800 1em/1.1 var(--ui); letter-spacing:0; padding:0; border:2px solid var(--ring);
+  min-width:44px; min-height:44px; border-radius:50%; background:var(--face);
+  box-shadow:0 0 0 2px #091924a1,inset 0 0 0 3px #0b1925,inset 0 0 0 4px var(--line);
+  color:#fff4df; text-shadow:0 1px 2px #061421; white-space:nowrap;
+  pointer-events:auto; touch-action:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
 }
-#theatre.huo-play #commands button + [data-huo="focus"] { left:116px }
-#theatre.huo-play #commands button.huo-up { background:#8b3d31 }
-#theatre.huo-play #commands [data-huo="mute"] { top:6px; right:68px }
-#theatre.huo-play #commands [data-huo="pause"] { top:6px; right:10px }
-#theatre.huo-play #commands button:enabled:active { filter:brightness(1.25) }
-#theatre.huo-play.wide-play[open] { grid-template-rows:46px minmax(0,1fr) }
-.huo-play.wide-play .reel-foot { display:none }
-.huo-play.wide-play .film-gate { max-width:calc((var(--play-h) - 52px) * 16 / 9) }
-#theatre.huo-play.wide-play #cue { display:none }
-#theatre.huo-play.wide-play #commands button + [data-huo="focus"] { left:12px; bottom:72px }
-#theatre.huo-play.wide-play #commands button { font-size:13px; padding:3px 8px }
-#theatre.huo-play.wide-play #mission { font-size:13px }
-#theatre.huo-play.wide-play #reel-stats { font-size:12px }
-.stacked #theatre.huo-play .film-gate { max-width:none }
-.stacked #theatre.huo-play #reel-desk {
-  position:relative; grid-area:2/1; padding:10px; text-align:center; background:#112a31;
+.huo-key > * { pointer-events:none }
+#theatre.huo-play #commands .huo-key:active { filter:brightness(1.28) }
+#theatre.huo-play #commands .huo-key:disabled { opacity:1; color:#adc8c6 }
+#theatre.huo-play #commands [data-huo=fire] {
+  right:3.6%; --ring:var(--brass); --face:#492b22e0; --line:#d88750;
+  font-size:1.16em;
 }
-.stacked #theatre.huo-play #reel-stats,.stacked #theatre.huo-play #mission,.stacked #theatre.huo-play #cue {
-  position:static; transform:none; background:none; padding:3px; font-size:14px;
+#theatre.huo-play #commands [data-huo=fire].huo-pressed { --face:#864429de; --ring:#fff4bf; font-size:1em }
+#theatre.huo-play #commands [data-huo=fire].huo-bolt { --face:#825621; --ring:#ffe5a8 }
+#theatre.huo-play #commands [data-huo=fire]:disabled { --face:#192931dd; --ring:#789396; --line:#506a6d; font-size:.9em }
+#theatre.huo-play #commands [data-huo=focus] {
+  right:calc(3.6% + 1.17 * var(--shot)); bottom:calc(.42 * var(--shot));
+  height:calc(.66 * var(--shot)); width:calc(.66 * var(--shot));
+  --ring:#ceffcf; --face:#206258e6; --line:#549684; font-size:.94em;
 }
-.stacked #theatre.huo-play #commands { flex-wrap:wrap; margin:4px 0 }
-.stacked #theatre.huo-play #commands button { position:static; margin:3px; flex:auto }
-.stacked #theatre.huo-play #commands [data-huo="fire"] { order:-1 }
-.stacked #theatre.huo-play #cue { display:block; height:24px; font-size:12px }
-.stacked #theatre.huo-play .reel-foot { display:none }
+#theatre.huo-play #commands [data-huo=focus]:disabled { --ring:#73a6a5; --face:#102832eb; --line:#264a52 }
+#theatre.huo-play #commands [data-huo=focus].huo-slow { --line:var(--jade); color:var(--jade) }
+#theatre.huo-play #commands .huo-side {
+  left:4.2%; bottom:calc(.28 * var(--shot)); height:calc(.91 * var(--shot)); width:calc(.91 * var(--shot));
+  --ring:var(--jade); --face:#092d35de; --line:#519789; font-size:.92em;
+}
+#theatre.huo-play #commands .huo-side.huo-pressed { --ring:#c3ffe7; --face:#186458ea }
+.huo-glyph { display:block; position:relative; flex:none; margin-bottom:.32em }
+[data-huo=fire] .huo-glyph,[data-huo=scope] .huo-glyph {
+  width:2em; height:2em; border:2px solid var(--ring); border-radius:50%;
+  background:radial-gradient(circle,var(--ring) 12%,transparent 13%);
+}
+[data-huo=fire] .huo-glyph::before,[data-huo=fire] .huo-glyph::after,
+[data-huo=scope] .huo-glyph::before,[data-huo=scope] .huo-glyph::after {
+  content:""; position:absolute; left:-28%; width:156%; top:calc(50% - 1px); height:2px;
+  background:linear-gradient(90deg,#fff5ce 32%,transparent 32%,transparent 68%,#fff5ce 68%);
+}
+[data-huo=fire] .huo-glyph::after,[data-huo=scope] .huo-glyph::after { transform:rotate(90deg) }
+.huo-bolt .huo-glyph { display:none }
+.huo-bolt .huo-label::before { content:"‹ "; color:var(--brass) }
+[data-huo=focus] .huo-glyph { display:flex }
+[data-huo=focus] i { display:block; margin:0 .13em; width:.57em; height:.57em; border:1px solid #8fb6ac; border-radius:50% }
+[data-huo=focus] i.lit { background:var(--jade) }
+[data-huo=peek] .huo-glyph,[data-huo=cover] .huo-glyph {
+  width:2.4em; height:2em; background:linear-gradient(90deg,#fff5d5 52%,var(--jade) 52%) left bottom / 100% 42% no-repeat;
+}
+[data-huo=peek] .huo-glyph::before,[data-huo=cover] .huo-glyph::before {
+  content:""; position:absolute; left:.2em; top:.12em; width:.92em; height:.86em;
+  background:#fff5d5; border-radius:35%; box-shadow:0 .96em #fff5d5;
+}
+.huo-breath::after {
+  content:""; position:absolute; bottom:10%; width:55%; height:3px;
+  background:linear-gradient(to right,var(--brass) var(--fill),#553f36 var(--fill));
+}
+
+.compact .huo-scene::before,.compact .huo-scene::after,
+.compact .huo-nav [data-huo=pause]::before,.compact .huo-restart::before { display:none }
+.compact #theatre.huo-play .reel-top button:not(#reel-close) { padding:0 .32em }
+.compact #theatre.huo-play #reel-stats { top:calc(var(--bar) + 4px) }
+.compact .huo-status { padding:.14em .52em .14em 0; font-size:11px }
+.compact .huo-face { font-size:.86em }
+.compact .huo-ammo { padding:.28em .5em; font-size:11px }
+.compact #theatre.huo-play #mission { bottom:11%; padding:.2em .5em }
+.compact #theatre.huo-play #cue { bottom:1.7%; max-width:44%; padding:.14em .35em }
+.low #theatre.huo-play .huo-scene { position:static; transform:none; margin-right:.42em }
+.low #theatre.huo-play .reel-top > div:first-of-type { flex:1 }
+.low #theatre.huo-play .reel-top #reel-back { margin-right:.3em }
+@media (max-width:319px),(max-height:319px) {
+  .low .huo-ammo i,.low .huo-face { display:none }
+  .low .huo-ammo span { margin-left:0 }
+  .low .huo-status { padding-left:.5em }
+}
+.low #theatre.huo-play #cue { max-width:42% }
+
+/* 竖屏保留完整画面，提示与双手按键下移，避免手指挡住低位的靶子。 */
+.stacked #theatre.huo-play[open] {
+  --shot:76px; --type:12px; --bar:44px; overflow:auto; max-width:720px;
+}
+@supports (width:clamp(1px,2vw,10px)) {
+  .stacked #theatre.huo-play[open] { --shot:clamp(70px,21vw,126px) }
+}
+.stacked #theatre.huo-play .reel-top { position:relative; padding:0 }
+.stacked #theatre.huo-play .reel-top button:not(#reel-close) { padding:0; margin:0 }
+.stacked #theatre.huo-play #reel-title { font-size:13px; margin-left:4px }
+.stacked #theatre.huo-play .reel-top #reel-back { font-size:0; margin:0 }
+.stacked #theatre.huo-play #reel-back svg { margin:0 }
+.stacked .huo-nav [data-huo=pause]::before,.stacked .huo-restart::before,
+.stacked .huo-scene::before,.stacked .huo-scene::after { display:none }
+.stacked .huo-scene { top:51px; font-size:12px; padding:.2em .5em; background:#061a24cc }
+.stacked #theatre.huo-play #screening { padding-bottom:calc(1.42 * var(--shot) + 55px); background:linear-gradient(#1b4149,#06151f) }
+.stacked #theatre.huo-play #reel-stats { top:5px; font-size:11px }
+.stacked .huo-status { padding:.2em .5em }
+.stacked .huo-face { display:none }
+.stacked #theatre.huo-play #mission { bottom:calc(var(--shot) * 1.28 + 23px); max-width:95%; font-size:14px }
+.stacked #theatre.huo-play #cue { bottom:calc(var(--shot) * 1.28); max-width:95%; font-size:12px }
+@media (max-width:350px) {
+  .stacked #theatre.huo-play #reel-title { font-size:11px; letter-spacing:0 }
+  .stacked .huo-ammo i { display:none }
+}

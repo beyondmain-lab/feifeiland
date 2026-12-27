@@ -4,7 +4,7 @@
   object-fit:cover; object-position:50% 43%; image-rendering:pixelated;
 }
 .stacked .editor-poster { height:80px; height:clamp(60px,10vh,110px) }
-[data-reel="cover"] .film-gate { background:#365c61; box-shadow:0 4px #7da597 }
+[data-reel="cover"] .film-gate { --film-tint:#95cfbc }
 [data-reel="cover"] .picture { background:#ffe1ac }
 [data-reel="cover"] #reel-desk { display:flex; flex-direction:column; min-width:0 }
 [data-reel="cover"] #reel-desk > * { flex:none }

@@ -1,5 +1,5 @@
 /* 萧府灯俗志 · 靛蓝夜色、朱漆边框与暖纸灯芯。 */
-[data-reel="lantern"] .film-gate { background:#0c132b; box-shadow:0 0 0 2px #71484b }
+[data-reel="lantern"] .film-gate { --film-tint:#e49a85 }
 [data-reel="lantern"] #reel-stats { line-height:1.55; letter-spacing:.05em }
 [data-reel="lantern"] #mission { font-size:20px; line-height:1.45; min-height:0 }
 [data-reel="lantern"] #reel-desk { display:flex; flex-direction:column; min-width:0 }
