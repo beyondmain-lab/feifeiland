@@ -8,6 +8,7 @@ const lanternSpots=[
   [[55,87],[116,66],[161,91]]
 ]
 const lanternSlots=[25,60,96,132,167]
+const riddleColumns=[55,96,137],arrayColumns=[44,70,96,122,148]
 function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
   const ink='#1d1939',red='#ad3738',wood='#70343a',rim='#d17546',gold='#ffcb65',cream='#fff2bd'
   const dyes=['#f4583c','#ffa733','#36c3b2','#ef86ac']
@@ -418,8 +419,14 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     if(!s.scenery)actor(19,92,1.5,s,false,true)
   }
   function bench(s) {
-    box(23,10,146,90,'#452d42',gold)
-    for(const x of [31,158])rect(x,19,3,70,rim)
+    // 木案上方留出谜面，下方留给材料或灯签。
+    box(24,19,144,65,'#241d35',wood)
+    for(let j=0;j<6;j++)rect(26,22+j*10,140,1,'#382337')
+    for(const x of [25,162]){
+      rect(x,20,5,64,wood);rect(x+1,20,1,64,rim)
+      for(const y of [22,76])box(x-1,y,7,5,gold)
+    }
+    for(const y of [19,81]){rect(21,y,150,3,wood);rect(21,y,150,1,rim);rect(28,y,136,1,gold)}
     if(s.mode==='make'){
       const n=s.stage
       if(n>0){
@@ -441,9 +448,9 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
       }
     }else if(s.mode==='guess'){
       for(let i=0;i<3;i++){
-        const x=55+i*41
-        rect(x,11,1,23,gold);lamp(x,46,14,s.solved.includes(i))
-        if(i===s.riddle){shine(x,69);rect(x-11,73,23,1,gold)}
+        const x=riddleColumns[i]
+        rect(x,20,1,21,gold);lamp(x,51,13,s.solved.includes(i))
+        if(i===s.riddle){shine(x,73);rect(x-11,76,23,1,gold)}
       }
       table(83,79,26);lamp(137,85,6)
       for(const [x,y,r] of [[49,82,4],[56,80,5],[62,82,4]])disk(x,y,r,'#88a2c6')
@@ -451,51 +458,63 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
       for(let x=47;x<67;x+=5)line(x,88+x%3,x-2,92+x%3,'#9ddcf5')
     }else{
       for(let i=0;i<5;i++){
-        const x=44+i*26
+        const x=arrayColumns[i]
         box(x-10,70,21,7,rim)
         if(s.placed.includes(i)){lamp(x,46,10,true,i%4);shine(x,64)}
-        else {rect(x,36,1,30,rim);disk(x,44,4,ink)}
+        else {rect(x,36,1,30,rim);disk(x,44,4,ink);if(i===s.placed.length)shine(x,46,gold)}
       }
     }
   }
-  function book(s) {
-    rect(0,0,192,108,ink)
-    for(const x of [3,185])for(let y=8;y<108;y+=12)rect(x,y,4,4,wood)
-    box(8,9,176,91,wood,gold)
-    for(const [x,w] of [[12,64],[78,102]]){
-      rect(x,9,w,87,'#c68a58')
-      rect(x,7,w,86,'#e9b977')
-      rect(x+1,6,w-2,85,'#ffedbd')
-      box(x+4,11,w-8,75,'#fff1c9','#d4a366')
-    }
-    rect(76,10,2,86,'#976044')
-    rect(68,5,4,94,red);rect(69,8,1,89,rim);disk(70,98,3,gold)
-    for(const x of [67,70,73])rect(x,101,1,6,red)
-    disk(42,48,22,'#eab778');disk(42,48,20,'#362747')
-    if(!s.pages.length)lamp(42,46,9,false)
-    else if(s.bookPage===0)lamp(42,46,10,true,1)
-    else if(s.bookPage===1)for(const x of [31,42,53])lamp(x,x===42?50:42,5)
-    else if(s.bookPage===2)for(let i=0;i<5;i++)lamp(28+i*7,46+(i%2)*6,3,true,i%4)
-    else if(s.bookPage===3)scroll(42,48)
-    else if(s.bookPage===4){lotus(42,50);shine(48,38);shine(34,42)}
-    else tag(42,48)
-    box(54,73,8,8,red,rim);rect(57,75,2,4,cream);rect(56,76,4,1,cream)
+  // 画面按钮、书页和路线共用原景的图元，插图画布为 48 × 48。
+  function miniature(key){
+    if(key==='scroll' || key===3)scroll(24,26,true)
+    else if(key==='lotus' || key===4)lotus(24,28,true)
+    else if(key===1)for(const x of [10,24,38])lamp(x,x===24?27:18,5)
+    else if(key===2)for(let i=0;i<5;i++)lamp(6+i*9,19+i%2*8,3,true,i%4)
+    else if(key===5)tag(24,23)
+    else if(key==='hills'){
+      for(let i=0;i<3;i++)for(let x=0;x<48;x++){
+        const h=round((4-i)*Math.abs(sin(x*.25+i)*cos(x*.15))+i)
+        rect(x,48-h,1,h,['#bea477','#909373','#596f68'][i])
+      }
+    }else if(key==='hint'){
+      disk(24,19,12,gold);disk(24,19,9,ink);rect(19,33,11,3,gold);rect(21,38,7,2,gold)
+      for(let i=0;i<5;i++)rect(22+round(cos(i*PI/4)*18),18-round(sin(i*PI/4)*17),3,3,gold)
+    }else if(key==='fire'){
+      halo(24,23,19)
+      glyph(12,6,['....g...','...gg...','...yg.g.','..gyy.g.','.gywwgyg','ggywwyyg','gywwwwyg','.gywwyg.','..gggg..'],{g:'#ee5831',y:gold,w:cream},3)
+    }else if(typeof key==='string' && key.indexOf('supply')===0){
+      const [x,y]=lanternSpots[0][Number(key.slice(6))]
+      g.save()
+      g.beginPath();g.rect(7,6,34,36);g.clip()
+      g.translate(24-x,30-y);supplies()
+      g.restore()
+    }else lamp(24,21,11,key!=='locked',key===0?1:0)
   }
-  return function draw(s,fx={}) {
-    if(s.mode==='book'){book(s);return}
+  function draw(s,fx={}) {
     const end=s.done,area=end?(s.ending===1?4:2):s.area
     sky(s.day,end || s.free || LanternRules.lit(s))
     if(s.mode==='intro'||end && area===2){
       rail(87);stringLights(end)
       if(end)for(let i=0;i<5;i++)lotus(43+i*29,98)
-      actor(76,94,2,s,false,true)
+      actor(end?76:44,94,2,s,false,true)
       if(end) {lamp(120,61,12,true,s.paper);shine(136,54);shine(104,44)}
-      else scroll(126,65)
+      else scroll(96,61)
     }else if(area===0 || area===3)room(area===3,s)
     else if(area===1)tower(s)
     else if(area===2)yard(s,fx)
     else river(s,fx)
-    if(['make','guess','array'].includes(s.mode)){rect(0,0,192,108,'#15163899');bench(s)}
+    if(s.mode==='book')rect(0,0,192,108,'#090f25aa')
+    if(['make','guess','array'].includes(s.mode)){rect(0,0,192,108,'#0b112bd9');bench(s)}
     if(fx.dim)rect(0,0,192,108,'#0c102487')
   }
+  draw.miniature=miniature
+  return draw
 }
+
+function lanternIllustration(canvas,key){
+  canvas.width=canvas.height=48
+  const g=canvas.getContext('2d')
+  createLanternPainter(g,reelBrush(g)).miniature(key)
+}
+if(typeof module!=='undefined')module.exports={lanternSpots,lanternSlots,riddleColumns,arrayColumns}

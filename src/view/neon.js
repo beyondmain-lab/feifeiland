@@ -119,6 +119,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
   function group(list,key,current,cls){
     const box=element('div',desk,'neon-grid wide '+cls)
     list.forEach((name,i)=>button(box,name,key+':'+i,'',i===current))
+    return box
   }
   function wardrobe(s){
     const book=s.book,free=s.theme<0,look=s.look
@@ -126,7 +127,14 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     const marks=need.filter(t=>t.ok).length
     stats.textContent=free?'自由搭配  /  '+R.times[look.time]:'本期主题   '+marks+' / '+need.length
     mission.textContent=free?'我的霓虹衣橱':R.themes[s.theme]
-    group(R.names,'tab',s.tab,'tabs')
+    const tabs=group(R.names,'tab',s.tab,'tabs')
+    Array.from(tabs.children).forEach((b,i)=>{
+      const tasks=need.filter(t=>t.tab===i)
+      if(!tasks.length)return
+      const matched=tasks.every(t=>t.ok)
+      b.classList.add(matched?'tailored':'requested')
+      b.setAttribute('aria-label',R.names[i]+(matched?'，已搭配':'，主题需要'))
+    })
     const hand=s.tab===4
     if(hand){
       look.hands.forEach((k,i)=>button(desk,(i?'画面右':'画面左')+' · '+R.options[4][k],'side:'+i,'',i===s.side))
@@ -159,7 +167,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     }
     button(note,'主题','themes')
     button(note,'相册 '+book.photos.length,'album').disabled=!book.photos.length
-    button(note,'拍照','shoot','neon-primary')
+    button(note,'拍照','shoot','neon-primary').classList.toggle('neon-ready',!free && marks===need.length)
   }
   function themes(s){
     const b=s.book

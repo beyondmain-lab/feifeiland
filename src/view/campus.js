@@ -1,29 +1,29 @@
 // 只调整地图取景，不改变人物落点和路网。学校屋顶在落点上方约 53 格。
 function campusCamera(width,height,wide) {
-  const room=wide ? Math.min(width*.41/81,(height*.65-34)/54) :
-    Math.min(width/81,(height*.39-96)/54)
+  const y=Math.round(wide ? height*.55 : height*.40-56)
+  const room=Math.min(width*(wide ? .34 : 1)/81,(y-54)/54)
   return {
     scale:Math.max(2,Math.floor(room)),
-    x:Math.round(width*(wide ? .21 : .5)),
-    y:Math.round(wide ? height*.66 : height*.39-47)
+    x:Math.round(width*(wide ? .17 : .5)),y
   }
 }
 
+// 大图、缩略图、说明、缩略图焦点。两条完整路径供离线打包器收集。
 const campusPhotos={
   dance:[
-    ['./assets/campus/dance-5.jpg','春日留影','50% 29%'],
-    ['./assets/campus/dance-4.jpg','四人合影','50% 21%'],
-    ['./assets/campus/dance-2.jpg','舞蹈教室'],
-    ['./assets/campus/dance-1.jpg','围桌小聚','50% 32%'],
-    ['./assets/campus/dance-3.jpg','教室里的合影'],
-    ['./assets/campus/dance-6.jpg','一起挥手']
+    ['./assets/campus/dance-5.jpg','./assets/campus/thumb/dance-5.jpg','春日留影','50% 29%'],
+    ['./assets/campus/dance-4.jpg','./assets/campus/thumb/dance-4.jpg','四人合影','50% 21%'],
+    ['./assets/campus/dance-2.jpg','./assets/campus/thumb/dance-2.jpg','舞蹈教室'],
+    ['./assets/campus/dance-1.jpg','./assets/campus/thumb/dance-1.jpg','围桌小聚','50% 32%'],
+    ['./assets/campus/dance-3.jpg','./assets/campus/thumb/dance-3.jpg','教室里的合影'],
+    ['./assets/campus/dance-6.jpg','./assets/campus/thumb/dance-6.jpg','一起挥手']
   ],
   academy:[
-    ['./assets/campus/academy-3.jpg','军训合照'],
-    ['./assets/campus/academy-4.jpg','舞台留影'],
-    ['./assets/campus/academy-2.jpg','纪念戒指'],
-    ['./assets/campus/academy-1.jpg','树下合影','50% 35%'],
-    ['./assets/campus/academy-6.jpg','学士帽合影']
+    ['./assets/campus/academy-3.jpg','./assets/campus/thumb/academy-3.jpg','军训合照'],
+    ['./assets/campus/academy-4.jpg','./assets/campus/thumb/academy-4.jpg','舞台留影'],
+    ['./assets/campus/academy-2.jpg','./assets/campus/thumb/academy-2.jpg','纪念戒指'],
+    ['./assets/campus/academy-1.jpg','./assets/campus/thumb/academy-1.jpg','树下合影','50% 35%'],
+    ['./assets/campus/academy-6.jpg','./assets/campus/thumb/academy-6.jpg','学士帽合影']
   ]
 }
 
@@ -31,23 +31,47 @@ function createCampusGallery(panel,openPanel,frame) {
   'use strict'
   const $=id=>document.getElementById(id)
   const album=$('campus'), grid=$('campus-grid'), strip=$('campus-strip')
-  const viewer=$('campus-viewer'), photo=$('campus-photo'), image=photo.firstElementChild
+  const viewer=$('campus-viewer'), photo=$('campus-photo')
   const note=$('campus-note'), back=$('campus-back'), count=$('campus-count')
+  const title=$('campus-title'), allButton=$('campus-all'), filmButton=$('campus-film')
   const number=n=>String(n).padStart(2,'0')
-  let photos=null, index=0, large=false, touch=null
+  let photos=null, index=0, large=false, touch=null, returnTo=null
   function show(next) {
     index=(next+photos.length)%photos.length
-    image.src=photos[index][0]
-    image.alt=photos[index][1]
+    // 先用胶片缩略图，切图或关闭后不允许迟到的大图替换当前照片。
+    const [src,preview,alt]=photos[index]
+    title.textContent=alt
+    const image=photo.firstElementChild
+    image.src=preview
+    image.alt=alt
+    const full=new Image()
+    full.alt=alt
+    full.onload=()=>{
+      if (photos && !viewer.hidden && photos[index][0]===src && image===photo.firstElementChild) {
+        full.onload=null
+        photo.replaceChild(full,image)
+      }
+    }
+    full.src=src
     count.textContent=number(index+1)+' / '+number(photos.length)
-    Array.from(strip.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)))
+    for (const list of [strip,grid]) {
+      Array.from(list.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)))
+    }
   }
-  function overview(all) {
+  function overview(all,next=index) {
+    album.classList.toggle('campus-overview',all)
     grid.hidden=note.hidden=!all
     strip.hidden=viewer.hidden=all
-    back.textContent=all?'×':''
-    back.setAttribute('aria-label',all?'关闭相册':'全部照片')
-    if (all) count.textContent='共 '+photos.length+' 张'
+    allButton.setAttribute('aria-pressed',String(all))
+    filmButton.setAttribute('aria-pressed',String(!all))
+    if (all) {
+      title.textContent='照片总览'
+      count.textContent='共 '+photos.length+' 张'
+      grid.children[index].focus({preventScroll:true})
+    } else {
+      show(next)
+      photo.focus({preventScroll:true})
+    }
   }
   function zoom(enabled) {
     large=enabled
@@ -55,30 +79,30 @@ function createCampusGallery(panel,openPanel,frame) {
     panel.classList.toggle('campus-full',large)
     photo.setAttribute('aria-pressed',String(large))
     photo.setAttribute('aria-label',large?'退出全屏':'全屏查看照片')
-    back.setAttribute('aria-label',large?'退出全屏':'全部照片')
+    back.hidden=!large
+    $('campus-modes').hidden=large
     if (panel.open) photo.focus({preventScroll:true})
   }
-  function previousLevel() {
-    if (large) zoom(false)
-    else if (!viewer.hidden) {
-      overview(true)
-      grid.children[index].focus({preventScroll:true})
-    } else panel.close()
-  }
-  back.addEventListener('click',previousLevel)
+  allButton.addEventListener('click',()=>overview(true))
+  filmButton.addEventListener('click',()=>{if (viewer.hidden) overview(false)})
+  back.addEventListener('click',()=>zoom(false))
   panel.addEventListener('cancel',e=>{
-    if (!photos || viewer.hidden) return
+    if (!photos || (!large && !viewer.hidden)) return
     e.preventDefault()
-    previousLevel()
+    if (large) zoom(false)
+    else overview(false)
   })
   panel.addEventListener('close',()=>{
     if (!photos || panel.open) return
-    panel.classList.remove('campus-open')
+    panel.classList.remove('campus-open','campus-replay','campus-offmap')
+    const resume=returnTo
+    returnTo=null
     zoom(false)
     photos=touch=null
     grid.textContent=strip.textContent=''
-    image.removeAttribute('src')
-    frame(false)
+    photo.firstElementChild.removeAttribute('src')
+    frame(null)
+    if (resume) resume()
   })
   $('campus-prev').addEventListener('click',()=>show(index-1))
   $('campus-next').addEventListener('click',()=>show(index+1))
@@ -107,17 +131,18 @@ function createCampusGallery(panel,openPanel,frame) {
   window.addEventListener('islandlayout',()=>{touch=null})
   photo.addEventListener('click',e=>{if (!e.detail || !window.PointerEvent) zoom(!large)})
 
-  return (stop,icon,caption)=>{
+  return (stop,icon,caption,onReturn)=>{
     photos=campusPhotos[stop.id]
-    index=0
-    const title=stop.name+'相册'
-    $('campus-title').textContent=title
+    returnTo=typeof onReturn==='function' ? onReturn : null
+    panel.classList.toggle('campus-replay',!!returnTo)
+    panel.classList.toggle('campus-offmap',$('explore').hidden)
+    $('campus-place').lastElementChild.textContent=stop.name
     note.firstElementChild.src=icon
     note.lastElementChild.textContent=caption
-    photos.forEach(([src,alt,focus],i)=>{
+    photos.forEach(([,preview,alt,focus],i)=>{
       const cell=document.createElement('button')
       const thumb=new Image()
-      thumb.src=src
+      thumb.src=preview
       thumb.alt=alt
       thumb.draggable=false
       if (focus) thumb.style.objectPosition=focus
@@ -125,19 +150,14 @@ function createCampusGallery(panel,openPanel,frame) {
       const small=cell.cloneNode(true)
       small.addEventListener('click',()=>show(i))
       strip.appendChild(small)
-      cell.dataset.number=number(i+1)
-      cell.addEventListener('click',()=>{
-        overview(false)
-        show(i)
-        photo.focus({preventScroll:true})
-      })
+      cell.addEventListener('click',()=>overview(false,i))
       grid.appendChild(cell)
     })
-    overview(true)
     panel.classList.add('campus-open')
-    frame(true)
-    openPanel('campus',title)
-    grid.firstElementChild.focus({preventScroll:true})
+    frame(stop)
+    openPanel('campus',stop.name+'相册')
+    // 两校都以胶片末格的横向合照开场，缩略图顺序不变。
+    overview(false,photos.length-1)
   }
 }
 if (typeof module!=='undefined') module.exports={campusCamera,campusPhotos}

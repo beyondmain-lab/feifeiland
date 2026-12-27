@@ -130,8 +130,89 @@ html:not(.stacked) #theatre.cloud-run #commands .cloud-jump.near:not(:active) { 
   .stacked .cloud-fan { width:2.2em }
 }
 
-#theatre #commands .cloud-photo {
-  display:flex; justify-content:center; align-items:center; padding:.35em .72em;
-  background:linear-gradient(100deg,#23506a,#15374f); border-color:#ffdf9b;
+/* 全屏谢幕。云海与扇架分层，横竖构图共享同一套像素画笔。 */
+#theatre.cloud-end[open] {
+  top:0; bottom:0;
+  display:block; width:var(--view-width); height:calc(100 * var(--unit)); max-width:none; max-height:none;
+  padding:0; border:0; border-radius:0; box-shadow:none; overflow:auto; background:#648fc9;
 }
-.cloud-photo .cloud-enlarge { color:#ffdf9b; margin-left:auto; font-size:.9em }
+.turned #theatre.cloud-end[open] { top:var(--center-y); bottom:auto }
+.fan-heading h2::before,.fan-heading h2::after { display:none }
+.compact .fan-heading h2 { margin:.12em 0; font-size:2.2em }
+#theatre.cloud-end .reel-top,#theatre.cloud-end .reel-foot,#theatre.cloud-end #screening { display:none }
+.cloud-finale {
+  --size:clamp(13px,min(2.65 * var(--unit),var(--view-width) * .019),32px);
+  position:relative; isolation:isolate; display:grid; grid-template-columns:58% 42%; height:100%; min-height:280px;
+  padding:calc(var(--top) + 4px) var(--side) calc(var(--bottom) + 6px);
+  font:800 var(--size)/1.3 var(--ui); text-align:center; overflow:hidden;
+}
+.cloud-finale canvas { image-rendering:pixelated; pointer-events:none }
+.cloud-sky { position:absolute; z-index:-1; inset:0; width:100%; height:100%; object-fit:cover }
+.fan-farewell { position:relative; min-width:0; min-height:0; overflow:hidden }
+.fan-heading {
+  position:relative; z-index:1; margin-top:calc(5 * var(--unit)); color:#fffce8;
+  text-shadow:0 .1em .08em #183361,0 0 .35em #203e77;
+}
+.fan-heading h2 {
+  font:900 2.45em/1.22 var(--ui); margin:.17em 0; letter-spacing:.035em;
+  text-shadow:-.04em 0 #193662,.045em 0 #193662,0 -.04em #193662,0 .08em #193662,0 .12em #2d4888;
+}
+.film-number { letter-spacing:.07em }
+.film-number::before {
+  content:""; display:inline-block; vertical-align:-.04em; width:1.3em; height:.82em; margin-right:.4em;
+  border:.14em solid #ffe08d; border-inline:.21em dashed #ffe08d; box-shadow:0 2px #2b427b;
+}
+.fan-total { display:flex; justify-content:center; gap:.25em; align-items:center }
+.fan-total canvas { width:1.27em; filter:drop-shadow(0 2px #385982) }
+.fan-total span { margin-left:.25em }
+.fan-figure {
+  position:absolute; left:50%; transform:translateX(-50%); bottom:0; width:142%; height:82%; object-fit:contain; object-position:center bottom;
+}
+.fan-prize {
+  display:grid; position:relative; grid-template-rows:minmax(0,1fr) auto; gap:.85em;
+  min-height:0; padding:calc(5 * var(--unit)) 10% calc(7 * var(--unit)) 3%;
+  width:100%; max-width:calc(82 * var(--unit)); justify-self:center;
+}
+.fan-card {
+  grid-template-columns:minmax(0,1fr); min-width:0;
+  position:relative; display:grid; justify-items:center; align-items:center; grid-template-rows:auto minmax(0,1fr) auto auto;
+  min-height:0; gap:.38em; padding:.82em .4em; color:#15384e;
+  border:3px solid #ffedbe; outline:1px solid #ae8247; border-radius:1.35em;
+  background:linear-gradient(135deg,#fff8e7,#fffcf6 65%,#faecd2);
+  box-shadow:inset 0 0 0 3px #fff9ee,inset 0 0 0 5px #e6bc79,0 5px 0 #94624580,0 7px 12px #2b457855;
+}
+.fan-card img { width:100%; height:100%; min-height:0; object-fit:contain; image-rendering:auto; filter:drop-shadow(2px 3px 2px #57352145) }
+.fan-card strong { font-size:1.1em }
+.fan-card strong::before,.fan-card strong::after { content:"✦"; color:#e19e37; padding:0 .3em }
+.fan-card small { color:#397089; font-size:max(12px,.73em) }
+.fan-card canvas { position:absolute; width:10%; max-height:26%; object-fit:contain; bottom:9%; left:3% }
+.fan-card canvas:last-child { left:auto; right:3%; transform:scaleX(-1) }
+.fan-actions { display:grid; grid-template-columns:1fr 1.24fr; gap:.45em }
+#theatre .fan-actions button,.fan-skip,.sky-return {
+  display:flex; align-items:center; justify-content:center; min-width:0; margin:0; padding:.44em .2em; white-space:nowrap;
+  font:800 1em/1.3 var(--ui); color:#fffceb; background:linear-gradient(#246384,#103954);
+  border:2px solid #fff7da; border-radius:.48em; box-shadow:0 3px #192f56;
+}
+#theatre .fan-actions .sail-action { border-color:#ffb354; outline:1px solid #914922 }
+.fan-actions .sail-action::before { width:1.4em; height:1.35em; background-size:contain; margin-right:.35em; border:none }
+.fan-skip,.sky-return { position:absolute; bottom:3%; left:4%; padding:0 1em; font-size:max(.72em,14px) }
+.unfolding .fan-total canvas { animation:light-plume .5s steps(6) both }
+.unfolding .fan-card { animation:cloud-card .65s ease-out 1.35s both }
+.develop-cloud img { animation:develop-cloud .82s ease-out }
+@keyframes light-plume { from{opacity:.15;transform:translateY(-50%)} }
+@keyframes cloud-card { from{transform:translateY(10%);opacity:0} }
+@keyframes develop-cloud { from{opacity:.24;filter:sepia(.8) brightness(1.75)} }
+.compact .fan-prize { padding:2% 5% 2% 0; gap:6px }
+.compact .fan-card { padding:.6em .3em; gap:3px }
+.compact .fan-heading { margin-top:2% }
+.stacked .cloud-finale {
+  --size:clamp(13px,min(2.1 * var(--unit),var(--view-width) * .043),22px);
+  grid-template:43% 57% / 100%; min-height:530px;
+}
+.stacked .fan-heading { margin-top:1% }
+.stacked .fan-heading h2 { font-size:1.82em; margin:.07em 0 }
+.stacked .fan-prize { width:92%; max-width:450px; padding:0 0 6px; gap:9px }
+.stacked .fan-card { gap:.25em; padding:.65em .35em }
+.stacked .fan-figure { bottom:-6%; height:85% }
+.stacked .fan-skip { left:1%; bottom:1%; padding:0 8px }
+.stacked .sky-return { bottom:calc(var(--bottom) + 10px) }

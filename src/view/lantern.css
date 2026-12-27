@@ -1,77 +1,363 @@
-/* 萧府灯俗志 · 靛蓝夜色、朱漆边框与暖纸灯芯。 */
-[data-reel="lantern"] .film-gate { --film-tint:#e49a85 }
-[data-reel="lantern"] #reel-stats { line-height:1.55; letter-spacing:.05em }
-[data-reel="lantern"] #mission { font-size:20px; line-height:1.45; min-height:0 }
-[data-reel="lantern"] #reel-desk { display:flex; flex-direction:column; min-width:0 }
-[data-reel="lantern"] #reel-desk>* { flex:none }
-[data-reel="lantern"] #cue { order:1; min-height:0; margin:9px 0 0; padding:9px 11px; background:var(--cue-bg); border-left:2px solid var(--signal); line-height:1.55; font-size:14px }
-[data-reel="lantern"] #cue::before { content:"萧情  /  "; color:#ffc26b; font-weight:800 }
-[data-reel="lantern"] #commands { order:2; margin:12px 0 2px; grid-gap:7px }
-[data-reel="lantern"] #commands button,.lantern-nav button {
-  font-weight:600; padding:4px;
+/* 萧府 · 夜游。场景始终按 192 × 108 等比显示，物件与画面共享坐标。 */
+#theatre[data-lamp][open] {
+  --room:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  --usable:calc(var(--view-width) - 2 * var(--side));
+  --gold:#ffcf78; --paper:#fff0c7; --ink:#532733; --veil:#101831ed;
+  --script:"Kaiti SC","KaiTi","STKaiti",var(--serif);
+  --fs:15px; --bar:54px; --foot:60px;
+  display:block; width:var(--usable); max-width:calc(var(--room) * 16 / 9);
+  height:auto; max-height:var(--room); overflow:auto; border:0; border-radius:0;
+  font:700 var(--fs)/1.4 var(--script); color:var(--paper); background:#111a32;
 }
-[data-reel="lantern"] #reel-note { display:flex; align-items:center; font-size:13px }
-.lamp-audio { color:#ffce72; margin-right:9px; white-space:nowrap }
-.lamp-book { padding:2px 8px }
-.lantern-nav { grid-column:1/-1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-gap:6px }
-.lantern-nav[hidden] { display:none }
-.lantern-nav button { font-size:15px; position:relative }
-.lantern-nav button.found::after { content:""; position:absolute; width:6px; height:6px; top:3px; right:3px; background:#76d9c9; transform:rotate(45deg) }
-.lantern-nav button.target { border-color:#ffcf70; box-shadow:inset 0 -3px #ffcf70 }
-[data-reel="lantern"] .picture { container-type:inline-size }
-.lamp-page {
-  position:absolute; left:45%; width:44%; top:14%; height:61%; color:#532b32; text-align:left;
-  display:flex; flex-direction:column; justify-content:center; font:600 14px/1.5 var(--serif);
-  font-size:clamp(12px,4.3cqi,21px);
+@supports (width:clamp(1px,2vw,10px)) {
+  #theatre[data-lamp][open] {
+    --fs:clamp(13px,min(var(--usable) * .017,var(--room) * .03),28px);
+    --bar:clamp(46px,3.65 * var(--fs),102px);
+    --foot:clamp(52px,4.45 * var(--fs),125px);
+  }
 }
-.lamp-page strong { color:#9b3227; margin-bottom:.3em; letter-spacing:.1em }
-.lamp-wish {
-  position:absolute; left:50%; transform:translateX(-50%); top:6%; max-width:88%; width:max-content;
-  color:#ffeab6; background:#271932ef; border:1px solid #ffd484; box-shadow:0 3px #331734aa;
-  padding:.35em .8em; font:700 15px/1.5 var(--serif); font-size:clamp(12px,4.8cqi,22px);
-  text-align:center; overflow-wrap:anywhere; unicode-bidi:plaintext;
+#theatre[data-lamp] #screening { position:relative; display:block; padding:0; overflow:hidden }
+#theatre[data-lamp] .film-gate { padding:0; max-width:none; border-radius:0; box-shadow:none }
+[data-lamp] .film-gate::before,[data-lamp] .film-gate::after,[data-lamp] .reel-foot,
+[data-lamp] #film-count,[data-lamp] .reel-top>div:not(.lamp-head),[data-lamp] #mission:empty,
+[data-lamp] #reel-stats:empty,[data-lamp] #cue:empty,[data-lamp] #commands:empty { display:none }
+#theatre[data-lamp] #reel-desk {
+  position:absolute; left:0; right:0; top:0; bottom:0; padding:0; overflow:visible;
+  max-height:none; pointer-events:none;
 }
-.lamp-input,.lamp-presets {
-  width:100%; min-width:0; padding:8px; color:#48263a; background:#fff1ce; border:2px solid #d19b59;
-  border-radius:5px; font-family:inherit; font-size:16px; line-height:1.4; user-select:text; -webkit-user-select:text;
+#theatre[data-lamp] #commands { margin:0; grid-gap:.45em }
+#theatre[data-lamp] #commands button,[data-lamp] .lamp-dock button,[data-lamp] .lamp-return,
+[data-lamp] .lamp-presets,[data-lamp] .lamp-tag {
+  padding:.25em .65em; font:700 1em/1.3 var(--script); color:var(--paper);
+  background:var(--veil); border:1px solid #e7b771; border-radius:4px;
+  box-shadow:0 2px #2a1124; text-shadow:0 1px #190e21; pointer-events:auto;
+  clip-path:polygon(0 6px,6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px));
 }
-.lamp-input { cursor:text }
-.lamp-input:focus,.lamp-presets:focus { outline:2px solid #ffcb65; outline-offset:2px }
-.lamp-count { color:#ffdb98; font-size:13px; text-align:right }
+#theatre[data-lamp] #commands button.major,#theatre[data-lamp] #commands button[aria-pressed=true],
+#theatre[data-lamp] .lamp-forward {
+  background:linear-gradient(#b44537,#862333); color:#fff1cb; border-color:#ffda81;
+  box-shadow:inset 0 0 0 2px #651d30,inset 0 -5px #781f2d,0 2px #39122b;
+}
+#theatre[data-lamp] button:focus-visible { box-shadow:inset 0 0 0 3px #fff3ad; outline-offset:-3px }
+#theatre[data-lamp] button:active:not(:disabled) { filter:brightness(1.28) }
+.lamp-icon { display:inline-block; vertical-align:middle; image-rendering:pixelated; pointer-events:none }
+/* 左侧留方向与地点，右侧留声音、重玩、方向切换及退出。 */
+#theatre[data-lamp] .reel-top {
+  position:absolute; z-index:4; left:0; top:0; right:0; padding:0 1%; height:var(--bar);
+  background:linear-gradient(#080f26f0,#080f2666 80%,transparent);
+  box-shadow:none; border:0; text-shadow:0 2px 3px #0d1024; font-size:1em;
+}
+#theatre[data-lamp] .reel-top button {
+  color:var(--paper); background:#0b112bd9; border:0; min-width:44px; margin:0 1px;
+  padding:0; border-radius:7px; min-height:44px;
+}
+#theatre[data-lamp] #reel-back { font-size:0; width:44px }
+#theatre[data-lamp] .lamp-head button { min-width:max(44px,2.65em); min-height:max(44px,2.65em) }
+#theatre[data-lamp] #reel-back svg { margin:0; width:20px; height:20px; color:inherit }
+#theatre[data-lamp] #reel-close { font:500 25px/1 var(--ui); min-width:44px; min-height:44px }
+#theatre[data-lamp] .lamp-return { padding:0 .65em; border:1px solid #d6a569 }
+#theatre[data-lamp=book] #reel-back,#theatre[data-lamp=wish] #reel-back,
+#theatre[data-lamp=make] #reel-back,#theatre[data-lamp=array] #reel-back,#theatre[data-lamp=guess] #reel-back { display:none }
+.lamp-head { display:flex; align-items:center; flex:1 }
+.lamp-heading {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center;
+  margin-right:auto; padding:0 .4em; line-height:1.22;
+}
+.lamp-heading .lamp-icon { grid-row:1/3; width:3.6em }
+.lamp-heading strong { font-size:1.48em; letter-spacing:.06em }
+.lamp-heading small { grid-column:2; font:700 .86em/1.4 var(--ui); color:var(--gold) }
+.lamp-reset::before { content:"↻"; font:600 1.55em/1 var(--ui) }
+.lamp-audio::before {
+  content:""; display:inline-block; width:1.4em; height:1.3em; vertical-align:middle; background:currentColor;
+  clip-path:polygon(0 35%,25% 35%,52% 10%,52% 90%,25% 65%,0 65%,0 35%,70% 35%,70% 22%,84% 22%,84% 78%,70% 78%,70% 35%);
+}
+.lamp-audio[aria-pressed=true]::before { background:var(--gold); clip-path:polygon(0 35%,25% 35%,52% 10%,52% 90%,25% 65%,0 65%) }
+.lamp-audio[aria-pressed=true]::after { content:"×"; margin-left:-.65em; color:var(--gold) }
+/* 地点与提示 */
+.lamp-dock {
+  position:absolute; bottom:0; left:0; right:0; height:var(--foot); padding:0 2%;
+  display:flex; justify-content:flex-end; align-items:center; pointer-events:none;
+}
+[data-lamp=explore] .lamp-dock,[data-lamp=free] .lamp-dock { background:linear-gradient(transparent,#081029cf 64%,#081029fa) }
+[data-lamp=wish] .lamp-dock { justify-content:flex-start }
+.lamp-dock .lamp-icon { width:2.7em; margin-right:.15em }
+.lamp-dock .lamp-book,.lamp-dock .lamp-hint,.lamp-dock .lamp-forward { margin-left:.5em; min-width:44px; white-space:nowrap }
+.lamp-dock .lamp-hint { padding:0; background:#0b1530cc; border:0 }
+.lamp-dock .lamp-hint .lamp-icon { margin:0 }
+.lamp-route { display:flex; flex:1; max-width:66%; margin:0 auto }
+#theatre .lamp-route button {
+  position:relative; flex:1; background:none; border:0; box-shadow:none; min-width:0;
+  padding:1.8em 0 .12em; text-shadow:0 1px 3px #000,0 1px 2px #000; clip-path:none;
+}
+.lamp-route button:not(:last-child)::after {
+  content:""; position:absolute; width:66%; height:2px; left:67%; top:.9em; background:#efbc78c4;
+}
+.lamp-route button::before {
+  position:absolute; left:50%; top:.9em; transform:translate(-50%,-50%) rotate(45deg);
+  content:""; width:.5em; height:.5em; border:2px solid #ecbd7b; background:#202440;
+}
+.lamp-route button.found::before { transform:translate(-50%,-70%) rotate(-45deg); width:.85em; height:.45em; border:solid #77dfc7; border-width:0 0 3px 3px; background:none }
+.lamp-route button.target::before { background:var(--gold); box-shadow:0 0 8px #ffa056 }
+.lamp-route button[aria-current]::before { display:none }
+#theatre .lamp-route button[aria-current] { color:var(--gold) }
+.lamp-route .lamp-icon { position:absolute; left:50%; top:.74em; transform:translate(-50%,-50%); width:3.05em }
 #theatre .lamp-spot {
-  position:absolute; transform:translate(-50%,-50%); pointer-events:auto; width:17%; height:32%;
-  min-height:0; background:transparent; border:0; border-radius:6px; box-shadow:none;
+  position:absolute; width:16%; min-width:44px; height:28%; transform:translate(-50%,-50%);
+  pointer-events:auto; background:none; border:0; border-radius:6px; box-shadow:none;
 }
-.lamp-spot::before {
-  content:""; position:absolute; width:9px; height:9px; left:50%; top:0; transform:translate(-50%,-50%) rotate(45deg);
-  background:#ffcf69; border:2px solid #753e38; box-shadow:0 0 0 1px #ffebaa,0 0 9px 3px #ffa9418a;
+#theatre .lamp-spot.inspect { transform:translateX(-50%); min-height:0 }
+.lamp-spot .lamp-tag {
+  position:absolute; top:0; left:50%; transform:translate(-50%,-50%); min-width:68%; white-space:nowrap;
+  font-size:1.08em; padding:.16em .42em; box-shadow:inset 0 0 0 1px #805137;
 }
-.lamp-spot.seen::before { background:#64acab; border-color:#254a60; width:6px; height:6px; box-shadow:0 0 0 1px #fff2cf }
-.lamp-spot.answer::before { display:none }
-[data-reel="lantern"] #cue.lotus-frame::before {
-  content:""; float:left; width:36px; height:48px; border:2px solid #ffcc7d;
-  box-sizing:content-box; background:#633345 url(../../assets/pixel/characters/motion.png) 0 -1008px/2100% auto no-repeat;
-  image-rendering:pixelated; margin:0 10px 3px 0; border-radius:40% 40% 6px 6px;
-  box-shadow:inset 0 0 0 2px #b94852,0 2px #e97489;
+.lamp-spot.inspect::after,.lamp-slot::after {
+  content:""; position:absolute; top:1.1em; left:50%; width:1.25em; height:1.25em;
+  transform:translateX(-50%); background:#ffdf85; filter:drop-shadow(0 1px 2px #a8570a);
+  clip-path:polygon(40% 0,60% 0,60% 28%,72% 28%,72% 40%,100% 40%,100% 60%,72% 60%,72% 72%,60% 72%,60% 100%,40% 100%,40% 72%,28% 72%,28% 60%,0 60%,0 40%,28% 40%,28% 28%,40% 28%);
 }
-#theatre .lamp-spot:not(:disabled):active { background:#ffdc7e33 }
-@media(hover:hover) {
-  #theatre .lamp-spot:not(:disabled):hover { background:#ffd98722; outline:2px dashed #ffe799 }
-  .lantern-nav button:hover,[data-reel="lantern"] #commands button:not(:disabled):hover { border-color:#ffd386 }
+.lamp-spot.seen .lamp-tag { border-color:#78bfaf; color:#adedd7 }
+.lamp-spot.seen::after { background:#7cd3c1 }
+.lamp-spot.seen .lamp-tag::before { content:"✓ " }
+#theatre[data-lamp] #cue {
+  color:var(--paper); min-height:0; font:600 1em/1.55 var(--ui); margin:0;
 }
-.lamp-symbol { position:absolute; top:43%; transform:translate(-50%,-50%); color:#462032; font:900 16px var(--serif) }
-.lamp-award { color:#ffd278; font-size:14px; line-height:1.65; border-block:1px solid #895345; padding:6px 0 }
-.stacked [data-reel="lantern"] #screening { grid-gap:10px }
-.stacked [data-reel="lantern"] .lantern-nav { grid-row:2; grid-gap:4px }
-.stacked .lantern-nav button { font-size:13px; padding-inline:1px }
-.stacked [data-reel="lantern"] #commands { grid-gap:5px; margin:6px 0 }
-.stacked [data-reel="lantern"] #mission { font-size:17px }
-.stacked [data-reel="lantern"] #cue { font-size:14px; padding:6px 9px }
-.stacked [data-reel="lantern"] #reel-note { font-size:12px }
-.wide-play[data-reel="lantern"] #screening { grid-template-rows:minmax(0,1fr) auto; grid-gap:6px 12px }
-.wide-play[data-reel="lantern"] .film-gate { max-width:calc((var(--play-h) - 181px) * 16 / 9 + 12px) }
-.wide-play[data-reel="lantern"] #mission { font-size:16px }
-.wide-play[data-reel="lantern"] #cue { font-size:13px; padding:5px 8px; margin-top:5px }
-.wide-play[data-reel="lantern"] #commands { margin:6px 0; grid-gap:5px }
-.wide-play[data-reel="lantern"] .lantern-nav button { font-size:14px }
-[data-reel="lantern"] .film-stamp { bottom:4%; right:2%; font-size:13px; padding:3px 7px }
+#theatre[data-lamp=explore] #cue {
+  position:absolute; left:50%; top:var(--bar); width:max-content; max-width:62%;
+  transform:translateX(-50%); background:#0c1632f5; border-left:3px solid var(--gold);
+  padding:.4em .8em; font-size:.93em;
+}
+#theatre[data-lamp=explore] #cue::before { content:"萧情  /  "; color:var(--gold) }
+/* 三个机关共用木案，制灯用材料牌，猜谜点灯与实物，灯阵按格点亮。 */
+#theatre[data-lamp] #mission {
+  min-height:0; font:700 1.26em/1.3 var(--script); color:var(--paper);
+  text-align:center; text-shadow:0 1px 2px #140f23;
+}
+[data-lamp=make] #mission,[data-lamp=array] #mission,[data-lamp=guess] #mission {
+  position:absolute; left:12%; width:76%; top:var(--bar); background:#ffe6ae;
+  box-shadow:inset 0 0 0 2px #ce8a49,0 3px #482236; border-inline:5px solid #943d32;
+  padding:.32em .5em;
+}
+#theatre[data-lamp=make] #mission,#theatre[data-lamp=array] #mission,#theatre[data-lamp=guess] #mission {
+  color:var(--ink); text-shadow:none;
+}
+[data-lamp=make] #commands,[data-lamp=array] #commands {
+  position:absolute; bottom:2%; left:5%; width:72%; grid-template-columns:repeat(5,minmax(0,1fr)); pointer-events:auto;
+}
+#theatre[data-lamp=make] #commands button,#theatre[data-lamp=array] #commands button {
+  padding:.2em 0; font-size:1.04em;
+}
+[data-lamp=make] #commands .lamp-icon { width:2.6em; display:block; margin:auto }
+#theatre[data-lamp] #commands button:disabled { opacity:.6 }
+[data-lamp=make] #commands button:disabled::before,[data-lamp=array] #commands button:disabled::before { content:"✓ "; color:#8ee8c4 }
+[data-lamp=make] #cue,[data-lamp=array] #cue,[data-lamp=guess] #cue {
+  position:absolute; top:47%; left:1%; max-width:17%; background:#14142deb; border:1px solid #ce945a;
+  padding:.4em; border-radius:3px; text-align:center;
+}
+.lamp-symbol {
+  position:absolute; top:43%; transform:translate(-50%,-50%); font-size:1.4em;
+  color:#651d2f; text-shadow:0 1px #ffe587;
+}
+#theatre .lamp-answer { height:24% }
+.lamp-answer .lamp-tag { top:85% }
+#theatre .lamp-riddle { width:18%; height:36% }
+.lamp-riddle[aria-pressed=true]::after {
+  content:""; position:absolute; bottom:3%; left:47%; width:6%; height:6%; transform:rotate(45deg); background:#fff0ae;
+}
+/* 古籍文字用可换行的页面排版，插画沿用五景画笔。 */
+#theatre[data-lamp=book] .lamp-heading { visibility:hidden }
+[data-lamp=book] .picture::before {
+  content:""; position:absolute; left:8%; right:8%; top:9%; bottom:14%;
+  background:#502732; border:3px double #be7944; box-shadow:0 .45em #201324a8;
+}
+.lamp-leaf {
+  position:absolute; left:9.4%; width:40.6%; top:11%; bottom:17%;
+  background:linear-gradient(90deg,#ffe7b4,#fbe5ac 90%,#d6ad71);
+  box-shadow:0 .22em #c99056,0 .5em #854630; border:1px solid #d09957;
+  color:#55292b; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:2%; text-align:center; line-height:1.45;
+}
+.lamp-leaf::before { content:""; position:absolute; top:4%; bottom:4%; left:4%; right:4%; border:3px double #bf8d56 }
+.lamp-leaf strong { font-size:1.55em; letter-spacing:.1em }
+.lamp-leaf small { color:#894633; font-size:1em }
+.lamp-print { height:53%; margin:.3em 0 }
+.lamp-print .lamp-icon { height:100% }
+.lamp-hills,.lamp-hills .lamp-icon { position:absolute; bottom:5%; left:5%; width:90%; height:70% }
+.lamp-hills .lamp-icon { width:100%; left:0; bottom:0; height:100%; opacity:.72 }
+.lamp-ribbon {
+  position:absolute; left:85%; width:4.5%; top:-2%; height:88%; background:#a73129;
+  border-left:3px solid #db6649;
+}
+.lamp-ribbon::before { position:absolute; content:""; bottom:-18%; left:-32%; width:148%; height:18%; background:repeating-linear-gradient(90deg,#ae3327 0,#ae3327 15%,transparent 15%,transparent 22%) }
+.lamp-ribbon::after { position:absolute; content:""; bottom:-1%; left:-22%; width:115%; height:4.4%; border:2px solid #82231f; background:#ffdc9a; transform:rotate(45deg) }
+.lamp-text { left:50%; background:linear-gradient(90deg,#c3985c,#fce2ad 12%,#ffefc5); padding:3% 5% }
+.lamp-text::after { content:""; position:absolute; left:-2%; top:4%; height:92%; width:4%; background:repeating-linear-gradient(transparent 0,transparent 11%,#ffedc2 11%,#ffedc2 12%,#85502c 12%,#85502c 12.5%,transparent 12.5%,transparent 25%) }
+.lamp-text strong { color:#942c28; width:76%; border-bottom:1px solid #b58344; padding-bottom:.2em; margin-bottom:.4em }
+.lamp-prose { font-size:1.32em; line-height:1.7; text-align:left }
+.lamp-poem { white-space:pre-line; font-size:1.62em; letter-spacing:.12em; line-height:1.5 }
+.lamp-text small { border-top:1px dashed #c08c50; margin-top:.7em; padding-top:.7em }
+.lamp-seal { color:#a23226; position:absolute; bottom:8%; right:7%; border:3px double currentColor; padding:0 .1em; line-height:1.12 }
+#theatre[data-lamp=book] #commands {
+  position:absolute; left:8%; width:84%; bottom:1%; display:flex; justify-content:center;
+}
+#theatre[data-lamp=book] #commands button { margin:0 .24em; padding:.35em .9em }
+#theatre[data-lamp=book] #commands button:disabled { background:#161224; color:#ccb294; border-color:#bd8a5f; opacity:.8 }
+/* 题笺本身是输入区。河灯放出后才将文字写到场景中。 */
+[data-lamp=wish] #commands { position:absolute; top:0; bottom:0; left:0; right:0; display:block }
+.lamp-writer { position:absolute; left:8%; top:25%; width:49% }
+.lamp-roll {
+  position:relative; padding:.6em 1.3em .9em;
+  background:linear-gradient(#ffe3ac,#fff1cd); color:#7b3d29; border:2px solid #d99950;
+  box-shadow:inset 0 0 0 3px #ffe6b2,inset 0 0 0 4px #d2994b,0 5px #1c102854;
+  pointer-events:auto;
+}
+.lamp-roll::before,.lamp-roll::after {
+  content:""; position:absolute; width:.7em; height:116%; top:-8%; left:-.42em;
+  background:linear-gradient(#572537 4%,#ffce77 4%,#ffce77 9%,transparent 9%,transparent 91%,#ffce77 91%,#ffce77 96%,#572537 96%),
+    linear-gradient(90deg,#653032,#f1a656 30%,#ae4b36 56%,#572537);
+}
+.lamp-roll::after { left:auto; right:-.42em }
+.lamp-count { float:right; font:600 .87em/1.6 var(--ui) }
+.lamp-input {
+  font:700 1.7em/1.5 var(--script); min-width:0; width:100%; border:0; background:none;
+  color:#512539; border-bottom:1px dashed #ae7843; padding:0; user-select:text; -webkit-user-select:text;
+}
+.lamp-input:focus { outline:2px solid #ab643e }
+[data-lamp=wish] .lamp-presets {
+  display:block; margin:1em 0 0 auto; min-height:44px; font-size:1em; max-width:100%; color-scheme:dark;
+}
+#theatre[data-lamp=wish] #commands .lamp-send {
+  position:absolute; bottom:2%; right:4%; font-size:1.4em; letter-spacing:.1em; padding:.12em 1em;
+}
+.lamp-send .lamp-icon { width:2.25em; margin-right:.5em }
+.lamp-wish {
+  position:absolute; left:50%; transform:translateX(-50%); top:21%; max-width:76%; width:max-content;
+  padding:.42em .9em; font-size:1.25em; color:#ffeab6; text-align:center; overflow-wrap:anywhere;
+  background:#271932ef; border:1px solid #ffd484; box-shadow:0 3px #331734aa; unicode-bidi:plaintext;
+}
+/* 游府工具只压在画面上沿。挂点和行走位置留在场景中。 */
+#theatre[data-lamp=free] #commands {
+  position:absolute; top:var(--bar); right:1%; left:1%; display:flex; overflow-x:auto;
+  justify-content:safe center; padding:3px; pointer-events:auto;
+}
+#theatre[data-lamp=free] #commands button { flex:none; padding:.25em .6em; margin-right:.26em; font-size:.92em }
+[data-lamp=free] .lamp-wish { top:37% }
+#theatre .lamp-slot { width:12%; height:18%; border:1px dashed #ffe8a7a8; background:#0c14394d }
+.lamp-slot::after { top:50%; transform:translate(-50%,-50%) }
+[data-lamp=scenery] #commands { position:absolute; right:3%; bottom:4%; display:block }
+#theatre[data-lamp=watch] #reel-desk,[data-lamp=watch] .film-stamp { display:none }
+#theatre[data-lamp=intro] #reel-desk,#theatre[data-lamp=end] #reel-desk {
+  pointer-events:auto; padding:1em; border:3px double #daae71; background:#101a32f0;
+  top:50%; transform:translateY(-45%); left:auto; right:4%; width:38%; bottom:auto;
+  overflow:auto; overscroll-behavior:contain; max-height:77%; border-radius:5px;
+  display:flex; flex-direction:column; box-shadow:0 6px #1d102c66;
+}
+#theatre[data-lamp=intro] #reel-desk>*,#theatre[data-lamp=end] #reel-desk>* { flex:none }
+#theatre[data-lamp=end] #reel-desk { left:4%; width:92%; top:auto; bottom:2%; transform:none; max-height:39%; text-align:center; padding:.6em }
+#theatre[data-lamp=intro] #mission,#theatre[data-lamp=end] #mission { color:var(--gold); font-size:1.55em }
+#theatre[data-lamp=intro] #cue,#theatre[data-lamp=end] #cue { margin:.45em 0 .65em; font-size:.94em }
+#theatre[data-lamp=intro] #commands,#theatre[data-lamp=end] #commands { order:3; pointer-events:auto }
+#theatre[data-lamp=end] #commands { display:flex; justify-content:center; flex-wrap:wrap }
+#theatre[data-lamp=end] #commands button { margin:.14em; min-width:18% }
+.lamp-award { width:100%; color:#ffd278; margin-bottom:.25em; font-size:.95em }
+[data-lamp=end] .film-stamp { right:3%; bottom:43%; font-size:.84em; padding:.2em .5em }
+[data-lamp=end] #cue.lotus-frame::before {
+  content:""; display:inline-block; vertical-align:middle; width:36px; height:48px;
+  border:2px solid #ffcc7d; box-sizing:content-box; margin-right:.65em;
+  background:#633345 url(../../assets/pixel/characters/motion.png) 0 -1008px/2100% auto no-repeat;
+  image-rendering:pixelated; border-radius:40% 40% 6px 6px;
+}
+/* 小横屏与手动横屏共享同一逻辑坐标。 */
+.compact #theatre[data-lamp][open] { --fs:13px; --foot:52px; --bar:46px }
+.compact .lamp-dock { padding:0 1% }
+.compact #theatre[data-lamp=explore] #screening,.compact #theatre[data-lamp=free] #screening { padding-bottom:30px }
+.compact #theatre[data-lamp=explore][open],.compact #theatre[data-lamp=free][open] { max-width:calc((var(--room) - 30px) * 16 / 9) }
+.compact .lamp-dock .lamp-book,.compact #theatre[data-lamp] .lamp-forward { padding:.25em .4em; margin-left:4px }
+.compact .lamp-book .lamp-icon { width:2.1em }
+.compact .lamp-heading strong { font-size:1.32em }
+.compact .lamp-heading small { font-size:12px }
+.compact #theatre[data-lamp=book] #commands button { padding:.25em .52em; margin:0 .12em }
+.compact [data-lamp=make] #commands,.compact [data-lamp=array] #commands { left:2%; width:73% }
+.compact #theatre[data-lamp=make] #commands button { font-size:13px; line-height:1.1 }
+.compact [data-lamp=make] #commands .lamp-icon { width:1.95em }
+.compact .lamp-writer { top:23% }
+.compact .lamp-roll { padding:.5em .85em .7em }
+.compact .lamp-input { font-size:1.38em }
+.compact #theatre[data-lamp=wish] #commands .lamp-send { bottom:1%; font-size:1.15em }
+.compact [data-lamp=wish] .lamp-presets { margin-top:.65em }
+.compact #theatre[data-lamp=end] #reel-desk { max-height:49%; padding:.45em }
+.compact [data-lamp=end] .film-stamp { bottom:53% }
+.compact #theatre[data-lamp=end] #cue { margin:.2em; font-size:13px }
+.compact #theatre[data-lamp=intro] #reel-desk { width:42%; padding:.7em }
+.compact .lamp-leaf strong { font-size:1.36em }
+.compact .lamp-prose { font-size:1.12em; line-height:1.5 }
+.compact .lamp-poem { font-size:1.23em; line-height:1.3 }
+.compact .lamp-text small { margin-top:.4em; padding-top:.35em }
+.compact .lamp-seal { bottom:22% }
+.compact #theatre[data-lamp=free] #commands button { font-size:13px; padding:.2em .35em }
+.low .lamp-dock .lamp-book .lamp-icon { display:none }
+.low .lamp-route button:not(:last-child)::after { width:52%; left:74% }
+.low #theatre[data-lamp=guess] #mission { font-size:13px; width:88%; left:6%; padding:.24em 0 }
+.low [data-lamp=guess] .lamp-answer .lamp-tag { top:68% }
+.low [data-lamp=book] .lamp-leaf { top:14%; bottom:20% }
+.low [data-lamp=book] .picture::before { top:12%; bottom:17% }
+.low .lamp-head .lamp-heading .lamp-icon { width:3em }
+.low .lamp-writer { width:53%; left:5% }
+.low .lamp-count { font-size:11px }
+.low #theatre[data-lamp] .lamp-spot .lamp-tag { font-size:13px }
+.low #theatre[data-lamp] #reel-desk #mission { font-size:1.1em }
+.low #theatre[data-lamp=guess] #reel-desk #mission { font-size:13px }
+.low #theatre[data-lamp=end] #cue.lotus-frame::before { display:none }
+.low .lamp-wish { top:19%; font-size:1.1em }
+.low [data-lamp=free] .lamp-wish { top:40% }
+/* 窄竖屏让标题、长文字、机关操作和路线离开画面，场景本身不裁切。 */
+.stacked #theatre[data-lamp][open] { --fs:15px; --bar:56px; --foot:62px; max-width:none; padding-bottom:6px }
+.stacked #theatre[data-lamp] .reel-top { position:relative; padding:0 3px }
+.stacked .lamp-heading { padding:0 .2em }
+.stacked .lamp-heading .lamp-icon { display:none }
+.stacked .lamp-heading strong { letter-spacing:0; font-size:16px }
+.stacked .lamp-heading small { font-size:11px }
+.stacked #theatre[data-lamp] .lamp-return { padding:0 .23em; font-size:13px }
+.stacked #theatre[data-lamp] #reel-desk {
+  position:relative; top:auto; left:auto; right:auto; bottom:auto; transform:none; pointer-events:auto;
+  width:100%; max-height:none; margin:0; padding:10px; border:0; background:transparent; box-shadow:none;
+}
+.stacked #theatre[data-lamp] #reel-desk #cue { position:static; max-width:none; width:100%; transform:none; font-size:14px; margin:6px 0 }
+.stacked #theatre[data-lamp] #mission { position:static; width:auto; font-size:17px; margin-bottom:10px }
+.stacked #theatre[data-lamp] #commands { position:static; width:100%; grid-gap:4px }
+.stacked #theatre[data-lamp] #commands button { font-size:14px; padding:.35em .14em }
+.stacked #theatre[data-lamp=free] #commands { flex-wrap:wrap; justify-content:center }
+.stacked #theatre[data-lamp=free] #commands button { margin:.2em; padding:.25em .55em }
+.stacked #theatre[data-lamp=end] #commands { display:grid }
+.stacked .lamp-award { grid-column:1/-1 }
+.stacked [data-lamp=end] .film-stamp { bottom:5% }
+.stacked .lamp-dock { position:relative; height:auto; padding:6px 10px; flex-wrap:wrap; justify-content:center }
+.stacked .lamp-route { flex:1 0 100%; max-width:none; margin-bottom:12px }
+.stacked .lamp-dock .lamp-book,.stacked #theatre[data-lamp] .lamp-forward { margin:0 .15em; padding:.2em .55em }
+.stacked #theatre .lamp-spot.inspect { min-height:44px }
+.stacked .lamp-spot .lamp-tag { font-size:13px; min-width:44px; padding:2px 4px }
+.stacked .lamp-spot.inspect::after { font-size:11px }
+.stacked .lamp-spot.seen .lamp-tag::before { content:none }
+.stacked .lamp-answer .lamp-tag { top:65% }
+.stacked .lamp-writer,.stacked #theatre[data-lamp=wish] #commands .lamp-send {
+  position:relative; left:auto; top:auto; right:auto; bottom:auto; display:block; width:92%; max-width:none; margin:6px auto;
+}
+.stacked .lamp-roll { padding:.6em .86em }
+.stacked .lamp-input { font-size:1.36em }
+.stacked .lamp-count { font-size:12px }
+.stacked #theatre[data-lamp=book] .picture::before { top:3%; right:3%; left:3%; bottom:4% }
+.stacked #theatre[data-lamp=book] #film-art { height:390px; object-fit:cover }
+.stacked [data-lamp=book] .lamp-leaf { top:5%; bottom:auto; height:35%; left:5%; width:90%; padding:14px }
+.stacked [data-lamp=book] .lamp-leaf:not(.lamp-text) { padding-left:34%; align-items:flex-start; font-size:13px }
+.stacked .lamp-print { position:absolute; left:5%; height:63% }
+.stacked .lamp-ribbon { left:91% }
+.stacked .lamp-hills { display:none }
+.stacked [data-lamp=book] .lamp-text { top:41%; height:52%; padding:20px 10% }
+.stacked .lamp-text::after { display:none }
+.stacked .lamp-text strong { font-size:21px; margin-bottom:.3em }
+.stacked .lamp-prose,.stacked .lamp-poem { font-size:18px; line-height:1.4 }
+.stacked #theatre[data-lamp=book] #commands { flex-wrap:wrap }
+.stacked #theatre[data-lamp=book] #commands button { margin:2px; padding:.25em .55em }
+@media (hover:hover) {
+  #theatre[data-lamp] button:enabled:hover { filter:brightness(1.2) }
+  #theatre .lamp-spot:enabled:hover { outline:2px dashed #ffe89e; background:#ffd16d2b }
+}

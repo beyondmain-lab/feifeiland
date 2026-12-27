@@ -3,7 +3,8 @@ const IslandAlbum = (() => {
   'use strict'
   const $ = selector => document.querySelector(selector)
   const panel = $('#panel')
-  const tabs = document.querySelectorAll('#album-tabs button')
+  const tabs = Array.from(document.querySelectorAll('#album-tabs button'))
+  const pages = tabs.map(tab=>tab.dataset.album)
   const strip = $('#thumbnails')
   const frame = $('#scene-frame')
   const zoom = $('#zoom')
@@ -223,6 +224,14 @@ const IslandAlbum = (() => {
     panel.dataset.archive = next
     const items = albums[next]
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.album === next))
+    const page=pages.indexOf(next)
+    $('#leaf-count').textContent=(page+1)+' / '+pages.length
+    const content=$('#book-pages')
+    content.hidden=true
+    for(const leaf of content.children){
+      leaf.hidden=leaf.dataset.page!==next
+      if(!leaf.hidden)content.hidden=false
+    }
     panel.classList.toggle('album-open', !!items)
     $('#keepsakes').hidden = next !== 'keepsakes'
     $('#souvenirs').hidden = next !== 'souvenirs'
@@ -239,11 +248,20 @@ const IslandAlbum = (() => {
     }
     strip.textContent = ''
     panel.scrollTop = 0
+    centerTab()
     if (!items) return
     items.forEach((item, i) => strip.append(thumbnail(item, i)))
     show(position[next])
   }
 
+  function centerTab(){
+    const host=$('#album-tabs'),tab=tabs[pages.indexOf(category)]
+    host.scrollLeft=tab.offsetLeft+(tab.offsetWidth-host.clientWidth)/2
+  }
+  function flip(delta){select(pages[(pages.indexOf(category)+delta+pages.length)%pages.length])}
+  $('#leaf-prev').addEventListener('click',()=>flip(-1))
+  $('#leaf-next').addEventListener('click',()=>flip(1))
+  window.addEventListener('islandlayout',centerTab)
   for (const tab of tabs) tab.addEventListener('click', () => select(tab.dataset.album))
   $('#previous-item').addEventListener('click', () => show(position[category] - 1))
   $('#next-item').addEventListener('click', () => show(position[category] + 1))
@@ -273,5 +291,5 @@ const IslandAlbum = (() => {
   document.addEventListener('visibilitychange', refresh)
   window.addEventListener('islandlayout', refresh)
   // 地图共享相册排序、图集行号和原画绘制，翻页与播放状态仍由相册独立管理。
-  return { people, draw, clips, scenes:albums.scenes }
+  return { people, draw, clips, scenes:albums.scenes, select }
 })()

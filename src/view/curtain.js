@@ -4,12 +4,16 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   const sounds={record:'./assets/curtain/record.wav',final:'./assets/curtain/final.wav',clap:'./assets/curtain/clap.wav',
     jump:'./assets/curtain/skirt.wav',cloth:'./assets/curtain/cloth.wav',bell:'./assets/lantern/ding.wav',paper:'./assets/lantern/page.wav'}
   const audio={},held=new Map()
+  const top=film.querySelector('.reel-top'),title=film.querySelector('#reel-title')
+  let tools,pass,roomLabel,hideLabel,beats
   let active=null,frame=0,last=0,music=true,points=[],poseButtons=[]
   function recordLabel(){
     const b=document.getElementById('record-toggle')
     if(!b)return
     b.disabled=IslandSound.muted
-    set(b,audio.record && !audio.record.paused?'停唱片':'放唱片')
+    const playing=audio.record && !audio.record.paused
+    b.classList.toggle('playing',!!playing)
+    set(b,playing?'停唱片':'放唱片')
   }
   function silence(){
     Object.keys(audio).forEach(k=>audio[k].pause())
@@ -34,7 +38,8 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   }
   function stop(){
     reset();cancelAnimationFrame(frame);silence();active=null
-    film.classList.remove('curtain-run')
+    clearFrame()
+    points=[];poseButtons=[]
   }
   window.addEventListener('blur',reset)
   window.addEventListener('islandlayout',reset)
@@ -97,18 +102,52 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     else update(s)
   }
   function command(label,key,c=''){return button(desk,label,()=>press(key),c)}
+  function clearFrame(){
+    if(tools)tools.remove()
+    tools=pass=roomLabel=hideLabel=beats=null
+    delete film.dataset.curtain
+    film.classList.remove('curtain-live','curtain-run','curtain-stage','curtain-small')
+  }
+  function compact(){
+    const view=IslandViewport.current
+    if(active)film.classList.toggle('curtain-small',view.width<820 || view.height<430)
+  }
+  window.addEventListener('islandlayout',compact)
+  function frameFor(s){
+    clearFrame()
+    const phase=s.letterOpen?'letter':s.poster?'poster':s.done?'end':s.phase
+    const stage=phase==='dance'||phase==='bow',live=stage||phase==='walk'
+    film.dataset.curtain=phase
+    film.classList.toggle('curtain-live',live)
+    film.classList.toggle('curtain-run',phase==='walk')
+    film.classList.toggle('curtain-stage',stage)
+    compact()
+    stats.textContent=mission.textContent=cue.textContent=''
+    title.textContent=stage?'谢幕时刻':'幕布大冒险'
+    canvas.setAttribute('aria-label','柳如烟 · '+(phase==='walk'?R.rooms[R.room(s)]:'舞台中央'))
+    if(live){
+      tools=element('div',top,'curtain-tools')
+      top.insertBefore(tools,top.querySelector('.rotate-view'))
+    }
+    toolbar(s)
+  }
   function toolbar(s){
     note.textContent=''
-    button(note,IslandSound.muted?'开启声音':'静音',e=>{
+    const host=tools||note
+    const mute=button(host,IslandSound.muted?'开启声音':'静音',e=>{
       IslandSound.toggle()
       if(IslandSound.muted)silence()
       else if(!s.done)play('record')
       set(e.currentTarget,IslandSound.muted?'开启声音':'静音')
       recordLabel()
     })
-    button(note,'放唱片',()=>press('music')).id='record-toggle'
+    mute.className='curtain-mute'
+    button(host,'放唱片',()=>press('music'),'curtain-record').id='record-toggle'
     recordLabel()
-    if(s.free && s.phase==='walk')button(note,'回舞台',()=>press('closet'))
+    if(tools){
+      const restart=button(host,'↻',()=>start('curtain'),'curtain-restart')
+      restart.title='重新开始';restart.setAttribute('aria-label',restart.title)
+    }
   }
   function point(label,key,x,y,w,h){
     const b=button(objects,'',()=>press(key),'curtain-point')
@@ -118,7 +157,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   }
   function positions(s){
     for(const p of points){
-      const x=p.x-(s.phase==='walk'&&!s.poster?R.camera(s):0)
+      const x=p.x-(s.phase==='walk'&&!s.poster?curtainLens(s):0)
       p.b.hidden=x<5 || x>187 || (p.key==='lip' && !s.free && !R.count(s,2))
       p.b.style.left=(100*x/192)+'%'
     }
@@ -130,6 +169,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   }
   function pad(key,label){
     const b=element('button',desk,key,label)
+    if(key==='jump')curtainIcon(element('canvas',b,''),'jump')
     b.setAttribute('aria-label',key==='jump'?label:key==='left'?'向左':'向右')
     b.addEventListener('pointerdown',e=>{
       if(e.button!==0)return
@@ -152,29 +192,81 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     if(!e.repeat){if(key==='hide')press(key);else down(e.code,key)}
   })
   film.addEventListener('keyup',e=>held.delete(e.code))
-  function statsLine(s){
-    return '票 '+R.count(s,0)+'/6 · 稿 '+R.count(s,1)+'/3 · 物 '+(R.count(s,2)+R.count(s,3)+R.count(s,4))+'/3'
+  // 只在首次呈现或拾取新物件时更新票根。切换页面时按本局记录还原，不重复播放打孔。
+  function ticket(s){
+    const strip=element('span',stats,'curtain-pass')
+    for(let i=0;i<6;i++)element('i',strip,'')
+    const reads=['戏票','剧本','随身物'].map((name,i)=>{
+      const part=element('span',stats,'curtain-count')
+      if(i)curtainIcon(element('canvas',part,''),i===1?'page':'case')
+      part.title=name
+      return element('b',part,'')
+    })
+    pass={strip,reads,total:-1}
+    collect(s)
+  }
+  function collect(s){
+    if(!pass || pass.total===s.taken.length)return
+    const {strip,reads,total}=pass
+    const n=R.count(s,0),pages=R.count(s,1)
+    pass.total=s.taken.length
+    Array.from(strip.children).forEach((hole,i)=>{
+      if(i<n && !hole.classList.contains('cut')){
+        hole.classList.add('cut')
+        if(total!==-1)hole.classList.add('punch')
+      }
+    })
+    strip.classList.toggle('full',n===6)
+    const values=[n+'/6',pages+'/3',(s.taken.length-n-pages)+'/3']
+    reads.forEach((b,i)=>{
+      set(b,values[i]);b.parentNode.setAttribute('aria-label',b.parentNode.title+' '+values[i])
+    })
+  }
+  function dancePanel(s){
+    const info=element('span',stats,'curtain-score')
+    element('span',info,'','谢幕')
+    const progress=element('b',info,'')
+    const bulbs=element('span',info,'curtain-bulbs')
+    for(const name of R.actions)element('i',bulbs,'').title=name
+    const streak=element('span',mission,'')
+    const prompt=element('b',mission,'')
+    beats={progress,bulbs,streak,prompt}
+    poseButtons=R.actions.map((name,i)=>{
+      const b=command(name,'pose:'+i)
+      curtainIcon(element('canvas',b,''),i)
+      element('small',b,'',String(i+1))
+      return b
+    })
+    if(s.phase==='bow')poseButtons.forEach(b=>{b.disabled=true})
   }
   function update(s){
     positions(s)
     if(s.phase==='walk' && !s.poster){
       const area=R.room(s)
-      set(stats,s.free?'自由探班':statsLine(s))
-      set(mission,R.rooms[area]+'  ·  '+(s.hidden?'藏身中':s.free?'随意走走':['长按跳高','跳取剧本','躲开追光','向右上台'][area]))
+      collect(s)
+      if(roomLabel.textContent!==R.rooms[area]){
+        set(roomLabel,R.rooms[area])
+        canvas.setAttribute('aria-label','柳如烟 · '+R.rooms[area])
+      }
+      set(mission,s.hidden?'藏身中':s.free?'自由探班':['长按跳高','跳取剧本','躲开追光','向右上台'][area])
       set(cue,s.say?s.tip:s.hidden?'再按一次幕布就能出来。':s.free?'点红幕藏身，或回舞台换装。':[
         R.count(s,2)?'点化妆台放回口红，补个妆。':'向右走，跳起来拿高处的剧本。',
         '衣架上有一页剧本，留意飘过的羽毛。',
         '靠近红幕按「躲藏」，等灯光扫过再出来。',
         '跳过箱子。落幕时可以稍等片刻。'
       ][area])
-      set(desk.querySelector('.hide'),s.hidden?'出来':'躲藏')
-    }else if(s.phase==='dance'){
-      set(stats,'谢幕 '+s.step+'/4 · 连对 '+s.streak)
-      set(mission,(R.cue(s)?'现在点 · ':'预备 · ')+R.actions[s.step])
-      set(cue,s.say?s.tip:'金色亮起时按对应动作，错过可等下一拍。')
+      set(hideLabel,s.hidden?'出来':'躲藏')
+    }else if(beats){
+      const bow=s.phase==='bow',on=R.cue(s)
+      set(beats.progress,s.step+'/4')
+      set(beats.streak,'连对 '+s.streak)
+      set(beats.prompt,bow?'礼成':(on?'现在点':'预备')+' · '+R.actions[s.step])
+      set(cue,bow?'谢谢各位！':s.say?s.tip:'金色亮起时点按，错过可等下一拍。')
       poseButtons.forEach((b,i)=>{
+        beats.bulbs.children[i].classList.toggle('lit',i<s.step)
+        b.classList.toggle('played',i<s.step)
         b.classList.toggle('ready',i===s.step)
-        b.classList.toggle('on',i===s.step && R.cue(s))
+        b.classList.toggle('on',i===s.step && on)
       })
     }
     paint(s)
@@ -221,13 +313,12 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     active=s;points=[];poseButtons=[];cancelAnimationFrame(frame)
     if(entering && s.free)play('record')
     s.still=state.still
-    film.classList.toggle('curtain-run',s.phase==='walk'&&!s.poster)
-    canvas.setAttribute('aria-label','柳如烟 · '+R.rooms[R.room(s)])
-    toolbar(s)
+    frameFor(s)
     if(s.letterOpen){letter(s);return}
     if(s.phase==='intro'){
-      mission.textContent='开演前，找回散落的戏票和剧本。'
-      stats.textContent='后台四景  /  一场谢幕'
+      ticket(s)
+      mission.textContent='柳如烟特别公演'
+      cue.textContent='穿过四间后台，找回戏票和剧本。每拾一张票，入场券就打一个孔。'
       command('提起裙摆，出发  ›','begin','wide major')
       if(state.films.includes('curtain'))button(desk,'自由探班',()=>start('curtain',true),'wide')
       if(state.curtain)command('读信 · 柳如烟的信','letter','wide')
@@ -240,30 +331,33 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
       command('收起海报','poster','wide major')
     }else if(s.phase==='walk'){
       desk.className='curtain-pad'
-      pad('left','◀');pad('right','▶');command('躲藏','hide','hide');pad('jump','跳跃')
+      roomLabel=element('span',stats,'curtain-room')
+      if(s.free)button(stats,'回舞台',()=>press('closet'),'curtain-return')
+      else ticket(s)
+      pad('left','←');pad('right','→')
+      const hide=command('','hide','hide')
+      curtainIcon(element('canvas',hide,''),'hide')
+      hideLabel=element('span',hide,'','躲藏')
+      pad('jump','跳跃')
       point('化妆镜','mirror',53,39,44,40);point('放回口红','lip',53,74,48,23)
       point('留声机','gram',123,51,30,32)
       R.covers.forEach(x=>point('红幕布','hide:'+x,x,48,28,82))
     }else if(s.phase==='gate'){
-      stats.textContent=statsLine(s);mission.textContent='下一幕，轮到你了。'
+      ticket(s);mission.textContent='候场 · 准备登台'
       const found=R.items.slice(2).map((name,i)=>(R.count(s,i+2)?'✓':'○')+name).join('  ')
       cue.textContent=found+'。'+(R.complete(s)?'连对四拍可读信，收齐全部物件还有特别谢幕。':'随时可以上台。集齐戏票和剧本，再连对四拍可读信。')
       command('登台谢幕','dance','wide major')
       if(R.missing(s)>=0)command('补找 · '+R.items[R.props[R.missing(s)][2]],'find')
       command('返回后台','return')
-    }else if(s.phase==='dance'){
-      poseButtons=R.actions.map((name,i)=>command((i+1)+'  '+name,'pose:'+i))
-    }else if(s.phase==='bow'){
-      stats.textContent='谢幕 · 掌声响起';mission.textContent='谢谢各位！';cue.textContent='这一场戏，我演得很尽兴。'
-    }else if(s.phase==='closet')closet(s)
+    }else if(s.phase==='dance'||s.phase==='bow')dancePanel(s)
+    else if(s.phase==='closet')closet(s)
     update(s)
     if(!s.poster && ['walk','dance','bow'].includes(s.phase))frame=requestAnimationFrame(tick)
   }
   function report(s){
-    cancelAnimationFrame(frame);points=[];active=s;toolbar(s)
-    film.classList.remove('curtain-run')
+    cancelAnimationFrame(frame);points=[];active=s;frameFor(s)
     if(s.letterOpen){desk.textContent='';letter(s);return}
-    stats.textContent=statsLine(s)
+    ticket(s)
     mission.textContent=s.secret?'隐藏谢幕 · 下一场故事':s.perfect?'十年，二十年，我会一直演下去。':'掌声响起 · 谢幕礼成'
     cue.textContent=s.secret?'十年，二十年，我会一直演下去。谢幕不是结束，而是下一场故事的开始。':s.perfect?'给台下的你，留了一封信。':'谢谢各位，这一场戏，我演得很尽兴。'
     command('再谢幕','dance')

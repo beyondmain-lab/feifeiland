@@ -60,6 +60,20 @@ const IslandSound=(()=>{
       gain.disconnect()
     }}
   }
+  let pendant
+  function stopPendant(){
+    if(pendant)pendant.pause()
+  }
+  function love(){
+    if(!level('fx') || document.hidden || typeof Audio==='undefined')return
+    try{
+      if(!pendant)pendant=new Audio('./assets/sound/pendant.wav')
+      volume(pendant,'fx',.96)
+      pendant.currentTime=0
+      const playing=pendant.play()
+      if(playing)playing.catch(()=>{})
+    }catch(error){/* 宿主拒绝播放时保留文字和爱心。 */}
+  }
   function sync(){
     const {track:path,sea:shore,fx:effects}=mix(place,settings,unlocked && !document.hidden)
     try{
@@ -105,6 +119,7 @@ const IslandSound=(()=>{
     sync()
   }
   function clear(){
+    stopPendant()
     for(const src of voices){
       try{src.stop()}catch(error){/* 宿主已终止该短音。 */}
     }
@@ -131,6 +146,7 @@ const IslandSound=(()=>{
     wind:[[390,950,.42,.08,0,.97]],feather:[[1000,1250,.18,.08],[1500,1500,.27,.055,.085]],
     crunch:[[350,50,.1,.14,0,.93],[290,65,.09,.13,.085,.88],[150,80,.07,.085,.17,.92]],
     cup:[[1860,1850,.32,.06],[2750,2730,.18,.035,.045]],
+    horn:[[441,425,.22,.12],[549,520,.21,.09],[441,425,.2,.12,.21]],
     purr:[[94,68,.47,.085,0,.19],[80,115,.34,.055,.2,.14]],
     drawer:[[100,330,.26,.09,0,.74],[172,65,.11,.11,.18,.28]],
     key:[[450,130,.05,.095,0,.55],[600,220,.06,.07,.085,.44]],
@@ -204,6 +220,7 @@ const IslandSound=(()=>{
       slider.value=settings[channel]
       function update(){
         settings[channel]=Number(slider.value)
+        slider.style.setProperty('--level',slider.value+'%')
         slider.nextElementSibling.textContent=slider.value+'%'
       }
       update()
@@ -224,6 +241,6 @@ const IslandSound=(()=>{
       sync()
     })
   }
-  return {read,mix,sea,init,scene,level,volume,toggle,fx,get muted(){return settings.muted}}
+  return {read,mix,sea,init,scene,level,volume,toggle,fx,love,stopPendant,get muted(){return settings.muted}}
 })()
 if(typeof module!=='undefined')module.exports=IslandSound

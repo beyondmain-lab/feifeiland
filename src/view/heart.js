@@ -12,7 +12,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
     clearTimeout(timer)
     cancelAnimationFrame(frame)
     if(puzzle){puzzle.remove();puzzle=null}
-    film.classList.remove('heart-play','heart-match')
+    film.classList.remove('heart-play','heart-match','heart-alert')
   }
   function reset(){
     stop()
@@ -133,6 +133,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
       if(b.textContent!==label)b.textContent=label
       meter.value=s.charge
       b.classList.toggle('danger',!safe || s.caught)
+      film.classList.toggle('heart-alert',!safe || s.caught)
       frame=requestAnimationFrame(update)
     }
   }
@@ -184,6 +185,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
         track.textContent=''
         dates.forEach(([name],k)=>{
           const cell=element('span',track,counts[k]===goal?'met':'')
+          cell.style.setProperty('--gift',100*counts[k]/goal+'%')
           cell.setAttribute('aria-label',name+' '+counts[k]+' / '+goal)
           icon(cell,k);element('b',cell,'',counts[k]===goal?'✓':String(counts[k]))
         })

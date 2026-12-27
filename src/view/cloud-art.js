@@ -149,7 +149,7 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     }
   }
   function paint(s,t=3.2) {
-    horizon()
+    if(!s.cutout)horizon()
     if(s.done){finale(s,t);return}
     const left=ReelRules.camera(s.x),time=s.still?0:s.time
     for(let i=0;i<6;i++)mist(i*48-left*.24,62+i%3*14,'#fffaf1')

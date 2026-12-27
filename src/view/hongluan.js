@@ -173,12 +173,22 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
     rules.steps.forEach((label,i)=>{
       const current=i===s.step && !s.done
       const b=button(steps,s,current?keys[i]:null,(i<s.step||s.done?'✓ ':'')+label,current?'working':'')
+      b.classList.toggle('served',i<s.step||s.done)
       if(current)b.setAttribute('aria-current','step')
     })
     rules.ingredients.forEach((name,i)=>{
       const add=s.step===2 && !s.added.includes(i)
       const qty=[s.picked.length+'/3','1 份','1 勺','1 份'][i]
       const b=button(pantry,s,add?'add'+i:null,name)
+      const tile=element('canvas',b,'peach-tile')
+      tile.width=tile.height=13;tile.setAttribute('aria-hidden','true')
+      const {glyph}=reelBrush(tile.getContext('2d'))
+      glyph(1,1,[
+        ['....rrr....','...rwppr...','rrrppppprrr','rwppppppppr','rpppgggpppr','.rppgggppr.','..rppgppr..','.rppprpppr.','.rwpprpppr.','..rrr.rrr..'],
+        ['....bbb....','...bwwwb...','..bwwwwwb..','.bwwwwwwwb.','bwwgwgwwwwb','bbbbbbbbbbb','btttttttttb','.btttttttb.','..bbbbbbb..','...btttb...'],
+        ['..bbbbbbb..','..bgggggb..','...bbbbb...','..bgggggb..','.bgwgggggb.','.bgwgggggb.','.bggbbbggb.','.bggbbbggb.','.bgggggggb.','..bbbbbbb..'],
+        ['.....b.....','....btb....','....btb....','...btttb...','..bwttttb..','.bwttttttb.','.bwttttttb.','.btttttttb.','..btttttb..','...bbbbb...']
+      ][i],{r:'#b04558',p:'#ff9caa',g:'#ffa632',w:'#fffefa',b:'#693f39',t:'#78c9c8'})
       element('small',b,'',s.added.includes(i)?'✓ 入盆':add?'＋ 加入':qty)
     })
     canvas.setAttribute('aria-label','桃林食铺 · '+(s.done?'桃花糕已送出':rules.steps[s.step]))

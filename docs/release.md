@@ -1,12 +1,14 @@
 # 三平台适配与交付
 
+项链的[玩具原声](../assets/sound/pendant.wav)来自用户提供的视频，截取 0.88 至 2.43 秒，减弱低频噪声并淡入淡出，随包交付 16 kHz 单声道 PCM16 WAV。播放走音效音量和全局静音，原视频不入包。湖畔电台暂不含《安全岛》原曲，等待用户提供可用本地音频。
+
 当前只做本地构建。统一命令和产物位置见[项目首页](../README.md#三平台打包)。打包工具不访问网络、不读取发布凭据，也不启动应用。正式上线需另行确认。
 
 三个平台均包含[文字脑洞](../README.md#文字脑洞)页签、生成的正文和样式，所有访客都能阅读。发布前确认各章节均适合公开。只交付各平台指定的目录或压缩包，禁止把仓库根目录或整个 `dist/` 用作发布目录。
 
 ## 改动边界
 
-- [校园相册](../src/view/campus.js)直接引用[处理后的本地 JPEG](../assets/campus/)。文件编号沿用来图编号，展示顺序按相册清单。打包仅接受 `dance-1…6`、`academy-1…4` 和 `academy-6` 的 .jpg，校验 JFIF 与结束标记。小工具路径为 `critical/campus/`。增删时同步修改清单、打包白名单、地图与发布测试。发布前核对照片来源、署名和公开使用授权。
+- [校园相册](../src/view/campus.js)为每张照片列出[大图](../assets/campus/)和 [thumb 目录](../assets/campus/thumb/)中的同名缩略图。两份均从同一份裁切原件分别导出 JPEG，缩略图长边 352 像素，单所学校缩略图合计控制在 160 KiB 内。总览和胶片共用缩略图。入场时仅加载该校缩略图与默认合影的大图，翻看时再加载选中照片。打包仅接受 `dance-1…6`、`academy-1…4` 和 `academy-6` 的 .jpg，校验 JFIF 与结束标记。小工具路径为 `critical/campus/`。增删时同步修改清单、打包白名单、地图与发布测试。发布前核对照片来源、署名和公开使用授权。
 
 - 共享入口为 [index.html](../index.html)，先加载平台适配器和核心规则，再加载剧场、地图与首页。打包器在核心目录仅允许[路径计算](../src/core/trails.js)、[角色小游戏](../src/core/reels.js)、[云城狙影](../src/core/huo.js)、[编辑部规则](../src/core/editor.js)、[萧府灯俗](../src/core/lantern.js)、[舞台规则](../src/core/curtain.js)、[赤伞战斗](../src/core/siying.js)、[衣橱规则](../src/core/neon.js)、[恋爱番外规则](../src/core/heart.js)、[桃花糕](../src/core/hongluan.js)、[四季手账](../src/core/detour.js)、[一弦一菲](../src/core/qin.js)与[十年归途](../src/core/finale.js)。页面和交互放在 [view](../src/view/)，平台差异只放在 [platform](../src/platform/)。不要复制三份页面，也不要在业务逻辑里按域名或 UA 分流。
 - `window.islandPlatform.connect(onInsets)` 返回 Promise。连接成功后提供 `fullscreen`、异步 `read(key)` 和 `write(key, data)`。数据为 JSON 字符串，无记录返回 `null`。安全区变化通过回调传入逻辑像素。存储读写失败时提示用户，仅保留本次会话，不覆盖未成功读出的记录。不同平台、来源和设备间不共享进度。

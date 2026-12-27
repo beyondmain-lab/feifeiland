@@ -1,9 +1,9 @@
 function createTheatre(state,store,rewards,onMap) {
   'use strict'
   const $=id=>document.getElementById(id)
-  const {ids,program,fresh,act,fly,waves}=ReelRules
+  const {ids,program,progress,fresh,act,fly,waves}=ReelRules
   const titles={
-    finale:['像素菲',FinaleRules.title,'终章'],
+    finale:['像素菲',FinaleRules.title,'终章',null,18],
     cover:['韩雪','今天也想准时下班','时尚编辑部',null,3],
     cloud:['穗禾','穗羽扇','云桥跑酷',null,2,'穗羽扇，完成！'],
     lantern:['萧情','萧府灯俗志','民俗探秘',null,21,'灯会重明'],
@@ -129,12 +129,13 @@ function createTheatre(state,store,rewards,onMap) {
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=true
     $('reel-title').textContent='角色剧场'
     $('reel-kicker').textContent='FEIFEILAND CINEMA'
-    $('reel-note').textContent=state.films.length===ids.length?'胶片已收齐，随时可以重映。':'可自由选片。正片收藏胶片，琴姬特演记录最佳成绩。'
+    $('reel-note').textContent='在地图上开演解锁，已通关片目可再次体验。'
     bill.show(previousId)
     film.scrollTop=0
     if(film.open)$('bill-play').focus({preventScroll:true})
   }
   function open(id) {
+    if(id && !progress.unlocked(state,id))return onMap(id,true)
     menu()
     film.showModal()
     if (id) start(id)
@@ -148,9 +149,10 @@ function createTheatre(state,store,rewards,onMap) {
   // 地图沿用选片页的标题、图集行和剧场年份，番外无需正片编号。
   function preview(id) {
     const item=program.find(entry=>entry.id===id)
-    if(!item && id!=='detour')return null
-    const [who,name,,,row]=titles[id] || extras[id]
-    return {who,name,row,edition:item?String(item.year):'番外三'}
+    if(!item && !progress.extras.includes(id) && id!=='finale')return null
+    const [who,name,kind,,row]=titles[id] || extras[id]
+    const edition=item?String(item.year):id==='finale'?kind:'番外'+'一二三'[progress.extras.indexOf(id)]
+    return {who,name,row,edition}
   }
   $('showtime').addEventListener('click',()=>open())
   $('reel-close').addEventListener('click',()=>film.close())
@@ -163,6 +165,12 @@ function createTheatre(state,store,rewards,onMap) {
     IslandSound.fx('back')
   })
   async function start(id,review=false,ending=-1) {
+    // 选片和快捷入口只导航。首演登记只由地图上的开演按钮执行。
+    if(!progress.unlocked(state,id)){
+      film.close()
+      onMap(id,true)
+      return
+    }
     cleanup()
     film.classList.remove('collected')
     const s=session=(extras[id] || id==='qin' || id==='finale')?{id}:fresh(id)
@@ -353,33 +361,6 @@ function createTheatre(state,store,rewards,onMap) {
     }
     frame=requestAnimationFrame(animate)
   }
-  function fanReport(s,first) {
-    const latest=ReelRules.feathers.filter(f=>s.taken.includes(f.cloud)).map(f=>f.name)
-    const name=latest.length===3?'完整穗羽扇':latest.length===2 && latest[0]===latest[1]?'双白羽扇':
-      latest.length?latest.join('、')+'羽扇':'素绢扇'
-    stats.textContent=(s.review?'收藏回看':'菲光胶片 02')+'  ·  '+name
-    cue.textContent='已解锁云海背景。'+(latest.length===3?'三羽齐聚！':'单局集齐三根羽毛可得完整扇。')
-    if(!s.review && state.fan.length>latest.length)cue.textContent+='已保留此前的收藏。'
-    canvas.setAttribute('aria-label','穗禾在云海上展开'+name)
-    bridge.souvenir(first)
-    const scene=element('button',desk,'wide','看云海')
-    function show() {
-      cancelAnimationFrame(frame)
-      scene.textContent=s.scenery?'看穗羽扇':'看云海'
-      canvas.setAttribute('aria-label',s.scenery?'云海背景':'穗禾在云海上展开'+name)
-      paint(s)
-    }
-    scene.addEventListener('click',()=>{s.scenery=!s.scenery;show()})
-    if(s.still){show();return}
-    const startAt=performance.now()
-    function unfold(now) {
-      if(session!==s || !film.open)return
-      const t=Math.max(0,(now-startAt)/1000)
-      paint(s,t)
-      if(t<3.2)frame=requestAnimationFrame(unfold)
-    }
-    unfold(startAt)
-  }
   function toMap(){
     if(!session || !film.open)return
     const id=session.id
@@ -406,7 +387,11 @@ function createTheatre(state,store,rewards,onMap) {
     if(first || previous!==state.fan || earned.length || letter || record)store()
     count()
     film.classList.add('collected')
-    if(s.id!=='cloud')element('span',objects,'film-stamp','菲光胶片  '+program.find(item=>item.id===s.id).film)
+    if(s.id==='cloud'){
+      bridge.souvenir(s,first,paint,toMap,!before.includes('behind') && rewards.has('behind'))
+      return
+    }
+    element('span',objects,'film-stamp','菲光胶片  '+program.find(item=>item.id===s.id).film)
     $('replay').hidden=true
     stats.textContent=first?'菲光胶片 · 已收藏':'重映结束 · 已收藏'
     mission.textContent=s.id==='cover'?'今日工作日报':titles[s.id][5]
@@ -416,10 +401,9 @@ function createTheatre(state,store,rewards,onMap) {
     const next=element('button',desk,'major','回到地图')
     next.addEventListener('click',toMap)
     $('reel-note').textContent=!$('storage-message').hidden?'存储不可用，仅本次打开有效。':
-      s.id==='escape'?'回到云城钟楼，可从到站卡片进入终章。':'回到地图，选择下一站。'
+      s.id==='escape'?'回到云城钟楼，沿路向西去星光舞台。':'回到地图，选择下一站。'
     if(s.id==='escape')huo.report(s)
     if(s.id==='cover')editor.report(s)
-    if(s.id==='cloud')fanReport(s,first)
     if(s.id==='lantern')lantern.report(s)
     if(s.id==='curtain')curtain.report(s)
     if(s.id==='duel' && s.fight)siying.report(s)
@@ -428,7 +412,7 @@ function createTheatre(state,store,rewards,onMap) {
       again.textContent='重新制作'
     }
     if(next.isConnected)next.focus({preventScroll:true})
-    if(!s.review)rewards.celebrate(before,s.id==='cloud'?3200:0)
+    if(!s.review)rewards.celebrate(before,0)
   }
   function render() {
     const s=session

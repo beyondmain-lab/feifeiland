@@ -1,3 +1,26 @@
+// 两端补侧台，让人物始终落在左右触控区之间。热点与画布使用同一个取景原点。
+function curtainLens(s){
+  const offset=s.x-CurtainRules.camera(s)
+  return Math.round(s.x-Math.max(59,Math.min(129,offset)))
+}
+
+// 票夹和按键图标与舞台共用整数画笔。
+function curtainIcon(canvas,key){
+  const rows={
+    page:['ggggggg','grwwwww','grddddw','grwwwww','grddddw','grwwwww','grddddw','grwwwww','ggggggg'],
+    case:['...gggg...','..g....g..','gggggggggg','grrrrrrrrg','ggggwwgggg','grrrggrrrg','grrrrrrrrg','gggggggggg'],
+    hide:['xxxxxxxxxxx','x.x.x.x.x.x','x.xx...xx.x','xxx.....xxx','xx.......xx','...........','xx.......xx','xxx.....xxx','x.x.....x.x','xxxx...xxxx'],
+    jump:['.....x.....','....xxx....','...xxxxx...','..xx.x.xx..','.xx..x..xx.','xx..xxx..xx','....xxx....','....xxx....','...........','.xxxxxxxxx.'],
+    0:['....xxx..xx','....xxx.xx.','.....x.xx..','...xxxxx...','..x.xxx....','.x..xxx....','...xxxxx...','..xxxxxxx..','....x.x....','...xx.xx...'],
+    1:['....xxx....','....xxx....','.....x.....','..xxxxxxx..','....xxx....','.x..xxx..x.','x..xxxxx..x','xx.......xx','xxx.....xx.','.xxxxxxxx..'],
+    2:['....xxx....','....xxx....','.....x.....','...xxxxx...','..x.xxx.x..','.x..xxx..x.','xx.xxxxx.xx','xxxxxxxxxxx','..xxxxxxx..','....x.x....'],
+    3:['...........','....xxxxx..','..xxx.xxx..','..xx..xxx..','..xxx......','..xxxxx....','.xxxxxxxx..','.xxxxx..xx.','...xx......','...xxx.....']
+  }[key]
+  canvas.width=rows[0].length;canvas.height=rows.length
+  canvas.setAttribute('aria-hidden','true')
+  reelBrush(canvas.getContext('2d')).glyph(0,0,rows,{g:'#ffcc74',r:'#a33247',w:'#fff0ca',d:'#502238',x:'#ffdc92'})
+}
+
 // 柳如烟 · 老剧院。后台四景共用一条地板，台口改用固定机位。
 function createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine}){
   const R=CurtainRules,{sin,cos,round}=Math
@@ -141,13 +164,24 @@ function createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine}){
     }
     floor(x,83,192)
     for(let k=0;k<4;k++)swag(x+k*48,0,48)
-    if(i===0){mirror(53,41);gram(123,64);trunk(122,83,36);trunk(166,87)}
-    if(i===1){rack(240,31);rack(304,34);trunk(353,86)}
+    if(i===0){
+      mirror(53,41);gram(123,64);trunk(122,83,36);trunk(166,87)
+      // 镜台玻璃香水瓶，给口红留出落脚处。
+      box(65,56,8,8,jade);rect(67,53,4,3,gold);rect(67,57,2,4,ice)
+      line(134,19,134,31,brass);disk(134,33,3,gold);bulb(134,35)
+    }
+    if(i===1){
+      rack(240,31);rack(304,34);trunk(353,86)
+      for(const a of [232,296]){
+        box(a,71,22,10,oak,gold);rect(a+3,73,16,2,ruby);rect(a+8,76,6,2,gold)
+      }
+    }
     if(i===2){
       for(let j=0;j<4;j++){
         const a=404+j*44
         for(let k=0;k<5;k++){rect(a,16+13*k,10,1,brass);line(a,16+13*k,a+10,28+13*k,oak)}
         for(const b of [a,a+10])rect(b,15,1,69,brass)
+        rect(a,17,11,4,ink);rect(a+2,18,7,1,jade)
       }
       trunk(478,83,38);trunk(549,89)
     }
@@ -155,6 +189,11 @@ function createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine}){
       for(let j=0;j<4;j++){
         const a=587+j*46
         box(a,22,32,50,'#457782',gold)
+        rect(a+1,23,30,15,'#2e3756');disk(a+21,31,5,cream);disk(a+19,29,4,'#2e3756')
+        for(let z=0;z<5;z++){
+          const h=6+(j*5+z*7)%14
+          rect(a+1+z*6,71-h,6,h,'#29304b');rect(a+3+z*6,73-h,2,2,gold)
+        }
         for(let k=1;k<4;k++)rect(a+k*8,23,1,48,ink)
         rect(a,46,32,2,ink);bulb(a+16,17)
       }
@@ -163,9 +202,13 @@ function createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine}){
     }
   }
   function backstage(s){
-    const cam=R.camera(s)
+    const cam=curtainLens(s)
     g.save();g.translate(-cam,0)
-    for(let i=Math.floor(cam/192);i<=Math.min(3,Math.floor((cam+191)/192));i++)wall(i)
+    for(let i=Math.max(0,Math.floor(cam/192));i<=Math.min(3,Math.floor((cam+191)/192));i++)wall(i)
+    for(const x of [-48,768])if(x<cam+192 && x+48>cam){
+      rect(x,0,48,108,ink);floor(x,83,48);velvet(x,0,48,91);swag(x,0,48)
+      rect(x,0,48,108,'#27132d77')
+    }
     R.covers.forEach(x=>velvet(x-13,5,26,85,s.hidden!==x))
     if(!s.free){
       beam(466,18,R.light(s.t),14)
@@ -225,18 +268,19 @@ function createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine}){
     if(s.hidden && s.phase==='closet')velvet(77,4,38,84)
     else actor(s,96,86,intro?3:2)
     if(intro){gram(47,78);trunk(144,84);prop(0,142,61);shine(61,32);shine(133,24)}
-    if(s.phase==='dance'){
-      for(let j=0;j<4;j++)disk(72+j*16,22,3,j<s.step?gold:ink)
-      rect(63,29,66,3,ink);rect(64,30,64*s.clock/R.beat,1,R.cue(s)?gold:ice)
-      if(R.cue(s)){shine(60,56);shine(132,56)}
-    }
+    if(dance && R.cue(s)){shine(60,56);shine(132,56)}
     for(let i=0;i<16;i++){
       const x=i*13,y=101+i%3*2
       disk(x,y,6,ink);rect(x-7,y+4,14,6,ink)
       if(party){const h=s.still?0:round(sin(i+s.t*13)*2);rect(x-6,y-6+h,2,5,brass);rect(x+5,y-6-h,2,5,brass)}
     }
-    if(R.count(s,0)===6)for(let i=0;i<34;i++){
+    if(party && R.count(s,0)===6)for(let i=0;i<34;i++){
       rect(8+i*43%176,12+(i*17+(s.still?0:s.t*24))%80,2,3,i%2?gold:cream)
+    }
+    if(dance){
+      const width=round(84*s.clock/R.beat),color=R.cue(s)?gold:ice
+      rect(53,99,86,5,ink);rect(54,100,84,3,oak);rect(54,100,width,3,color)
+      shine(54+width,101,color)
     }
   }
   return s=>{if(s.phase==='walk'&&!s.poster)backstage(s);else stage(s)}

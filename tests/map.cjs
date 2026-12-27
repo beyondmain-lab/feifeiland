@@ -10,13 +10,27 @@ const {campusCamera,campusPhotos} = require('../src/view/campus.js')
 for (const [w,h,wide] of [[320,480,false],[390,844,false],[768,1024,false],[568,320,true],[844,390,true],[1440,810,true]]) {
   const {x,y,scale}=campusCamera(w,h,wide)
   assert(Number.isInteger(scale) && scale>=2)
-  assert(x-34*scale>=0 && x+34*scale<=w*(wide ? .415 : 1),'校园建筑避开相册')
-  assert(y-53*scale>0 && y+43<h*(wide ? 1 : .39),'保留屋顶和路牌')
+  assert(x-34*scale>=0 && x+34*scale<=w*(wide ? .34 : 1),'校园建筑避开右侧放映区')
+  assert(y-53*scale>0 && y+43<h*(wide ? .77 : .39),'保留屋顶和路牌，避免底部胶片遮挡')
 }
 assert.equal(campusPhotos.dance.length,6)
 assert.equal(campusPhotos.academy.length,5)
-const schoolPhotos=Object.values(campusPhotos).flat().map(([file])=>file)
-assert.equal(new Set(schoolPhotos).size,11)
+assert.equal(campusPhotos.dance.at(-1)[2],'一起挥手')
+assert.equal(campusPhotos.academy.at(-1)[2],'学士帽合影')
+const schoolPhotos=[]
+for (const group of Object.values(campusPhotos)) {
+  let total=0
+  for (const [file,preview,alt] of group) {
+    assert.equal(preview,file.replace('/campus/','/campus/thumb/'))
+    assert(alt && !alt.endsWith('.jpg'))
+    const size=readSource(preview.slice(2)).length
+    assert(size<readSource(file.slice(2)).length)
+    total+=size
+    schoolPhotos.push(file,preview)
+  }
+  assert(total<160*1024,'单所学校总览缩略图应控制在 160 KiB 内')
+}
+assert.equal(new Set(schoolPhotos).size,22)
 const {characters} = require('../art-source/pixel/characters.json')
 // 故意改变展示顺序，按名字找回图集原行。缺失或无效的选择保留原默认人物。
 const people=characters.map(({name},row)=>({name,row})).reverse()
@@ -39,17 +53,29 @@ for(const width of [180,247,302,431,550,1190]){
   assert.deepEqual(seen,people)
 }
 assert.deepEqual(Object.keys(billScenes),[...program.map(item=>item.id),'kiss','date','detour'])
-assert.deepEqual(trunk.map(v=>v.id),['dock',...program.map(item=>item.id)])
-assert.equal(trunk.length,10)
-assert.equal(forward(trunk.at(-1)),named('qin'))
+assert.deepEqual(trunk.map(v=>v.id),['dock',...program.map(item=>item.id),'finale'])
+assert.equal(trunk.length,11)
+const stage=named('finale'),clock=named('escape')
+assert.equal(stage.name,'星光舞台')
+assert(!ids.includes(stage.id),'星光舞台不增加正片胶片')
+assert.equal(forward(clock),stage)
+assert.equal(forward(stage),clock)
+assert.equal(stage.s,main.length)
+assert(stage.x<clock.x && stage.y<clock.y)
+assert.equal(route(named('qin'),stage).sample(clock.s-named('qin').s).s,clock.s)
+for(const scale of [.5,2,5]){
+  for(const [x,y] of [[0,-49],[-24,-22],[24,-22],[0,-7]]) {
+    assert.equal(destination({x:stage.x+x,y:stage.y+y},scale),stage,'星冠、两翼和台阶均可点选')
+  }
+}
 assert.deepEqual(roads.slice(1).map(r=>[r.junction.id,r.vertices[r.vertices.length-1].id]),
   [['school','academy'],['school','dance'],['lantern','light'],['pier','lake'],['fork','shop'],['duel','detour']])
-assert.equal(stops.length,16)
+assert.equal(stops.length,17)
 assert.equal(new Set(stops.map(v=>v.id)).size,stops.length)
 for (const [i,v] of trunk.slice(0,-1).entries()) assert.equal(forward(v),trunk[i+1])
 for (const [i,v] of trunk.entries()) {
   const action=onward(v)
-  assert.equal(action.next,trunk[i+1] || named('qin'))
+  assert.equal(action.next,trunk[i+1] || clock)
   assert.equal(action.returning,false)
 }
 for (const r of roads.slice(1)) {
@@ -68,6 +94,9 @@ const pier=named('lake').road.junction
 assert.equal(lakeToClock.legs[0].length,20+Math.hypot(12,12))
 assert.equal(distance(lakeToClock.sample(lakeToClock.legs[0].length),pier),0)
 assert(lakeToClock.length>300,'湖畔不能横穿湖面去钟楼')
+const lakeToStage=route(named('lake'),stage)
+assert(Math.abs(lakeToStage.length-lakeToClock.length-route(clock,stage).length)<1e-6,'湖畔到舞台必须经过钟楼')
+assert(distance(lakeToStage.sample(lakeToClock.length),clock)<1e-6)
 assert.equal(route(trunk[0],trunk.at(-1)).length,main.length)
 const side=named('detour'), umbrella=named('duel')
 assert.equal(forward(umbrella),named('qin'))
@@ -93,6 +122,9 @@ for (const line of roads) {
   }
 }
 assert.equal(destination({x:221,y:347},3),named('dock'))
+assert.equal(destination({x:199,y:312},3),named('dock'))
+assert.equal(destination({x:315,y:157},3),named('shop'))
+assert.equal(destination({x:189,y:133},3),named('lake'))
 assert.equal(destination({x:157,y:260},3),named('academy'))
 assert.equal(destination({x:327,y:149},2),named('shop'))
 assert.equal(destination({x:302,y:112},2),named('qin'))
@@ -120,6 +152,13 @@ assert.equal(route(mid,named('lake')).length,15)
 const web=collect(),xhs=collect(true)
 // 同一地标在原窗口和旋转后的窗口中位置一致，拖拽的两个轴也要同步转换。
 const {point,delta}=require('../src/view/viewport.js')
+const {teaSwipe}=require('../src/view/tea.js')
+for(const turned of [false,true]){
+  for(const [x,y,result] of [[3,2,0],[33,0,0],[-55,6,1],[41,9,-1],[44,44,0],[5,60,0]]){
+    const v=turned?delta(-y,x,true):delta(x,y,false)
+    assert.equal(teaSwipe(v.x,v.y),result)
+  }
+}
 const local={x:173,y:60}
 assert.deepEqual(point({left:12,top:8,width:780},185,68,false),local)
 assert.deepEqual(point({left:12,top:8,width:360},312,181,true),local)
@@ -144,6 +183,11 @@ for (const files of [web,xhs]) {
   assert(html.indexOf('src/view/albums.js')>0 && html.indexOf('src/view/albums.js')<html.indexOf('src/view/home.js'))
   assert(files.has((files===web?'assets/':'critical/')+'pixel/characters/motion.png'))
   assert(files.has('src/view/map.css'))
+  const life=files.get('src/view/life.js').toString()
+  assert(files.has('src/view/life.css') && html.includes('src/view/life.css'))
+  assert(html.indexOf('src/view/life.js')>0 && html.indexOf('src/view/life.js')<html.indexOf('src/view/home.js'))
+  for(const m of life.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+m[1]+'"'),m[1])
+  assert(life.includes('原曲待接入') && life.includes('IslandSound.love()'))
   for(const file of ['selection.css','selection.js','scrapbook.css','campus.css','campus.js']) {
     assert(files.has('src/view/'+file) && html.includes('src/view/'+file))
   }
@@ -157,7 +201,13 @@ for (const files of [web,xhs]) {
   }
   const map=files.get('src/view/map.js').toString()
   for(const m of map.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
-  assert(map.includes('theatre.open(position.id)'))
+  assert(map.includes('progress.premiere(state,showing,position.id)') && map.includes('theatre.open(showing)'))
+  assert(map.includes('progress.missing(state)[0].id') && map.includes('progress.locationFor(id)'))
+  assert(html.includes('id="bench-shows"') && map.includes('progress.extras.map'))
+  const {footlights}=require('../src/core/trails.js')
+  assert.equal(footlights.length,program.length+1)
+  assert.equal(new Set(footlights.map(p=>p.x)).size,footlights.length)
+  for(const p of footlights)assert.equal(destination(p,3),stage)
   assert(map.includes('bench.road.junction'))
   assert(html.includes('id="arrival-side"'))
   // 首页 .heart 有绝对定位和漂浮动画，不能复用到片目图标上。
@@ -170,6 +220,9 @@ for (const files of [web,xhs]) {
   assert.deepEqual(taps.sort(),['cake','cat','cup','hat','mochi','orange'])
   const home=files.get('src/view/home.js').toString()
   const campus=files.get('src/view/campus.js').toString()
+  assert(campus.includes('overview(false,photos.length-1)'))
+  assert(html.includes('id="campus-strip"') && html.includes('id="campus-modes"'))
+  assert(campus.includes('thumb.src=preview') && campus.includes('full.src=src'))
   for(const match of campus.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+match[1]+'"'),match[1])
   assert(html.indexOf('src/view/campus.js')<html.indexOf('src/view/home.js'))
   for(const id of Object.keys(campusPhotos)) {
@@ -183,12 +236,16 @@ for (const files of [web,xhs]) {
   assert(home.includes("if (stop.id==='light') return openTea(stop)"))
   assert(home.includes("location.hash==='#tea'"))
   for(const key of taps) assert(home.includes(key+': ['),'缺少茶话会对白 '+key)
-  for(const img of ['tea-day','tea-night','tea-snacks']) {
+  assert(html.indexOf('src/view/tea.js')>=0 && html.indexOf('src/view/tea.js')<html.indexOf('src/view/home.js'))
+  assert.deepEqual(Array.from(tea.matchAll(/data-room="(\d)"/g),m=>m[1]),['0','1','2'])
+  for(const img of ['tea-day','tea-night','tea-snacks','tea-sofa-day','tea-sofa-night','tea-studio-day','tea-studio-night','tea-tv']) {
     assert(files.has((files===web?'assets/':'critical/')+'island/'+img+'.png'))
   }
   assert(files.get('src/view/map.css').toString().includes('#f97d1c'))
 }
 for (const [name,img] of images()) {
+  if(/^tea-.*(day|night)$/.test(name))assert.deepEqual([img.w,img.h],[208,120])
+  if(name==='tea-tv')assert.deepEqual([img.w,img.h],[200,28])
   const key='island/'+name+'.png', source=readSource('assets/'+key)
   // 本项目画布只写一个 IDAT，跨 Node 版本比较解压后的像素。
   const pixels=b=>inflateSync(b.subarray(41,41+b.readUInt32BE(33)))
@@ -198,4 +255,4 @@ for (const [name,img] of images()) {
   assert.deepEqual(web.get('assets/'+key),source)
   assert.deepEqual(xhs.get('critical/'+key),source)
 }
-console.log('登岛地图通过：10 个主路地点、6 条独立小径、256 组往返路径及地图素材。')
+console.log(`登岛地图通过：${trunk.length} 个主路地点、${roads.length-1} 条独立小径、${stops.length**2} 组往返路径及地图素材。`)

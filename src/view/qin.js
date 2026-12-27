@@ -56,6 +56,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     return clock?ctx.currentTime:performance.now()/1000
   }
   function stop(){
+    film.classList.remove('qin-live')
     current=null;mode=''
     pointers.clear()
     cancelAnimationFrame(frame)
@@ -71,10 +72,20 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     return b
   }
   function panel(){
+    film.classList.remove('qin-live')
     desk.className=''
     desk.textContent=objects.textContent=''
     desk.parentNode.scrollTop=0
     focusScreen()
+  }
+  function legend(){
+    cue.textContent=''
+    for(const [mark,name] of [['●','轻点'],['┃','按到尾端'],['➜','顺箭头滑向邻弦']]){
+      const hint=element('span',cue,'qin-hint')
+      element('b',hint,'',mark).setAttribute('aria-hidden','true')
+      element('span',hint,'',name)
+    }
+    element('span',cue,'qin-pair','双音同时按下')
   }
   function volume(){
     const b=button('',()=>{
@@ -108,7 +119,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     idle(since)
     stats.textContent='原创曲  ·  01:30  /  四弦'
     mission.textContent='花落弦上，等你拨响。'
-    cue.textContent='粉色轻点，青色按到尾端，金色顺箭头滑向邻弦。两枚并排就一起按。'
+    legend()
     note.textContent=state.qin?'最佳准确率 '+state.qin.score/10+'%'+(state.qin.full?'  ·  花雨已解锁':'  ·  全连可见花雨'):'跟随伴奏，漏音也可以弹到曲终。'
     button('开始演奏',()=>begin(false),'major wide')
     button('自由拨弦',()=>begin(true))
@@ -150,6 +161,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
       origin=now()-offset+(s.free || !offset?0:1)
       s.t=now()-origin
       panel()
+      film.classList.add('qin-live')
       const area=element('div',objects,'qin-keys')
       keys.forEach((key,i)=>{
         const b=element('button',area,'',key.slice(-1))
@@ -176,9 +188,10 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
       sign=element('span',objects,'qin-sign')
       button(s.free?'回到曲目':'暂停',s.free?show:pause,'major')
       if(withAudio)volume()
-      cue.textContent=s.free?'轻触琴弦，或在四弦间滑动。':'粉点 · 青按 · 金色顺箭头滑\n双音同时按下'
+      if(s.free)cue.textContent='轻触琴弦，或在四弦间滑动。'
+      else legend()
       note.textContent=withAudio?'D F J K 拨弦 · 箭头按住再按邻键 · P 暂停':'当前为无声演奏，可按画面提示完成。'
-      if(!withAudio)cue.textContent+='  ·  无声'
+      if(!withAudio)element('span',cue,'qin-pair','无声演奏')
       mission.textContent=s.free?'随心而奏':'等花瓣落在金线上'
       if(s.free)stats.textContent='自由拨弦  /  不计分'
       if(!s.free && withAudio){

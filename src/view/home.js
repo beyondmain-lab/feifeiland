@@ -11,18 +11,15 @@
     { id: 'cover', title: '向日葵', image: './assets/island/flowers.png', text: '栈道旁夹着一枚压平的花瓣。背面写着，明年花开时，再来这里见。' }
   ]
   const key = 'feifeiland.island-demo.v1'
-  const state = { night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, found: [], films:[], fan:null, festival:[], curtain:false }
-  state.neon=NeonRules.read()
-  state.heart=HeartRules.read()
-  state.detour=DetourRules.read()
-  state.finale=false
+  const {progress,program}=ReelRules
+  const state = progress.reset({ night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches })
   let platform
   let canWrite = false
   let pending = Promise.resolve()
   function storageUnavailable() {
     canWrite = false
     $('#storage-message').hidden = false
-    $('#settings .note').hidden = true
+    $('#island-progress .note').hidden = true
   }
   // 存储受限时只保留这次打开页面期间的状态。
   try {
@@ -34,6 +31,7 @@
       state.seenRewards = saved.seenRewards
       state.audio = saved.audio
       state.traveler = saved.traveler
+      state.life = progress.readLife(saved.life)
       state.night = saved.night === true
       state.films = ReelRules.collection(saved.films)
       state.neon=NeonRules.read(saved.neon)
@@ -47,6 +45,7 @@
       if(state.films.includes('cloud')) state.fan=ReelRules.readFan(saved.fan)
       if (typeof saved.still === 'boolean') state.still = saved.still
       if (Array.isArray(saved.found)) state.found = places.map((_,i) => i).filter(i => saved.found.includes(i))
+      progress.restoreOpened(state,saved.opened)
     }
     canWrite = true
   } catch (error) { storageUnavailable() }
@@ -55,6 +54,7 @@
     if (!canWrite) return
     const snapshot = JSON.stringify(state)
     pending = pending.then(() => canWrite && platform.write(key, snapshot)).catch(storageUnavailable)
+    return pending
   }
 
   state.audio = IslandSound.read(state.audio)
@@ -94,16 +94,14 @@
 
   // 旧存档的三件纪念物保留原顺序，不把路线顺序当作存档编号。
   const previews = {
-    dock:['./assets/island/boat.png','沿金色小路去编辑部。两侧的小路通往北舞附中和北京电影学院。'],
     academy:['./assets/island/academy.png','2013 年，王一菲考入北京电影学院表演学院。场记板上的数字，记着这一年的开场。'],
     dance:['./assets/island/dance.png','王一菲曾就读北京舞蹈学院附中歌舞系。窗边的舞鞋还系着一对蝴蝶结。'],
-    lake:['./assets/island/boat.png','栈台到这里就结束了。坐下来，看风把湖面吹出一道道波纹。'],
-    shop:['./assets/pixel/scenes/shop.png','一盘刚出炉的仙豆糕摆在窗边。咬开薄薄的外皮，里面还是糯叽叽的。']
   }
   const rewards=createKeepsakes(state,store)
-  const theatre = createTheatre(state,store,rewards,id=>{
+  const theatre = createTheatre(state,store,rewards,(id,travel)=>{
     explore(true)
-    map.rejoin(id)
+    if(travel)map.travelTo(id)
+    else map.rejoin(id)
   })
   const campus=createCampusGallery(panel,openPanel,active=>map.frameCampus(active))
   const map = createIslandMap(state, places, theatre, stop => {
@@ -115,14 +113,8 @@
       store()
     }
     if (stop.id==='light') return openTea(stop)
-    if (!previews[stop.id]) return
-    const [image,text] = previews[stop.id]
-    if (stop.id==='academy' || stop.id==='dance') return campus(stop,image,text)
-    $('#keepsake').src = image
-    $('#caption').textContent = text
-    $('#next').textContent = '回到地图'
-    afterMemory = () => panel.close()
-    openPanel('memory',stop.name)
+    if (stop.id==='academy' || stop.id==='dance') return life.visit(stop.id)
+    if (progress.treasures[stop.id]) return life.visit(stop.id)
   }, {openPanel,store})
 
   // 每次落座重新开始，点心和对白不进入存档。
@@ -132,29 +124,19 @@
     orange: ['剥好啦！第一瓣给你。','嗯？这瓣橘子长得像月亮。'],
     hat: ['嗷呜！小恐龙探头。','嘘，帽子里藏着一块仙豆糕。'],
     cup: ['叮！为了今天的好心情，碰杯！','给你续一杯，慢慢喝呀。'],
-    cat: ['喵～它把爪爪搭上来了。','呼噜噜……小猫发动机开啦！']
+    cat: ['喵～它把爪爪搭上来了。','呼噜噜……小猫发动机开啦！'],
+    berry: ['尝尝我做的草莓小蛋糕！','最后那颗草莓，归你啦。'],
+    ice: ['巧克力味的！先吃一勺再聊。','再等一会儿，就得喝巧克力了。'],
+    chat: ['云飘得好慢，今天也慢一点吧。','隔壁沙发上有位影评家，专挑有猫的片子。','想串条什么颜色的手链？去窗边挑挑吧。']
   }
-  const teaPop = $('#tea-pop')
-  const teaLine = $('#tea-line')
-  const turns = {}
+  const life=createIslandLife(state,store,map,theatre,openPanel,(id,back)=>{
+    const stop=IslandTrails.stops.find(place=>place.id===id)
+    campus(stop,previews[id][0],previews[id][1],back)
+  })
+  const teaHouse=createTeaHouse(panel,replies,life)
   function openTea(stop) {
-    for (const key of Object.keys(replies)) turns[key] = 0
-    teaPop.textContent = ''
-    teaLine.textContent = '来啦！今天喂我吃点什么呀？'
+    teaHouse(state.night)
     openPanel('tea',stop.name)
-  }
-  for (const button of document.querySelectorAll('#tea button[data-tea]')) {
-    button.addEventListener('click', () => {
-      const key = button.dataset.tea
-      IslandSound.fx(({cup:'cup',cat:'purr',hat:'jump',mochi:'pop'})[key] || 'crunch')
-      const lines = replies[key]
-      teaLine.textContent = lines[turns[key]++ % lines.length]
-      teaPop.textContent = ''
-      teaPop.dataset.reaction = key
-      const effect = document.createElement('span')
-      effect.dataset.icon = key==='cup' ? '♨' : '♥'
-      teaPop.appendChild(effect)
-    })
   }
   function explore(active) {
     if (panel.open) panel.close()
@@ -167,9 +149,13 @@
     ;(active ? $('#onward') : $('#start')).focus({preventScroll:true})
   }
   function openPanel(id,heading) {
+    panel.classList.toggle('prefs-open',id==='settings')
+    panel.classList.toggle('log-open',id==='island-progress')
+    stage.classList.toggle('prefs-active',id==='settings' || id==='island-progress')
     panel.classList.toggle('book-open',id==='book')
     panel.classList.toggle('travelers-open',id==='travelers')
     panel.classList.toggle('tea-open',id==='tea')
+    panel.classList.toggle('life-open',id==='life')
     for (const section of panel.querySelectorAll('section')) section.hidden = section.id !== id
     $('#heading').textContent = heading
     if (!panel.open) panel.showModal()
@@ -203,14 +189,81 @@
     })
     read(places.findIndex((place,i) => state.found.includes(i)))
     $('#go').textContent = stage.classList.contains('exploring') ? '回到岛上' : '去岛上看看'
-    openPanel('book','纪念档案')
+    life.book()
   }
-  let afterMemory
-  $('#next').addEventListener('click', () => afterMemory())
   for (const id of ['#start','#go']) $(id).addEventListener('click', () => explore(true))
   $('#home').addEventListener('click', () => explore(false))
   for (const id of ['#collection','#archives']) $(id).addEventListener('click', archive)
-  for (const id of ['#prefs','#map-prefs']) $(id).addEventListener('click', () => openPanel('settings','设置'))
+  function totals(){
+    const stars=$('#progress-stars'), years=$('#progress-years')
+    stars.textContent=years.textContent=''
+    const remaining=progress.missing(state).length
+    const done=program.length-remaining
+    for(const {id,year} of program){
+      const cleared=progress.cleared(state,id), opened=progress.unlocked(state,id)
+      const star=document.createElement('i')
+      if(cleared)star.className='lit'
+      stars.append(star)
+      const item=document.createElement('li')
+      item.className=cleared?'cleared':opened?'opened':'locked'
+      item.textContent=String(year).slice(-2)
+      item.title=year+' 年 · '+(cleared?'已通关':opened?'已开演，未通关':'未解锁')
+      item.setAttribute('aria-label',item.title)
+      years.append(item)
+    }
+    $('#progress-open').setAttribute('aria-label','游戏进度，已通关 '+done+' / '+program.length+' 个年份，查看登岛手记')
+    $('#progress-count').textContent=String(done).padStart(2,'0')+' / '+String(program.length).padStart(2,'0')
+    const opened=program.filter(item=>progress.unlocked(state,item.id)).length
+    const extras=progress.extras.filter(id=>progress.cleared(state,id)).length
+    $('#progress-opened').textContent=opened+' / '+program.length
+    $('#progress-extras').textContent=extras+' / '+progress.extras.length
+    $('#progress-rewards').textContent=rewards.unlocked().length+' / '+keepsakeItems.length
+    $('#progress-finale').textContent=remaining?'再完成 '+remaining+' 个年份，开启终章《十年归途》':
+      progress.cleared(state,'finale')?'《十年归途》已通关，可再次回看':'星光舞台已点亮，去北岸开启《十年归途》'
+  }
+  const resetCheck=$('#reset-check')
+  function backToSettings(){
+    openPanel('settings','设置')
+    $('#progress-open').focus()
+  }
+  for (const id of ['#prefs','#map-prefs']) $(id).addEventListener('click', () => {
+    $('#reset-result').textContent=''
+    totals()
+    openPanel('settings','设置')
+  })
+  $('#progress-open').addEventListener('click',()=>{
+    $('#progress-coast').src=state.night?'./assets/island/cape-wide1.png':'./assets/island/cape-wide0.png'
+    openPanel('island-progress','登岛手记')
+    $('#progress-back').focus({preventScroll:true})
+  })
+  $('#progress-back').addEventListener('click',backToSettings)
+  panel.addEventListener('cancel',event=>{
+    if(!panel.classList.contains('log-open'))return
+    event.preventDefault()
+    backToSettings()
+  })
+  panel.addEventListener('close',()=>{
+    if(!panel.open)stage.classList.remove('prefs-active')
+  })
+  $('#reset-request').addEventListener('click',()=>{
+    $('#reset-result').textContent=''
+    resetCheck.showModal()
+    $('#reset-cancel').focus()
+  })
+  $('#reset-cancel').addEventListener('click',()=>resetCheck.close())
+  $('#reset-accept').addEventListener('click',async()=>{
+    if(!resetCheck.open)return
+    resetCheck.close()
+    progress.reset(state)
+    rewards.cancel()
+    rewards.refresh()
+    map.reset()
+    totals()
+    $('#reset-request').focus()
+    $('#reset-result').textContent='正在保存…'
+    await store()
+    $('#reset-result').textContent=canWrite?'进度已清空，下一程从登岛码头开始。':'仅本次清空，设备存档未更新。'
+  })
   $('.close').addEventListener('click', () => panel.close())
   panel.addEventListener('click',event => {
     if (event.target !== panel) return
@@ -221,6 +274,7 @@
     if (event.key === 'Escape' && !panel.open && !$('#theatre').open && stage.classList.contains('exploring')) explore(false)
   })
   if (location.hash==='#map' || location.hash==='#tea') explore(true)
+  if (location.hash==='#book') archive()
   // 预览不触发地点收集。
   if (location.hash==='#tea') openTea(IslandTrails.stops.find(stop => stop.id==='light'))
   if (location.hash==='#theatre') theatre.open()

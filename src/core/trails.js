@@ -5,7 +5,7 @@ const IslandTrails = (() => {
   const distance = (a,b) => Math.hypot(b.x-a.x,b.y-a.y)
   const stops = []
   // 节点的坐标是脚下的落点，点击范围向上覆盖地标本体。
-  const widths = {academy:33,dance:33,lake:12,light:32,dock:12,detour:19,shop:19}
+  const widths = {academy:33,dance:33,lake:12,light:32,dock:12,detour:19,shop:19,finale:27}
   function road(points, junction) {
     const line = { vertices:[], length:0, junction, radius:junction?3:6 }
     for (const [x,y,id,name] of points) {
@@ -32,9 +32,15 @@ const IslandTrails = (() => {
     [332,231],[355,208],[389,208],[403,194],[403,181,'neon','霓虹衣橱'],
     [389,181],[376,168],[361,149,'fork'],[361,130],[390,106,'duel','赤伞破阵'],
     [341,106],[320,127],[320,139],[302,139,'qin','湖畔琴台'],[281,139],
-    [281,106],[275,100],[275,81],[228,81,'escape','云城钟楼']
+    [281,106],[275,100],[275,81],[228,81,'escape','云城钟楼'],
+    [189,81],[172,64,'finale','星光舞台']
   ])
   const trunk = id => main.vertices.find(v => v.id === id)
+  // 前九盏对应节目单，最后一盏留给终章。离线舞台和地图亮灯共用坐标。
+  const stage=trunk('finale')
+  const footlights=[-5,-4,-3,-2,-1,1,2,3,4,5].map(i=>({
+    x:stage.x+Math.sign(i)*(3+Math.abs(i)*4)-1,y:stage.y-13-(Math.abs(i)>3?2:1)
+  }))
   function spur(id,points) {
     const start = trunk(id)
     return road([[start.x,start.y],...points],start)
@@ -45,7 +51,7 @@ const IslandTrails = (() => {
     spur('lantern',[[120,129],[99,116],[99,104],[68,104,'light','肥肥茶话会']]),
     spur('pier',[[194,161],[194,141,'lake','湖畔栈台']]),
     spur('fork',[[345,165],[327,165,'shop','海边小铺']]),
-    spur('duel',[[415,106],[427,116],[448,116,'detour','番外三 · 顺路而已']])
+    spur('duel',[[415,106],[427,116],[448,116,'detour','爱心长椅']])
   ]
   function interpolate(a,b,t) {
     return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,road:a.road,s:a.s+(b.s-a.s)*t}
@@ -78,6 +84,7 @@ const IslandTrails = (() => {
     // 北影的屋顶、琴台周围的留白等与路面相交。先认路面，再给地标扩展触控范围。
     // 南岸栈桥本身就是码头，包含连接主路的第一截木板。
     const dock=stops[0]
+    if (point.x>=dock.x-30 && point.x<=dock.x-10 && point.y>=dock.y-13 && point.y<=dock.y+4) return dock
     if (Math.abs(point.x-dock.x)<=12 && point.y>=dock.y-10 && point.y<=dock.y+32) return dock
     if (gap<=foot.road.radius) return station || foot
     let best, min=Infinity
@@ -117,12 +124,12 @@ const IslandTrails = (() => {
   }
   function forward(point) {
     if (point.road!==main) return point.road.junction
-    return stops.find(v => v.road===main && v.s>point.s+0.01) || trunk('qin')
+    return stops.find(v => v.road===main && v.s>point.s+0.01) || trunk('escape')
   }
   // 行走提示和按钮动作使用同一份结果。小径返程只走回路口，避免再弹一次片目。
   function onward(point) {
     return {next:forward(point),returning:!!point.road.junction}
   }
-  return {size,main,roads,stops,nearest,destination,route,at,distance,forward,onward}
+  return {size,main,roads,stops,footlights,nearest,destination,route,at,distance,forward,onward}
 })()
 if (typeof module !== 'undefined') module.exports = IslandTrails

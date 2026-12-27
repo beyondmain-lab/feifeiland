@@ -1,7 +1,7 @@
 // 地图、海面与茶话会使用同一套格点笔刷。路面和主线地标只从路网取坐标。
 const fs=require('node:fs'), files=require('node:path')
 const {draw,rect:r,dot:d,line:l,path,oval:o,box:b,put,png}=require('./pixels.cjs')
-const {size,roads,stops,main}=require('../src/core/trails.js')
+const {size,roads,stops,main,footlights}=require('../src/core/trails.js')
 const cast=require('../art-source/pixel/characters.json')
 const {floor:F,round:R,abs:A,sin,min,max}=Math
 let seed=823,rand=n=>F((seed=(seed*16807)%2147483647)/2147483647*n)
@@ -147,7 +147,43 @@ function cloud(x,y){
  }
  o(x-8,y-9,6,4,white);o(x+3,y-14,7,4,white);r(x-12,y-4,24,2,0xa0dcf1)
 }
+// 北岸舞台以星冠、扇形灯幕和十盏脚灯区别于湖边的红幕剧场。
+function starStage(x,y){
+ const [deep,blue,sky,gold,orange]=col('292454 42488d 719ce7 ffe490 f97d1c')
+ o(x,y+1,28,5,grass[3])
+ for(const a of [-1,1]){
+  for(let i=0;i<3;i++){
+   const u=x+a*(22-i*6),h=20+i*5
+   b(u-4,y-h,9,h,blue,ink)
+   r(u-3,y-h+1,7,2,honey);r(u-3,y-h+1,7,1,milk)
+   r(u-2,y-h+4,2,h-5,sky)
+   for(let j=0;j<3;j++)r(u+1,y-h+5+j*4,2,2,cyan)
+  }
+  const u=x+a*23
+  r(u-2,y-26,5,1,milk);r(u,y-28,1,5,milk);d(u,y-26,honey)
+ }
+ o(x,y-20,15,15,ink);o(x,y-20,14,14,honey);o(x,y-20,13,13,deep)
+ r(x-12,y-20,25,17,deep)
+ for(const a of [-1,1]){
+  r(x+a*13,y-20,1,15,gold)
+  for(let i=0;i<3;i++)r(x+a*10,y-19+i*4,1,2,cyan)
+ }
+ sprite([
+  '........a........','.......aga.......','.......awa.......','......awgga......',
+  '......awgga......','aaaaaawggggaaaaaa','awwwwwgggggggggga','.aggggggggggggoa.',
+  '..aggggggggggoa..','...aggggggggoa...','....aggggggoa....','....aggggggoa....',
+  '...aggggaggooa...','...aggoa.aoooa...','...aoaa...aaoa...','..aaa.......aaa..'
+ ],x-8,y-40,{a:ink,w:white,g:gold,o:orange})
+ num('10',x-7,y-21,honey,2)
+ o(x,y-3,28,7,ink);o(x,y-5,27,6,blue);o(x,y-6,25,4,sky);o(x,y-6,16,3,cyan)
+ for(const lamp of footlights)r(lamp.x,lamp.y,2,2,gold)
+ for(let i=0;i<3;i++){
+  const w=8+2*i
+  b(x-w,y+1+2*i,2*w+1,3,gold,ink);r(x-w+3,y+2+2*i,2*w-5,1,orange)
+ }
+}
 function landmark(x,y,id){
+ if(id==='finale'){starStage(x,y);return}
  if(id==='cover'||id==='neon'||id==='escape'){house(x,y,id);return}
  o(x,y,23,4,grass[3])
  if(id==='cloud'){
@@ -239,9 +275,14 @@ return draw(W,H,()=>{
    if(z>4 && !rand(22))r(x,y,rand(5)+2,1,water[4])
    if(z<0 && z>-5 &&!rand(12))d(x,y,0xeea359)
   }
-  const nodes=stops.filter(v=>v.road===main && v.id!=='dock')
-  const lines=roads.map(line=>line.vertices.map(({x,y})=>[x,y]))
   const site=id=>stops.find(v=>v.id===id)
+  // 钟楼之后的路单独铺设，使旧路线的随机纹理、树位和其他素材保持不变。
+  const gate=site('escape'),stage=site('finale')
+  const nodes=stops.filter(v=>v.road===main && v.id!=='dock' && v!==stage)
+  const lines=roads.map(line=>line.vertices.map(({x,y})=>[x,y]))
+  const split=main.vertices.indexOf(gate)
+  const approach=lines[0].slice(split)
+  lines[0]=lines[0].slice(0,split+1)
   const near=(x,y,ps,range)=>ps.some(([u,v],i)=>{
    if(!i)return false
    const [a,q]=ps[i-1];return x>=min(u,a)-range&&x<=max(u,a)+range&&y>=min(q,v)-range&&y<=max(q,v)+range})
@@ -291,7 +332,17 @@ return draw(W,H,()=>{
    if(x>176&&x<277&&y>195&&y<=245||x<142&&y<226&&y>=205)continue
    trees.push([x,y,((x>258&&x<337&&y<126)||(x<160&&y<122))?rand(2)*2:rand(2)])
   }
-  trees.sort((a,c)=>a[1]-c[1]).forEach(t=>t[1]<248&&tree(...t))
+  trees.sort((a,c)=>a[1]-c[1]).forEach(([x,y,type])=>{
+   if(y>=248 || (A(x-stage.x)<34 && y<stage.y+10) || near(x,y-8,approach,15))return
+   tree(x,y,type)
+  })
+  strokeRoad(approach,main.radius+1,0xc28a48)
+  strokeRoad(approach,main.radius,road[1])
+  strokeRoad(approach,main.radius-1,road[2])
+  chevron(gate.x-19,gate.y,2)
+  for(const [x,y] of [[218,78],[198,84],[187,76],[178,74]]){
+   r(x-1,y,3,1,milk);r(x,y-1,1,3,milk);d(x,y,honey)
+  }
   function lighthouse(x,y){
    b(x-10,y,21,4,0x637384,ink)
    for(let j=0;j<22;j++){let w=4+F(j/6);r(x-w-1,y-21+j,2*w+3,1,ink);r(x-w,y-21+j,2*w+1,1,j>6 && j<13?red:milk)}
@@ -315,7 +366,7 @@ return draw(W,H,()=>{
   for(let j=0;j<3;j++)for(let i=0;i<6;i++)flower(183+i*7,218+j*7,[0xffe451,milk,honey][rand(3)])
   fence(181,239,5);fence(239,239,3);for(let [x,y] of [[115,280],[122,294],[106,292],[315,282],[325,277],[320,300],[203,283],[244,277]])tree(x,y,x%3);school(site('academy').x,site('academy').y-12,false);school(site('dance').x,site('dance').y-12,true)
   for(let j=0;j<2;j++)for(let i=0;i<4;i++)flower(112+i*8,206+j*8,pink)
-  for(const [x,y] of [[122,218],[173,232],[248,231],[235,314],[209,314],[345,189],[378,198],[132,153],[279,237],[180,71],[278,71],[70,210]])bulb(x,y)
+  for(const [x,y] of [[122,218],[173,232],[248,231],[235,314],[209,314],[345,189],[378,198],[132,153],[279,237],[203,69],[278,71],[70,210]])bulb(x,y)
   // 赤伞以东的双人长椅，椅背上方是两颗心。
   const {x:bx,y:by}=site('detour')
   o(bx,by-9,19,4,grass[3])
@@ -328,9 +379,9 @@ return draw(W,H,()=>{
    b(bx-15,by-j,31,5,chest,ink)
    r(bx-14,by-j+1,29,1,wall[2])
   }
-  for(const {id,x,y} of nodes){
+  for(const {id,x,y} of [...nodes,stage]){
    landmark(x,y-13,id)
-   if(id!=='curtain'){r(x-4,y-10,9,6,road[2]);r(x-3,y-9,6,1,road[1])}
+   if(id!=='curtain' && id!=='finale'){r(x-4,y-10,9,6,road[2]);r(x-3,y-9,6,1,road[1])}
 
   }
   const {x:sx,y:sy}=site('shop')
@@ -340,11 +391,12 @@ return draw(W,H,()=>{
   r(sx-16,sy-9,33,3,chest)
   r(sx-9,sy-12,4,3,red)
   r(sx,sy-12,5,3,0x599469)
+  require('./treasures.cjs').landmarks(site('dock'),jetty,site('shop'))
   for(const [x,y] of [[35,180],[443,232],[475,109],[467,99],[18,119],[279,19]]){
    o(x,y,8,3,water[3]);o(x,y-1,6,4,ink);o(x,y-2,5,3,0x527995);r(x-3,y-5,5,2,0x86adc1);o(x+5,y,3,2,0x476680);r(x-8,y+2,13,1,milk)
   }
   for(let [x,y] of [[35,267],[476,196],[107,40],[265,345],[477,135]])boat(x,y)
-  for(const [x,y] of [[126,51],[142,42],[157,52],[390,269],[407,264],[30,104]]){
+  for(const [x,y] of [[126,51],[137,33],[390,269],[407,264],[30,104]]){
    path([x-5,y-2,x-2,y-2,x,y,x+2,y-2,x+5,y-2],milk,2)
   }
   for(let [x,y,i] of [[178,251,2],[86,203,3],[144,148,3],[185,173,0],[262,208,0],[364,207,0],[375,120,3],[347,106,2],[275,92,3],[261,81,2]])chevron(x,y,i)
@@ -440,6 +492,165 @@ function devonRex(x,y){
  }
 }
 
+// 小屋三景使用相同的 208 × 120 坐标和原版恐龙帽像素。
+function guest(x,y){
+ const rows=cast.characters.find(a=>a.name==='王一菲').rows
+ rows.forEach((s,j)=>[...s].forEach((c,i)=>{
+  if(c!=='.')r(x-33+i*2,y+j*2,2,2,parseInt(cast.palette[c].slice(1),16))
+ }))
+ for(const a of [-1,1]){
+  const u=x+a*15
+  b(u-5,y+43,11,8,0x958a94,ink);b(u-4,y+46,9,6,0xffe1cd,ink)
+ }
+}
+const cocoa=0x58313a
+function strawberry(x,y){
+ o(x,y+1,16,4,cocoa);o(x,y,15,3,milk)
+ b(x-12,y-12,25,13,honey,cocoa);r(x-11,y-9,23,6,white)
+ for(const u of [-7,0,7])o(x+u,y-6,2,2,pink)
+ o(x,y-12,12,4,cocoa);o(x,y-12,11,3,white)
+ o(x,y-16,5,5,red);o(x-1,y-17,3,3,0xf75651)
+ for(const u of [-2,1])r(x+u,y-17,1,2,milk)
+ l(x-3,y-21,x,y-20,leaf[3],2);l(x,y-20,x+2,y-22,leaf[2],2)
+}
+function sundae(x,y){
+ o(x,y,8,2,cocoa);o(x,y,6,1,white);b(x-2,y-7,5,8,milk,cocoa)
+ o(x,y-10,10,6,cocoa);o(x,y-10,9,5,white)
+ for(const u of [-4,4]){
+  o(x+u,y-14,6,5,0x512934);o(x+u,y-14,5,4,0x985345)
+  r(x+u-3,y-16,3,1,0xe39c72);r(x+u+2,y-15,2,2,cocoa)
+ }
+ l(x+6,y-15,x+10,y-24,cocoa,4);l(x+7,y-14,x+11,y-23,honey,2)
+ r(x-9,y-11,19,2,milk)
+}
+function cameraBox(x,y){
+ b(x-4,y-11,10,5,milk,cocoa);b(x-10,y-10,5,4,honey,cocoa)
+ b(x-12,y-7,25,16,0xf97d1c,cocoa);r(x-11,y-6,23,4,milk)
+ o(x+1,y+1,7,7,cocoa);o(x+1,y+1,6,6,white);o(x+1,y+1,5,5,ink)
+ r(x-2,y-2,3,2,0x8baed0);r(x+7,y-5,3,2,red)
+}
+function windowSea(dark){
+ r(0,0,208,43,dark?0x25355f:0x8ddbf6);r(0,34,208,7,dark?0x414d7b:0xffd4ab)
+ for(let i=0;i<4;i++){
+  const x=i*39+9,y=16+i%3*7,c=dark?0x506297:milk
+  o(x,y,13,2,c);o(x+3,y-3,6,4,c)
+ }
+ for(const x of [77,122]){
+  o(x,14,7,7,light)
+  if(dark)o(x-3,11,6,6,0x25355f)
+ }
+ if(dark)for(let i=0;i<26;i++)d((17*i)%180,(i*13)%29,milk)
+ r(0,41,208,25,water[1])
+ for(let i=0;i<32;i++)r(i*29%180,42+i*3%14,8,1,water[3])
+ o(87,43,12,2,leaf[1]);b(84,30,7,13,milk,ink);r(85,34,5,3,red)
+ b(83,25,9,6,light,ink);r(82,24,11,2,ink);r(85,22,5,2,ink)
+ for(let i=0;i<4;i++)r(82+i,46+i*2,10-i*2,1,light)
+}
+function lounge(dark){
+ theme(dark)
+ return draw(208,120,()=>{
+  windowSea(dark)
+  const wall=dark?0x28335b:0xe6af7a,fold=dark?0x455a8a:0x548179
+  r(0,0,57,58,wall);r(172,0,36,58,wall);r(0,54,208,44,wall)
+  for(const x of [57,99,150,171])b(x,0,4,55,chest,cocoa)
+  b(49,51,130,5,chest,cocoa)
+  for(const side of [-1,1])for(let y=0;y<57;y++){
+   const w=8+F(A(35-y)/2),x=114+side*61
+   r(x-(side>0?w:0),y,w,1,y>30&&y<35?light:fold)
+   d(x+side*(side>0?-w:w),y,ink)
+  }
+  b(12,5,30,20,milk,cocoa);r(15,8,24,14,water[2]);boat(27,19)
+  r(0,94,208,26,woodSet[1]);o(115,119,99,18,fold)
+  for(const x of [84,178])b(x,91,7,12,chest,cocoa)
+  b(89,48,99,41,0xb7454d,cocoa);r(92,49,92,3,0xec7667)
+  b(81,75,109,22,0xc8524c,cocoa);r(85,76,98,3,0xf38b70)
+  for(const x of [73,179]){b(x,66,19,33,0x9c3848,cocoa);r(x+2,67,15,3,0xf38b70)}
+  b(94,60,21,17,milk,cocoa);sprite(masks.heart,101,65,{r:red,w:white})
+  b(168,67,15,22,honey,cocoa);for(let i=0;i<4;i++)r(170+i*3,68,1,22,milk)
+  guest(143,29);devonRex(143,1)
+  b(0,79,69,25,wood,cocoa);r(2,80,65,3,chest)
+  for(let i=0;i<6;i++)b(6+i*5,86+i%2*2,6,15-i%2*2,[honey,cyan,pink][i%3],cocoa)
+  b(42,87,19,12,milk,cocoa);r(48,90,7,2,wood)
+  path([13,30,27,43,39,32],honey,2)
+  b(3,42,60,39,0xe99236,ink);r(6,43,54,3,honey);b(8,46,46,34,ink,cocoa)
+  for(const y of [53,63]){o(58,y,3,3,cocoa);o(58,y,2,2,milk)}
+  for(let i=0;i<3;i++)r(55,70+i*3,6,1,wood)
+  o(193,101,11,3,cocoa);r(191,34,4,68,honey)
+  for(let j=0;j<20;j++)r(186-F(j/3),17+j,14+F(j/3)*2,1,j===19?wood:light)
+  l(202,37,202,51,honey);o(202,52,1,2,honey)
+  o(106,106,54,14,cocoa);o(106,104,53,13,0xf5b461)
+  b(64,97,13,14,ink,cocoa);r(66,99,4,2,red);r(66,104,9,3,0x8194ac)
+  sundae(89,110);strawberry(118,108)
+  b(137,92,14,14,milk,cocoa);r(139,93,10,2,wood);sprite(masks.heart,141,97,{r:red,w:white})
+ })
+}
+function studio(dark){
+ theme(dark)
+ return draw(208,120,()=>{
+  windowSea(dark)
+  const wall=dark?0x645168:0xffdda9,green=dark?0x35616a:0x73ae85
+  r(0,0,17,61,wall);r(106,0,102,61,wall);r(0,59,208,21,green)
+  for(let i=0;i<208;i+=6)r(i,59,1,20,leaf[1])
+  b(0,55,208,6,wall,leaf[1])
+  for(const x of [15,39,100])b(x,0,5,56,green,leaf[0])
+  for(let j=0;j<3;j++)r(18,6+j*17,22,3,milk)
+  path([16,53,25,17,66,0],wood,5)
+  for(let i=0;i<26;i++){
+   const x=18+i*27%66,y=F(21-x/4)+i%7
+   o(x,y,7,5,leaf[1]);o(x-2,y-2,5,3,leaf[3+i%3])
+  }
+  b(137,3,69,55,dark?0x93565a:0xe3a257,wood)
+  for(let j=8;j<56;j+=6)for(let i=141;i<206;i+=6)d(i,j,wood)
+  path([140,9,164,14,198,8],milk,2)
+  for(const x of [149,159]){o(x,38,5,5,red);o(x,38,2,2,wall)}
+  l(149,41,158,54,ink,2);l(159,41,151,54,ink,2)
+  for(let i=0;i<3;i++){
+   const x=167+i*12
+   b(x,37,10,13,[cyan,honey,pink][i],wood);r(x,37,10,2,milk);r(x,48,10,2,milk)
+  }
+  r(165,50,38,3,wood)
+  guest(116,25);devonRex(56,45)
+  r(0,78,208,42,chest);r(0,79,208,39,0xe8ae6c)
+  for(let j=82;j<120;j+=10)r(0,j,208,1,0xd99255)
+  b(45,83,112,37,green,leaf[0])
+  for(let i=48;i<156;i+=8)r(i,84,1,35,leaf[4])
+  for(let j=86;j<120;j+=8)r(46,j,110,1,leaf[4])
+  path([68,74,74,86,52,92,58,96],red,3)
+  strawberry(21,108);cameraBox(178,97)
+  b(117,90,28,20,milk,cocoa)
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)o(121+i%2*13+j*3,95+F(i/2)*9-j%2,2,2,[pink,honey,0x4eb5aa,0xf6c7e5][i])
+  b(34,81,10,14,0xf694b6,cocoa);b(36,76,6,6,honey,cocoa);r(36,85,6,4,milk)
+  b(146,77,8,11,red,cocoa);b(148,72,4,7,ink,cocoa)
+ })
+}
+
+// 电视逐格切换：海边相遇、独自撑伞、门外有声、帽子小猫、倒置的海。
+function programmes(){
+ return draw(200,28,()=>{
+  for(const x of [0,40,160]){
+   r(x,0,40,28,0xff9186);o(x+19,17,8,8,light);r(x,18,40,10,0x7775a0)
+   for(let i=0;i<4;i++)r(x+12+i,19+i*2,13-2*i,1,milk)
+   if(x===160){
+    r(x,0,40,9,water[1]);boat(x+21,8);sprite(masks.heart,x+16,18,{r:red,w:white})
+    continue
+   }
+   for(const u of [13,x===0?26:33]){o(x+u,18,3,4,ink);o(x+u,26,5,6,ink)}
+   if(x===0)sprite(masks.heart,16,3,{r:red,w:white})
+   else{l(51,9,51,24,ink);o(51,9,10,5,red);r(41,10,21,5,0xff9186)}
+  }
+  r(80,0,80,28,0x363153);b(90,2,20,26,wood,ink);b(93,5,14,19,chest,ink)
+  o(105,17,2,2,honey);l(86,8,83,5,milk);l(85,11,81,11,honey)
+  b(125,2,30,27,0x141128,wood)
+  const cat=draw(48,36,()=>devonRex(24,0))
+  for(let j=0;j<18;j++)for(let i=0;i<24;i++){
+   const c=cat.p[j*96+i*2];if(c>=0)d(128+i,10+j,c)
+  }
+  o(140,10,11,6,0xa9a0a8);r(129,11,23,5,0xcfc9cb)
+  for(let i=0;i<4;i++)r(131+i*5,15,3,3,white)
+  for(let i=0;i<3;i++)r(139,1+i,2+i,2,white)
+ })
+}
+
 // 茶桌、帽子、杯子与小猫的位置对应 map.css 内的触点。
 function teaScene(dark){
  theme(dark)
@@ -472,10 +683,7 @@ function teaScene(dark){
   parasol(104,22,14)
   for(const x of [6,44,86,125,166,201])b(x,71,7,49,woodSet[2],woodSet[0])
   b(0,77,208,7,woodSet[2],woodSet[0]);r(0,78,208,2,woodSet[3])
-  const rows=cast.characters.find(a=>a.name==='王一菲').rows
-  rows.forEach((s,j)=>[...s].forEach((c,i)=>{
-   if(c!=='.')r(71+i*2,30+j*2,2,2,parseInt(cast.palette[c].slice(1),16))
-  }))
+  guest(104,30)
   // 奶油格子桌布与小碟。
   o(104,112,103,32,wood);o(104,111,101,30,0xf59286)
   for(let j=0;j<40;j++)for(let i=0;i<208;i++){
@@ -485,7 +693,9 @@ function teaScene(dark){
   for(const [y,w,h,c] of [[99,23,7,0xd5816c],[97,23,7,wood],[97,22,6,white],[97,17,4,0xf2c891],[98,16,3,milk]])o(104,y,w,h,c)
   o(162,89,16,2,0xd5816c)
   devonRex(162,56)
-  const cocoa=0x58313a
+  strawberry(106,105);sundae(138,111);cameraBox(167,102)
+  b(69,90,19,15,0xe69841,cocoa);b(69,87,19,13,honey,cocoa)
+  for(const x of [75,81])o(x,93,3,2,wood)
   // 桃心热茶。
   o(52,97,19,4,0xcd7863);o(52,96,19,3,white)
   o(38,86,6,6,cocoa);o(38,86,5,5,white);o(39,86,4,3,woodSet[2])
@@ -539,7 +749,11 @@ function images(){
  theme(false)
  const map=bay()
  const sea=draw(64,64,()=>waterBase(64,64))
- return [['trail-map',map],['open-sea',sea],['academy',campus(false)],['dance',campus(true)],['tea-day',teaScene(false)],['tea-night',teaScene(true)],['tea-snacks',snacks()]]
+ return [['trail-map',map],['open-sea',sea],['academy',campus(false)],['dance',campus(true)],
+  ['tea-day',teaScene(false)],['tea-night',teaScene(true)],['tea-snacks',snacks()],
+  ['tea-sofa-day',lounge(false)],['tea-sofa-night',lounge(true)],
+  ['tea-studio-day',studio(false)],['tea-studio-night',studio(true)],['tea-tv',programmes()],
+  ...require('./treasures.cjs').images()]
 }
 if(require.main===module)for(const [name,img] of images()){
  fs.writeFileSync(files.join(__dirname,'../assets/island',name+'.png'),png(img))
