@@ -13,6 +13,11 @@ assert.deepEqual(cast.map(actor=>actor.name),['姒婴','霍染','穗禾','韩雪
   '幽璃','杨心遥','萧情','连清','陆筱杉','徐小慧','朝颜','龙芷'])
 assert.deepEqual(library.characters.map(c=>c.name),cast.map(actor=>actor.name))
 assert.deepEqual([sheet.w,sheet.h],[693,1188])
+const {finaleRows}=require('../src/view/finale-art.js')
+const ensemble=finaleRows(cast.map((actor,row)=>({row,first:actor.name==='王一菲'})))
+assert.deepEqual(ensemble.map(row=>row.length),[9,9,9])
+assert.deepEqual([].concat(...ensemble).sort((a,b)=>a-b),cast.map((actor,row)=>row))
+assert.equal(cast[ensemble[2][4]].name,'王一菲')
 // 衣橱不用浏览器读回 PNG，但所有原画、闭眼、转身格必须与相册对应帧逐格一致。
 const wardrobe=require('../src/view/neon-cast.generated.js')
 const baoli=cast.find(actor=>actor.name==='肖宝丽')

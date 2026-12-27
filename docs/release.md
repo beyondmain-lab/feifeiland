@@ -8,6 +8,10 @@
 
 ## 改动边界
 
+- `dist/preview/index.html` 只用于本地直达第十年。每次打开预置九年完成和终章开演，读写存档使用独立前缀 `preview.finale.`。预览脚本仅加入此目录。网页、两个发布压缩包和小工具目录均不包含预览入口，禁止上传预览目录。
+
+- 《十年归途》票根按需在本机绘制为 1536 × 864 PNG，存档只保留初遇选项、署名与留言。容器限制本地图片导出时改用纯绘制的「10」票面，仍无法导出时保留纪念册回看。下载和长按保存需分别实测。
+
 - [校园相册](../src/view/campus.js)为每张照片列出[大图](../assets/campus/)和 [thumb 目录](../assets/campus/thumb/)中的同名缩略图。两份均从同一份裁切原件分别导出 JPEG，缩略图长边 352 像素，单所学校缩略图合计控制在 160 KiB 内。总览和胶片共用缩略图。入场时仅加载该校缩略图与默认合影的大图，翻看时再加载选中照片。打包仅接受 `dance-1…6`、`academy-1…4` 和 `academy-6` 的 .jpg，校验 JFIF 与结束标记。小工具路径为 `critical/campus/`。增删时同步修改清单、打包白名单、地图与发布测试。发布前核对照片来源、署名和公开使用授权。
 
 - 共享入口为 [index.html](../index.html)，先加载平台适配器和核心规则，再加载剧场、地图与首页。打包器在核心目录仅允许[路径计算](../src/core/trails.js)、[角色小游戏](../src/core/reels.js)、[云城狙影](../src/core/huo.js)、[编辑部规则](../src/core/editor.js)、[萧府灯俗](../src/core/lantern.js)、[舞台规则](../src/core/curtain.js)、[赤伞战斗](../src/core/siying.js)、[衣橱规则](../src/core/neon.js)、[恋爱番外规则](../src/core/heart.js)、[桃花糕](../src/core/hongluan.js)、[四季手账](../src/core/detour.js)、[一弦一菲](../src/core/qin.js)与[十年归途](../src/core/finale.js)。页面和交互放在 [view](../src/view/)，平台差异只放在 [platform](../src/platform/)。不要复制三份页面，也不要在业务逻辑里按域名或 UA 分流。

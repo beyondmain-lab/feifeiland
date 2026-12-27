@@ -46,7 +46,7 @@ const ReelRules = (() => {
   function resetProgress(state){
     return Object.assign(state,{opened:[],found:[],life:readLife(),films:[],fan:null,festival:[],curtain:false,
       seenRewards:[],neon:neon.read(),heart:heart.read(),detour:detour.read(),
-      qin:null,siyingBest:null,finale:false})
+      qin:null,siyingBest:null,finale:false,finaleTicket:null})
   }
   function missing(state){
     return program.filter(({id})=>!cleared(state,id))
@@ -67,7 +67,7 @@ const ReelRules = (() => {
     const known=Array.isArray(saved)?saved:[]
     state.opened=titles.filter(id=>known.includes(id) || cleared(state,id) ||
       (id==='finale' && state.finale) || (id==='kiss' && state.heart.scenes>0) ||
-      (id==='date' && state.heart.gifts.some(Boolean)) ||
+      (id==='date' && (state.heart.gifts.some(Boolean) || !!state.heart.level)) ||
       (id==='detour' && (state.detour.points>0 || state.detour.seen>0)) ||
       (id==='neon' && (state.neon.seen.length || state.neon.looks.some(Boolean))))
   }
@@ -93,18 +93,69 @@ const ReelRules = (() => {
   }
   const collection = saved => ids.filter(id=>id!=='qin' && Array.isArray(saved) &&
     (saved.includes(id) || id==='hongluan' && saved.includes('yunxi')))
-  const platforms = [[0,48,93],[61,97,77],[112,149,87],[164,203,73],
-    [218,250,89],[265,302,76],[316,353,90],[367,422,74]]
+  // 每段第一座都是可回落的静云。[左沿，右沿，落脚高度]，共用一条连续世界坐标。
+  const stretches=[
+    {name:'云上初晴',start:0},
+    {name:'花落长风',start:8},
+    {name:'落日归羽',start:18}
+  ]
+  const platforms = [
+    [0,48,93],[61,97,77],[112,149,87],[164,203,73],
+    [218,250,89],[265,302,76],[316,353,90],[367,410,78],
+    [431,479,90],[504,540,81],[566,605,92],[627,662,78],[685,731,95],
+    [766,808,91],[825,862,79],[923,959,94],[1038,1081,74],[1102,1143,90],
+    [1165,1209,80],[1235,1271,91],[1296,1330,78],[1352,1396,96],[1423,1466,57],
+    [1490,1536,80],[1597,1633,94],[1712,1759,74],[1781,1827,96],[1848,1912,57]
+  ]
+  const lastCloud=platforms.length-1, rack=platforms[lastCloud][0]+19
+  const ferries=[15,24], moving=[9,19,...ferries], fading=[11,17,20], currents=[12,21,26]
+  const highJumps=[21,26], peacockCloud=23
+  const winds=[2,6,10,14,18]
+  const middle=i=>(platforms[i][0]+platforms[i][1])/2
+  // 长程蓝云在两岸减速，亮边只是起跳参考。能否落地完全取决于距离。
+  const cloudTravel=i=>ferries.includes(i)?44:moving.includes(i)?7:0
+  function cloudShift(i,time){
+    if(ferries.includes(i)){
+      const u=Math.sin(time*1.1+i)
+      return cloudTravel(i)*u*(1.5-.5*u*u)
+    }
+    return moving.includes(i)?cloudTravel(i)*Math.sin(time*1.45+i):0
+  }
+  const ferryReady=(i,time)=>ferries.includes(i) && cloudShift(i,time)>=40
+  const fadeDuration=2.4, returnDelay=1.6
+  function cloudFade(s,i){
+    const age=s.time-s.fades[i]
+    return age>0 && age<fadeDuration+returnDelay?Math.min(1,age/fadeDuration):0
+  }
+  function cloudAt(i,time){
+    const [a,b,y]=platforms[i],dx=cloudShift(i,time)
+    return [a+dx,b+dx,y]
+  }
+  // 点击落点锚定在云台上，随移动云一起走。暂时散开的云不接收选点。
+  function cloudAim(s,x){
+    // 金羽悬在云隙上方，直接点它时借风越过花径，落到对岸。
+    const gold=feathers[1]
+    if(s.ground===gold.cloud && Math.abs(x-plumeAt(gold)[0])<=11)x=middle(gold.cloud+1)
+    for(let i=0;i<platforms.length;i++){
+      const [a,b]=cloudAt(i,s.time)
+      if(x<a || x>b)continue
+      if(cloudFade(s,i)===1)return null
+      if(ferries.includes(i))return {index:i,x:middle(i)}
+      // 风团最多推回约 8 格，点云沿时也为这一阵风留出落脚处。
+      const inset=winds.includes(i)?10:5
+      const target=Math.max(a+inset,Math.min(b-inset,x))
+      return {index:i,x:i===lastCloud?rack:target-cloudShift(i,s.time)}
+    }
+    return {index:-1,x}
+  }
   // 第三根改为白羽，仍沿用原存档键，避免两根白羽在收藏中合并。
   const feathers = [
     {cloud:1,key:'白',name:'白',height:12},
-    {cloud:3,key:'金',name:'金',height:44},
-    {cloud:5,key:'粉',name:'白',height:50}
+    {cloud:12,key:'金',name:'金',height:75,offset:41},
+    {cloud:peacockCloud,key:'粉',name:'白',height:46}
   ]
-  const winds=[2,4,6], rack=395
-  const middle=i=>(platforms[i][0]+platforms[i][1])/2
   const windAt=(i,time)=>[middle(i)+8*Math.sin(time*2.4+i),platforms[i][2]-8+2*Math.sin(time*4+i)]
-  const plumeAt=f=>[middle(f.cloud),platforms[f.cloud][2]-f.height]
+  const plumeAt=f=>[middle(f.cloud)+(f.offset || 0),platforms[f.cloud][2]-f.height]
   // null 尚未开扇，空数组代表无羽通关。只存单局的羽毛键，不跨局拼扇。
   function readFan(saved) {
     const keys=feathers.map(f=>f.key)
@@ -120,7 +171,7 @@ const ReelRules = (() => {
   function bestFan(previous,current) {
     return previous && previous.length>=current.length?previous:current.slice()
   }
-  const camera=x=>Math.min(platforms[platforms.length-1][1]-192,Math.max(0,x-75))
+  const camera=x=>Math.min(platforms[lastCloud][1]-192,Math.max(0,x-75))
   const waves = [
     ['近身','飞焰','近身','飞焰'],
     ['飞焰','重击','近身','飞焰','近身'],
@@ -136,7 +187,7 @@ const ReelRules = (() => {
       hongluan:peach.fresh(),
       neon:neon.fresh(),
       cloud:{x:19,y:93,vy:0,ground:0,check:0,taken:[],grace:0,buffer:0,facing:1,
-        time:0,lift:0,gust:0,shield:0,windLock:-1,notice:0},
+        time:0,lift:0,gust:0,shield:0,windLock:-1,notice:0,step:0,fades:[],gliding:false,peacockAt:null},
       escape:huo.fresh(),
       duel:{wave:0,turn:0,hp:4,enemy:4,energy:0,move:'',hit:false},
     }
@@ -184,44 +235,74 @@ const ReelRules = (() => {
       break
     }
   }
-  // 离开云沿仍可起跳，落地前短暂缓存按键。长按只在上升初段减小重力。
-  const jumpSpeed=112, gravity=260, speed=64
+  // 离开云沿仍可起跳，落地前短暂缓存按键。长按先减轻上升阻力，下降时限速滑翔。
+  const jumpSpeed=112, gravity=260, speed=64, glideSpeed=38, gustLift=22
   function fly(s,dir,dt,holding=false) {
     if (s.done || s.id!=='cloud') return
     const steps=Math.ceil(Math.min(.1,dt)*120)
     for (let n=0;n<steps && !s.done;n++) {
       const t=Math.min(.1,dt)/steps
+      const previous=s.time
       s.time+=t
+      if(moving.includes(s.ground))s.x+=cloudShift(s.ground,s.time)-cloudShift(s.ground,previous)
       s.shield=Math.max(0,s.shield-t)
       s.notice=Math.max(0,s.notice-t)
       if(!s.notice)s.tip=''
       s.grace=s.ground>=0 ? .105 :Math.max(0,s.grace-t)
-      if (s.buffer>0 && s.grace>0) {
-        s.vy=-jumpSpeed;s.buffer=0;s.grace=0;s.ground=-1;s.lift=.2
+      const aim=s.aim,dx=aim?aim.x+cloudShift(aim.index,s.time)-s.x:0
+      // 单指点远端时先在本朵云上助跑，起跳和着陆仍走同一套物理规则。
+      let run=false
+      const approach=highJumps.includes(s.ground) && dx>0?46:62
+      if(aim && s.ground>=0 && Math.abs(dx)>approach){
+        const [a,b]=cloudAt(s.ground,s.time)
+        run=dx>0?b-s.x>6:s.x-a>6
+      }
+      if(run)s.buffer=.13
+      else if (s.buffer>0 && s.grace>0) {
+        const rising=currents.includes(s.ground)
+        s.vy=-jumpSpeed-(rising?gustLift:0);s.buffer=0;s.grace=0;s.ground=-1;s.lift=.2
       }
       s.buffer=Math.max(0,s.buffer-t)
-      if (dir) s.facing=dir
+      const direction=aim?Math.sign(dx):dir
+      if (direction) s.facing=direction
       const pushed=s.gust>0
-      const vx=pushed?-45:dir*speed
+      const distance=pushed?-45*t:direction*(aim?Math.min(speed*t,Math.abs(dx)):speed*t)
       const minX=pushed && s.ground>=0?Math.max(4,platforms[s.ground][0]):4
       s.gust=Math.max(0,s.gust-t)
-      s.x=Math.max(minX,Math.min(418,s.x+vx*t))
+      s.x=Math.max(minX,Math.min(platforms[lastCloud][1]-4,s.x+distance))
+      const approachBird=s.x-platforms[peacockCloud][0]
+      if(approachBird< -90)s.peacockAt=null
+      if(s.peacockAt===null && approachBird>=-15 && approachBird<46 && s.y<=platforms[peacockCloud][2]){
+        s.peacockAt=s.time
+        notice(s,'孔雀开屏 · 落霞迎羽')
+      }
       const old=s.y
-      if(!holding || s.vy>=0)s.lift=0
+      if(!(holding || aim) || s.vy>=0)s.lift=0
       s.vy+=(s.lift>0?135:gravity)*t
+      s.gliding=s.ground<0 && s.vy>0 && !!(holding || aim)
+      if(s.gliding)s.vy=Math.min(glideSpeed,s.vy)
       s.lift=Math.max(0,s.lift-t)
       s.y+=s.vy*t
-      s.ground=platforms.findIndex(([x,end,y])=>s.x>=x-2 && s.x<=end+2 && old<=y && s.y>=y && s.vy>=0)
+      s.ground=platforms.findIndex(([x,end,y],i)=>{
+        if(old>y || s.y<y || s.vy<0 || cloudFade(s,i)===1)return false
+        const local=s.x-cloudShift(i,s.time)
+        return local>=x-2 && local<=end+2
+      })
       if (s.ground>=0) {
-        s.y=platforms[s.ground][2];s.vy=0;s.check=s.ground
-        if (s.ground===platforms.length-1 && s.x>=rack-5) {
+        const i=s.ground
+        s.y=platforms[i][2];s.vy=0;s.gliding=false;s.step=i
+        if(!run)s.aim=null
+        if(fading.includes(i)){
+          if(!cloudFade(s,i))s.fades[i]=s.time
+        }else if(!moving.includes(i))s.check=i
+        if (i===lastCloud && s.x>=rack-5) {
           s.done=true;s.tip='穗羽扇，完成！'
           break
         }
       }
       if (s.y>122) {
         Object.assign(s,{x:middle(s.check),y:platforms[s.check][2],vy:0,ground:s.check,
-          buffer:0,lift:0,gust:0,shield:1.45,windLock:s.check,aim:null})
+          step:s.check,gliding:false,grace:0,buffer:0,lift:0,gust:0,shield:1.45,windLock:s.check,aim:null})
         notice(s,'云朵接住了你，羽毛都还在。')
         break
       }
@@ -243,6 +324,8 @@ const ReelRules = (() => {
     rules[s.id](s,a)
   }
   return {ids,program,filmNumber,progress,nextReel,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,cloudKeepsake,
+    stretches,moving,fading,currents,ferries,ferryReady,highJumps,peacockCloud,
+    cloudAt,cloudAim,cloudFade,cloudTravel,fadeDuration,returnDelay,glideSpeed,gustLift,
     jumpSpeed,gravity,speed,waves,verb}
 })()
 if (typeof module!=='undefined') module.exports=ReelRules

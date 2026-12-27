@@ -66,7 +66,7 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
     })
     const g=fan.getContext('2d')
     const draw=createCloudPainter(g,reelBrush(g)).fan
-    canvas.setAttribute('aria-label','穗禾 · 向右到扇架。可点云朵跳跃，或用方向键配合空格，长按跳得更高。')
+    canvas.setAttribute('aria-label','穗禾 · 向右到扇架。点云朵跳跃，或用方向键配合空格，长按跳高并滑翔，松开降落。')
     const stick=element('div',desk,'cloud-stick')
     element('span',stick,'cloud-left')
     const knob=element('span',stick,'cloud-knob')
@@ -77,7 +77,7 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
     mark(jump,'cloud-wings',['......w......','.....www.....','....wwaww....','...wwaaaww...',
       '..wwaa.aaww..','.wwaa...aaww.','..aa.....aa..','.............','wwww.....wwww',
       '.aaaww.wwaaa.','...aaawaaa...','.....awa.....','......a......'])
-    element('span',jump,'','跳跃')
+    const jumpLabel=element('span',jump,'','跳跃')
     jump.addEventListener('pointerdown',e=>{
       if(e.button!==0)return
       e.preventDefault()
@@ -90,15 +90,24 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
       jump.addEventListener(event,e=>held.delete(e.pointerId))
     jump.addEventListener('contextmenu',e=>e.preventDefault())
     jump.addEventListener('click',e=>{if(e.detail===0)press('jump')})
-    ui={fan,g,draw,step,slots,restart,stick,jump,release,count:-1,open:0}
+    ui={fan,g,draw,step,slots,restart,stick,jump,jumpLabel,release,count:-1,open:0}
     update(s)
   }
   function update(s){
     const u=ui,n=s.taken.length
-    if(u.check!==s.check || u.count!==n){
-      u.check=s.check
-      u.step.textContent=(s.check+1)+' / '+platforms.length
-      stats.setAttribute('aria-label','云桥 '+u.step.textContent+'，拾羽 '+n+' / '+feathers.length)
+    if(u.stepIndex!==s.step || u.count!==n){
+      const stage=ReelRules.stretches.filter(area=>s.step>=area.start).pop()
+      u.stepIndex=s.step
+      u.step.textContent=(s.step+1)+' / '+platforms.length
+      stats.setAttribute('aria-label',stage.name+'，云桥 '+u.step.textContent+'，拾羽 '+n+' / '+feathers.length)
+      if(u.stage!==stage){
+        u.stage=stage
+        film.querySelector('#reel-title').textContent=stage.name
+      }
+    }
+    if(u.gliding!==s.gliding){
+      u.gliding=s.gliding
+      u.jumpLabel.textContent=s.gliding?'滑翔':'跳跃'
     }
     if(u.count!==n){
       u.slots.forEach((c,i)=>c.classList.toggle('found',s.taken.includes(feathers[i].cloud)))
@@ -116,8 +125,24 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
     const x=s.x-camera(s.x)
     u.stick.classList.toggle('near',x<37 && s.y>78)
     u.jump.classList.toggle('near',x>155 && s.y>75)
-    const tip=s.tip || (s.time<4?'长按跳得更高':'')
+    const glowing=ReelRules.ferryReady(s.ground,s.time)
+    const ready=glowing && ReelRules.cloudAt(s.ground+1,s.time)[0]-s.x<=58
+    u.jump.classList.toggle('wind-ready',ready)
+    const tip=ready?'向右长按跳跃！':glowing?'走到蓝云右半边再跳':s.tip || cloudHint(s)
     if(cue.textContent!==tip)cue.textContent=tip
+  }
+  function cloudHint(s){
+    if(s.time<4)return '长按跳高，继续按住滑翔'
+    if(s.ground<0)return ''
+    if(ReelRules.fading.includes(s.ground))return '云要散了，起跳！'
+    if(ReelRules.ferries.includes(s.ground))return '等蓝云靠右，云沿亮金再跳'
+    if(ReelRules.ferries.includes(s.ground+1))return '等蓝云靠近，先跳上去'
+    if(ReelRules.highJumps.includes(s.ground))return '踩住青色气流，向右长按跳高'
+    if(ReelRules.currents.includes(s.ground))return '借风长按跳高'
+    if(s.ground===ReelRules.stretches[1].start)return '蓝云会左右飘动'
+    if(s.ground===ReelRules.fading[0]-1)return '粉云落脚后会消散'
+    if(s.ground===ReelRules.stretches[2].start)return '松开跳跃，落在云上'
+    return ''
   }
 
   // 云海铺满窗口，扇架、人物与扇面作为透明前景等比缩放。

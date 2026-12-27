@@ -18,7 +18,7 @@ function drawNeon(canvas,s,fx={}){
     aqua='#8be8d1',teal='#1f6069',ivory='#fff7dc',skin=neonCast.palette.F
   const colors=[
     ['#601730','#ac2443','#ed6a66'],['#133c3d','#136455','#66ae83'],['#718eaa','#def4ef','#ffffff'],
-    ['#9b522c','#e9ac55','#ffe99a'],['#a55c74','#f19caa','#ffdfd0'],['#4c676a','#8ab2ab','#dce6ce']
+    ['#9b522c','#e9ac55','#ffe99a'],['#41568c','#80a6df','#d5edff'],['#4c676a','#8ab2ab','#dce6ce']
   ]
   const [shadow,silk,light]=colors[dress]
   const {palette,frames}=neonCast

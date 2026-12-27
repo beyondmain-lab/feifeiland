@@ -10,11 +10,15 @@ function huoControls(s,steady){
     lockScope:!!(s.reload || s.bolt || s.cool || hidden),
     steady:breathing && steady===1}
 }
-function huoAimPoint(drag,p,zoom){
-  // 手指拖的是景物，镜头向反方向移动。使用相邻两次采样，抵达边缘后能立即反拖。
-  return {x:drag.origin.x-(p.x-drag.start.x)/zoom,y:drag.origin.y-(p.y-drag.start.y)/zoom}
+function huoFieldPoint(p,rect,turned,view){
+  // p 已转为画面方向，手动横屏时还需对调物理宽高。
+  return {x:p.x*2*view.cx/(turned?rect.height:rect.width),y:p.y*2*view.cy/(turned?rect.width:rect.height)}
 }
-if(typeof module!=='undefined')module.exports={huoControls,huoAimPoint}
+function huoAimPoint(drag,p,zoom){
+  // 镜头跟随拖动方向。按相邻采样计算，抵达边缘后能立即反拖。
+  return {x:drag.origin.x+(p.x-drag.start.x)/zoom,y:drag.origin.y+(p.y-drag.start.y)/zoom}
+}
+if(typeof module!=='undefined')module.exports={huoControls,huoAimPoint,huoFieldPoint}
 
 function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,start}){
   const rules=HuoRules
@@ -311,7 +315,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
   function point(e){
     const rect=field.getBoundingClientRect(),turned=IslandViewport.current.turned
     const p=IslandViewport.point(rect,e.clientX,e.clientY,turned)
-    return {x:p.x*2*view.cx/(turned?rect.height:rect.width),y:p.y*2*view.cy/(turned?rect.width:rect.height)}
+    return huoFieldPoint(p,rect,turned,view)
   }
   field.addEventListener('pointerdown',e=>{
     if(!playing() || !view || drag)return

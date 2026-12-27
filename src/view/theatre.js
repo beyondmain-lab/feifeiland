@@ -1,4 +1,4 @@
-function createTheatre(state,store,rewards,onMap) {
+function createTheatre(state,store,rewards,onMap,onHome) {
   'use strict'
   const $=id=>document.getElementById(id)
   const {program,progress,fresh,act,fly,waves}=ReelRules
@@ -25,7 +25,8 @@ function createTheatre(state,store,rewards,onMap) {
   const objects=$('objects'), mission=$('mission'), cue=$('cue'), stats=$('reel-stats')
   const art={}, {paint,cloudOpening}=createReelPainter(canvas,art)
   const opening=createOpening({film,canvas,desk,preview,detail:id=>bill.status(id),state})
-  const finale=createFinaleView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,start,toMap,opening})
+  const finale=createFinaleView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,toMap,opening,
+    preview,toHome:()=>{film.close();onHome()}})
   const bill=createBill({film,state,program,titles,extras,start:launch,element,finale,rewards,peopleFile:files.people,previewFilm:preview})
   let loading, session, frame=0, last=0, effect=0
   const held=new Map()
@@ -140,11 +141,12 @@ function createTheatre(state,store,rewards,onMap) {
     film.scrollTop=0
     if(film.open)bill.focus()
   }
-  function open(id) {
+  function open(id,entry) {
     if(id && !progress.unlocked(state,id))return onMap(id,true)
     menu()
     film.showModal()
-    if (id) launch(id)
+    if(id==='finale' && entry==='ticket' && state.finaleTicket)start(id,'ticket')
+    else if (id) launch(id)
     else {
       IslandSound.scene('menu')
       IslandSound.fx('reel')
@@ -161,7 +163,15 @@ function createTheatre(state,store,rewards,onMap) {
     return {who,name,row,edition,kind}
   }
   $('showtime').addEventListener('click',()=>open())
-  $('reel-close').addEventListener('click',()=>film.close())
+  function dismiss(event){
+    const inner=session && session.id==='lantern' && lanternDismiss(session.mode)
+    if(inner){
+      event.preventDefault()
+      press(inner.key)
+    }else if(event.type==='click')film.close()
+  }
+  $('reel-close').addEventListener('click',dismiss)
+  film.addEventListener('cancel',dismiss)
   $('reel-back').addEventListener('click',menu)
   $('replay').addEventListener('click',()=>{if (session) start(session.id)})
   film.addEventListener('close',()=>{
@@ -214,7 +224,7 @@ function createTheatre(state,store,rewards,onMap) {
     $('reel-kicker').textContent=who+'   /   '+kind
     $('screening').hidden=$('reel-back').hidden=$('replay').hidden=false
     shelf.hidden=true
-    $('reel-note').textContent=id==='cloud'?'左右移动，长按跳得更高。也可点云朵跳跃，或用方向键和空格。':'返回选片会结束本局，已收藏的胶片保留。'
+    $('reel-note').textContent=id==='cloud'?'左右移动，长按跳高并滑翔，松开降落。遇宽沟等蓝云靠右亮金，遇高台踩青色气流起跳。也可点云朵跳跃，或用方向键和空格。':'返回选片会结束本局，已收藏的胶片保留。'
     desk.textContent=objects.textContent=stats.textContent=cue.textContent=''
     mission.textContent='装入胶片…'
     resetReelCanvas(canvas)
@@ -227,7 +237,7 @@ function createTheatre(state,store,rewards,onMap) {
       return
     }
     if (session!==s || !film.open) return
-    if(id==='finale')return finale.show(art.people)
+    if(id==='finale')return review==='ticket'?finale.show(art.people,true):finale.show(art.people)
     if(id==='qin')return qin.show()
     function begin(){
       if(session!==s || !film.open)return
@@ -272,6 +282,10 @@ function createTheatre(state,store,rewards,onMap) {
       if(s.done)s.skin=s.ending===1?2:s.ending===0?1:0
       if(s.mode!==oldMode || key.startsWith('go:'))film.scrollTop=$('reel-desk').scrollTop=0
       render()
+      // 切换层级后焦点离开叉号，避免再次按回车误退出剧场。
+      if(oldMode!==s.mode && s.mode==='book')film.querySelector('.lamp-return').focus({preventScroll:true})
+      else if(oldMode==='book' && s.mode!=='book')film.querySelector('.lamp-book').focus({preventScroll:true})
+      else if(key==='back')$('screening').focus({preventScroll:true})
       lantern.after(s,from)
       return
     }
@@ -327,9 +341,8 @@ function createTheatre(state,store,rewards,onMap) {
     if(!s || s.id!=='cloud' || !s.ready || s.done || s.ground<0) return
     const b=canvas.getBoundingClientRect()
     const x=ReelRules.camera(s.x)+IslandViewport.canvasX(b,e.clientX,e.clientY,IslandViewport.current.turned)
-    const landing=ReelRules.platforms.find(([a,b])=>x>=a && x<=b)
-    s.aim=landing ? Math.max(landing[0]+3,Math.min(landing[1]-3,x)) : x
-    press('jump')
+    s.aim=ReelRules.cloudAim(s,x)
+    if(s.aim)press('jump')
   })
   function keyboard(e) {
     if (!film.open || !session || session.id!=='cloud' || session.done || !session.ready) return
@@ -357,26 +370,19 @@ function createTheatre(state,store,rewards,onMap) {
       return
     }
     const keys=Array.from(held.values())
-    let dir=Number(keys.includes('right'))-Number(keys.includes('left'))
+    const dir=Number(keys.includes('right'))-Number(keys.includes('left'))
     const dt=last?(now-last)/1000:0
     last=now
-    if(s.aim!=null) {
-      if(Math.abs(s.aim-s.x)<=Math.max(1,Math.min(.1,dt)*ReelRules.speed)) s.aim=null
-      else dir=Math.sign(s.aim-s.x)
-    }
     if(!document.hidden) {
-      s.moving=!!dir && !state.still
-      const {ground,vy,gust}=s,feathers=s.taken.length
-      fly(s,dir,dt,keys.includes('jump') || s.aim!=null)
+      s.moving=!!(dir || s.aim) && !state.still
+      const {ground,vy,gust,peacockAt}=s,feathers=s.taken.length
+      fly(s,dir,dt,keys.includes('jump'))
       if(s.vy<0 && vy>=0)IslandSound.fx('jump')
       if(ground<0 && s.ground>=0)IslandSound.fx('land')
       if(s.gust>gust)IslandSound.fx('wind')
+      if(peacockAt===null && s.peacockAt!==null)IslandSound.fx('fan')
       if(s.taken.length>feathers)IslandSound.fx('feather',feathers)
       if(s.done)IslandSound.fx('fan')
-      if(s.ground>=0 && !s.buffer && s.aim!=null) {
-        const [start,end]=ReelRules.platforms[s.ground]
-        if(s.aim<start || s.aim>end) s.aim=null
-      }
       if(s.done) {render();return}
       paint(s)
       bridge.update(s)

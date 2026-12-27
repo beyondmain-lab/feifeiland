@@ -1,7 +1,7 @@
 // 用普通对象检查适配器和声音配置。禁止在这里加载首页脚本或控制浏览器。
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
-const { collect, readSource } = require('../tools/release.cjs')
+const { collect, collectPreview, readSource } = require('../tools/release.cjs')
 const zip = require('../tools/zip.cjs')
 
 function adapter(name, window) {
@@ -181,6 +181,10 @@ function testCinema(files) {
 
 function testPackages() {
   const web = collect(), xhs = collect(true)
+  for(const files of [web,xhs]){
+    assert(!files.has('src/view/preview-finale.js'))
+    assert(!files.get('index.html').toString().includes('preview-finale'))
+  }
   testCinema(web)
   assert(web.has('src/platform/web.js') && !web.has('src/platform/xhs.js'))
   assert(xhs.has('src/platform/xhs.js') && !xhs.has('src/platform/web.js'))
@@ -252,8 +256,35 @@ function testPackages() {
   corrupt('src/platform/xhs.js', 'window.xhs', 'window.localStorage', /浏览器存储/)
 }
 
+async function testFinalePreview() {
+  const preview = collectPreview()
+  const name = 'src/view/preview-finale.js'
+  const html = preview.get('index.html').toString()
+  assert(html.indexOf(name) > html.indexOf('src/core/reels.js'))
+  assert(html.indexOf(name) < html.indexOf('src/view/home.js'))
+  const ReelRules = require('../src/core/reels.js'), QinScore = require('../src/core/qin.js')
+  // 仅测试预览适配器和存档快照，不加载首页或创建页面。
+  const saves = new Map([['progress','{"finale":true}']])
+  const window = {location:{hash:''},islandPlatform:{async connect(){
+    return {read:key=>saves.get(key),write:(key,value)=>saves.set(key,value)}
+  }}}
+  vm.runInNewContext(preview.get(name).toString(), {window, ReelRules, QinScore})
+  assert.equal(window.location.hash,'#finale')
+  const local = await window.islandPlatform.connect()
+  const seed = Object.assign(ReelRules.progress.reset({}), JSON.parse(await local.read('progress')))
+  seed.films = ReelRules.collection(seed.films)
+  seed.qin = QinScore.read(seed.qin)
+  ReelRules.progress.restoreOpened(seed,seed.opened)
+  assert(ReelRules.progress.unlocked(seed,'finale'))
+  assert(!seed.finale)
+  await local.write('progress','{"finale":true,"finaleTicket":{"met":2}}')
+  assert.equal(JSON.parse(await local.read('progress')).finaleTicket.met,2)
+  assert.equal(saves.get('progress'),'{"finale":true}')
+}
+
 async function run() {
   await testAdapters()
+  await testFinalePreview()
   testSound()
   testPackages()
   console.log('平台适配器和打包规则测试通过。')

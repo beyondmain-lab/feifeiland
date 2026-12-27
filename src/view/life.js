@@ -150,6 +150,12 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
       add(card,'strong',reel.name)
       add(card,'span',cleared?'胶片 '+film+' ✓':opened?'已开演':'去地图')
     }
+    if(state.finaleTicket && progress.cleared(state,'finale')){
+      const ticket=add(films,'button','',()=>{panel.close();theatre.open('finale','ticket')})
+      ticket.className='developed anniversary-ticket'
+      add(ticket,'strong','✦ 十年归途 · 纪念票根')
+      add(ticket,'small',state.finaleTicket.name+'　·　查看与保存')
+    }
     const box=page('box','肥菲的百宝箱　·　'+state.life.items.length+' / '+Object.keys(goods).length)
     for(const [site,id] of Object.entries(progress.treasures)){
       const card=add(box,'button','',()=>visit(site,true))

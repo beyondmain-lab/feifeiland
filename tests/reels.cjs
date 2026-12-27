@@ -45,6 +45,16 @@ const {measure,canvasX}=require('../src/view/viewport.js')
 // 十年归途：只核对独立题目快照，不加载界面或模拟整局操作。
 {
   const finale=require('../src/core/finale.js')
+  assert.deepEqual(finale.questions.map((_,i)=>finale.interlude(i+1)).filter(Boolean),['album','stars'])
+  for(const bad of [undefined,1,{},null,{met:-1,name:'A',message:'B'},{met:6,name:'A',message:'B'},
+    {met:0,name:1,message:'B'},{met:1,name:'A',message:[]}])assert.equal(finale.readTicket(bad),null)
+  for(const [met] of finale.meetings.entries()){
+    const ticket={met,name:'小橘子',message:'明天也要来 🍊'}
+    assert.deepEqual(finale.readTicket(ticket),ticket)
+  }
+  assert.deepEqual(finale.readTicket({met:0,name:' ',message:''}),{met:0,name:'岛上旅人',message:finale.wish})
+  assert.deepEqual(finale.readTicket({met:3,name:'橙'.repeat(14),message:'🌙'.repeat(40)}),
+    {met:3,name:'橙'.repeat(12),message:'🌙'.repeat(36)})
   assert.equal(finale.questions.length,10)
   assert.deepEqual(finale.begin(),{phase:'question',lit:0,wrong:false})
   assert.equal(finale.questions.map(q=>'ABC'[q.answer]).join(''),'BABBABBAAB')
@@ -184,6 +194,7 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
   state.festival.push(1)
   state.curtain=true
   state.seenRewards.push('cloud')
+  state.finaleTicket={met:1,name:'岛上旅人',message:'今天也开心'}
   state.fan=['白']
   assert.equal(p.reset(state),state)
   assert.deepEqual(state,p.reset(Object.assign({},prefs)))
@@ -376,7 +387,8 @@ assert(cakeStep({step:5,plate:true},'serve').done)
 assert.equal(ids[2],'lantern')
 assert.deepEqual(collection(['cover','cloud','escape','duel','bag']),['cover','cloud','duel','escape'])
 assert.equal(camera(19),0)
-assert.equal(camera(416),230)
+assert.equal(camera(416),341,'越过旧终点后镜头继续跟随')
+assert.equal(camera(platforms[platforms.length-1][1]-6),platforms[platforms.length-1][1]-192)
 // 编辑部替换旧的日期锁。直接设置单个阶段的边界，不运行页面。
 const editor=require('../src/core/editor.js')
 const at=(step,fields,key)=>transition('cover',Object.assign({step,desk:step===0||step===4},fields),key)
@@ -574,14 +586,30 @@ for(const draft of ['',null,'  ','\t\u200b','月'.repeat(33)]){
   assert.equal(invalid.flow,0)
   assert.equal(invalid.mode,'wish')
 }
+const {lanternDismiss}=require('../src/view/lantern.js')
+assert.deepEqual(lanternDismiss('book'),{key:'back',label:'合上线索册'})
+for(const mode of ['intro','explore','end'])assert.equal(lanternDismiss(mode),null)
 for(const mode of ['array','guess','make','wish','explore']){
   const book=manor({...writing,mode,draft:'尚未写完',tip:'原提示'},'book')
   assert.equal(book.mode,'book')
-  const back=manor(book,'back')
+  const back=manor(book,lanternDismiss(book.mode).key)
   assert.equal(back.mode,mode)
   assert.equal(back.tip,'原提示')
   assert.equal(back.draft,'尚未写完')
+  if(mode!=='explore'){
+    const scene=manor(back,lanternDismiss(back.mode).key)
+    assert.equal(scene.mode,'explore')
+    assert.equal(scene.draft,'尚未写完')
+    assert.equal(scene.area,writing.area)
+  }
 }
+const halfArray=manor({...ready,mode:'array',placed:[0,1]},'book')
+const resumed=manor(manor(halfArray,'page:3'),lanternDismiss('book').key)
+assert.equal(resumed.mode,'array')
+assert.deepEqual(resumed.placed,[0,1])
+assert.deepEqual(resumed.pages,ready.pages)
+assert.deepEqual(resumed.solved,ready.solved)
+assert.equal(resumed.stage,5)
 assert.deepEqual(lamps.collection([1,1,7,0,'2']),[0,1])
 assert.deepEqual(lamps.collection(null),[])
 const visit=lamps.freeVisit([1])
@@ -693,7 +721,8 @@ assert.deepEqual(lamps.memories(drift),[])
   assert(end.done && end.records.length===1)
   assert.equal(huo.totals(end.records).rank,'S')
   // 对照三幕快照核对可见按键，不创建界面或派发事件。
-  const {huoControls,huoAimPoint}=require('../src/view/huo.js')
+  const {huoControls,huoAimPoint,huoFieldPoint}=require('../src/view/huo.js')
+  const viewport=require('../src/view/viewport.js')
   const panel=s=>huoControls(s,huo.steady(s))
   assert.equal(panel(range).scope,'瞄准')
   assert(panel(range).blocked && !panel(range).lockScope)
@@ -713,15 +742,31 @@ assert.deepEqual(lamps.memories(drift),[])
   for(const s of [range,dock,tower])assert.equal(panel({...s,easy:true}).side,'')
   const drag={origin:{x:80,y:38},start:{x:165,y:140}}
   const point={x:157,y:146}
-  assert.deepEqual(huoAimPoint(drag,point,1),{x:88,y:32})
-  assert.deepEqual(huoAimPoint(drag,point,huo.zoom),{x:84,y:35})
+  assert.deepEqual(huoAimPoint(drag,point,1),{x:72,y:44})
+  assert.deepEqual(huoAimPoint(drag,point,huo.zoom),{x:76,y:41})
   for(const [w,h] of [[320,480],[390,844],[844,390],[1440,810],[480,320],[768,1024]]){
     const v=huo.view(w,h)
     assert(Math.abs(v.cx*h-v.cy*w)<Math.max(w,h))
     assert(v.radius+3<Math.min(v.cx,v.cy))
-    for(const s of [range,scope,peek,breathing,steady]){
+    for(const s of [range,scope,dock,peek,tower,breathing,steady]){
       assert.deepEqual(huo.project(s,v.cx,v.cy,v),huo.sight(s))
       if(s.scope)assert.equal(huo.project(s,v.cx+v.radius+1,v.cy,v),null)
+    }
+    // 画面向右、向下各移动对应边长的 1/16。手动横屏时物理坐标顺时针旋转。
+    for(const turned of w>h?[false,true]:[false]){
+      const rect={left:14,top:27,width:turned?h:w,height:turned?w:h}
+      const x=rect.left+rect.width/2,y=rect.top+rect.height/2
+      const field=(a,b)=>huoFieldPoint(viewport.point(rect,a,b,turned),rect,turned,v)
+      const start=field(x,y)
+      assert.deepEqual(start,{x:v.cx,y:v.cy})
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const end=turned?field(x-dy*h/16,y+dx*w/16):field(x+dx*w/16,y+dy*h/16)
+        for(const s of [range,scope,dock,peek,tower,breathing]){
+          const aim=huoAimPoint({origin:s.aim,start},end,s.scope?huo.zoom:1)
+          const divisor=s.scope?16:8
+          assert.deepEqual(aim,{x:s.aim.x+dx*v.cx/divisor,y:s.aim.y+dy*v.cy/divisor})
+        }
+      }
     }
   }
 }
@@ -801,8 +846,106 @@ assert(transition('duel',{wave:2,enemy:3,energy:3},'burst').done)
 // 只取单步边界状态，验证云桥落点、空中拾羽、风团与不同完成度的结算。
 const {cloudOpening,cloudReport}=require('../src/view/cloud.js')
 const {feathers,winds,windAt,plumeAt,readFan,bestFan,fanColors,rack,cloudKeepsake,
-  jumpSpeed,gravity,speed}=require('../src/core/reels.js')
+  jumpSpeed,gravity,speed,stretches,moving,fading,currents,cloudAt,cloudAim,cloudFade,
+  fadeDuration,returnDelay,cloudTravel,glideSpeed,gustLift,ferries,ferryReady,highJumps,peacockCloud}=require('../src/core/reels.js')
 const cloud=fields=>Object.assign(fresh('cloud'),fields)
+const lastCloud=platforms.length-1
+assert.equal(platforms.length,28)
+assert.deepEqual(stretches.map(v=>v.start),[0,8,18])
+assert(rack>platforms[lastCloud][0]+16 && rack<platforms[lastCloud][1]-16)
+assert.equal(cloudAim(cloud(),platforms[lastCloud][0]).x,rack)
+assert.equal(new Set([...moving,...fading,...winds,...currents]).size,moving.length+fading.length+winds.length+currents.length)
+for(const {start} of stretches)assert(!moving.includes(start) && !fading.includes(start))
+for(const i of moving){
+  const [a,b,y]=cloudAt(i,1)
+  const rider=cloud({time:1,x:(a+b)/2,y,ground:i,check:i-1})
+  const target=cloudAim(rider,rider.x)
+  assert.equal(target.index,i)
+  assert.equal(target.x,(platforms[i][0]+platforms[i][1])/2)
+  fly(rider,0,.1)
+  assert.equal(rider.check,i-1)
+  assert.equal(rider.ground,i)
+  assert(Math.abs(rider.x-cloudAt(i,rider.time)[0]-(b-a)/2)<1e-6)
+}
+for(const i of fading){
+  const [a,b,y]=platforms[i]
+  const faint=cloud({x:(a+b)/2,y,ground:i,check:i-1,taken:[1]})
+  fly(faint,0,.02)
+  assert(cloudFade(faint,i)>0 && cloudFade(faint,i)<1)
+  faint.time=faint.fades[i]+fadeDuration
+  fly(faint,0,.01)
+  assert.equal(faint.ground,-1)
+  assert.equal(cloudAim(faint,faint.x),null)
+  faint.y=124
+  fly(faint,0,.01)
+  assert.equal(faint.ground,i-1)
+  assert.deepEqual(faint.taken,[1])
+  faint.time+=returnDelay
+  assert.equal(cloudFade(faint,i),0)
+  assert.equal(cloudAim(faint,(a+b)/2).index,i)
+}
+const glider=cloud({ground:-1,y:36,vy:80})
+fly(glider,0,.02,true)
+assert(glider.gliding && glider.vy===glideSpeed)
+fly(glider,0,.02,false)
+assert(!glider.gliding && glider.vy>glideSpeed)
+for(const i of currents){
+  const [a,b,y]=platforms[i]
+  const lifted=cloud({x:(a+b)/2,y,ground:i,buffer:.13})
+  fly(lifted,0,.01,true)
+  assert(lifted.vy < -jumpSpeed)
+}
+{
+  // 长按起跳前 0.2 秒的重力为 135。用顶点与下降速度上限核对花径和最后一跳的余量。
+  const apex=v=>v*.2-135*.2*.2/2+(v-135*.2)**2/(2*gravity)
+  const gold=feathers[1], [x,y]=plumeAt(gold)
+  const rise=platforms[gold.cloud][2]-y-34
+  assert(currents.includes(gold.cloud) && apex(jumpSpeed)<rise && apex(jumpSpeed+gustLift)>rise+2)
+  assert.equal(cloudAim(cloud({ground:gold.cloud}),x).index,gold.cloud+1)
+  const launch=platforms[lastCloud-1]
+  const airTime=.2+(jumpSpeed+gustLift-135*.2)/gravity
+  const descent=apex(jumpSpeed+gustLift)-2-(launch[2]-platforms[lastCloud][2])
+  assert(currents.includes(lastCloud-1) && (airTime+descent/glideSpeed)*speed>rack-(launch[1]-6))
+  // 按长按起跳、下降限速和离沿宽限核对可达范围，不运行关卡。
+  const reach=(rise,v=jumpSpeed)=>{
+    const drop=apex(v)-rise
+    if(drop<0)return 0
+    const cap=glideSpeed**2/(2*gravity)
+    const down=drop<cap?Math.sqrt(2*drop/gravity):glideSpeed/gravity+(drop-cap)/glideSpeed
+    return speed*(.2+(v-135*.2)/gravity+down)
+  }
+  const margin=.105*speed+4+2 // 两边各 2 格落脚容差，另留 2 格积分误差。
+  assert.deepEqual(highJumps,[21,26])
+  for(const i of highJumps){
+    const [a,b,y]=platforms[i],[next,,h]=platforms[i+1]
+    assert(currents.includes(i))
+    assert(y-h>apex(jumpSpeed)+2 && y-h>(jumpSpeed+gustLift)**2/(2*gravity))
+    assert(next-(a+b)/2+2<reach(y-h,jumpSpeed+gustLift))
+    assert(next-platforms[i-1][1]>reach(platforms[i-1][2]-h)+margin)
+    if(platforms[i+2])assert(platforms[i+2][0]-b>reach(y-platforms[i+2][2])+margin)
+  }
+  assert.deepEqual(ferries,[15,24])
+  for(const i of ferries){
+    const [a,b,y]=platforms[i],[start,,h]=platforms[i+1]
+    const far=(10*Math.PI-i)/1.1,near=far+Math.PI/2.2
+    assert(!ferryReady(i,far) && ferryReady(i,near))
+    assert(start-cloudAt(i,far)[1]>reach(y-h)+margin,'蓝云尚在中间时，离沿长跳也够不到')
+    assert(start-(a+b)/2-40+2<reach(y-h),'亮边后从云中央向右长跳可落地')
+    assert(start-platforms[i-1][1]>reach(platforms[i-1][2]-h)+margin)
+    assert(platforms[i+2][0]-b>reach(y-platforms[i+2][2])+margin)
+    // 点向对岸也立即起跳，不替玩家等待。
+    const early=cloud({time:far,x:b-4,y,ground:i,buffer:.13})
+    early.aim=cloudAim(early,start+10)
+    fly(early,0,.02)
+    assert(early.ground<0 && early.vy<0 && !ferryReady(i,early.time))
+  }
+}
+const bird=cloud({x:platforms[peacockCloud][0]-12,y:63,ground:-1,time:20})
+fly(bird,0,.02)
+assert(bird.peacockAt>=20)
+const reveal=bird.peacockAt
+fly(bird,0,.05)
+assert.equal(bird.peacockAt,reveal)
 const ground=cloud({x:79,y:76,vy:60,ground:-1})
 fly(ground,0,.05)
 assert.equal(ground.y,77)
@@ -855,7 +998,7 @@ assert.equal(cloudOpening(3),1)
 for(let i=0;i<3;i++)assert(cloudOpening(i)>=0 && cloudOpening(i)<cloudOpening(i+1))
 for(let mask=0;mask<8;mask++) {
   const taken=feathers.filter((f,i)=>mask & (1<<i)).map(f=>f.cloud)
-  const gate=cloud({x:rack,y:platforms[7][2],ground:7,taken})
+  const gate=cloud({x:rack,y:platforms[lastCloud][2],ground:lastCloud,taken})
   fly(gate,0,.02)
   assert(gate.done)
   assert.equal(gate.tip,'穗羽扇，完成！')
@@ -867,13 +1010,14 @@ for(let mask=0;mask<8;mask++) {
   assert.equal(fanColors(gate.taken).length,taken.length)
   assert.deepEqual(cloudKeepsake(collection(['cloud','cloud']),fanColors(gate.taken)),fanColors(taken))
 }
-const before=cloud({x:rack-10,y:platforms[7][2],ground:7})
+const before=cloud({x:rack-10,y:platforms[lastCloud][2],ground:lastCloud})
 fly(before,0,.02)
 assert(!before.done)
 assert.deepEqual(feathers.map(f=>f.name),['白','金','白'])
-assert.deepEqual(feathers.filter(f=>readFan(['粉']).includes(f.key)).map(f=>f.cloud),[5])
-assert.deepEqual(readFan(fanColors([1,5])),['白','粉'])
-assert.deepEqual(fanColors([5,1,3]),['白','金','粉'])
+assert.deepEqual(feathers.map(f=>f.cloud),[1,12,23])
+assert.deepEqual(feathers.filter(f=>readFan(['粉']).includes(f.key)).map(f=>f.cloud),[23])
+assert.deepEqual(readFan(fanColors([1,23])),['白','粉'])
+assert.deepEqual(fanColors([23,1,12]),['白','金','粉'])
 assert.deepEqual(readFan(['粉','粉','白']),['白','粉'])
 assert.equal(readFan(undefined),null)
 assert.equal(readFan(['蓝']),null)
@@ -883,8 +1027,14 @@ assert.deepEqual(bestFan(['白','金','粉'],['白']),['白','金','粉'])
 for (let i=1;i<platforms.length;i++) {
   const [start,,y]=platforms[i], [,end,prev]=platforms[i-1]
   const rise=Math.abs(y-prev)
+  const travel=cloudTravel(i)+cloudTravel(i-1)
+  assert(start-end-travel>0,'云台不可重叠')
+  if(highJumps.includes(i-1))continue // 上方已单独核对借风高度及水平距离。
   assert(rise<jumpSpeed*jumpSpeed/(2*gravity))
-  assert(start-end<speed*(jumpSpeed+Math.sqrt(jumpSpeed*jumpSpeed-2*gravity*rise))/gravity)
+  const reach=speed*(jumpSpeed+Math.sqrt(jumpSpeed*jumpSpeed-2*gravity*rise))/gravity
+  if(ferries.includes(i)||ferries.includes(i-1)){
+    assert(start-end-travel<reach,'长程蓝云靠岸时可双向通行')
+  }else assert(start-end+travel<reach,'普通云朵移动到最远时两侧仍可互跳')
 }
 // 番外不挤占正片编号。只核对规则快照，不启动剧场。
 {
@@ -917,22 +1067,56 @@ for (let i=1;i<platforms.length;i++) {
   const cross=[1,2,0,3,4, 2,4,0,1,3, 3,0,0,0,2, 4,1,2,3,0, 0,3,4,2,1]
   assert.deepEqual(heart.matches(cross).sort((a,b)=>a-b),[2,7,11,12,13])
   const base=[0,1,0,3,4, 1,0,2,4,3, 2,3,4,0,1, 3,4,1,2,0, 4,2,3,1,2]
-  const gifts=[3,0,0,0,0]
-  assert(!heart.swap(base,3,4,gifts))
-  const result=heart.swap(base,1,6,gifts,()=>0)
+  const book=heart.read({scenes:3,gifts:[3,0,0,0,0]})
+  const options=base.slice()
+  options[17]=options[19]=options[23]=4
+  assert.deepEqual(heart.matches(options),[])
+  for(const theme of [0,4]){
+    const pair=heart.hint(options,theme)
+    const first=heart.swap(options,...pair,()=>.5).rounds[0]
+    assert(first.hit.some(i=>first.board[i]===theme))
+  }
+  assert(!heart.swap(base,3,4))
+  const result=heart.swap(base,1,6,()=>0)
   assert(result.redeal && result.rounds.length>1)
-  assert.equal(result.gifts[0],heart.goal)
-  assert.deepEqual(result.unlocked,[0])
-  assert.equal(gifts[0],3)
+  assert.deepEqual(heart.nextDate(book.gifts),{index:0,points:18,moves:0})
+  const chain=heart.dateMove(book,result.rounds)
+  assert.deepEqual(chain.level,{index:0,points:36,moves:1})
+  assert.deepEqual(chain.gifts,book.gifts)
+  assert.equal(book.gifts[0],3)
+  assert.equal(chain.scenes,3)
+  assert.equal(heart.dateMove(chain,[]),chain)
+  assert.deepEqual(heart.read(chain),chain)
+  const two=heart.dateMove(chain,result.rounds)
+  assert(!heart.cleared(0,two.level))
+  assert.equal(two.level.moves,2)
+  const old=heart.read({gifts:[0,6,0,6,0]})
+  assert.deepEqual(heart.nextDate(old.gifts),{index:0,points:0,moves:0})
+  const won=heart.dateMove({...old,level:{index:0,points:35,moves:4}},result.rounds)
+  assert.deepEqual(won.gifts,[6,6,0,6,0])
+  assert.deepEqual(heart.nextDate(won.gifts),{index:2,points:0,moves:0})
+  assert.deepEqual(heart.read(won),won)
+  assert.equal(heart.dateMove(won,result.rounds),won)
+  assert.equal(heart.nextDate([6,6,6,6,6]),null)
+  assert(!heart.read({...old,level:{index:2,points:12,moves:3}}).level)
+  for(let index=0;index<5;index++){
+    const need=heart.target(index)
+    const gifts=heart.dates.map((_,k)=>k<index?heart.goal:0)
+    const level={index,moves:need.moves-1,points:need.points-1}
+    const next=heart.dateMove({gifts,level},result.rounds)
+    assert.equal(next.gifts[index],heart.goal)
+    assert.equal(next.gifts.filter(n=>n===heart.goal).length,index+1)
+    assert.deepEqual(heart.read(next).level,next.level)
+  }
   assert.equal(base[1],1)
   for(const board of [result.board,heart.deal(()=>0),heart.deal(()=>.53),heart.deal(()=>.99)]){
     assert.equal(board.length,25)
     assert.deepEqual(heart.matches(board),[])
     const pair=heart.hint(board)
-    assert(pair && heart.swap(board,...pair,gifts,()=>.7))
+    assert(pair && heart.swap(board,...pair,()=>.7))
   }
 }
-// 四季小剧场独立于约会簿。连消可以提前攒够多幕，读到的页数仍要逐幕推进。
+// 旧档已攒够的未读故事保留。新积分和步数按关计算，一次连消只能解锁一幕。
 {
   const d=require('../src/core/detour.js')
   assert(!ids.includes('detour') && !program.some(p=>p.id==='detour'))
@@ -941,26 +1125,47 @@ for (let i=1;i<platforms.length;i++) {
   for(const c of d.chapters){
     assert(d.tokens[c.bonus] && c.title && c.where && c.action && c.before && c.after && c.detail)
   }
-  const blank={points:0,seen:0}
+  const heart=require('../src/core/heart.js')
+  const blank={points:0,moves:0,seen:0}
   assert.deepEqual(d.read({scenes:5,gifts:[6,6,6,6,6]}),blank)
   assert.deepEqual(d.read({points:-5,seen:7}),blank)
-  assert.deepEqual(d.read({points:12,seen:8}),{points:12,seen:1})
+  assert.deepEqual(d.read({points:12,seen:8}),{points:0,moves:0,seen:1})
+  const saved=d.read({points:27,seen:0})
+  assert(d.ready(saved))
+  assert.deepEqual(d.read(saved),saved)
+  const second=d.finish(saved)
+  assert(d.ready(second))
+  assert.deepEqual(d.finish(second),{seen:2,moves:0,points:11})
+  assert(!d.ready(d.finish(second)))
+  assert.deepEqual(d.read({points:96,seen:8}),{points:0,moves:0,seen:8})
   assert.equal(d.finish(blank),blank)
   const normal={board:[2,2,2],hit:[0,1,2]}
   const bonus={board:[0,0,0,0],hit:[0,1,2,3]}
-  assert.deepEqual(d.earn(blank,[normal,bonus]),{points:11,seen:0})
+  assert.deepEqual(d.earn(blank,[normal,bonus]),{points:11,seen:0,moves:1})
   const earned=d.earn(blank,[bonus,bonus,bonus,normal])
-  assert.deepEqual(earned,{points:27,seen:0})
-  assert(d.ready(earned))
-  assert.equal(d.earn(earned,[normal]),earned)
-  const page=d.finish(d.read(earned))
-  assert(d.ready(page))
-  assert.deepEqual(d.finish(page),{points:27,seen:2})
-  assert(!d.ready(d.finish(page)))
-  const last=d.earn({points:d.limit-1,seen:7},[normal])
-  assert.equal(last.points,d.limit)
-  assert.deepEqual(d.finish(last),{points:d.limit,seen:8})
-  assert(!d.ready(d.finish(last)))
+  assert.deepEqual(earned,{points:27,seen:0,moves:1})
+  assert(!d.ready(earned))
+  assert.deepEqual(d.read(earned),earned)
+  assert.equal(d.finish(earned),earned)
+  assert.equal(d.earn(earned,[]),earned)
+  const huge=Array(20).fill(bonus)
+  for(let seen=0;seen<8;seen++){
+    const need=heart.target(seen)
+    assert(need.moves>=5 && need.points>=36)
+    const twice=d.earn(d.earn({...blank,seen},huge),huge)
+    assert(!d.ready(twice))
+    assert.equal(twice.moves,2)
+    assert.equal(twice.points,need.points)
+    assert(!d.ready({seen,moves:need.moves,points:need.points-1}))
+    const last=d.earn({seen,moves:need.moves-1,points:need.points-1},huge)
+    assert(d.ready(last))
+    assert.deepEqual(d.read(last),last)
+    assert.equal(d.earn(last,[normal]),last)
+    const next=d.finish(last)
+    assert.deepEqual(next,{points:0,moves:0,seen:seen+1})
+    assert(!d.ready(next))
+    assert.deepEqual(d.read(next),next)
+  }
 }
 // 单曲的谱面、时值、判定与存档。只检查纯数据和规则，不驱动页面。
 {

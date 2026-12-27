@@ -41,10 +41,15 @@ for (const group of Object.values(campusPhotos)) {
 }
 assert.equal(new Set(schoolPhotos).size,22)
 const {characters} = require('../art-source/pixel/characters.json')
-// 故意改变展示顺序，按名字找回图集原行。缺失或无效的选择保留原默认人物。
+// 故意改变展示顺序，按名字找回图集原行。无有效记录时默认使用王一菲本人。
 const people=characters.map(({name},row)=>({name,row})).reverse()
 characters.forEach(({name},row)=>assert.equal(resolveIslandTraveler(people,name).row,row))
-for (const value of [undefined,null,3,'不存在',{}]) assert.equal(resolveIslandTraveler(people,value).name,'韩雪')
+for (const value of [undefined,null,'',3,'不存在',{}]) {
+  const first=resolveIslandTraveler(people,value)
+  assert.equal(first.name,'王一菲')
+  assert.equal(first.row,characters.findIndex(c=>c.name==='王一菲'))
+}
+assert.equal(resolveIslandTraveler(people,'韩雪').name,'韩雪')
 const named = id=>stops.find(v=>v.id===id)
 const trunk = stops.filter(v=>v.road===main)
 const {program,ids}=require('../src/core/reels.js')

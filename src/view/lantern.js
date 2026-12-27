@@ -5,12 +5,23 @@ function lanternTarget(area,index,y){
   const top=Math.max(20,y-gap)
   return {top,height:Math.min(96,y+9)-top}
 }
-if(typeof module!=='undefined')module.exports={lanternTarget}
+// 顶栏的返回键、叉号和系统取消共用同一层级。
+function lanternDismiss(mode){
+  if(mode==='book')return {key:'back',label:'合上线索册'}
+  if(['make','guess','array','wish'].includes(mode))return {key:'back',label:'返回场景'}
+  return null
+}
+if(typeof module!=='undefined')module.exports={lanternTarget,lanternDismiss}
 
 function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,element,paint,state,start,render}) {
   const rules=LanternRules
   const {places,steps,riddles,symbols,wishes,lit}=rules
   const bar=film.querySelector('.reel-top')
+  const close=bar.querySelector('#reel-close'),exitLabel=close.title
+  function labelClose(label){
+    close.title=label
+    close.setAttribute('aria-label',label)
+  }
   const head=element('div',bar,'lamp-head')
   bar.insertBefore(head,bar.querySelector('.rotate-view'))
   const dock=element('div',document.getElementById('screening'),'lamp-dock')
@@ -38,6 +49,7 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
     Object.keys(tracks).forEach(k=>tracks[k].pause())
   }
   function stop(){
+    if(active)labelClose(exitLabel)
     if(active)desk.textContent=objects.textContent=''
     delete film.dataset.lamp
     head.hidden=dock.hidden=true
@@ -65,8 +77,9 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
     dock.hidden=mode==='intro' || mode==='book' || s.done
     clearTimeout(bubble)
     cue.classList.remove('lotus-frame')
-    const inner=['book','make','guess','array','wish'].includes(mode)
-    if(inner)action('back',mode==='book'?'合上':'‹ 返回','lamp-return',head)
+    const inner=lanternDismiss(mode)
+    labelClose(inner?inner.label:exitLabel)
+    if(inner)action(inner.key,mode==='book'?inner.label:'‹ 返回','lamp-return',head)
     const label=element('div',head,'lamp-heading')
     icon(label,'lamp')
     element('strong',label,'',title)

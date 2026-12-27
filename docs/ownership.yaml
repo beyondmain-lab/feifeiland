@@ -95,7 +95,7 @@ modules:
 
   - id: release
     status: active
-    paths: ["assets/lantern/**", "assets/curtain/**", "assets/neon/**", "assets/sound/**", src/view/audio.js, tools/release.cjs, tools/zip.cjs, tests/release.cjs, .github/workflows/pages.yml, docs/release.md]
+    paths: ["assets/lantern/**", "assets/curtain/**", "assets/neon/**", "assets/sound/**", src/view/audio.js, src/view/preview-finale.js, tools/release.cjs, tools/zip.cjs, tests/release.cjs, .github/workflows/pages.yml, docs/release.md]
     responsibility: 静态预检、三平台打包和可选 Pages 部署
     manual_docs: [README.md, docs/release.md, docs/harness-playbook.md]
     generated_docs: []

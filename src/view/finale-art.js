@@ -1,3 +1,145 @@
+// 三层合影台只取原图集第 0 帧。灯光逐排亮起，人物不做变形或补帧。
+function finaleRows(people){
+  const rows=people.filter(p=>!p.first).map(p=>p.row)
+  rows.splice(rows.length-4,0,people.find(p=>p.first).row)
+  return [rows.slice(0,9),rows.slice(9,18),rows.slice(18)]
+}
+if(typeof module!=='undefined')module.exports={finaleRows}
+function drawFinaleCast(canvas,people,rows,lit,dressed){
+  const g=resetReelCanvas(canvas)
+  g.setTransform(canvas.width/384,0,0,canvas.height/216,0,0)
+  const {rect,line,disk}=reelBrush(g)
+  rect(0,0,384,216,'#101932')
+  const gold='#ffcc76',cream='#fff3c1'
+  for(let i=0;i<75;i++)rect(i*73%384,i*i*7%178,2,2,i%3?'#42517a':gold)
+  for(const side of [0,1]){
+    for(let x=0;x<36;x+=3){
+      rect(side?381-x:x,0,3,200-5*x,['#61253b','#a63a48','#d05448'][x/3%3])
+    }
+    line(0,15,383,15,'#ac644e',2)
+    for(let i=0;i<9;i++)disk(side?369-i*15:14+i*15,16,2,cream)
+  }
+  g.textAlign='center';g.fillStyle=gold;g.font='bold 14px monospace'
+  g.fillText('✦ 10 ✦',192,21)
+  rows.forEach((row,j)=>{
+    const y=72+j*54,step=34+j*2
+    const margin=192-Math.ceil(step*row.length/2)
+    rect(margin,y-1,384-margin*2,12,'#30264a')
+    rect(margin,y-2,384-margin*2,2,j<lit?gold:'#85596a')
+    row.forEach((id,i)=>{
+      const x=192+(i-(row.length-1)/2)*step
+      const center=j===2 && i===4
+      if(j<lit){
+        for(let k=0;k<7;k++)rect(x-10-k,y-44+6*k,20+2*k,6,center?'#b65942':'#3e3a6088')
+        disk(x,y+4,1,cream)
+      }
+      g.globalAlpha=j<lit?1:.26
+      if(center && dressed){
+        for(let n=0;n<11;n++)rect(x-7-n,y-11+n,15+2*n,1,n===10?gold:'#4761a1')
+        for(let n=-2;n<=2;n++)disk(x+n*5,y-34+Math.abs(n)*2,1,cream)
+      }
+      g.drawImage(people,0,id*44,33,44,x-16,y-38,33,44)
+      g.globalAlpha=1
+    })
+  })
+  for(let x=22;x<370;x+=10)rect(x,199,5,3,'#926348')
+}
+
+// 回忆页的小物件只作图签，独立于地图百宝箱的收集条件。
+function drawFinaleToken(g,lit){
+  const {rect,line,disk,box}=reelBrush(g)
+  const cream='#fff2c7',gold='#ffcd73',ink='#101933',pink='#eb829b'
+  g.save()
+  g.translate(142,58)
+  disk(0,0,23,ink);disk(0,0,22,gold);disk(0,0,21,'#233358')
+  if(lit<=2){
+    for(const d of [-1,1]){
+      line(0,-16,d*8,-3,pink)
+      for(let y=-4;y<=9;y++)disk(d*(y<1?7:6),y,4,pink)
+      disk(d*7,-3,3,'#973c67')
+      line(d*10,0,d*3,6,cream);line(d*4,0,d*9,6,cream)
+      rect(d*6-2,10,5,2,cream)
+    }
+  }else if(lit<=4){
+    box(-13,-5,27,17,ink,cream)
+    line(-13,-6,11,-13,cream,4)
+    for(let i=-11;i<=8;i+=6)line(i,-6-(i+11)*.28,i+1,-3-(i+11)*.28,ink,2)
+    rect(-11,0,23,1,cream);rect(-11,6,23,1,cream);rect(-3,1,1,5,cream)
+  }else if(lit<=6){
+    g.scale(.62,.62)
+    createCloudPainter(g,reelBrush(g)).fan(0,16,ReelRules.feathers.map(f=>f.cloud),1,0)
+  }else if(lit<=8){
+    box(-15,-10,31,21,ink,gold)
+    for(let x=-12;x<=12;x+=5)for(const y of [-8,7])rect(x,y,3,2,cream)
+    rect(-12,-4,11,9,'#b3555e');rect(2,-4,11,9,'#5d9ca5')
+    disk(-7,0,2,cream);disk(7,0,2,cream)
+  }else{
+    for(const r of [16,13,12,9,8,6,2])disk(0,0,r,r===6?'#f97d1c':r%2?'#475986':ink)
+    line(5,-11,10,-6,cream);line(-10,6,-5,11,cream)
+  }
+  g.restore()
+}
+
+// 九颗星取自九个年份。前三点是一，后六点闭合成零。
+const finaleStars=[[42,35],[63,16],[63,72],[121,18],[146,31],[146,59],[121,72],[96,59],[96,31]]
+function drawFinaleStars(canvas,people,lit,chosen){
+  drawFinale(canvas,people,lit,false)
+  const g=canvas.getContext('2d'),{rect,line,disk}=reelBrush(g)
+  const points=finaleStars
+  rect(0,0,192,108,'#071430c9')
+  for(let i=0;i<64;i++)rect(i*83%192,i*i%107,1,1,'#6e79a5')
+  points.forEach(([x,y],i)=>{
+    const prev=i===3?8:i-1
+    if(i && chosen.includes(prev) && chosen.includes(i))line(...points[prev],x,y,'#ffc065',2)
+  })
+  points.forEach(([x,y],i)=>{
+    const on=chosen.includes(i)
+    disk(x,y,on?7:4,on?'#ff9b4444':'#63749977')
+    for(let n=-5;n<=5;n++){
+      const w=Math.max(0,3-Math.abs(n)*2)
+      rect(x-w,y+n,w*2+1,1,on?'#ffe897':'#96afd3')
+    }
+    disk(x,y,1,'#fffde9')
+  })
+  g.textAlign='center';g.font='bold 8px monospace';g.fillStyle='#ffe1a1'
+  g.fillText('2 0 1 7   ·   2 0 2 6',96,94)
+}
+
+// 横向票根按原画布八倍绘制，右侧给中文留言留三行。
+function drawFinaleTicket(canvas,people,ticket){
+  const g=resetReelCanvas(canvas),{rect,disk}=reelBrush(g)
+  const ink='#182642',paper='#fff1cf',gold='#f29d49'
+  rect(0,0,192,108,ink)
+  rect(2,2,188,104,gold);rect(3,3,186,102,ink)
+  rect(68,4,120,100,paper)
+  for(let x=8;x<64;x+=6)for(const y of [7,99])rect(x,y,3,2,'#bb8255')
+  for(let y=7;y<102;y+=5)rect(67,y,2,2,ink)
+  for(const y of [3,105])disk(68,y,4,ink)
+  function type(str,x,y,size,color,width){
+    g.font='bold '+size+'px "Microsoft YaHei",sans-serif'
+    g.fillStyle=color;g.fillText(str,x,y,width)
+  }
+  type('菲来岛   /   十周年',9,21,6,paper,52)
+  type('2017  —  2026',12,93,6,gold,48)
+  if(people){
+    const portrait=document.createElement('canvas')
+    portrait.width=384;portrait.height=216
+    drawFinale(portrait,people,10,true,true)
+    g.drawImage(portrait,102,14,180,184,7,25,57,58)
+  }else{
+    type('10',13,68,39,paper,45)
+    type('F A Y E',20,80,6,gold,32)
+  }
+  type('十年归途',76,19,10,ink,62)
+  type('纪念票根',152,18,6,'#923f2a',30)
+  rect(76,24,104,1,'#c49267')
+  type(ticket.name,76,36,7,ink,103)
+  type('初遇  ·  '+FinaleRules.meetings[ticket.met][0],76,47,6,'#97432e',103)
+  const chars=Array.from(ticket.message)
+  for(let i=0;i<3;i++)type(chars.slice(i*12,i*12+12).join(''),76,62+i*11,7,ink,103)
+  type('F E I   F E I   I S L A N D     /     0 6 1 4',76,97,4,'#864432',103)
+}
+
 // 静态分镜：北京城、舞台与灯塔共用同一片星空，每道回忆点亮一盏廊灯。
 function drawFinale(canvas,people,lit,starlight,portrait=false){
   const g=resetReelCanvas(canvas)

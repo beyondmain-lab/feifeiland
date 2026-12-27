@@ -7,7 +7,7 @@ const openingFilms={
     mark:'M4 3h12v18H4zM7 7h6M7 11h3M19 6v10l1 3 1-3V6z'
   },
   cloud:{
-    play:'踏上云桥',line:'跃过风团，拾起两白一金三根羽毛。',
+    play:'踏上云桥',line:'从晴空飞到落日，借风拾起两白一金。',
     mark:'M3 21 16 8M7 17C3 8 14 3 21 3c0 4-1 7-3 9l-5 1 3 1q-4 5-9 3Z'
   },
   lantern:{
@@ -42,11 +42,11 @@ const openingFilms={
     mark:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z'
   },
   date:{
-    play:'翻开约会簿',line:'交换相邻图案，凑齐三个，赴一场约会。',
+    play:'翻开约会簿',line:'从一束花到晚安吻，过一关，赴一次约。',
     mark:'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M12 18l-3-3q0-3 3-1 3-2 3 1z'
   },
   detour:{
-    play:'翻开手账',line:'三消攒下心意，一起走过四季。',
+    play:'翻开手账',line:'四季八关，每过一关，翻开一页故事。',
     mark:'M5 3h14v18H5zM9 3v18M13 3v8l2-2 2 2V3'
   },
   finale:{
@@ -127,9 +127,8 @@ function createOpening({film,canvas,desk,preview,detail,state}){
       if(id==='curtain')for(const button of note.querySelectorAll('button'))actions.appendChild(button)
     }
     // 动态片头使用原画布。静态海报按场景和原图集组合，避免把局内按钮画进封面。
-    // 通关后的终章可在片头换装，保留能响应选择的原画布。
-    const still=['cover','lantern','curtain','hongluan','neon','qin','escape','date'].includes(id) ||
-      (id==='finale' && !state.finale)
+    // 终章使用全员合影画布，重温时可换装。
+    const still=['cover','lantern','curtain','hongluan','neon','qin','escape','date'].includes(id)
     poster.hidden=!still
     if(still)posterArt(poster,id,reel)
     $('opening-art').appendChild(canvas)
