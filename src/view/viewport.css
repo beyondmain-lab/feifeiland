@@ -17,6 +17,23 @@
 }
 .turned .stage { width:var(--view-width) }
 
+/* 首页、选片、设置和相册只去掉双击缩放，保留阅读时的双指缩放和滚动。 */
+.stage, dialog, dialog::backdrop { touch-action:manipulation }
+
+/* 手势从空白、按钮或浮层开始都受操作区约束。两轴都允许滚动，兼容转屏和嵌套面板。 */
+.stage.exploring, #screening,
+#theatre:not([data-reel="menu"]):not([data-reel="opening"]),
+#theatre:not([data-reel="menu"]):not([data-reel="opening"])::backdrop {
+  touch-action:pan-x pan-y;
+}
+
+/* 双手实时操作时，连同摇杆和按键间的空隙一起交给游戏。琴谱右侧仍可滚动。 */
+#theatre.cloud-run #screening,
+#theatre.curtain-live #screening,
+#theatre.siying-run #screening,
+#theatre.huo-play #screening,
+#theatre.qin-live .film-gate { touch-action:none }
+
 /* 首页和地图共用工具栏，弹窗内部保留相同的切换入口。 */
 .rotate-view { flex:none; min-height:44px; min-width:44px; font-size:14px; white-space:nowrap }
 .reel-top .rotate-view { margin-left:12px; padding:0 6px; color:var(--cream) }

@@ -96,10 +96,21 @@ function createIslandMap(state, theatre, visit, controls) {
     const remaining=progress.missing(state)
     $('arrival-title').textContent=reel?reel.name:stop.name
     $('arrival-cast').textContent=!reel?(state.life.items.includes(item)?'自由探索 · 已收藏':'自由探索'):blocked?'还差 '+remaining.length+' 年 · '+remaining[0].year+' 未完成':
-      reel.edition+' · '+(done?'★ 已通关':reel.who)
+      reel.edition+' · '+reel.who+(done?'  ✓':'')
     $('arrival-play').textContent=!reel?'去看看':blocked?'去补完':done?'重映':progress.unlocked(state,showing)?'进入':'开演'
     const art=$('arrival-art')
     art.dataset.stop=stop.id
+    art.textContent=''
+    if(stop===bench){
+      for(const row of posterRows(reel,people)){
+        const person=document.createElement('span')
+        person.className='portrait'
+        portrait(person,row,0,1)
+        art.appendChild(person)
+      }
+    }
+    card.classList.toggle('arrived-again',!!done)
+    $('arrival-play').setAttribute('aria-label',$('arrival-play').textContent+' · '+$('arrival-title').textContent)
     art.style.setProperty('--cast-row',reel && reel.row || 0)
     $('journey').hidden=true
     card.hidden=false

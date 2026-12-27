@@ -366,5 +366,10 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     else element('div',desk,'wide',R.complete(s)?'再谢幕连对四拍可读信。':'重玩集齐六票三页，连对四拍可读信。')
     point('再谢幕','dance',96,54,192,108);positions(s)
   }
-  return {show,report,stop}
+  function back(){
+    if(!active || (!active.letterOpen && !active.poster))return false
+    press(active.letterOpen?'letter':'poster')
+    return true
+  }
+  return {show,report,stop,back}
 }

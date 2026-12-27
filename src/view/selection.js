@@ -52,7 +52,7 @@ function createFittingRoom(panel, onApply) {
   const room=$('fitting'), land=room.querySelector('img'), actor=$('try-actor')
   const options=$('cast-options'), confirm=$('cast-apply')
   let selected,current,location,scale,page
-  let gear
+  let gear,initialGear
   function dress(){
     const model=actor.firstElementChild
     model.classList.toggle('wear-cap',gear.helmet)
@@ -64,7 +64,7 @@ function createFittingRoom(panel, onApply) {
     $('gear-bike').textContent=gear.ride?'换步行':'骑车'
     $('try-hint').textContent=gear.helmet && gear.ride?'全岛巡逻中':actor.disabled?people[selected].name:'点一下，跳一跳'
   }
-  $('gear-cap').addEventListener('click',()=>{gear.helmet=!gear.helmet;choose(selected)})
+  $('gear-cap').addEventListener('click',()=>{gear.helmet=!gear.helmet;layout()})
   $('gear-bike').addEventListener('click',()=>{gear.ride=!gear.ride;layout()})
   const active=()=>panel.open && panel.classList.contains('travelers-open')
   const preview=createPortraitPreview(frame=>draw(actor.firstElementChild,people[selected].row,frame,scale),active)
@@ -93,7 +93,8 @@ function createFittingRoom(panel, onApply) {
       button.setAttribute('aria-pressed',String(page.first+i===index))
     })
     const person=people[index]
-    confirm.textContent=person===current?'继续漫游':'换成'+person.name
+    const changed=gear.helmet!==initialGear.helmet || gear.ride!==initialGear.ride
+    confirm.textContent=person!==current?'换成'+person.name:changed?'应用装扮':'继续漫游'
     $('cast-page').textContent=(1+page.first/page.size)+' / '+page.pages
     actor.disabled=gear.ride || gear.helmet || person.first===true || document.documentElement.classList.contains('still')
     dress()
@@ -107,7 +108,8 @@ function createFittingRoom(panel, onApply) {
     if(!active() || !location)return
     const w=room.clientWidth,h=room.clientHeight
     // 骑行按完整车身和含头盔的总高度预留空间。
-    scale=Math.max(1,Math.min(13,Math.floor(Math.min((h-38)/(gear.ride?52:38),w/(gear.ride?45:33)))))
+    const height=gear.ride?52:gear.helmet?44:38
+    scale=Math.max(1,Math.min(13,Math.floor(Math.min((h-38)/height,w/(gear.ride?45:33)))))
     const unit=Math.max(3,Math.round(scale*.8))
     const feet=Math.round(h-34)
     land.style.width=IslandTrails.size[0]*unit+'px'
@@ -138,6 +140,7 @@ function createFittingRoom(panel, onApply) {
   window.addEventListener('islandlayout',layout)
   return (person,point,life)=>{
     gear={helmet:life.helmet,ride:life.ride}
+    initialGear=Object.assign({},gear)
     $('gear-cap').hidden=!life.items.includes('helmet')
     $('gear-bike').hidden=!life.items.includes('bike')
     current=person
@@ -148,15 +151,14 @@ function createFittingRoom(panel, onApply) {
   }
 }
 
-// 以原场景文件名关联相册，不依赖相册的显示次序。
+// 图集未能加载时的静态后备图，按文件名关联，不依赖相册的显示次序。
 const billScenes={
-  cover:'editor',cloud:'forest',lantern:'garden',curtain:'stage',hongluan:'shop',
-  neon:'bedroom',duel:'river',qin:'corridor',escape:'city',
-  kiss:'office',date:'study',detour:'studio'
+  cover:'office',cloud:'forest',lantern:'garden',curtain:'stage',hongluan:'garden',
+  neon:'stage',duel:'river',qin:'corridor',escape:'city',
+  kiss:'city',date:'garden',detour:'studio'
 }
 // 192 × 108 原画上的脚点，取各场景的云台、台阶或地面。
 const billFeet={editor:94,forest:57,garden:86,stage:83,shop:91,bedroom:90,river:94,corridor:94,city:95,office:91,study:94,studio:93}
-// 片单与片头按同一份场景索引和剧场角色画海报，不另存截图。
 function posterScene(id,scenes=IslandAlbum.scenes){
   if(id==='finale')return './assets/island/cape-wide1.png'
   return scenes.find(item=>item.image.split('/').pop().split('.')[0]===billScenes[id]).image
@@ -181,7 +183,7 @@ function posterArt(host,id,reel){
   }
   host.appendChild(cast)
 }
-function createBill({film,state,program,titles,extras,start,element,finale,rewards,peopleFile,previewFilm}) {
+function createBill({film,state,program,titles,extras,start,element,rewards,previewFilm,preload,paintPoster}) {
   const $=id=>document.getElementById(id)
   const {draw}=IslandAlbum
   const tabs=$('bill-tabs'),strip=$('bill-strip'),cast=$('bill-cast'),scene=$('bill-scene')
@@ -191,7 +193,60 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
   const years=program.map(item=>item.id)
   const groups=[years,progress.extras,['finale']]
   const last=groups.map(ids=>ids[0])
-  let group,selected,scale
+  let group,selected,scale,revision=0
+  const frames=new Map()
+  function copyFrame(target,source){
+    target.width=source.width
+    target.height=source.height
+    target.getContext('2d').drawImage(source,0,0)
+  }
+  function backdrop(){
+    const frame=frames.get(selected)
+    const target=scene.querySelector('canvas')
+    scene.querySelector('img').hidden=!!frame
+    target.hidden=!frame
+    scene.classList.toggle('illustrated',!!frame)
+    if(frame)copyFrame(target,frame)
+    else scene.querySelector('img').src=posterScene(selected)
+  }
+  function illustrate(){
+    const token=++revision
+    preload().then(()=>true,()=>false).then(ready=>{
+      if(token!==revision || !active())return
+      for(const card of grid.children){
+        const id=card.dataset.id
+        const art=card.querySelector('.program-art')
+        const shot=strip.querySelector('[data-id="'+id+'"] .bill-shot')
+        const frame=document.createElement('canvas')
+        let illustrated=false
+        if(ready){
+          try{
+            paintPoster(frame,id)
+            illustrated=true
+          }catch(error){
+            console.warn('片单预览不可用，改用静帧',id,error)
+          }
+        }
+        if(!illustrated){
+          posterArt(art,id,previewFilm(id))
+          if(shot){
+            element('img',shot,'').src=posterScene(id)
+            for(const row of castRows(id))draw(element('span',shot,'portrait'),row,0,2)
+          }
+          continue
+        }
+        frames.set(id,frame)
+        art.appendChild(frame)
+        if(shot){
+          const thumb=document.createElement('canvas')
+          copyFrame(thumb,frame)
+          shot.prepend(thumb)
+        }
+      }
+      backdrop()
+      layout()
+    })
+  }
   const active=()=>film.open && film.dataset.reel==='menu'
   function castRows(id){
     if(id==='finale')return []
@@ -222,6 +277,13 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
     if(!cast.children.length)return
     const stacked=!IslandViewport.current.landscape
     const w=scene.clientWidth,h=scene.clientHeight
+    if(frames.has(selected)){
+      // 详情页保留会眨眼的角色签名，放在剧照右下，不重复遮住画面中央的人物。
+      scale=Math.max(1,Math.min(4,Math.floor(h/186)))
+      cast.style.top=(stacked?info.offsetTop-6:h-strip.offsetHeight-10)+'px'
+      preview.show()
+      return
+    }
     const foot=stacked?info.offsetTop-16:Math.round(h*(selected==='cloud' ? .53 : .65))
     const anchor=billFeet[billScenes[selected]]
     const unit=Math.max(w/192,foot/anchor,(h*(stacked ? .64 : .77)-foot)/(108-anchor))
@@ -257,6 +319,7 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
     play.setAttribute('aria-label',play.textContent+' · '+name)
     const prize=keepsakeItems.find(item=>item.film===id && rewards.has(item.id))
     reward.hidden=!prize || id==='cloud'
+    if(prize)reward.textContent='查看'+prize.title
     reward.dataset.item=prize?prize.id:''
     fan.hidden=id!=='cloud' || ReelRules.cloudKeepsake(state.films,state.fan)===null
     if(!fan.hidden)fan.textContent=rewards.has('behind')?'查看穗羽扇、拍立得与幕后照':'查看穗羽扇与拍立得'
@@ -264,17 +327,13 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
     cast.textContent=''
     const ending=id==='finale'
     scene.classList.toggle('ending',ending)
-    scene.querySelector('img').hidden=ending
-    scene.querySelector('canvas').hidden=!ending
-    if(ending)finale.poster(scene.querySelector('canvas'),peopleFile)
-    else {
-      scene.querySelector('img').src=posterScene(id)
-      for(const row of castRows(id))element('span',cast,'portrait').dataset.row=row
-    }
+    backdrop()
+    for(const row of castRows(id))element('span',cast,'portrait').dataset.row=row
     Array.from(strip.children).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)))
     layout()
   }
   function show(id){
+    frames.clear()
     group=groups.findIndex(ids=>ids.includes(id))
     grid.textContent=''
     grid.dataset.group=['years','extras','finale'][group]
@@ -284,9 +343,8 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
       card.dataset.opening=key
       card.dataset.id=key
       card.classList.toggle('awaiting',!progress.unlocked(state,key))
-      const scene=element('span',card,'program-art')
-      scene.setAttribute('aria-hidden','true')
-      posterArt(scene,key,reel)
+      const artwork=element('span',card,'program-art')
+      artwork.setAttribute('aria-hidden','true')
       const text=element('span',card,'program-name')
       element('small',text,'',reel.edition+(group===0?'  ·  '+reel.who:''))
       element('strong',text,'',reel.name)
@@ -310,8 +368,6 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
       b.setAttribute('aria-label',[who,title,done?'已通关':locked?'未解锁':'已解锁',status(key)].join(' '))
       const shot=element('span',b,'bill-shot')
       shot.setAttribute('aria-hidden','true')
-      element('img',shot,'').src=posterScene(key)
-      for(const row of castRows(key))draw(element('span',shot,'portrait'),row,0,2)
       if(done)element('span',shot,'bill-stamp','★')
       else if(locked)element('span',shot,'bill-lock')
       element('span',b,'',group===1?title:who)
@@ -319,6 +375,7 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
       b.addEventListener('click',()=>choose(key))
     }
     choose(id)
+    illustrate()
   }
   function setGrid(enabled){
     grid.hidden=!enabled
@@ -353,6 +410,12 @@ function createBill({film,state,program,titles,extras,start,element,finale,rewar
     updateRecord(selected)
   })
   window.addEventListener('islandlayout',layout)
-  return {show:id=>{setGrid(true);show(id || selected || years[0])},layout,focus,stop:preview.stop,status}
+  function stop(){
+    revision++
+    preview.stop()
+    frames.clear()
+    grid.textContent=strip.textContent=''
+  }
+  return {show:id=>{setGrid(true);show(id || selected || years[0])},layout,focus,stop,status}
 }
 if(typeof module!=='undefined')module.exports={travelerPage,billScenes,billFeet,posterScene,posterRows}

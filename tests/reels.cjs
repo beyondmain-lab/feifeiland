@@ -5,11 +5,19 @@ const {collect}=require('../tools/release.cjs')
 const {measure,canvasX}=require('../src/view/viewport.js')
 // 每片只能有一个开场。核对静态配置和状态快照，不触发按钮或加载场景。
 {
-  const {openingFilms,openingIntro}=require('../src/view/opening.js')
+  const {openingFilms,openingIntro,closingLabel}=require('../src/view/opening.js')
   const {extras}=require('../src/core/reels.js').progress
   const films=program.map(item=>item.id).concat(extras,'finale')
   assert.deepEqual(Object.keys(openingFilms).sort(),films.slice().sort())
   assert.equal(new Set(films.map(id=>openingFilms[id].mark)).size,films.length)
+  for(const {id,film} of program){
+    assert.equal(closingLabel(id,true),'菲光胶片 '+film+' · 新解锁')
+    assert.equal(closingLabel(id,false),'菲光胶片 '+film+' · 已收藏')
+  }
+  for(const id of [...extras,'finale']){
+    assert.doesNotMatch(closingLabel(id,true),/胶片|undefined/)
+    assert.match(closingLabel(id,false),/已收藏$/)
+  }
   for(const id of films){
     if(id==='qin'||id==='finale')continue
     const initial=extras.includes(id)?{id}:fresh(id)
@@ -721,7 +729,7 @@ assert.deepEqual(lamps.memories(drift),[])
   assert(end.done && end.records.length===1)
   assert.equal(huo.totals(end.records).rank,'S')
   // 对照三幕快照核对可见按键，不创建界面或派发事件。
-  const {huoControls,huoAimPoint,huoFieldPoint}=require('../src/view/huo.js')
+  const {huoControls,huoAimPoint,huoFieldPoint,huoStickVector,huoStickStep}=require('../src/view/huo.js')
   const viewport=require('../src/view/viewport.js')
   const panel=s=>huoControls(s,huo.steady(s))
   assert.equal(panel(range).scope,'瞄准')
@@ -744,6 +752,21 @@ assert.deepEqual(lamps.memories(drift),[])
   const point={x:157,y:146}
   assert.deepEqual(huoAimPoint(drag,point,1),{x:72,y:44})
   assert.deepEqual(huoAimPoint(drag,point,huo.zoom),{x:76,y:41})
+  // 仅计算摇杆偏转和位移，静止与死区不改变瞄准点，斜推不叠加两轴速度。
+  for(const v of [huoStickVector(0,0,40),huoStickVector(3,-4,40),huoStickVector(5,2,0)]){
+    assert.equal(v.power,0)
+    assert.deepEqual(huoStickStep(drag.origin,v,.05,1),drag.origin)
+  }
+  const full=huoStickVector(40,0,40),half=huoStickVector(20,0,40)
+  assert(half.power>0 && half.power<.5 && full.power===1)
+  assert.deepEqual(huoStickVector(160,0,40),full)
+  const diagonal=huoStickVector(-60,80,40)
+  const moved=huoStickStep(drag.origin,diagonal,.1,1)
+  assert(moved.x<drag.origin.x && moved.y>drag.origin.y)
+  assert(Math.abs(Math.hypot(moved.x-drag.origin.x,moved.y-drag.origin.y)-11.2)<1e-9)
+  const step=huoStickStep(drag.origin,full,.05,1)
+  assert.deepEqual(huoStickStep(drag.origin,full,.1,huo.zoom),step)
+  assert(Math.abs(huoStickStep(step,full,.05,1).x-huoStickStep(drag.origin,full,.1,1).x)<1e-9)
   for(const [w,h] of [[320,480],[390,844],[844,390],[1440,810],[480,320],[768,1024]]){
     const v=huo.view(w,h)
     assert(Math.abs(v.cx*h-v.cy*w)<Math.max(w,h))
@@ -761,7 +784,12 @@ assert.deepEqual(lamps.memories(drift),[])
       assert.deepEqual(start,{x:v.cx,y:v.cy})
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
         const end=turned?field(x-dy*h/16,y+dx*w/16):field(x+dx*w/16,y+dy*h/16)
+        const offset=viewport.delta(turned?-dy*40:dx*40,turned?dx*40:dy*40,turned)
+        const stick=huoStickVector(offset.x,offset.y,40)
         for(const s of [range,scope,dock,peek,tower,breathing]){
+          const distance=s.scope?2.8:5.6
+          assert.deepEqual(huoStickStep(s.aim,stick,.05,s.scope?huo.zoom:1),
+            {x:s.aim.x+dx*distance,y:s.aim.y+dy*distance})
           const aim=huoAimPoint({origin:s.aim,start},end,s.scope?huo.zoom:1)
           const divisor=s.scope?16:8
           assert.deepEqual(aim,{x:s.aim.x+dx*v.cx/divisor,y:s.aim.y+dy*v.cy/divisor})
@@ -1273,6 +1301,11 @@ for(const xhs of [false,true]) {
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
   }
   const styles=files.get('src/view/opening.css').toString()
+  assert(html.includes('id="closing-credit" role="status"'))
+  assert.doesNotMatch(styles,/opening-poster/,'片头不能再用旧海报盖住实际画布')
+  const entrance=files.get('src/view/theatre.js').toString()
+  assert(entrance.includes('drawEntrance(canvas,') && entrance.includes('drawEntrance(target,createReelPainter('))
+  assert(files.get('src/view/selection.js').toString().includes('paintPoster(frame,id)'))
   for(const key of ['map-theatre','arrival-item','bill-mode','bill-grid'])assert(html.includes('id="'+key+'"'),key)
   for(const id of Object.keys(require('../src/view/opening.js').openingFilms)){
     assert(styles.includes('[data-opening="'+id+'"]'),id+' 缺少片头配色')
@@ -1318,7 +1351,16 @@ for(const xhs of [false,true]) {
   }
   assert.equal((html.match(/\brotate-view\b/g)||[]).length,3,'首页与地图、档案与设置、剧场各一个方向开关')
   assert(files.has('src/view/viewport.js') && html.indexOf('src/view/viewport.js')<html.indexOf('src/view/theatre.js'))
-  assert(files.get('src/view/viewport.css').toString().includes('rotate(90deg)'))
+  const viewportCss=files.get('src/view/viewport.css').toString()
+  assert(viewportCss.includes('rotate(90deg)'))
+  assert.doesNotMatch(html, /<meta\b[^>]*\b(?:maximum-scale|user-scalable)\s*=/i, '不能全局限制用户缩放')
+  assert.match(viewportCss,/\.stage\b[^{}]*\{[^{}]*touch-action:\s*manipulation\b/, '首页保留阅读缩放')
+  for(const area of ['.stage.exploring','#screening']){
+    assert.match(viewportCss,new RegExp(area.replaceAll('.','\\.')+'\\b[^{}]*\\{[^{}]*touch-action:\\s*pan-x\\s+pan-y\\b'),area+' 防捏合并保留两轴滚动')
+  }
+  for(const mode of ['cloud-run','curtain-live','siying-run','huo-play']){
+    assert.match(viewportCss,new RegExp('\\.'+mode+'\\s+#screening\\b[^{}]*\\{[^{}]*touch-action:\\s*none\\b'),mode+' 双手操作覆盖按键间隙')
+  }
   assert(files.has('src/view/cloud-art.js') && html.indexOf('src/view/cloud-art.js')>0)
   for(const path of ['src/view/cloud.css','src/view/cloud.js','src/view/stick.js'])
     assert(files.has(path) && html.includes(path))

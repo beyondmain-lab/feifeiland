@@ -52,6 +52,10 @@
 .cape-nav button:active {transform:translateY(2px)}
 @media(hover:hover){.cape-nav button:not(#start):hover {color:#ffc076}.cape-nav #start:hover {filter:brightness(1.2)}}
 .cape-nav #start:focus-visible {outline:2px solid var(--signal);outline-offset:4px}
+.cape-nav div button:focus-visible,.stage:not(.exploring) .top-actions button:focus-visible {
+  color:#ffe1b2;outline:2px solid currentColor;outline-offset:2px;box-shadow:0 0 0 4px #081e37a6;
+}
+.stage:not(.exploring) .top-actions button {min-width:44px;min-height:44px}
 .cape-nav #start:active {filter:brightness(1.28)}
 @media(max-aspect-ratio:13/10) and (min-aspect-ratio:3/4){
   html:not(.turned) .cape {background-image:url(../../assets/island/cape-square0.png)}

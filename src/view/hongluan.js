@@ -192,7 +192,7 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
     })
     canvas.setAttribute('aria-label','桃林食铺 · '+(s.done?'桃花糕已送出':rules.steps[s.step]))
     if(s.done){
-      stats.textContent+=' · '+s.score+' 分'
+      stats.textContent='桃花糕出炉 · '+s.score+' 分'
       cue.textContent='桃枝上又开了一朵花，点点看。'
       const twig=element('button',objects,'peach-spot')
       twig.setAttribute('aria-label','把一枝桃花送给红鸾')

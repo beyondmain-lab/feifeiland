@@ -3,7 +3,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
   const {chapters,tokens,ready,earn,finish}=DetourRules
   const {deal}=HeartRules
   const panel=desk.parentNode,screen=panel.parentNode
-  let sheet,run,board,puzzle,frame
+  let sheet,run,board,puzzle,frame,fresh
   function release(){if(puzzle)puzzle.release()}
   function stop(){
     release()
@@ -31,6 +31,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
   function save(next){
     run=next
     if(state.detour.seen<chapters.length){
+      fresh=run.seen===chapters.length
       state.detour=run
       store()
     }
@@ -91,7 +92,8 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
       page.disabled=i>=n
     })
     if(complete){
-      film.classList.add('closing-frame')
+      showClosing(film,fresh)
+      fresh=false
       button('从春天重玩',()=>{run=DetourRules.read();board=deal();grid()},'result-retry')
       button('回到地图',toMap,'result-map')
     }else button(ready(run)?'返回已过关页面':'继续本关',resume,'major wide')
@@ -121,6 +123,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
     })
   }
   function show(people){
+    fresh=false
     sheet=people
     run=state.detour
     board=deal()

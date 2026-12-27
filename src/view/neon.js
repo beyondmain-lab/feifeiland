@@ -90,6 +90,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     const wasHidden=R.hidden(s.book)
     const write=R.act(s,s.book,key)
     s.justSaved=a==='save' && write && R.cleared(s.book)
+    s.firstPrint=s.justSaved && !state.films.includes('neon')
     if(write){
       if(R.cleared(s.book) && !state.films.includes('neon')){
         state.films.push('neon');count()
@@ -242,8 +243,8 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     button(note,IslandSound.muted?'开声音':'静音','mute')
     const draw={dress:wardrobe,edit,album,themes,bonus}
     if(s.justSaved){
-      film.classList.add('closing-frame')
-      stats.textContent='菲光胶片 '+ReelRules.filmNumber('neon')+' · 已收藏'
+      showClosing(film,s.firstPrint)
+      stats.textContent=R.formats[R.current(s).format]
       mission.textContent='这张海报，留作纪念'
       cue.textContent=s.tip
       element('button',desk,'wide','打开衣橱相册 · '+s.book.photos.length+' 张').addEventListener('click',()=>{
@@ -257,5 +258,10 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     canvas.setAttribute('aria-label','肖宝丽 · '+look.wear.map((v,i)=>i===4?look.hands.map(k=>R.options[4][k]).join('、'):R.options[i][v]).join(' · '))
     animate()
   }
-  return {show,stop}
+  function back(){
+    if(!active || active.mode==='dress' || active.justSaved)return false
+    press(active.confirm?'page:'+active.index:'dress')
+    return true
+  }
+  return {show,stop,back}
 }

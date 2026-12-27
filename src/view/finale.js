@@ -10,10 +10,9 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
     './assets/island/life-lake.png'
   ]
   let timer,backdrop,print,sky
-  function poster(preview,src){
-    const portrait=new Image(),complete=ReelRules.progress.cleared(state,'finale')
-    portrait.onload=()=>drawFinale(preview,portrait,complete?total:0,complete,true)
-    portrait.src=src
+  function poster(preview,people){
+    const rows=finaleRows(IslandAlbum.people)
+    drawFinaleCast(preview,people,rows,rows.length,!!state.finale)
   }
   function stop(){
     clearTimeout(timer)
@@ -24,6 +23,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
     screen.removeAttribute('aria-describedby')
   }
   function show(people,fromBook=false){
+    let firstLight=false
     let s=fromBook?{phase:'ticket',lit:total}:{phase:'intro',lit:0},starlight=state.finale
     const rows=finaleRows(IslandAlbum.people)
     const years=ReelRules.program.map(({id})=>preview(id))
@@ -70,6 +70,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
       if(next===s)return
       if(next.phase==='end'){
         if(!state.finale){
+          firstLight=true
           state.finale=true
           store()
         }
@@ -272,8 +273,9 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
         button('返回结局',()=>page('end'))
         button('回到地图',toMap,'result-map')
       }else if(ending){
-        film.classList.add('closing-frame')
-        stats.textContent='十年胶片，终成星河。'
+        showClosing(film,firstLight)
+        firstLight=false
+        stats.textContent='长廊灯火 · '+lit+' / '+total
         mission.textContent=rules.ending
         element('span',mission,'finale-farewell',rules.farewell)
         button('查看纪念立绘',()=>turn({phase:'gallery',lit:total}),'major wide')

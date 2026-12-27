@@ -190,13 +190,13 @@ function createEditorView({canvas,objects,stats,mission,desk,cue,note,action,ele
     const [title,words]=endings[s.ending]
     const message=note.textContent
     stationery(s,words)
-    stats.textContent='工作日报  ·  '+stats.textContent
+    stats.textContent='今日工作日报'
     mission.textContent=title
     cue.textContent=words
     const result=element('div',desk,'editor-report wide')
     result.textContent='交稿 1 篇　整理 '+s.sorted.length+' 件　试色 '+s.tested.length+' 款\n零食 '+s.snacks.length+' 份　摸鱼 '+s.rests+' 次'
     desk.insertBefore(result,desk.firstChild)
-    element('span',desk,'editor-help wide',message)
+    if(message)element('span',desk,'editor-help wide',message)
     canvas.setAttribute('aria-label','今日样刊，使用看样刊按钮隐藏胶片印章')
     const toggle=element('button',desk,'wide','看样刊')
     desk.insertBefore(toggle,result.nextSibling)

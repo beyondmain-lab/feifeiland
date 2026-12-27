@@ -170,6 +170,8 @@
       const cleared=progress.cleared(state,id), opened=progress.unlocked(state,id)
       const star=document.createElement('i')
       if(cleared)star.className='lit'
+      else if(opened)star.className='visited'
+      star.title=year+' · '+theatre.preview(id).name
       stars.append(star)
       const item=document.createElement('li')
       item.className=cleared?'cleared':opened?'opened':'locked'
@@ -239,11 +241,17 @@
     await store()
     $('#reset-result').textContent=canWrite?'进度已清空，下一程从登岛码头开始。':'仅本次清空，设备存档未更新。'
   })
-  $('.close').addEventListener('click', () => panel.close())
+  // 与 Esc 共用内部页面的返回逻辑，先退出放大、照片总览或进度页。
+  function dismissPanel(){
+    if(!panel.open)return
+    if(panel.requestClose)panel.requestClose()
+    else if(panel.dispatchEvent(new Event('cancel',{cancelable:true})))panel.close()
+  }
+  $('.close').addEventListener('click',dismissPanel)
   panel.addEventListener('click',event => {
     if (event.target !== panel) return
     const b = panel.getBoundingClientRect()
-    if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) panel.close()
+    if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) dismissPanel()
   })
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !panel.open && !$('#theatre').open && stage.classList.contains('exploring')) explore(false)

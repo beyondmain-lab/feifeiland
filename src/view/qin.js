@@ -279,15 +279,14 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     mode='done'
     count()
     if(!old)IslandSound.fx('stamp')
-    element('span',objects,'film-stamp','菲光胶片  '+ReelRules.filmNumber('qin'))
-    film.classList.add('closing-frame')
+    showClosing(film,!old)
     stats.textContent='准确率 '+result.score/10+'%  ·  最长连击 '+s.best
     mission.textContent=result.title+(result.full?'  ·  全连花雨':'')
     cue.textContent='绝妙 '+s.perfect+'   清音 '+s.good+'   失弦 '+s.miss
-    note.textContent='菲光胶片 '+ReelRules.filmNumber('qin')+(old?' 已收藏':' 新解锁')+'  ·  最佳 '+state.qin.score/10+'%'+(document.getElementById('storage-message').hidden?'':'（仅本次有效）')
-    button('再奏一曲',()=>begin(false),'result-retry wide')
-    button('自由拨弦',()=>begin(true))
-    button('回到地图',toMap,'result-map')
+    note.textContent='最佳准确率 '+state.qin.score/10+'%'+(document.getElementById('storage-message').hidden?'':'（仅本次有效）')
+    button('自由拨弦',()=>begin(true),'wide')
+    button('再奏一曲',()=>begin(false),'result-retry')
+    button('回到地图',toMap,'result-map').focus({preventScroll:true})
     const first=performance.now()
     function ending(){
       const t=(performance.now()-first)/1000

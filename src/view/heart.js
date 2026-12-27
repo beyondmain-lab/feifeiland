@@ -112,9 +112,14 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
       if(current!==pose){draw(index,near,s.phase,now/1000);pose=current}
       if(s.complete){
         IslandSound.fx('stamp')
-        if(book.scenes<=index){book.scenes=index+1;store()}
+        const fresh=book.scenes<=index
+        if(fresh){book.scenes=index+1;store()}
         reset()
-        film.classList.toggle('closing-frame',final)
+        if(final){
+          showClosing(film,fresh)
+          stats.textContent=place+' · '+book.scenes+' / '+places.length
+          button('从第一幕重温',()=>kiss(0),'wide')
+        }
         mission.textContent=final?'今晚不用说晚安':'心动留影 · '+place
         cue.textContent=words
         canvas.setAttribute('aria-label',place+' · 两人相吻')
@@ -146,11 +151,12 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
     HeartArt.token(image.getContext('2d'),k,0,0,3)
   }
   function date(){
-    let board=HeartRules.deal(), replay=false
+    let board=HeartRules.deal(), replay=false, fresh=false
     let run=book
     function save(next){
       run=next
       if(!replay){
+        if(book.gifts.some(n=>n<goal) && run.gifts.every(n=>n===goal))fresh=true
         Object.assign(book,run)
         store()
       }
@@ -168,7 +174,10 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
         b.disabled=book.gifts[i]<goal
       })
       const done=run.gifts.every(v=>v===goal)
-      film.classList.toggle('closing-frame',done)
+      if(done){
+        showClosing(film,fresh)
+        fresh=false
+      }
       button(done?'再约一次':'继续本关',()=>{
         if(done){replay=true;run=HeartRules.read();board=HeartRules.deal()}
         grid()
