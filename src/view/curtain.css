@@ -1,25 +1,13 @@
 /* 柳如烟 · 酒红丝绒、黄铜票夹与薄荷色拍点 */
-#theatre[data-reel="curtain"] {
-  --accent:#ffce82; color:#ffedc9; background:#291d33; border-color:#da9161;
-  box-shadow:0 5px #6f2c40,0 12px 54px #1a142e99;
-}
-[data-reel="curtain"] .reel-top { background:#651f39; border-bottom:2px solid #d3945c }
-[data-reel="curtain"] #film-count { background:#321929; border-color:#d3945c }
-[data-reel="curtain"] .film-gate { background:#1d1426; box-shadow:0 0 0 2px #ae6849; overflow:hidden }
-[data-reel="curtain"] #reel-stats { color:#ffcb83; font-size:14px; letter-spacing:0 }
+[data-reel="curtain"] .film-gate { --film-tint:#de986c; overflow:hidden }
+[data-reel="curtain"] #reel-stats { font-size:14px; letter-spacing:0 }
 [data-reel="curtain"] #mission { min-height:0; font-size:19px }
-[data-reel="curtain"] #cue { color:#b6e6d6; font-size:14px; min-height:2.8em; line-height:1.45 }
+[data-reel="curtain"] #cue { font-size:14px; min-height:2.8em; line-height:1.45 }
 [data-reel="curtain"] #commands { grid-gap:7px; margin:12px 0 }
-[data-reel="curtain"] #commands button {
-  background:#4c2a42; color:#fff1d6; border-color:#ac695b; box-shadow:0 2px #171424;
-  font-weight:700; touch-action:manipulation;
-}
-[data-reel="curtain"] #commands button.major,[data-reel="curtain"] #commands .jump {
-  background:#ab364c; border-color:#ffc889; color:#ffefd5;
-}
+[data-reel="curtain"] #commands button { font-weight:700; touch-action:manipulation }
 [data-reel="curtain"] #commands .ready { border-color:#83e3ca; color:#a7f2da; box-shadow:inset 0 -3px #519986 }
 [data-reel="curtain"] #commands .on { background:#ffcc68; color:#3e1724; border-color:#fff1b8; box-shadow:0 0 15px #f0a94388 }
-[data-reel="curtain"] .reel-foot { border-color:#733d4a; color:#d7a792; padding-block:2px }
+[data-reel="curtain"] .reel-foot { padding-block:2px }
 [data-reel="curtain"] #reel-note { display:flex; align-items:center; font-size:12px; flex-wrap:wrap }
 [data-reel="curtain"] #reel-note button { color:#ffd395; font-size:13px; padding-inline:6px }
 [data-reel="curtain"] #replay { font-size:13px }

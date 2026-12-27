@@ -18,7 +18,7 @@ function chapters(script) {
 
 function checkPage(page) {
   const tabs = [...page.matchAll(/data-album="(\w+)"/g)].map(m => m[1])
-  assert.deepEqual(tabs, ['souvenirs','scenes','people','ideas'])
+  assert.deepEqual(tabs, ['souvenirs','keepsakes','scenes','people','ideas'])
   assert.equal((page.match(/id="ideas"/g) || []).length, 1)
   assert(page.includes('href="./' + style + '"'))
   assert.equal(page.split('src="./' + generated + '"').length, 2)

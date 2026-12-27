@@ -8,12 +8,10 @@ function resetReelCanvas(canvas){
 }
 if(typeof module!=='undefined')module.exports=resetReelCanvas
 
-// 192 × 108 的设计坐标，素材与前景图元共用像素网格。
-function createReelPainter(canvas,art) {
-  'use strict'
-  const g=resetReelCanvas(canvas)
-  const ink='#272039',paper='#ffefc6',gold='#ffbf36',red='#d84344'
+// 场景与标题栏小扇共用像素画笔，分别绘制在自己的画布上。
+function reelBrush(g){
   const {round}=Math
+  const ink='#272039'
   function rect(x,y,w,h,c) {
     g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))
   }
@@ -30,13 +28,23 @@ function createReelPainter(canvas,art) {
       rect(x-dx,y+i,dx*2+1,1,c)
     }
   }
-  function img(name,x=0,y=0,w=192,h=108) {
-    g.drawImage(art[name],round(x),round(y),w,h)
-  }
   function glyph(x,y,rows,palette,size=1) {
     rows.forEach((r,j)=>[...r].forEach((k,i)=>{
       if (palette[k]) rect(x+i*size,y+j*size,size,size,palette[k])
     }))
+  }
+  return {rect,box,line,disk,glyph}
+}
+
+// 192 × 108 的设计坐标，素材与前景图元共用像素网格。
+function createReelPainter(canvas,art) {
+  'use strict'
+  const g=resetReelCanvas(canvas)
+  const ink='#272039',paper='#ffefc6',gold='#ffbf36',red='#d84344'
+  const {round}=Math
+  const {rect,box,line,disk,glyph}=reelBrush(g)
+  function img(name,x=0,y=0,w=192,h=108) {
+    g.drawImage(art[name],round(x),round(y),w,h)
   }
   function hero(row,col,x,y,scale=1,flip=false) {
     g.save()
@@ -105,7 +113,7 @@ function createReelPainter(canvas,art) {
     if (s.id==='curtain') return curtain(s)
     if (s.id==='hongluan') return peach(s)
     if (s.id==='neon') return drawNeon(canvas,s,fx)
-    if (s.id==='cloud') return cloud(s,fx)
+    if (s.id==='cloud') return cloud.paint(s,fx)
     const paints={escape,duel}
     paints[s.id](s,fx || 0)
   }

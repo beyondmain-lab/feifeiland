@@ -1,5 +1,5 @@
 'use strict'
-function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,store,menu}){
+function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,store,toMap}){
   const {places,dates,goal,size}=HeartRules
   let people,frame,timer,held,drag,last,book,puzzle
   const panel=desk.parentNode
@@ -33,6 +33,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
     HeartArt.draw(canvas,people,scene,near,phase,state.still?0:time)
   }
   function memory(i,next){
+    IslandSound.fx('arrive')
     reset()
     const entry=dates[i]
     stats.textContent='约会留影  /  '+entry[0]
@@ -101,19 +102,23 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
     draw(index,0)
     function update(now){
       if(!film.open)return
+      const phase=s.phase
       if(!document.hidden)HeartRules.tick(s,held!=null,last?(now-last)/1000:0)
+      if(phase!==s.phase && s.phase==='warning')IslandSound.fx('warning')
+      if(held!=null && s.phase==='quiet' && !s.caught)IslandSound.fx('heart')
       last=now
       const near=state.still?Number(s.near===1):s.near
       const current=s.phase+'-'+Math.round(near*13)+'-'+(near===1 && !state.still?Math.round(now/80):'')
       if(current!==pose){draw(index,near,s.phase,now/1000);pose=current}
       if(s.complete){
+        IslandSound.fx('stamp')
         if(book.scenes<=index){book.scenes=index+1;store()}
         reset()
         mission.textContent=final?'今晚不用说晚安':'心动留影 · '+place
         cue.textContent=words
         canvas.setAttribute('aria-label',place+' · 两人相吻')
         footer('心动留影 '+book.scenes+' / '+places.length+' · 已保留解锁进度')
-        button(final?'回选片':'去'+places[index+1][0],final?menu:()=>kiss(index+1),'major').focus({preventScroll:true})
+        button(final?'回到地图':'去'+places[index+1][0],final?toMap:()=>kiss(index+1),'major').focus({preventScroll:true})
         button('再来一次',()=>kiss(index))
         return
       }
@@ -159,6 +164,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
         if(done){counts=dates.map(()=>0);board=HeartRules.deal()}
         grid()
       },'major').focus({preventScroll:true})
+      if(done)button('回到地图',toMap)
       footer('重玩不会清空已解锁的约会。')
     }
     function grid(){
@@ -198,12 +204,14 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
         selected=-1
         if(!HeartRules.adjacent(a,i)){
           selected=a===i?-1:i
+          IslandSound.fx('pop')
           showBoard(board)
           cue.textContent=selected<0?'已取消。':'选好'+dates[board[i]][0]+'，再选相邻的一格。'
           return
         }
         const result=HeartRules.swap(board,a,i,counts)
         if(!result){
+          IslandSound.fx('miss')
           showBoard(board)
           cue.textContent='没有连成三个，换一对试试。'
           return
@@ -222,6 +230,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
           memory(k,{label:result.unlocked.length?'下一段':counts.every(n=>n===goal)?'看约会簿':'继续消除',run:reveal})
         }
         function settle(n){
+          if(n<rounds.length)IslandSound.fx('match',n)
           if(!state.still && n<rounds.length){
             showBoard(rounds[n].board,rounds[n].hit)
             timer=setTimeout(()=>settle(n+1),210)

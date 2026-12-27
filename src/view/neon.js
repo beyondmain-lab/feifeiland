@@ -1,20 +1,20 @@
 'use strict'
-function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element,paint,state,render,store,count,addNext}){
+function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element,paint,state,render,store,count,toMap}){
   const R=NeonRules
   const sounds={jazz:'./assets/neon/jazz.wav',shutter:'./assets/neon/shutter.wav',pearls:'./assets/neon/pearls.wav',cloth:'./assets/curtain/cloth.wav'}
   const tracks={}
   const swatches={0:['#a9233f','#19614f','#ddf0f0','#edba67','#ec99a5','#8ab2ab'],
     3:['#c32438','#aa5f68','#dc552c','#da2d68','#f19697','#da8b82']}
-  let active=null,muted=false,timer=0,frame=0
+  let active=null,timer=0,frame=0
   function pause(){Object.keys(tracks).forEach(k=>tracks[k].pause())}
   function play(key){
-    if(!active||muted||document.hidden||typeof Audio==='undefined')return
+    if(!active||IslandSound.muted||document.hidden||typeof Audio==='undefined')return
     try{
       const a=tracks[key] || (tracks[key]=new Audio(sounds[key]))
       if(key==='jazz'){
         if(!a.paused)return
-        a.volume=.36;a.loop=true
-      }else{a.currentTime=0;a.volume=.57}
+        IslandSound.volume(a,'music',.36);a.loop=true
+      }else{a.currentTime=0;IslandSound.volume(a,'fx',.57)}
       const pending=a.play()
       if(pending)pending.catch(()=>{})
     }catch(error){/* 无音频的宿主仍支持试穿和收藏。 */}
@@ -74,9 +74,9 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     if(!s)return
     const [a,n]=key.split(':'),i=Number(n)
     if(a==='mute'){
-      muted=!muted
-      if(muted)pause();else play('jazz')
-      note.querySelector('[data-neon="mute"]').textContent=muted?'开声音':'静音'
+      IslandSound.toggle()
+      if(IslandSound.muted)pause();else play('jazz')
+      note.querySelector('[data-neon="mute"]').textContent=IslandSound.muted?'开声音':'静音'
       return
     }
     play('jazz')
@@ -92,6 +92,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     if(write){
       if(R.cleared(s.book) && !state.films.includes('neon')){
         state.films.push('neon');count()
+        IslandSound.fx('stamp')
         s.tip+=' · 胶片 09 和自由搭配已解锁'
       }
       if(!wasHidden && R.hidden(s.book))s.tip+=' · 「自有光芒」已开放'
@@ -202,7 +203,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     if(R.cleared(book))button(desk,'穿上这套','wear','wide')
     if(book.looks[4])button(desk,'查看隐藏海报','bonus','wide')
     button(desk,'导出图片','export','wide')
-    if(R.cleared(book) && !s.confirm)addNext('neon')
+    if(R.cleared(book) && !s.confirm)element('button',desk,'major wide','回到地图').addEventListener('click',toMap)
     button(desk,s.confirm?'确认移除这张海报':'移除这张','remove','wide')
     if(s.confirm)button(desk,'取消移除','page:'+s.index,'wide')
     const next=book.looks.findIndex((o,i)=>!o&&(i<4||R.hidden(book)))
@@ -227,7 +228,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     active=s;cancel()
     document.getElementById('replay').hidden=true
     note.textContent=''
-    button(note,muted?'开声音':'静音','mute')
+    button(note,IslandSound.muted?'开声音':'静音','mute')
     const draw={dress:wardrobe,edit,album,themes,bonus}
     draw[s.mode](s)
     const look=R.current(s).look

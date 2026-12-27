@@ -1,0 +1,135 @@
+/* 木桌、彩色纸签和活页，照片与正文来自已有档案。 */
+#panel.book-open {
+  --ink:#503328; --jade:#175458; --paper:#fff0cf; --accent:#a43a1d; --muted:#735849;
+  --rule:#96664366; --cue-bg:#f4dfb4; --book-edge:clamp(12px,3.4vmin,34px);
+  width:calc(var(--view-width) - 2 * var(--gutter)); max-width:1220px;
+  padding:18px 22px 28px; color:var(--ink); border-color:#cd915c;
+  background:repeating-linear-gradient(0deg,#40192633 0,#40192633 2px,#ffdc9630 2px,#ffdc9630 4px,transparent 4px,transparent 53px),
+    repeating-linear-gradient(177deg,#ffe6b404 0,#ffe6b404 7px,#33112b19 8px,#33112b09 9px,transparent 10px,transparent 16px),
+    linear-gradient(105deg,#814535,#633126 50%,#542334);
+}
+#panel.book-open #heading {
+  justify-content:flex-start; font:800 28px/44px var(--serif); color:#ffedce; margin:0 0 12px;
+}
+#panel.book-open #heading::before,#panel.book-open #heading::after { display:none }
+#panel.book-open #book {
+  position:relative; background:var(--paper); border:7px solid #205453;
+  box-shadow:0 2px 0 #dab176,0 5px 0 #ad7550,0 8px 0 #1e474b,0 12px 9px #2a0c1d55;
+  border-radius:6px;
+}
+#panel.book-open #album-tabs {
+  position:absolute; bottom:100%; margin:0 0 4px; left:23%; width:64%;
+  max-width:680px; grid-gap:6px; border:0;
+}
+#panel.book-open #album-tabs button {
+  background:#a7d8c7; color:#412638; border-radius:4px 4px 0 0;
+  box-shadow:2px -2px #46213160; font-size:clamp(15px,2vmin,21px);
+}
+#panel.book-open #album-tabs button:nth-child(3) { background:#b5d3e2 }
+#panel.book-open #album-tabs button:nth-child(4) { background:#f0bfae }
+#panel.book-open #album-tabs button[aria-pressed=true] { color:#9e3519; background:var(--paper); transform:translateY(-5px); box-shadow:0 7px var(--paper) }
+#panel.book-open #album-tabs button[aria-pressed=true]::after { left:28%; right:28%; bottom:3px; height:3px }
+#panel.book-open #album-tabs button:focus-visible { outline-offset:-3px }
+#souvenirs { display:grid; position:relative; grid-template-columns:repeat(2,minmax(0,1fr)); text-align:left }
+#souvenirs::after {
+  position:absolute; content:""; left:50%; width:48px; top:4%; bottom:3%; transform:translateX(-50%); pointer-events:none;
+  background:radial-gradient(circle at 8px 50%,#85442c 5px,#d9b480 6px,transparent 7px) left top/50% 16.66% repeat-y,
+    radial-gradient(circle at 16px 50%,#85442c 5px,#d9b480 6px,transparent 7px) right top/50% 16.66% repeat-y;
+}
+#souvenirs::before {
+  position:absolute; z-index:1; content:""; left:50%; width:36px; top:4%; bottom:3%; transform:translateX(-50%);
+  pointer-events:none; background:linear-gradient(transparent calc(50% - 4px),#6e3e2a calc(50% - 4px),#ffdc8d calc(50% - 2px),#bb7139 50%,#663329 calc(50% + 4px),transparent calc(50% + 4px)) top/100% 16.66% repeat-y;
+}
+.journal-page,.journal-index { min-width:0; padding:24px 36px; padding:var(--book-edge) calc(var(--book-edge) + 12px) }
+.journal-page {
+  background:linear-gradient(90deg,transparent 84%,#aa67273b),repeating-linear-gradient(transparent 0,transparent 33px,#d9af7044 33px,#d9af7044 34px);
+}
+.journal-index { display:flex; flex-direction:column; background:linear-gradient(90deg,#9f713033,transparent 15%) }
+.print {
+  position:relative; margin:7px 0 18px; padding:9px 9px 19px; background:#fffdf4;
+  border:1px solid #d5b990; box-shadow:4px 5px #96673833;
+}
+.print::before,.print::after {
+  content:""; position:absolute; width:28%; height:10%; transform:rotate(-29deg);
+  background:repeating-linear-gradient(90deg,#9fcfbcda 0,#9fcfbcda 9px,#bfe6d5db 9px,#bfe6d5db 12px);
+}
+.print::before { left:-7%; top:0 }
+.print::after { right:-7%; bottom:0 }
+#journal-photo { width:100%; height:auto; max-height:calc(35 * var(--unit)); object-fit:cover }
+.entry { display:flex; align-items:center; justify-content:space-between; color:var(--jade); font-size:22px; font-size:clamp(18px,3.1vmin,32px) }
+.entry span,#count { color:#346d5c; font:700 15px/1.4 var(--ui); letter-spacing:.02em }
+#guide {
+  color:var(--ink); font:600 18px/1.8 var(--serif); white-space:pre-line; margin:8px 0 0;
+  font-size:clamp(16px,2.5vmin,24px);
+}
+#cards { flex:1; margin:12px 0; grid-template-columns:1fr; grid-gap:3px; border-top:2px solid #bf9b68; padding-top:10px }
+#cards button {
+  display:flex; align-items:center; border:0; border-bottom:1px dashed #ba955e;
+  padding:4px 6%; font:700 18px var(--ui); font-size:clamp(16px,2.6vmin,28px); background:none; box-shadow:none;
+}
+#cards button[aria-pressed=true] { background:#ffe1aa; box-shadow:inset 0 0 0 2px #d88246; border-color:transparent }
+#cards button:enabled::after { content:"✓"; margin-left:auto; color:#277c66 }
+#cards button[aria-pressed=true]::after { content:"✦"; color:#c64c10 }
+#cards button img { width:21%; max-width:86px; height:72px; height:clamp(40px,10 * var(--unit),90px); margin:0 7% 0 0; padding:0; background:none }
+#cards button:disabled { border-color:#ba955e; color:var(--muted) }
+#panel.book-open #go { margin:0 0 0 auto; background:var(--jade); border-color:#2c7562 }
+#panel.book-open #storage-message { color:#fff2d8 }
+#panel.book-open #album,#panel.book-open #ideas { padding:14px 18px }
+#panel.book-open #motions button[aria-pressed=true] { background:#ffdb9e }
+#panel.book-open #thumbnails button { background:#d9e5d9; color:var(--jade) }
+#panel.book-open #thumbnails button[aria-pressed=true] { border-color:#cd641f; background:#ffe1aa; color:#803214 }
+#panel.book-open.album-open:not(.enlarged) { max-width:880px }
+#panel.book-open[data-archive=ideas] { max-width:910px }
+#panel.book-open.album-open:not(.enlarged) #heading { padding-left:48px; font-size:19px; letter-spacing:0 }
+#panel.book-open.album-open:not(.enlarged) #album-tabs { left:22%; width:64% }
+#panel.book-open #scene-preview img { max-height:calc(54 * var(--unit)); object-fit:contain }
+#panel.book-open.enlarged { max-width:1500px }
+#panel.book-open.enlarged #scene-preview img { max-height:none }
+#panel.book-open #zoom,#panel.book-open #motion-pause { top:-60px; left:0 }
+#panel.book-open .album-controls button { background:var(--jade) }
+#panel.book-open #item-number { color:var(--jade) }
+#panel.book-open.album-open .close,#panel.book-open.album-open .rotate-view { z-index:3 }
+.compact #panel.book-open { padding:7px 10px 15px; --book-edge:10px }
+.compact #panel.book-open #heading { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); margin:0 }
+.compact #panel.book-open .close,.compact #panel.book-open .rotate-view { top:6px }
+.compact #panel.book-open #book { margin-top:49px; border-width:4px }
+.compact #panel.book-open:not(.enlarged) #album-tabs { width:calc(100% - 168px); left:56px; margin-bottom:2px }
+.compact #panel.book-open #album-tabs button { font-size:14px }
+.compact #panel.book-open #album,.compact #panel.book-open #ideas { padding:5px 8px }
+.compact #panel.book-open #cards { margin:4px 0; padding-top:2px }
+.compact #panel.book-open #cards button { padding:1px 6%; min-height:44px }
+.compact #panel.book-open #cards img { height:39px; margin-bottom:0 }
+.compact #panel.book-open #go { font-size:14px; min-height:44px }
+.compact #panel.book-open #guide { font-size:14px; line-height:1.55; margin-top:2px }
+.compact #panel.book-open .print { padding:4px 4px 8px; margin:0 0 6px }
+.compact #journal-photo { max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 212px); min-height:68px }
+.compact .entry span,.compact #count { font-size:13px }
+.compact #panel.book-open #zoom,.compact #panel.book-open #motion-pause { top:-51px; left:-8px; padding:0 6px }
+.stacked #panel.book-open:not(.enlarged) #zoom,.stacked #panel.book-open #motion-pause { top:-105px; left:-7px; padding:0 6px }
+.stacked #panel.book-open { --book-edge:15px; padding:10px 10px 20px }
+.stacked #panel.book-open #book { margin-top:61px; border-width:4px }
+.stacked #panel.book-open #heading { font-size:20px; letter-spacing:0 }
+.stacked #panel.book-open:not(.enlarged) #album-tabs { width:100%; left:0; grid-gap:3px; margin-bottom:2px }
+.stacked #panel.book-open #album-tabs button { font-size:14px }
+.stacked #panel.book-open #souvenirs { display:block }
+.stacked #souvenirs::before,.stacked #souvenirs::after { display:none }
+.stacked #panel.book-open .journal-page,.stacked #panel.book-open .journal-index { padding:14px 17px; background:none }
+.stacked #panel.book-open .journal-index { border-top:2px dashed #c4a06f }
+.stacked #panel.book-open .print { margin:0 0 10px }
+.stacked #panel.book-open #album,.stacked #panel.book-open #ideas { padding:8px }
+.stacked #panel.book-open.enlarged #book { margin-top:10px }
+#panel.book-open.enlarged #heading { padding-left:52px }
+@media (max-width:365px) {
+  .stacked #panel.book-open #album-tabs button { font-size:13px }
+  .stacked #panel.book-open #heading { letter-spacing:0; font-size:16px }
+}
+@media (max-width:305px) {
+  .stacked #panel.book-open:not(.enlarged) #book { margin-top:106px }
+  .stacked #panel.book-open:not(.enlarged) #zoom,.stacked #panel.book-open #motion-pause { top:-150px }
+}
+.stacked #panel.book-open #cards img { height:42px; margin-bottom:0 }
+.stacked #panel.book-open #go { margin:auto }
+.stacked #panel.book-open.album-open #heading { margin:0; font-size:17px }
+@media (hover:hover) {
+  #panel.book-open #cards button:enabled:hover,#panel.book-open #motions button:hover { color:#8d3212; background:#ffdfad }
+}

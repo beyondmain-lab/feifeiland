@@ -1,0 +1,64 @@
+/* 终章接在年份片目之后，保留番外入口。 */
+.finale-poster {
+  grid-column:1 / -1; display:flex; align-items:center;
+  background:linear-gradient(105deg,#102846,#1d3256 65%,#452b47);
+  border-color:#fbc08891;
+}
+.finale-poster canvas { width:38%; max-width:232px; height:auto; image-rendering:pixelated }
+.finale-poster .film-label { padding-left:24px }
+.finale-poster small { color:var(--accent) }
+.finale-poster::after { content:"✦"; margin:0 6% 0 auto; color:var(--accent); font-size:30px }
+.stacked .finale-poster::after { display:none }
+[data-reel="finale"] .film-gate { --film-tint:#ffbc79 }
+[data-reel="finale"] #film-count { display:none }
+[data-reel="finale"] #screening {
+  grid-template-columns:minmax(0,1.5fr) minmax(306px,1fr);
+  background:radial-gradient(ellipse at bottom left,#48345099,transparent 70%),#0a1c33;
+}
+[data-reel="finale"] #reel-desk { display:flex; flex-direction:column }
+[data-reel="finale"] #reel-desk > * { flex:none }
+[data-reel="finale"] #mission {
+  min-height:0; font:600 18px/1.65 var(--ui); white-space:pre-line;
+}
+[data-reel="finale"] #cue {
+  min-height:0; color:#ffcf9a; font-weight:600; margin-top:6px;
+}
+[data-reel="finale"] #cue:empty { display:none }
+[data-reel="finale"] #commands { order:1; margin:14px 0 0 }
+[data-reel="finale"] #commands .finale-choice {
+  display:flex; align-items:center; padding:8px 12px; text-align:left;
+  border-color:#90b9cf77; background:#183653;
+}
+[data-reel="finale"] #commands .finale-choice::before {
+  content:attr(data-letter); display:block; flex:none; text-align:center;
+  width:27px; margin-right:10px; color:var(--accent); font:700 16px/1.6 monospace;
+  border-right:1px solid var(--rule); padding-right:8px;
+}
+[data-reel="finale"] #commands .finale-choice:focus-visible { border-color:var(--accent) }
+.finale-farewell { display:block; margin-top:12px; font-family:var(--serif); color:#ffce93 }
+.finale-lit .picture::after,.finale-dim .picture::after {
+  content:""; position:absolute; top:0; right:0; bottom:0; left:0;
+  pointer-events:none; opacity:0; background:#ffd29345; animation:finale-light .65s ease-out;
+}
+.finale-dim .picture::after { background:#030e295e }
+.still .finale-lit .picture::after,.still .finale-dim .picture::after { animation:none }
+@keyframes finale-light { from { opacity:1 } to { opacity:0 } }
+.wide-play[data-reel="finale"] #screening { grid-template-columns:minmax(0,1.3fr) minmax(222px,1fr) }
+.wide-play[data-reel="finale"] #mission { font-size:15px; line-height:1.45 }
+.wide-play[data-reel="finale"] #commands { margin-top:8px }
+.wide-play[data-reel="finale"] #commands .finale-choice { padding:4px 7px }
+.stacked [data-reel="finale"] #screening { grid-template-columns:100%; grid-gap:12px }
+.stacked [data-reel="finale"] #mission { font-size:16px }
+#theatre.finale-gallery #screening {
+  grid-template-columns:100%; grid-template-rows:auto auto; gap:8px; padding:8px 12px;
+}
+.finale-gallery .film-gate { width:100%; max-width:768px; justify-self:center }
+.finale-gallery #reel-stats { display:none }
+#theatre.finale-gallery #reel-desk {
+  flex-direction:row; align-items:center; justify-content:center; padding:0;
+}
+#theatre.finale-gallery #mission { font-size:14px }
+#theatre.finale-gallery #commands { display:block; margin:0 0 0 14px }
+.finale-gallery #commands button { padding:0 12px }
+#theatre.wide-play.finale-gallery #screening { grid-template-rows:minmax(0,1fr) 44px }
+.wide-play.finale-gallery .film-gate { max-width:calc((var(--play-h) - 187px) * 16 / 9 + 12px) }

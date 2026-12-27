@@ -1,10 +1,10 @@
 'use strict'
-function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,menu,addNext}){
+function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,toMap,focusScreen}){
   const Q=QinScore, keys=['KeyD','KeyF','KeyJ','KeyK']
   const names=['初见','远行','归梦'], strings=[62,64,66,69]
   const pointers=new Map()
   const voices=new Set()
-  let current,ctx,sample,bus,delay,frame,origin,clock,offset,mode,sign,muted=false
+  let current,ctx,sample,bus,delay,frame,origin,clock,offset,mode,sign
   function clearSound(){
     for(const source of voices)source.stop()
     voices.clear()
@@ -27,7 +27,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
       }
     }
     bus=ctx.createGain()
-    bus.gain.value=muted?0:.63
+    bus.gain.value=.63*IslandSound.level('music')
     const limiter=ctx.createDynamicsCompressor()
     limiter.threshold.value=-10
     bus.connect(limiter)
@@ -74,16 +74,17 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     desk.className=''
     desk.textContent=objects.textContent=''
     desk.parentNode.scrollTop=0
+    focusScreen()
   }
   function volume(){
     const b=button('',()=>{
-      muted=!muted
-      if(bus)bus.gain.value=muted?0:.63
+      IslandSound.toggle()
+      if(bus)bus.gain.value=.63*IslandSound.level('music')
       update()
     })
     function update(){
-      b.textContent=muted?'开启声音':'静音'
-      b.setAttribute('aria-pressed',String(muted))
+      b.textContent=IslandSound.muted?'开启声音':'静音'
+      b.setAttribute('aria-pressed',String(IslandSound.muted))
     }
     update()
   }
@@ -267,8 +268,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     note.textContent='乐曲已收录  ·  最佳 '+state.qin.score/10+'%'+(document.getElementById('storage-message').hidden?'':'（仅本次有效）')
     button('再奏一曲',()=>begin(false),'major wide')
     button('自由拨弦',()=>begin(true))
-    button('回到选片',menu)
-    addNext('qin')
+    button('回到地图',toMap)
     const first=performance.now()
     function ending(){
       const t=(performance.now()-first)/1000

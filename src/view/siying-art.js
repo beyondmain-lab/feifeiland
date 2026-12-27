@@ -141,13 +141,15 @@ function createSiyingPainter(g,{rect,box,disk,line,hero,shine,img,glyph,demon}){
       shine(x,60)
     }
     g.restore()
-    rect(0,0,192,17,'#200e20bb')
-    meter(5,3,66,(s.hp+s.red)/100,'#a27370')
-    rect(6,4,64*s.hp/100,3,red)
-    meter(5,9,66,s.energy/100,gold);rect(44,8,1,7,white)
-    const b=R.boss(s)
-    if(b)meter(114,5,73,b.hp/R.life[b.type],purple)
-    else meter(114,5,73,s.x/s.length,blue)
+    if(s.mode!=='play'){
+      rect(0,0,192,17,'#200e20bb')
+      meter(5,3,66,(s.hp+s.red)/100,'#a27370')
+      rect(6,4,64*s.hp/100,3,red)
+      meter(5,9,66,s.energy/100,gold);rect(44,8,1,7,white)
+      const b=R.boss(s)
+      if(b)meter(114,5,73,b.hp/R.life[b.type],purple)
+      else meter(114,5,73,s.x/s.length,blue)
+    }
     if(s.flash && !still)rect(0,0,192,108,'#f6293033')
     if(s.mode==='pause'||s.mode==='out')rect(0,0,192,108,'#180e3090')
   }

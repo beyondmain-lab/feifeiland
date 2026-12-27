@@ -148,7 +148,7 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
       shine(145,40);shine(126,29,gold)
     }
   }
-  return function cloud(s,t=3.2) {
+  function paint(s,t=3.2) {
     horizon()
     if(s.done){finale(s,t);return}
     const left=ReelRules.camera(s.x),time=s.still?0:s.time
@@ -174,4 +174,5 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     hero(2,col,x,s.y+(col===6?5:col===8?4:0),1,s.facing<0)
     if(s.shield>0){shine(x-13,s.y-17);shine(x+11,s.y-26,gold)}
   }
+  return {paint,fan,plume}
 }

@@ -1,11 +1,6 @@
 /* 共享剧场只在桃林这一幕启用食材栏与工序栏。 */
 .peach-pantry,.peach-steps { display:none }
-#theatre[data-reel="hongluan"] {
-  --tea:#42664c; --peach:#ab4257; --accent:var(--peach);
-  color:#623837; background:#fff5dd; border-color:#f9d3b6;
-}
-[data-reel="hongluan"] .reel-top { background:#813b50; border-color:#ffbc9f }
-[data-reel="hongluan"] #film-count { background:#653447; border-color:#f5baaa }
+#theatre[data-reel="hongluan"] { --tea:#42664c; }
 [data-reel="hongluan"] #screening {
   grid-template-columns:84px minmax(0,1fr) minmax(226px,29%);
   grid-template-areas:"pantry shop desk" "steps steps steps";
@@ -27,22 +22,20 @@
 .peach-pantry button:enabled { border:2px solid var(--tea); background:#e5f3ce }
 .peach-steps button:disabled,.peach-pantry button:disabled { opacity:1; cursor:default }
 .peach-steps .working { color:white; background:var(--tea); border-color:var(--tea) }
-[data-reel="hongluan"] #reel-stats { color:var(--peach); letter-spacing:0; font:700 15px/1.35 system-ui }
+[data-reel="hongluan"] #reel-stats { letter-spacing:0; font:700 15px/1.35 system-ui }
 .peach-order { background:#ffe6d3; border-left:3px solid #de7680; padding:6px; margin-bottom:9px; color:#6e3d3a }
 .peach-bar {
   position:relative; margin:10px 4px 5px; height:14px; border:1px solid #966148; border-radius:4px;
   background:linear-gradient(to right,#f8c490 var(--lo),#66ac66 var(--lo),#66ac66 var(--hi),#eb9580 var(--hi));
 }
 .peach-bar i { position:absolute; width:4px; top:-4px; bottom:-4px; margin-left:-2px; background:#503038; outline:1px solid #fff7df }
-.peach-reading { color:var(--tea); font-size:14px }
+.peach-reading { color:#abe9ca; font-size:14px }
 [data-reel="hongluan"] #mission { min-height:0; font-size:18px; line-height:1.35 }
 [data-reel="hongluan"] #commands { margin:10px 0; gap:6px }
-[data-reel="hongluan"] #commands button { color:#703949; background:#fffdf2 }
-[data-reel="hongluan"] #commands .major { background:var(--peach); color:white; border-color:#902f4a }
 [data-reel="hongluan"] #commands.peach-fire { grid-template-columns:repeat(3,minmax(0,1fr)) }
-[data-reel="hongluan"] #cue { color:#48624a; min-height:0 }
-[data-reel="hongluan"] .reel-foot { color:#804456; padding-block:3px }
-.peach-sound { min-width:56px; color:var(--tea) }
+[data-reel="hongluan"] #cue { min-height:0 }
+[data-reel="hongluan"] .reel-foot { padding-block:3px }
+.peach-sound { min-width:56px; color:var(--accent) }
 #objects .peach-spot {
   position:absolute; transform:translate(-50%,-50%); width:11%; aspect-ratio:1; pointer-events:auto;
   border:1px dashed #fff8da; border-radius:50%; box-shadow:0 0 0 1px #81473380;

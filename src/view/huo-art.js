@@ -86,7 +86,7 @@ function createHuoPainter(g,{rect:r,box,line,disk,shine,hero}){
     g.drawImage(backdrop,0,0,192,108)
   }
   function huo(s,large){
-    const k=large?3:1, x=large?46:17,y=(large?113:99)+(s.covered?14:0)
+    const k=large?3:1, x=large?46:s.easy?17:42,y=(large?113:99)+(s.covered?14:0)
     hero(1,large?0:15,x,y,k)
     if(s.done)return
     const kick=s.still || large?0:Math.max(0,s.flash-.12)*5
@@ -101,7 +101,7 @@ function createHuoPainter(g,{rect:r,box,line,disk,shine,hero}){
     if(kick>.55)shine(a+29*k,b-5*k,gold)
     if(s.eject && !s.still){
       const u=1-s.eject/.46
-      const ex=32+18*u,ey=83+18*u-19*Math.sin(Math.PI*u)
+      const ex=x+15+18*u,ey=83+18*u-19*Math.sin(Math.PI*u)
       line(ex,ey,ex+2,ey+Math.sin(14*u)*2,gold,2)
       r(ex,ey,1,1,pearl)
     }
@@ -216,27 +216,25 @@ function createHuoPainter(g,{rect:r,box,line,disk,shine,hero}){
         }
       }
     }
+    if(!lens && s.phase==='play'){
+      // 取景刻度避开靶区。保留单独的准星中心，方便辨认钟楼倒影。
+      for(const x of [5,186])for(const y of [34,74]){
+        line(x,y,x+(x<96?4:-4),y,'#a2e2d4aa')
+        line(x,y,x,y+(y<54?4:-4),'#a2e2d4aa')
+      }
+      if(!s.covered && !s.bolt){
+        for(let i=0;i<48;i++){
+          const angle=i*Math.PI/24
+          r(center.x+15*Math.cos(angle),center.y+15*Math.sin(angle),1,1,'#a7f1dfbb')
+        }
+      }
+    }
     if(!s.covered){
       const kick=s.still?0:Math.max(0,s.flash-.14)*21
       cross(lens?96:center.x,(lens?54:center.y)-kick,s.bolt?gold:'#96ffee')
     }else{
       r(0,79,192,29,ink);r(0,79,192,2,teal)
       for(let i=0;i<6;i++)r(1+32*i,83,30,10,'#203842')
-    }
-    if(s.chapter && s.phase==='play'){
-      r(0,0,192,3,ink)
-      r(0,0,192*s.age/HuoRules.chapters[n].period,3,s.covered?teal:red)
-    }
-    box(65,94,62,13,ink,'#977149')
-    for(let i=0;i<5;i++){
-      const c=i<s.ammo?gold:jade
-      r(99+5*i,98,3,6,c);r(100+5*i,97,1,2,c)
-    }
-    if(s.reload)r(99,105,23*(1-s.reload/.85),1,pearl)
-    for(let i=0;i<3;i++)disk(72+i*8,100,3,i<s.stones?pearl:jade)
-    if(s.bolt){
-      r(97,95,28,10,ink);r(102,99,17,2,gold);disk(119,100,3,pearl)
-      line(98,100,102,96,gold);line(98,100,102,104,gold)
     }
     if(s.hurt){r(0,0,3,108,red);r(189,0,3,108,red)}
     if(s.phase==='pause'){r(0,0,192,108,'#10182abd');r(88,44,6,20,pearl);r(98,44,6,20,pearl)}

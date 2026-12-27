@@ -1,11 +1,9 @@
 /* 地图图层独立于首页构图，半透明工具栏留在视口内。 */
 .stage.exploring {
-  display:block; padding:0; border-color:#204865; --signal:#f97d1c; --glass:rgba(15,36,61,.83); min-height:280px; --toolbar:44px;
+  display:block; padding:0; min-height:280px; --toolbar:44px;
   --map-x:calc(var(--side) + 14px); --map-y:calc(var(--top) + 14px);
 }
-.exploring .scene-slot,.exploring .world,.exploring .masthead,.exploring #home-menu { display:none }
 #explore,#viewport { position:absolute; top:0; bottom:0; left:0; right:0 }
-#explore { color:var(--navy) }
 #viewport {
   overflow:hidden; overflow:clip; cursor:grab; touch-action:none;
   background:#37b4d0 url(../../assets/island/open-sea.png) repeat;
@@ -33,15 +31,20 @@
 }
 .map-stop {
   position:absolute; top:var(--foot); transform:translate(-50%,0); margin-top:11px; white-space:nowrap;
-  padding:3px 10px; font:700 15px/1.4 var(--serif); letter-spacing:.045em;
-  color:#fffaeb; background:var(--glass); border:1px solid #c0e8ef; border-radius:5px;
+  padding:3px 10px; font:600 14px/1.4 var(--ui); letter-spacing:.045em;
+  color:#fffaeb; background:var(--glass); border:1px solid var(--rule); border-radius:3px;
   box-shadow:0 2px #162e4a; touch-action:none;
 }
 .map-stop::before { content:""; position:absolute; left:0; right:0; top:-10px; bottom:-7px }
+/* 下一站用小灯点提示。沿用文字路牌的同一触点。 */
+.map-stop.upcoming:not(.found)::after {
+  content:""; position:absolute; top:-5px; left:calc(50% - 4px); width:8px; height:8px; background:var(--signal);
+  box-shadow:0 0 0 1px #fff6db,0 0 0 2px #203750; transform:rotate(45deg);
+}
 .map-stop.detour { border-style:dashed }
 .map-stop[data-stop="detour"] { border-color:#ffaca8 }
 .map-stop.found::after { content:" ✓"; color:#a5f3d2 }
-.map-stop.current,.map-stop.selected { border-color:var(--signal); box-shadow:0 0 0 2px var(--signal) }
+.map-stop.current,.map-stop.selected { border-color:var(--signal); box-shadow:0 2px #f97d1c }
 /* 避开紧邻的北影场记板与小铺棚顶，保持可点区域和可见路牌一致。 */
 #viewport:not(.mini) .map-stop[data-stop="cover"] {
   top:var(--roof); margin-top:0; transform:translate(-50%,calc(-100% - 6px));
@@ -59,134 +62,143 @@
   .stacked .mini .map-stop[data-stop="academy"]:not(:focus-visible):not(.selected)::before { content:"北影"; position:static; font-size:11px }
 }
 .mini #traveler { filter:drop-shadow(0 0 2px white) }
-.island-nav,.camera-tools,.travel-note,.exploring .top-actions {
-  position:absolute; display:flex; align-items:center; background:var(--glass); color:#fff9e8;
-  border-radius:7px; border:1px solid #aedadf; box-shadow:0 3px #16304d99;
+/* 边缘遮罩不拦截拖动。导航与镜头工具各占一角，中央区域留给地图。 */
+#explore::after {
+  content:""; position:absolute; top:0; left:0; right:0; bottom:0; pointer-events:none;
+  background:linear-gradient(#04172dd9,transparent calc(var(--top) + 92px),
+    transparent calc(100% - var(--bottom) - 126px),#061933ec);
 }
-.stage.exploring .top-actions { background:var(--glass); box-shadow:0 3px #16304d99; z-index:1; right:var(--map-x); top:var(--map-y); flex-direction:row }
-.stage.exploring .rotate-view { color:#fff9e8 }
-.stage.exploring .icon:not(.rotate-view) { background-color:#fff6df; border:3px solid #203957 }
+.island-nav,.camera-tools,.travel-note,.exploring .top-actions,#arrival {
+  position:absolute; display:flex; align-items:center; z-index:1;
+  color:var(--cream); text-shadow:0 1px 4px #051730,0 1px 1px #051730;
+}
+.exploring .top-actions { top:var(--map-y); right:var(--map-x) }
 #map-prefs { background-image:url(../../assets/island/gear.png) }
-.island-nav { left:var(--map-x); top:var(--map-y); padding:2px 4px }
-.island-nav button,.camera-tools button {
-  display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px;
-  font:700 16px/1.25 var(--serif); border-radius:4px;
+.island-nav { top:var(--map-y); left:var(--map-x); max-width:calc(100% - 2 * var(--map-x) - 220px) }
+.island-nav button,.camera-tools button,#collection {
+  display:flex; align-items:center; justify-content:center; min-height:44px; width:44px; flex:none;
 }
-.island-nav button + button { border-left:1px dashed #bcaf93 }
-#home { font:700 27px/1 system-ui; padding-bottom:3px }
-#home span { font:700 16px/1.25 var(--serif); margin:3px 0 0 6px }
-#collection img { width:20px; margin-right:7px }
-.camera-tools { bottom:calc(var(--bottom) + 22px); right:var(--map-x); flex-direction:column; padding:3px }
-.camera-tools button { flex-direction:column; font:700 13px/1.3 system-ui; width:50px; height:54px; padding:0 }
-.camera-tools button + button { border-top:1px dashed #bcaf93 }
-.camera-tools button[aria-pressed="true"] { color:var(--signal) }
-.travel-note {
-  bottom:calc(var(--bottom) + 22px); left:50%; transform:translateX(-50%);
-  justify-content:space-between; padding:14px 14px 10px 18px;
-  min-width:365px; white-space:nowrap;
+#here { font-size:18px; letter-spacing:.06em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.camera-tools { bottom:calc(var(--bottom) + 15px); right:var(--map-x) }
+.camera-tools button { width:52px; min-height:52px; flex-direction:column; font:600 12px/1.55 var(--ui); text-shadow:inherit }
+.camera-tools button[aria-pressed="true"] { color:var(--accent) }
+/* 换人放在镜头工具上方，窄屏仍给下方的路线按钮留出原有宽度。 */
+#change-traveler {
+  position:absolute; right:0; bottom:calc(100% + 6px); padding:0 0 4px;
+  color:var(--cream); background:var(--glass); border:1px solid var(--rim); border-radius:5px;
 }
-#here { display:block; font:700 20px/1.35 var(--serif); letter-spacing:.05em }
-#here::before { content:""; display:inline-block; width:9px; height:9px; background:var(--signal); border-radius:50%; margin:0 8px 2px 0 }
-#directions { display:block; font-size:13px; color:#cee4ed }
-#onward {
-  min-height:44px; padding:0 13px; margin-left:12px; color:#341e20; background:var(--signal);
-  box-shadow:0 3px #85332b; border-radius:5px; font:700 16px/1.3 var(--serif);
-}
+#change-traveler .portrait { margin:-4px 0 -5px }
 @media (hover:hover) {
-  .map-stop:hover,#onward:hover { color:white; background:#83402b }
-  .island-nav button:hover,.camera-tools button:hover { color:var(--signal); background:#132742 }
+  #change-traveler:hover { background:var(--lit); border-color:var(--accent) }
 }
-@media (max-width:580px) {
-  .stage.exploring { --map-x:calc(var(--side) + 8px); --map-y:calc(var(--top) + 8px) }
-  .island-nav button { font-size:14px; padding:0 8px }
-  #home { min-width:44px }
-  #home span { display:none }
-  #collection img { margin-right:4px; width:17px }
-  .camera-tools { bottom:calc(var(--bottom) + 101px) }
-  .camera-tools button { width:44px; height:48px }
-  .travel-note { bottom:calc(var(--bottom) + 15px); padding:13px 10px 9px; min-width:0; width:94%; max-width:372px }
-  #here { font-size:17px }
-  #directions { font-size:11px }
-  #onward { padding:0 8px; font-size:14px; margin-left:4px }
+.travel-note,#arrival { bottom:calc(var(--bottom) + 16px); left:50%; transform:translateX(-50%) }
+.travel-note { flex-direction:column; align-items:flex-start }
+#onward { text-align:left; letter-spacing:.04em; white-space:nowrap; font-size:17px; padding:6px 16px }
+#onward small,#arrival-cast { display:block; font:700 13px/1.4 var(--ui); color:var(--accent) }
+#onward small:empty { display:none }
+#directions { color:#f5faff; font:500 12px/1.5 var(--ui); align-self:center; margin-top:3px }
+/* 到站片头。只裁切小像，卡片外侧还要容纳岔路按钮和键盘焦点。 */
+#arrival {
+  width:440px; max-width:calc(100% - 2 * var(--map-x) - 222px);
+  background:linear-gradient(105deg,#102e4bf2,transparent 75%),var(--glass);
+  border:1px solid var(--rim); border-radius:5px;
+  box-shadow:0 4px 0 #05182b55,0 8px 20px #03142640;
 }
-.compact .stage.exploring { --map-y:calc(var(--top) + 6px) }
-.compact .travel-note { bottom:calc(var(--bottom) + 11px); min-width:0; padding:4px 6px 4px 12px; background:var(--glass) }
-.compact #here { font-size:16px }
+.arrival-still {
+  --still-width:84px;
+  position:relative; flex:none; width:var(--still-width); height:58px; margin:8px 0 8px 6px;
+  background:url(../../assets/island/cape-wide0.png) 37% 53% / 320px 180px;
+  image-rendering:pixelated; pointer-events:none;
+}
+.night .arrival-still { background-image:url(../../assets/island/cape-wide1.png) }
+.arrival-still::before,.arrival-still::after {
+  content:""; position:absolute; left:3px; right:3px; height:3px; top:-6px;
+  color:#c6d9df99; background:var(--sprockets);
+}
+.arrival-still::after { top:auto; bottom:-6px }
+#arrival-art {
+  display:block; width:100%; height:100%;
+  /* 每帧 33 × 44，取首列原画的脸部。窄屏随倍率同步行距和裁切点。 */
+  --scale:3; --crop:40px;
+  background:url(../../assets/pixel/characters/motion.png) no-repeat;
+  background-size:calc(693px * var(--scale)) auto;
+  background-position:calc(var(--still-width) / 2 - 16px * var(--scale)) calc(-44px * var(--scale) * var(--cast-row) - var(--crop));
+}
+#arrival-art[data-stop="detour"] {
+  background:url(../../assets/island/heart-orange.png) center / auto 66% no-repeat;
+}
+#arrival > div { flex:1; min-width:0; padding:6px 10px 6px 16px }
+#arrival-cast { font-variant-numeric:tabular-nums; letter-spacing:.05em; margin-bottom:3px }
+#arrival-title { display:block; font-size:19px; line-height:1.3 }
+#arrival-play {
+  flex:none; padding:0 14px; white-space:nowrap; font-size:17px; letter-spacing:.06em;
+  background:linear-gradient(#276281,#153b5b); border-color:#fff3d7db;
+  box-shadow:inset 0 -3px #09263d80,0 2px #041a2d; border-radius:3px;
+}
+#arrival-play::before { background-size:19px 20px; width:29px }
+#arrival-side { position:absolute; left:0; bottom:calc(100% + 6px); padding:0 14px; font-size:15px }
+#arrival-hide { flex:none; width:44px; height:44px; color:var(--muted) }
+#arrival-hide svg { display:block; margin:auto }
+#arrival-hide:active { transform:translateY(2px) }
+@media (hover:hover) {
+  #arrival-play:hover { border-color:var(--accent); background:linear-gradient(#327395,#154267) }
+  #arrival-hide:hover { color:var(--accent) }
+  .map-stop:hover { border-color:var(--signal); background:var(--surface) }
+  .island-nav button:hover,.camera-tools button:hover,#collection:hover { color:var(--accent) }
+}
+.compact .stage.exploring { --map-y:calc(var(--top) + 3px) }
 .compact #directions { display:none }
-.compact .camera-tools { bottom:calc(var(--bottom) + 12px) }
-.compact .camera-tools button { height:44px; width:44px }
-@media (max-width:580px) and (max-height:500px) {
-  .compact .camera-tools { bottom:calc(var(--bottom) + 76px) }
-}
-@media (max-width:355px) {
-  #collection img { display:none }
-  .island-nav button { padding:0 4px }
-  .exploring .icon + .icon { margin-left:0 }
-  .travel-note { width:98% }
-}
-@media (max-width:325px) {
-  #directions { font-size:10px }
+.compact #arrival,.compact .travel-note,.compact .camera-tools { bottom:calc(var(--bottom) + 6px) }
+.compact .camera-tools button { width:44px }
+.compact #arrival-title,.stacked #arrival-title { font-size:16px }
+.compact .arrival-still,.stacked .arrival-still { --still-width:60px; height:48px }
+.compact #arrival-art,.stacked #arrival-art { --scale:2; --crop:22px }
+.compact #arrival > div,.stacked #arrival > div { padding:5px 6px 5px 10px }
+.compact #arrival-play,.stacked #arrival-play { padding:0 9px; font-size:16px }
+.compact #onward { padding:3px 12px; font-size:15px }
+@media (max-width:690px) and (orientation:landscape), (max-height:690px) and (orientation:portrait), (max-width:690px) and (orientation:portrait) {
+  .stage.exploring { --map-x:calc(var(--side) + 6px); --map-y:calc(var(--top) + 5px) }
+  .travel-note,#arrival { left:calc(var(--map-x) + 6px); transform:none }
+  #arrival { max-width:calc(100% - 2 * var(--map-x) - 102px) }
+  #arrival-cast { font-size:12px; letter-spacing:0 }
+  #arrival-play::before { width:25px; margin-right:6px }
+  #arrival-title { font-size:16px }
+  .camera-tools button { width:44px }
   #here { font-size:15px }
 }
-
-/* 就地预览与移动提示交替显示，保留地图指针操作。 */
-#arrival {
-  position:absolute; display:flex; align-items:center; gap:12px; left:50%; transform:translateX(-50%);
-  bottom:calc(var(--bottom) + 18px); width:min(510px,94%); padding:8px 6px 8px 14px;
-  background:var(--glass); border:2px solid #acd4df; border-radius:8px;
-  box-shadow:0 4px #13334e99; color:#fffaeb;
+@media(max-width:485px) {
+  .stacked #arrival { max-width:calc(100% - 2 * var(--map-x) - 12px) }
+  .stacked #arrival:not([hidden]) ~ .camera-tools { bottom:calc(var(--bottom) + 94px) }
+  .stacked .island-nav { max-width:calc(100% - 2 * var(--map-x) - 176px) }
+  .stacked .exploring #fullscreen { position:absolute; top:45px; right:0 }
+  .stacked #here { white-space:normal; line-height:1.25; letter-spacing:0 }
+  .stacked #onward { font-size:15px; padding:6px 10px; max-width:calc(var(--view-width) - 2 * var(--map-x) - 100px); white-space:normal }
+  .stacked #arrival-play { padding:0 7px }
 }
-#arrival-art {
-  flex:none; width:66px; height:76px; image-rendering:pixelated; border-radius:4px;
-  background:#b3d9ed44 url(../../assets/pixel/characters/motion.png) no-repeat;
-  background-size:2100% auto;
+@media(max-width:380px) {
+  .stacked #arrival-title { font-size:15px }
+  .stacked #arrival > div { padding-left:7px }
 }
-#arrival-art[data-stop="detour"] { background-image:url(../../assets/island/heart-orange.png); background-size:64% }
-#arrival > div { flex:1; min-width:0 }
-#arrival-cast { color:#ffd2a0; font-size:14px }
-#arrival-title { display:block; font-size:21px; line-height:1.4 }
-#arrival-play {
-  padding:0 16px; background:var(--signal,#f97d1c); color:#351c15; min-height:44px; border-radius:5px;
-  box-shadow:inset 0 2px #ffc77e,0 3px #903d1c; white-space:nowrap;
+@media(max-width:359px) {
+  .stacked .arrival-still { display:none }
+  .stacked #arrival > div { padding:8px 6px 8px 12px }
 }
-#arrival-side {
-  position:absolute; left:0; bottom:calc(100% + 7px); padding:0 14px;
-  min-height:44px; border:1px solid var(--signal); border-radius:6px;
-  background:#102944eb; color:#fff1d5; font-size:15px;
+@media(max-width:350px) {
+  .stacked .exploring #time { position:absolute; top:45px; right:44px }
+  .stacked .island-nav { max-width:calc(100% - 2 * var(--map-x) - 132px) }
 }
-#arrival-hide { flex:none; width:44px; height:44px; font-size:24px }
-@media(max-width:680px){
-  #arrival { gap:5px; padding:8px; bottom:calc(var(--bottom) + 10px) }
-  #arrival-art { display:none }
-  #arrival-cast { font-size:12px }
-  #arrival-title { font-size:16px }
-  #arrival-play { padding:0 9px }
-}
-.compact #arrival { bottom:calc(var(--bottom) + 9px); width:min(430px,76%); padding:5px 6px 5px 10px }
-.compact #arrival-art { display:none }
-.compact #arrival-side { min-height:44px; font-size:14px }
-.compact #arrival { max-width:calc(100% - 154px) }
-.compact .travel-note { max-width:calc(100% - 154px) }
-.travel-note > div { min-width:0 }
-#directions,#here { overflow:hidden; text-overflow:ellipsis }
-.travel-note #onward { flex:none }
-.compact #arrival-title { font-size:16px }
-.compact #arrival-cast { font-size:12px }
-.turned #arrival { width:min(430px,76%) }
 /* 西岸茶桌。触点以 208 × 120 原图定位。 */
 #panel.tea-open {
-  max-width:452px; padding:0 12px 14px; color:#613443;
-  border:3px solid #754337; border-radius:12px; background:#fff1d6;
-  box-shadow:inset 0 0 0 4px #ffce99,0 4px #533142;
+  max-width:452px; padding:0 12px 14px;
 }
 #panel.tea-open #heading { font-size:20px; margin:0 46px; height:48px; white-space:nowrap }
 #panel.tea-open #heading::before,#panel.tea-open #heading::after {
-  content:"♥"; flex:0; height:auto; font-size:14px; border:0; margin:0 .5em; color:#ea6841;
+  content:"♥"; flex:0; height:auto; font-size:14px; border:0; margin:0 .5em; color:var(--signal);
 }
-#panel.tea-open .close,#panel.tea-open .rotate-view { top:2px; color:#a44529 }
+#panel.tea-open .close,#panel.tea-open .rotate-view { top:2px }
 #tea { display:grid; gap:10px; align-items:center }
 .tea-picture {
-  position:relative; overflow:hidden; border:2px solid #673d3c; border-radius:6px;
+  position:relative; overflow:hidden; border:2px solid var(--rule); border-radius:6px;
   background:#8addeb url(../../assets/island/tea-day.png) center/100% 100%;
   image-rendering:pixelated;
 }
@@ -200,21 +212,17 @@
 #tea-line {
   position:relative; margin:0 0 12px; padding:9px 12px;
   display:flex; align-items:center; justify-content:center; min-height:4.2em;
-  border:2px solid #ebae86; border-radius:14px; background:#fffdf7; font:700 16px/1.4 var(--serif);
+  border:2px solid var(--rule); border-radius:14px; background:var(--cue-bg); font:700 16px/1.4 var(--serif);
 }
 #tea-line::before {
   content:""; position:absolute; top:-7px; left:48%; width:10px; height:10px;
-  background:#fffdf7; border:solid #ebae86; border-width:2px 0 0 2px; transform:rotate(45deg);
+  background:var(--cue-bg); border:solid var(--rule); border-width:2px 0 0 2px; transform:rotate(45deg);
 }
 .tea-snacks { display:grid; grid-template-columns:repeat(3,1fr); gap:7px }
-.tea-snacks button {
-  border:2px solid #b55f39; border-radius:9px; box-shadow:0 3px #9b5132;
-  background:#ffdc9f; padding:4px 0 6px; font-size:15px; font-weight:700;
-}
-.tea-snacks button:active { background:#ffb46b; transform:translateY(2px); box-shadow:0 1px #9b5132 }
-.tea-menu small { display:block; margin-top:13px; font-size:13px; color:#87503f }
+.tea-snacks button { padding:4px 0 6px; font-size:15px; font-weight:700 }
+.tea-snacks button:active { transform:translateY(2px) }
+.tea-menu small { display:block; margin-top:13px; font-size:13px; color:var(--muted) }
 @media (hover:hover) {
-  .tea-snacks button:hover { background:#ffc577 }
   .tea-picture button:hover { outline:2px dashed #fff9d6 }
 }
 .tea-snacks i,#tea-pop span::before {

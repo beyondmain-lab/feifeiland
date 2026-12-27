@@ -1,9 +1,10 @@
 'use strict'
-function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint,render,state,start}){
+function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint,render,state,start,rewards}){
   const R=SiyingRules,held=new Map()
   const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',
     KeyJ:'sword',KeyZ:'sword',KeyK:'fan',KeyX:'fan',KeyL:'guard',KeyS:'guard',KeyU:'field',KeyV:'field',KeyF:'finish',KeyP:'pause'}
   let current=null,frame=0,last=0,carry=0,buttons={}
+  let stick=null,releaseStick=null,nav=null,bars=null
   // 按键图标固定为 12 格，方向键镜像共用。只在建立面板或变招时绘制。
   const colors={w:'#fffae1',g:'#ffc45e',b:'#be723d',r:'#ec494e',d:'#932039',t:'#acffff',a:'#51b7c5'}
   const glyphs={
@@ -61,8 +62,18 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
       g.fillRect(key==='right'?11-x:x,y,1,1)
     }))
   }
+  function release(){
+    held.clear()
+    if(releaseStick)releaseStick()
+  }
   function stop(){
-    cancelAnimationFrame(frame);held.clear();current=null;last=carry=0
+    cancelAnimationFrame(frame);release();current=null;last=carry=0
+    if(nav){
+      nav.remove()
+      mission.classList.remove('sy-boss')
+      stats.style.removeProperty('--recover')
+    }
+    stick=releaseStick=nav=bars=null;buttons={}
     film.classList.remove('siying-run')
   }
   function enter(s,rush){
@@ -76,18 +87,29 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     if(s.fight && s.fight.mode==='won')s.done=true
     render()
   }
+  function attack(f,key){
+    const {cut,hits,field,cool,vy,mode}=f
+    R.action(f,key)
+    if(mode!=='play')return
+    if(f.cut>cut)IslandSound.fx('sword',f.chain)
+    if(f.hits>hits)IslandSound.fx('hit')
+    if(f.cool>cool)IslandSound.fx('fan')
+    if(f.field>field)IslandSound.fx('field')
+    if(f.vy>vy && key==='jump')IslandSound.fx('jump')
+    if(f.mode==='finish')IslandSound.fx('finish')
+  }
   function press(key){
     if(!current)return
     const f=current.fight,old=f.mode
-    R.action(f,key)
+    attack(f,key)
     if(f.mode!==old)refresh()
   }
   function pause(){
     if(current && current.fight.mode==='play')press('pause')
-    held.clear()
+    release()
   }
   window.addEventListener('blur',pause)
-  window.addEventListener('islandlayout',()=>held.clear())
+  window.addEventListener('islandlayout',release)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
   film.addEventListener('cancel',e=>{
     if(!current || !['play','pause'].includes(current.fight.mode))return
@@ -115,21 +137,33 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     b.addEventListener('click',fn)
     return b
   }
-  function pad(key,text,label){
+  function joystick(){
+    const base=stick=element('div',desk,'sy-stick')
+    for(const key of ['left','right']){
+      const arrow=element('span',base,'sy-'+key)
+      const c=element('canvas',arrow,'sy-icon')
+      c.width=c.height=12
+      c.setAttribute('aria-hidden','true')
+      icon(arrow,key)
+    }
+    element('span',base,'sy-knob')
+    releaseStick=bindHorizontalStick(base,held)
+  }
+  function pad(key,text){
     const b=buttons[key]=element('button',desk,'sy-'+key)
-    b.setAttribute('aria-label',label||text)
+    b.setAttribute('aria-label',text)
     const c=element('canvas',b,'sy-icon')
     c.width=c.height=12
     c.setAttribute('aria-hidden','true')
     icon(b,key)
-    if(!label)element('span',b,'sy-label',text)
+    element('span',b,'sy-label',text)
     if(key==='field'||key==='fan')element('span',b,'sy-meter').setAttribute('aria-hidden','true')
     if(key==='sword'){
       const chain=element('span',b,'sy-chain')
       chain.setAttribute('aria-hidden','true')
       for(let i=0;i<3;i++)element('i',chain,'')
     }
-    const hint={left:'A',right:'D',guard:'S',field:'U',jump:'W',fan:'K',sword:'J'}
+    const hint={guard:'S',field:'U',jump:'W',fan:'K',sword:'J'}
     element('kbd',b,'',hint[key]).setAttribute('aria-hidden','true')
     b.addEventListener('pointerdown',e=>{
       if(e.button!==0)return
@@ -143,18 +177,49 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     })
   }
   function set(el,text){if(el.textContent!==text)el.textContent=text}
-  function meter(b,ratio){
+  function meter(b,ratio,property='--fill'){
     const v=Math.round(100*Math.max(0,Math.min(1,ratio)))+'%'
-    if(b.style.getPropertyValue('--fill')!==v)b.style.setProperty('--fill',v)
+    if(b.style.getPropertyValue(property)!==v)b.style.setProperty(property,v)
+  }
+  function mountHud(f){
+    const sound=film.querySelector('#reel-sound')
+    nav=element('div',sound.parentNode,'sy-nav')
+    sound.parentNode.insertBefore(nav,sound)
+    element('span',nav,'sy-chapter',R.chapters[f.number].name)
+    button('暂停',()=>press('pause'),'sy-break',nav)
+    button('重开',()=>start('duel'),'sy-restart',nav)
+    stats.textContent=mission.textContent=''
+    function panel(root,title){
+      const row=element('span',root,'sy-row')
+      const name=element('span',row,'',title),value=element('span',row,'')
+      const track=element('span',root,'sy-track')
+      return {name,value,track}
+    }
+    const hero=panel(stats,'姒婴'),target=panel(mission,'')
+    const row=element('span',stats,'sy-row sy-energy')
+    const energy=element('span',row,'sy-track')
+    energy.style.setProperty('--cost',R.fieldCost+'%')
+    bars={hero,target,energy,amount:element('span',row,'')}
   }
   function hud(f){
     const b=R.boss(f),finish=R.ready(f)
-    const name=R.chapters[f.number].name
-    set(stats,name+' · 气血 '+f.hp+' · 能量 '+f.energy)
-    let msg='向右抵达金旗 ›'
-    if(b)msg=b.x<f.x-70?'‹ 回身迎战'+R.names[b.type]:R.names[b.type]+' '+b.hp+(f.number===2?' · 阶段 '+b.phase:'')
-    if(f.hits>1)msg+='  ×'+f.hits
-    set(mission,msg)
+    const {hero,target,energy,amount}=bars
+    set(hero.value,f.hp+' / 100')
+    meter(hero.track,f.hp/100)
+    meter(stats,(f.hp+f.red)/100,'--recover')
+    meter(energy,f.energy/100)
+    set(amount,'能量 '+f.energy)
+    const facing=b && b.x<f.x-70?'‹ ':''
+    const phase=b && f.number===2?' · 阶段 '+b.phase:''
+    set(target.name,b?facing+R.names[b.type]+phase:'向右抵达金旗 ›')
+    set(target.value,b?b.hp+' / '+R.life[b.type]:Math.floor(100*f.x/f.length)+'%')
+    meter(target.track,b?b.hp/R.life[b.type]:f.x/f.length)
+    mission.classList.toggle('sy-boss',!!b)
+    set(hero.name,f.hits>1?'姒婴 · '+f.hits+' 连击':'姒婴')
+    // 人物靠边时降低覆盖该侧的控件底色，保留命中区域。
+    const camera=R.camera(f),x=f.x-camera
+    stick.classList.toggle('sy-near',x<43 || f.enemies.some(e=>e.hp && e.x>=camera && e.x-camera<43))
+    desk.classList.toggle('sy-near',x>141 || f.enemies.some(e=>e.hp && e.x-camera>141 && e.x-camera<192))
     const wind=f.enemies.find(e=>e.wind && Math.abs(e.x-f.x)<106)
     const warning={dive:'俯冲 · 跳跃',slash:'近斩 · 举伞',cleave:'重斩 · 跳跃',rush:'冲锋 · 跳跃',
       bolt:'飞焰 · 防御或弹反',spread:'散射 · 按住防御',claw:'利爪 · 赤伞反击',seal:'离开紫色印记',wave:'震波 · 跳跃'}
@@ -188,8 +253,13 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     const dir=Number(keys.includes('right'))-Number(keys.includes('left'))
     while(carry>=1000/60){
       carry-=1000/60
-      if(keys.includes('sword') && !f.cut)R.action(f,'sword')
+      if(keys.includes('sword') && !f.cut)attack(f,'sword')
+      const {hits,hp,guard,taken,energy}=f
       R.tick(f,dir,keys.includes('guard'))
+      if(f.taken>taken)IslandSound.fx('arrive')
+      if(f.guard && (!guard || f.energy>energy))IslandSound.fx('guard')
+      else if(f.hp<hp || f.hits>hits)IslandSound.fx(f.parry?'guard':'hit')
+      if(f.mode==='clear')IslandSound.fx('stamp')
       if(f.mode!==mode){refresh();return}
     }
     if(mode==='play')hud(f)
@@ -213,23 +283,23 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
         stats.textContent='枯土焚天 · 最快 '+(state.siyingBest/60).toFixed(1)+' 秒'
       }
       button('回合练习',()=>{s.fight=null;refresh()},'wide')
+      portrait()
       note.textContent='方向键移动 · 空格跳 · J 剑 · K 伞 · S 防御 · U 领域 · F 终结 · P 暂停'
       return
     }
     if(f.mode==='play'){
       film.classList.add('siying-run')
       desk.className='sy-pad';buttons={}
-      pad('left','◀','向左');pad('right','▶','向右')
+      mountHud(f);joystick()
       pad('guard','防御');pad('field','旱魃');pad('jump','跳跃');pad('fan','赤伞');pad('sword','细剑')
       note.textContent=''
-      button('暂停',()=>press('pause'),'sy-pause',note)
       hud(f)
     }else if(f.mode==='finish'){
       mission.textContent='焚天裂地';cue.textContent='赤伞已开，魔气尽散。'
     }else{
       if(f.mode==='pause'){
         mission.textContent='暂歇片刻'
-        cue.textContent='方向键移动，空格跳。J 连斩，K 飞伞，S 防御，U 领域，F 终结。也可用屏幕按键。'
+        cue.textContent='方向键移动，空格跳。J 连斩，K 飞伞，S 防御，U 领域，F 终结。也用左摇杆移动，右侧独立跳跃。'
         button('继续战斗',()=>press('pause'),'major wide')
       }else if(f.mode==='out'){
         mission.textContent='力竭 · 重整旗鼓'
@@ -245,12 +315,16 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     }
     frame=requestAnimationFrame(loop)
   }
+  function portrait(){
+    if(rewards.has('duel'))button('查看姒婴拍立得',()=>rewards.open('duel'),'wide')
+  }
   function report(s){
     const f=s.fight
     stats.textContent=f.rush?'首领连战 · 破阵':'纪念卡 · 枯土焚天'
     mission.textContent='赤伞收，归路明。'
     cue.textContent='用时 '+(f.elapsed/60).toFixed(1)+' 秒 · 击破 '+f.kills+' · 烬火 '+f.taken+' · 受伤 '+f.loss
     button('首领连战',()=>start('duel',true),'wide')
+    portrait()
   }
   return {show,report,stop}
 }

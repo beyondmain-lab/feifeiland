@@ -1,5 +1,5 @@
 // 相册仅保留本次打开页面的翻页位置，不读写纪念物存档。
-(() => {
+const IslandAlbum = (() => {
   'use strict'
   const $ = selector => document.querySelector(selector)
   const panel = $('#panel')
@@ -224,6 +224,7 @@
     const items = albums[next]
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.album === next))
     panel.classList.toggle('album-open', !!items)
+    $('#keepsakes').hidden = next !== 'keepsakes'
     $('#souvenirs').hidden = next !== 'souvenirs'
     $('#album').hidden = !items
     frame.hidden = zoom.hidden = next !== 'scenes'
@@ -271,4 +272,6 @@
   }
   document.addEventListener('visibilitychange', refresh)
   window.addEventListener('islandlayout', refresh)
+  // 地图共享相册排序、图集行号和原画绘制，翻页与播放状态仍由相册独立管理。
+  return { people, draw, clips, scenes:albums.scenes }
 })()

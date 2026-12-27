@@ -8,15 +8,15 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,note,acti
   const audioFiles={night:'./assets/lantern/night.wav',page:'./assets/lantern/page.wav',
     ding:'./assets/lantern/ding.wav',river:'./assets/lantern/river.wav',final:'./assets/lantern/final.wav'}
   const tracks={}
-  let muted=false,active=false,frame=0,finishBell=0
+  let active=false,frame=0,finishBell=0
   function play(key) {
-    if(!active || muted || document.hidden || typeof Audio==='undefined')return
+    if(!active || IslandSound.muted || document.hidden || typeof Audio==='undefined')return
     try {
       const track=tracks[key] || (tracks[key]=new Audio(audioFiles[key]))
       if(key==='night') {
         if(!track.paused)return
-        track.loop=true;track.volume=.36
-      }else {track.currentTime=0;track.volume=.68}
+        track.loop=true;IslandSound.volume(track,'music',.36)
+      }else {track.currentTime=0;IslandSound.volume(track,key==='final'?'music':'fx',.68)}
       const pending=track.play()
       if(pending)pending.catch(()=>{})
     }catch(error){/* 容器不允许声音时仍可完成所有操作。 */}
@@ -35,10 +35,10 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,note,acti
   })
   function soundButton(s) {
     note.textContent=''
-    const b=element('button',note,'lamp-audio',muted?'开启声音':'静音')
+    const b=element('button',note,'lamp-audio',IslandSound.muted?'开启声音':'静音')
     b.addEventListener('click',()=>{
-      muted=!muted;b.textContent=muted?'开启声音':'静音'
-      if(muted)silence()
+      IslandSound.toggle();b.textContent=IslandSound.muted?'开启声音':'静音'
+      if(IslandSound.muted)silence()
       else play('night')
     })
     if(!s.done && s.mode!=='intro'){

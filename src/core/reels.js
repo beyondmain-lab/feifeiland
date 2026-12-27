@@ -49,6 +49,10 @@ const ReelRules = (() => {
   function fanColors(taken) {
     return feathers.filter(f=>taken.includes(f.cloud)).map(f=>f.key)
   }
+  // 拍立得随胶片 02 解锁。缺少扇面记录的早期存档可回看素绢扇。
+  function cloudKeepsake(films,fan) {
+    return films.includes('cloud') ? fan || [] : null
+  }
   function bestFan(previous,current) {
     return previous && previous.length>=current.length?previous:current.slice()
   }
@@ -174,7 +178,7 @@ const ReelRules = (() => {
     const rules={cover:editor.act,lantern:festival.act,curtain:curtain.act,escape:huo.act,duel,hongluan:peach.act}
     rules[s.id](s,a)
   }
-  return {ids,program,nextReel,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,
+  return {ids,program,nextReel,collection,fresh,act,fly,camera,platforms,feathers,winds,rack,windAt,plumeAt,readFan,fanColors,bestFan,cloudKeepsake,
     jumpSpeed,gravity,speed,waves,verb}
 })()
 if (typeof module!=='undefined') module.exports=ReelRules

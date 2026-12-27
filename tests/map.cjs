@@ -5,9 +5,40 @@ const {main,roads,stops,forward,destination,route,distance,nearest,at,onward} = 
 const {images} = require('../tools/map.cjs')
 const {png} = require('../tools/pixels.cjs')
 const {collect,readSource} = require('../tools/release.cjs')
+const {resolveIslandTraveler} = require('../src/view/map.js')
+const {campusCamera,campusPhotos} = require('../src/view/campus.js')
+for (const [w,h,wide] of [[320,480,false],[390,844,false],[768,1024,false],[568,320,true],[844,390,true],[1440,810,true]]) {
+  const {x,y,scale}=campusCamera(w,h,wide)
+  assert(Number.isInteger(scale) && scale>=2)
+  assert(x-34*scale>=0 && x+34*scale<=w*(wide ? .415 : 1),'校园建筑避开相册')
+  assert(y-53*scale>0 && y+43<h*(wide ? 1 : .39),'保留屋顶和路牌')
+}
+assert.equal(campusPhotos.dance.length,6)
+assert.equal(campusPhotos.academy.length,5)
+const schoolPhotos=Object.values(campusPhotos).flat().map(([file])=>file)
+assert.equal(new Set(schoolPhotos).size,11)
+const {characters} = require('../art-source/pixel/characters.json')
+// 故意改变展示顺序，按名字找回图集原行。缺失或无效的选择保留原默认人物。
+const people=characters.map(({name},row)=>({name,row})).reverse()
+characters.forEach(({name},row)=>assert.equal(resolveIslandTraveler(people,name).row,row))
+for (const value of [undefined,null,3,'不存在',{}]) assert.equal(resolveIslandTraveler(people,value).name,'韩雪')
 const named = id=>stops.find(v=>v.id===id)
 const trunk = stops.filter(v=>v.road===main)
 const {program,ids}=require('../src/core/reels.js')
+const {travelerPage,billScenes,billFeet}=require('../src/view/selection.js')
+// 缩窄和手动转向后，原来的预览人物仍落在可见页，所有人物都可选。
+for(const width of [180,247,302,431,550,1190]){
+  const seen=[]
+  for(let i=0;i<people.length;i++){
+    const page=travelerPage(people.length,i,width)
+    assert(page.first<=i && i<page.last && page.last<=people.length)
+    assert(page.size<=9 && page.size*61<=width)
+    assert.equal(page.pages,Math.ceil(people.length/page.size))
+    if(i===page.first)seen.push(...people.slice(page.first,page.last))
+  }
+  assert.deepEqual(seen,people)
+}
+assert.deepEqual(Object.keys(billScenes),[...program.map(item=>item.id),'kiss','date','detour'])
 assert.deepEqual(trunk.map(v=>v.id),['dock',...program.map(item=>item.id)])
 assert.equal(trunk.length,10)
 assert.equal(forward(trunk.at(-1)),named('qin'))
@@ -110,7 +141,20 @@ for (const files of [web,xhs]) {
   assert(html.indexOf('src/core/trails.js')>0)
   assert(html.indexOf('src/core/trails.js')<html.indexOf('src/view/map.js'))
   assert(html.indexOf('src/view/map.js')<html.indexOf('src/view/home.js'))
+  assert(html.indexOf('src/view/albums.js')>0 && html.indexOf('src/view/albums.js')<html.indexOf('src/view/home.js'))
+  assert(files.has((files===web?'assets/':'critical/')+'pixel/characters/motion.png'))
   assert(files.has('src/view/map.css'))
+  for(const file of ['selection.css','selection.js','scrapbook.css','campus.css','campus.js']) {
+    assert(files.has('src/view/'+file) && html.includes('src/view/'+file))
+  }
+  const selector=files.get('src/view/selection.js').toString()
+  for(const m of selector.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+m[1]+'"'),m[1])
+  const album=files.get('src/view/albums.js').toString()
+  for(const scene of Object.values(billScenes)){
+    assert(billFeet[scene]>0 && billFeet[scene]<108)
+    const path='pixel/scenes/'+scene+'.png'
+    assert(album.includes(path) && files.has((files===web?'assets/':'critical/')+path),scene)
+  }
   const map=files.get('src/view/map.js').toString()
   for(const m of map.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
   assert(map.includes('theatre.open(position.id)'))
@@ -125,6 +169,16 @@ for (const files of [web,xhs]) {
   const taps=Array.from(tea.matchAll(/<button data-tea="(\w+)"/g),m=>m[1])
   assert.deepEqual(taps.sort(),['cake','cat','cup','hat','mochi','orange'])
   const home=files.get('src/view/home.js').toString()
+  const campus=files.get('src/view/campus.js').toString()
+  for(const match of campus.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+match[1]+'"'),match[1])
+  assert(html.indexOf('src/view/campus.js')<html.indexOf('src/view/home.js'))
+  for(const id of Object.keys(campusPhotos)) {
+    assert(named(id).road.junction && home.includes("stop.id==='"+id+"'"))
+  }
+  for(const file of schoolPhotos){
+    const key=file.slice(2)
+    assert.deepEqual(files.get(files===web?key:key.replace('assets/','critical/')),readSource(key))
+  }
   assert(home.includes("openPanel('tea',stop.name)"))
   assert(home.includes("if (stop.id==='light') return openTea(stop)"))
   assert(home.includes("location.hash==='#tea'"))

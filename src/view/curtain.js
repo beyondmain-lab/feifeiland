@@ -1,29 +1,29 @@
 'use strict'
-function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,element,paint,render,start,state}) {
+function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,element,paint,render,start,state,rewards}) {
   const R=CurtainRules
   const sounds={record:'./assets/curtain/record.wav',final:'./assets/curtain/final.wav',clap:'./assets/curtain/clap.wav',
     jump:'./assets/curtain/skirt.wav',cloth:'./assets/curtain/cloth.wav',bell:'./assets/lantern/ding.wav',paper:'./assets/lantern/page.wav'}
   const audio={},held=new Map()
-  let active=null,frame=0,last=0,muted=false,music=true,points=[],poseButtons=[]
+  let active=null,frame=0,last=0,music=true,points=[],poseButtons=[]
   function recordLabel(){
     const b=document.getElementById('record-toggle')
     if(!b)return
-    b.disabled=muted
+    b.disabled=IslandSound.muted
     set(b,audio.record && !audio.record.paused?'停唱片':'放唱片')
   }
   function silence(){
     Object.keys(audio).forEach(k=>audio[k].pause())
   }
   function play(k){
-    if(!k || !active || muted || document.hidden || typeof Audio==='undefined')return
+    if(!k || !active || IslandSound.muted || document.hidden || typeof Audio==='undefined')return
     try{
       const a=audio[k] || (audio[k]=new Audio(sounds[k]))
       if(k==='record'){
         if(!music || !a.paused)return
-        a.loop=true;a.volume=.32
+        a.loop=true;IslandSound.volume(a,'music',.32)
         a.onplaying=a.onpause=recordLabel
         if(audio.final)audio.final.pause()
-      }else{a.currentTime=0;a.volume=.65}
+      }else{a.currentTime=0;IslandSound.volume(a,k==='final'?'music':'fx',.65)}
       const pending=a.play()
       if(pending)pending.catch(recordLabel)
     }catch(error){/* 静音容器仍可看拍点。 */}
@@ -67,7 +67,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     const s=active
     if(!s)return
     if(key==='music'){
-      if(muted)return
+      if(IslandSound.muted)return
       music=!audio.record || audio.record.paused
       if(music)play('record')
       else if(audio.record)audio.record.pause()
@@ -75,13 +75,15 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
       return
     }
     if(key==='gram'){
-      if(muted){s.tip='先打开声音，再来听唱片吧。';s.say=2;return}
+      if(IslandSound.muted){s.tip='先打开声音，再来听唱片吧。';s.say=2;return}
       if(audio.record){audio.record.pause();audio.record.currentTime=0}
       music=true;play('record');recordLabel()
       s.tip='把唱针轻轻放回最外圈。';s.say=2;return
     }
     if(key==='letter'){
-      s.letterOpen=!s.letterOpen;play('paper');change();return
+      s.letterOpen=!s.letterOpen
+      if(s.letterOpen)rewards.read('letter')
+      play('paper');change();return
     }
     const before=s.phase,poster=s.poster
     if(key==='dance'){
@@ -97,11 +99,11 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   function command(label,key,c=''){return button(desk,label,()=>press(key),c)}
   function toolbar(s){
     note.textContent=''
-    button(note,muted?'开启声音':'静音',e=>{
-      muted=!muted
-      if(muted)silence()
+    button(note,IslandSound.muted?'开启声音':'静音',e=>{
+      IslandSound.toggle()
+      if(IslandSound.muted)silence()
       else if(!s.done)play('record')
-      set(e.currentTarget,muted?'开启声音':'静音')
+      set(e.currentTarget,IslandSound.muted?'开启声音':'静音')
       recordLabel()
     })
     button(note,'放唱片',()=>press('music')).id='record-toggle'

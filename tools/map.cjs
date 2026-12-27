@@ -385,52 +385,58 @@ function slate(x,y){
  for(let i=0;i<18;i++){let h=F(i/4);r(x-9+i,y-14-h,1,4,F(i/3)%2?ink:milk);r(x-9+i,y-11,1,2,F(i/3)%2?milk:ink)}
  num('2013',x-7,y-6,milk)
 }
-// 德文卷毛猫。耳根放低到眼角，额头与前爪用浅色短波纹表现卷毛。
+// 茶桌上的银灰虎斑德文卷毛猫。48 × 35，镜像半脸，双眼高光统一朝左上。
 function devonRex(x,y){
  const half=[
-  '..####..................',
-  '.#ffff###...............',
-  '#ffpppfff##.............',
-  '#fpprrrppff##...........',
-  '#fprrrrppppff#..........',
-  '#fprrpppppppff#.........',
-  '#fprpppppppppf#...###..#',
-  '#fpprppppppppff###fff##f',
-  '.#fprppppppppt#fftttffft',
-  '.#fprrppppppp#fttfffTTTf',
-  '.#fppprrppppt#ftTTTfffff',
-  '..#fppprrppp#fffffftfftt',
-  '..#tfppprppt#ftfffttTTff',
-  '...#tfppprp#ftttTTffffff',
-  '....#tffppp#tffffffffffw',
-  '.....#tttffftffttffffwww',
-  '......###ttff######ffwww',
-  '.........#ff#dddddd#fwww',
-  '.........#ff#dwwdddd#www',
-  '.........#fw#gwwdddd#www',
-  '........#ffw#gdddddg#www',
-  '........#ffww#ggggg#wwww',
-  '........#fpppw#####wwwwr',
-  '.........#fpppwwwwwwww#r',
-  '..........#ffwwwwwwwwww#',
-  '...........#ffwwwww#ww#w',
-  '............##fwwwww##ww',
-  '..............#tfwwwwwww',
-  '............####fttwwwww',
-  '...........#wwww##fttwww',
-  '..........#wfftfww#ff###',
-  '..........#wtffftw#tt#..',
-  '..........#wwwwwww###...',
-  '...........#wtwtw#......',
-  '............#####.......'
+  '...####.................',
+  '..#mttt##...............',
+  '.#ttppptt#..............',
+  '.#tppppppt#.............',
+  '.#tprrppppt##...........',
+  '.#tprrrpppptm#....######',
+  '.#tprrrpppptmm####tttbbm',
+  '..#tprrrpppmmmtttbbttb#b',
+  '..#tprrrpptmttttbbmttb#b',
+  '..#mtprrptmmtttttbbttmbb',
+  '...#bmtrtmttfttttmbbmtmt',
+  '...#bbmtmttfffftttmbbttt',
+  '....#mbmmttffffftttttttt',
+  '....#mbmmttffffftttttttt',
+  '.....#bmtffc#####ffttttt',
+  '.....#mmtff#######fttttt',
+  '.....#bmtt#gqqqqqq#ttttt',
+  '.....#bbm#gqqqqqqqg#tttt',
+  '.....#bmt#gqqqqqqqg#tttt',
+  '.....#mmt#gqqqqqqqg#tttf',
+  '.....#bbm#ggqqqqqgg#ttff',
+  '.....#mbmt#hgqqqgh#fttff',
+  '......#mmmt#ghhhg#ccff#r',
+  '......#mttpp#####cccccc#',
+  '.......#mttpppffccc#cc#c',
+  '........#mtttffccccc##cc',
+  '.........#mmttffcccccccc',
+  '..........##mmttffcccccc',
+  '..........#######ttfffff',
+  '.........#ttfffmt#mmmttt',
+  '........#tffccccft#bbbbb',
+  '........#tcccccccf#ttttm',
+  '........#tcfccfccf#mmmmm',
+  '.........#fffffff#######',
+  '..........#######.......'
  ]
- const fur={'#':0x56343e,f:0xffe6bc,w:white,t:0xf4bc8b,T:0xd99061,
-  p:0xffaca1,r:0xd96969,d:0x30243b,g:0x54b7a3}
+ const fur={'#':0x262332,b:0x424050,m:0x777580,t:0xa6a5ac,f:0xd6c9ba,c:0xfff0db,
+  p:0xe4a499,r:0xa9676d,q:0x17141b,g:0x91ac7e,h:0xd4df96,w:0xfffefa}
  sprite(half.map(row=>row+[...row].reverse().join('')),x-24,y,fur)
  for(const side of [-1,1]){
-  const cheek=x+(side===1?13:-14)
-  l(cheek,y+23,cheek+side*5,y+22,0x804850)
-  l(cheek-side,y+24,cheek+side*4,y+26,0x804850)
+  const eye=x+(side===1?7:-12)
+  // 虹膜亮边也随光源朝左，两眼使用相同的像素顺序。
+  d(eye-1,y+16,fur.g)
+  d(eye+5,y+16,fur.q)
+  r(eye,y+16,2,2,fur.w)
+  d(eye+4,y+20,fur.w)
+  const cheek=x+(side===1?12:-13)
+  l(cheek,y+25,cheek+side*7,y+24,fur.c)
+  l(cheek-side,y+26,cheek+side*5,y+28,fur.c)
  }
 }
 
