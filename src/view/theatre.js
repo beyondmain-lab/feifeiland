@@ -27,7 +27,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
   const opening=createOpening({film,canvas,desk,preview,detail:id=>bill.status(id),state})
   const finale=createFinaleView({film,canvas,stats,mission,desk,cue,note:$('reel-note'),element,state,store,toMap,opening,
     preview,toHome:()=>{film.close();onHome()}})
-  const bill=createBill({film,state,program,titles,extras,start:launch,element,finale,rewards,peopleFile:files.people,previewFilm:preview})
+  const bill=createBill({film,state,program,titles,extras,start:launch,element,rewards,previewFilm:preview,preload,paintPoster})
   let loading, session, frame=0, last=0, effect=0
   const held=new Map()
   const bridge=createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,start,rewards})
@@ -77,8 +77,28 @@ function createTheatre(state,store,rewards,onMap,onHome) {
       image.onload=()=>{art[k]=image;resolve()}
       image.onerror=reject
       image.src=files[k]
-    })))
+    }))).catch(error=>{loading=null;throw error})
     return loading
+  }
+  // 片单从全新的关卡状态取景。只画一帧，不创建关卡控制器、计时器或音轨。
+  function paintPoster(target,id){
+    target.width=384
+    target.height=216
+    if(id==='qin'){
+      resetReelCanvas(target)
+      return QinArt.draw(target,art.people,null,0,true,!!(state.qin && state.qin.full))
+    }
+    if(id==='finale')return finale.poster(target,art.people)
+    const s=extras[id]?{id}:fresh(id)
+    s.still=true
+    if(id==='duel')s.fight={mode:'title',number:0,taken:0}
+    drawEntrance(target,createReelPainter(target,art),s)
+  }
+  function drawEntrance(target,painter,s){
+    if(s.id==='cloud')return painter.cloudOpening()
+    if(s.id==='detour')return DetourArt.draw(target,art.people,0,1)
+    if(extras[s.id])return HeartArt.draw(target,art.people,s.id==='kiss'?0:5,.6)
+    painter.paint(s)
   }
   function element(tag,parent,cls,text) {
     const el=document.createElement(tag)
@@ -164,10 +184,22 @@ function createTheatre(state,store,rewards,onMap,onHome) {
   }
   $('showtime').addEventListener('click',()=>open())
   function dismiss(event){
+    const guide=$('opening-guide')
+    if(!$('opening').hidden && guide.open){
+      event.preventDefault()
+      guide.open=false
+      guide.querySelector('summary').focus({preventScroll:true})
+      return
+    }
     const inner=session && session.id==='lantern' && lanternDismiss(session.mode)
     if(inner){
       event.preventDefault()
       press(inner.key)
+    }else if(session && session.ready && (
+      (session.id==='curtain' && curtain.back()) || (session.id==='neon' && neon.back())
+    )){
+      event.preventDefault()
+      focusScreen()
     }else if(event.type==='click')film.close()
   }
   $('reel-close').addEventListener('click',dismiss)
@@ -249,10 +281,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
       if(id==='cloud' && !s.done)frame=requestAnimationFrame(animate)
     }
     if(entering && opening.direct(id)){
-      if(id==='cloud')cloudOpening()
-      else if(id==='detour')DetourArt.draw(canvas,art.people,0,1)
-      else if(extras[id])HeartArt.draw(canvas,art.people,id==='kiss'?0:5,.6)
-      else paint(s)
+      drawEntrance(canvas,{paint,cloudOpening},s)
       return opening.show(id,begin)
     }
     begin()
@@ -419,25 +448,26 @@ function createTheatre(state,store,rewards,onMap,onHome) {
       bridge.souvenir(s,first,paint,toMap,!before.includes('behind') && rewards.has('behind'))
       return
     }
-    film.classList.toggle('closing-frame',s.id!=='lantern' && !s.letterOpen)
-    element('span',objects,'film-stamp','菲光胶片  '+ReelRules.filmNumber(s.id))
+    if(s.id!=='lantern' && !s.letterOpen)showClosing(film,first)
+    // 样刊可切换盖章，赏灯模式会自行收起印章。
+    if(s.id==='cover' || s.id==='lantern')
+      element('span',objects,'film-stamp',s.id==='lantern'?closingLabel(s.id,first):'菲光胶片  '+ReelRules.filmNumber(s.id))
     $('replay').hidden=true
-    stats.textContent=first?'菲光胶片 · 已收藏':'重映结束 · 已收藏'
+    stats.textContent=''
     mission.textContent=s.id==='cover'?'今日工作日报':titles[s.id][5]
     cue.textContent=''
     const again=element('button',desk,'result-retry',s.id==='hongluan'?'重新制作':'再玩一次')
     again.addEventListener('click',()=>start(s.id))
     const next=element('button',desk,'result-map','回到地图')
     next.addEventListener('click',toMap)
-    $('reel-note').textContent=!$('storage-message').hidden?'存储不可用，仅本次打开有效。':
-      s.id==='escape'?'回到云城钟楼，沿路向西去星光舞台。':'回到地图，选择下一站。'
+    $('reel-note').textContent=!$('storage-message').hidden?'存储不可用，仅本次打开有效。':''
     if(s.id==='escape')huo.report(s)
     if(s.id==='cover')editor.report(s)
     if(s.id==='lantern')lantern.report(s)
     if(s.id==='curtain')curtain.report(s)
     if(s.id==='duel' && s.fight)siying.report(s)
     if(s.id==='hongluan')peach.draw(s)
-    if(next.isConnected)next.focus({preventScroll:true})
+    if(next.isConnected && next.getClientRects().length)next.focus({preventScroll:true})
     if(!s.review)rewards.celebrate(before,0)
   }
   function render() {

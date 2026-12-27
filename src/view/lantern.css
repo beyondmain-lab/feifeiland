@@ -233,7 +233,7 @@
 }
 .lamp-input:focus { outline:2px solid #ab643e }
 [data-lamp=wish] .lamp-presets {
-  display:block; margin:1em 0 0 auto; min-height:44px; font-size:1em; max-width:100%; color-scheme:dark;
+  display:block; margin:1em 0 0 auto; min-height:44px; font-size:max(16px,1em); max-width:100%; color-scheme:dark;
 }
 #theatre[data-lamp=wish] #commands .lamp-send {
   position:absolute; bottom:2%; right:4%; font-size:1.4em; letter-spacing:.1em; padding:.12em 1em;

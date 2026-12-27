@@ -34,7 +34,7 @@ const openingFilms={
     mark:'M9 17V6l11-3v13M9 10l11-3M9 17c0-3-7-2-7 2 0 3 7 2 7-2ZM20 15c0-3-7-2-7 2 0 3 7 2 7-2Z'
   },
   escape:{
-    line:'拖动搜寻目标，开镜射击，取回密函。',
+    line:'推摇杆或拖动画面，开镜射击，取回密函。',
     mark:'M12 20a8 8 0 1 0 0-16 8 8 0 1 0 0 16M12 2v5m0 10v5M2 12h5m10 0h5M12 12h.1'
   },
   kiss:{
@@ -54,6 +54,20 @@ const openingFilms={
     mark:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z'
   }
 }
+// 只展示调用方已经核实的结果，番外与终章不参与九张胶片的编号。
+function closingLabel(id,first){
+  const rules=typeof module!=='undefined'?require('../core/reels.js'):ReelRules
+  if(rules.ids.includes(id))return '菲光胶片 '+rules.filmNumber(id)+(first?' · 新解锁':' · 已收藏')
+  const title={kiss:'心动留影',date:'约会簿',detour:'四季手账',finale:'星光菲'}[id]
+  return title+(first?' · 新解锁':' · 已收藏')
+}
+function showClosing(film,first){
+  const credit=film.querySelector('#closing-credit')
+  credit.textContent=closingLabel(film.dataset.reel,first)
+  credit.classList.toggle('first-light',!!first)
+  film.classList.add('closing-frame')
+  film.scrollTop=film.querySelector('#reel-desk').scrollTop=0
+}
 function openingIntro(s){
   return (s.id==='duel' && !!s.fight && s.fight.mode==='title') ||
     (s.id==='escape' && s.phase==='brief') ||
@@ -64,9 +78,6 @@ function createOpening({film,canvas,desk,preview,detail,state}){
   const $=id=>document.getElementById(id)
   const root=$('opening'),actions=$('opening-actions'),guide=$('opening-guide')
   const picture=canvas.parentNode, sound=$('reel-sound'), note=$('reel-note')
-  const poster=document.createElement('div')
-  poster.className='opening-poster'
-  $('opening-art').appendChild(poster)
   const credit=document.createElement('span')
   credit.id='opening-record'
   sound.parentNode.insertBefore(credit,sound)
@@ -76,7 +87,6 @@ function createOpening({film,canvas,desk,preview,detail,state}){
     film.dataset.reel=film.dataset.opening
     delete film.dataset.opening
     picture.insertBefore(canvas,$('objects'))
-    poster.textContent=''
     actions.textContent=''
     root.hidden=true
     if(restoreSound)sound.hidden=true
@@ -126,11 +136,7 @@ function createOpening({film,canvas,desk,preview,detail,state}){
       }
       if(id==='curtain')for(const button of note.querySelectorAll('button'))actions.appendChild(button)
     }
-    // 动态片头使用原画布。静态海报按场景和原图集组合，避免把局内按钮画进封面。
-    // 终章使用全员合影画布，重温时可换装。
-    const still=['cover','lantern','curtain','hongluan','neon','qin','escape','date'].includes(id)
-    poster.hidden=!still
-    if(still)posterArt(poster,id,reel)
+    // 只移动已绘制的画布。按钮与碰撞区留在隐藏的局内容器，开演时原位归还。
     $('opening-art').appendChild(canvas)
     film.dataset.reel='opening'
     film.dataset.opening=id
@@ -140,4 +146,4 @@ function createOpening({film,canvas,desk,preview,detail,state}){
   }
   return {show,hide,isIntro:openingIntro,direct:id=>!!openingFilms[id].play}
 }
-if(typeof module!=='undefined')module.exports={openingFilms,openingIntro}
+if(typeof module!=='undefined')module.exports={openingFilms,openingIntro,closingLabel}

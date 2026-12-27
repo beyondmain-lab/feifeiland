@@ -2,7 +2,7 @@
 const HuoRules=(()=>{
   'use strict'
   const chapters=[
-    {name:'霍家靶场',order:'朝红靶的方向滑动，点「瞄准」放大，微调后点「射击」。每发后点拉栓。',goal:6,period:5},
+    {name:'霍家靶场',order:'向红靶推摇杆或拖动画面，点「瞄准」放大，微调后点「射击」。每发后点拉栓。',goal:6,period:5},
     {name:'迷雾码头',order:'找船舱和货箱旁的信号灯。瞄准时自动探身，射击或收镜后躲回掩体。',goal:8,period:4.8},
     {name:'午夜钟楼',order:'找窗边的实心红菱。开镜等金环收紧再射击，红圈合拢前点掩护。',goal:5,period:4.2}
   ]

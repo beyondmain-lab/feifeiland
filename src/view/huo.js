@@ -18,11 +18,24 @@ function huoAimPoint(drag,p,zoom){
   // 镜头跟随拖动方向。按相邻采样计算，抵达边缘后能立即反拖。
   return {x:drag.origin.x+(p.x-drag.start.x)/zoom,y:drag.origin.y+(p.y-drag.start.y)/zoom}
 }
-if(typeof module!=='undefined')module.exports={huoControls,huoAimPoint,huoFieldPoint}
+// 杆帽跟手，中心一小段只挪杆帽。按径向距离加速，斜推和直推共用速度上限。
+function huoStickVector(dx,dy,radius){
+  const length=Math.hypot(dx,dy)
+  if(!length || radius<=0)return {x:0,y:0,power:0}
+  const reach=Math.min(length/radius,1)
+  const travel=Math.max(0,(reach-.14)/.86)
+  return {x:dx/length*reach,y:dy/length*reach,power:travel*(.5+.5*travel)}
+}
+function huoStickStep(aim,stick,dt,zoom){
+  const speed=112*dt*stick.power/zoom
+  const scale=speed/(Math.hypot(stick.x,stick.y)||1)
+  return {x:aim.x+stick.x*scale,y:aim.y+stick.y*scale}
+}
+if(typeof module!=='undefined')module.exports={huoControls,huoAimPoint,huoFieldPoint,huoStickVector,huoStickStep}
 
 function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,start}){
   const rules=HuoRules
-  let current,frame,last,drag,buttons,sound,hud,view
+  let current,frame,last,drag,buttons,sound,hud,view,stick
   // 作战画布独立适配视口，不改变剧场共享画布的尺寸、裁剪区或变换。
   const field=document.createElement('canvas')
   field.className='huo-field'
@@ -35,17 +48,54 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
     const next=rules.view(width,height)
     if(view && next.cx===view.cx && next.cy===view.cy)return
     view=next
-    drag=null
+    releaseAim()
     field.width=view.cx*4;field.height=view.cy*4
   }
   window.addEventListener('islandlayout',measure)
   const keys=new Set()
+  function releaseAim(){
+    drag=null
+    if(!stick)return
+    const {base,cap,id}=stick
+    stick=null
+    cap.style.transform=''
+    base.classList.remove('engaged')
+    if(base.hasPointerCapture(id))base.releasePointerCapture(id)
+  }
+  function mountStick(){
+    const base=element('div',desk,'huo-stick')
+    const cap=element('span',base,'huo-knob')
+    base.setAttribute('role','group')
+    base.setAttribute('aria-label','瞄准摇杆，推向目标移镜，松开停止。也可使用方向键。')
+    function move(e){
+      if(!stick || stick.base!==base || stick.id!==e.pointerId)return
+      const r=base.getBoundingClientRect()
+      const d=IslandViewport.delta(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,IslandViewport.current.turned)
+      const v=huoStickVector(d.x,d.y,r.width*.4)
+      stick.vector=v
+      cap.style.transform='translate('+v.x*75+'%,'+v.y*75+'%)'
+    }
+    base.addEventListener('pointerdown',e=>{
+      if(!playing() || e.button!==0 || stick || drag)return
+      e.preventDefault()
+      base.setPointerCapture(e.pointerId)
+      stick={base,cap,id:e.pointerId}
+      base.classList.add('engaged')
+      move(e)
+    })
+    base.addEventListener('pointermove',move)
+    for(const name of ['pointerup','pointercancel','lostpointercapture'])base.addEventListener(name,e=>{
+      if(stick && stick.base===base && stick.id===e.pointerId)releaseAim()
+    })
+    base.addEventListener('contextmenu',e=>e.preventDefault())
+  }
   function reset(){
     cancelAnimationFrame(frame)
+    releaseAim()
     if(hud){hud.nav.remove();hud=null}
     keys.clear()
     field.remove()
-    view=drag=null
+    view=null
     last=0
   }
   function silence(){
@@ -98,12 +148,23 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
     const b=element('button',parent,cls,label)
     b.dataset.huo=key
     buttons[key]=b
-    b.addEventListener('click',()=>{
-      if(!current)return
+    function activate(){
+      if(!current || b.disabled)return
       if(key==='fire' && current.bolt)command('reload')
       else if(key==='peek' && !current.covered)command('hide')
       else command(key)
-    })
+    }
+    // 左手按住摇杆时，右手触点不一定产生 click。保留键盘和辅助功能的点击。
+    if(cls==='huo-key' && window.PointerEvent){
+      b.addEventListener('pointerdown',e=>{
+        if(e.button!==0 || !playing() || b.disabled)return
+        e.preventDefault()
+        b.setPointerCapture(e.pointerId)
+        activate()
+      })
+      b.addEventListener('click',e=>{if(e.detail===0)activate()})
+      b.addEventListener('contextmenu',e=>e.preventDefault())
+    }else b.addEventListener('click',activate)
     return b
   }
   function command(key){
@@ -127,7 +188,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
         // 保留顶栏到最后一帧，暂停计时与触控。
         cancelAnimationFrame(frame)
         keys.clear()
-        drag=null
+        releaseAim()
         // 只重绘命中反馈，不推进本幕计时或提前显示结算。
         const impactAt=performance.now()
         const end=Object.assign({},s,{done:false,reload:0})
@@ -177,13 +238,13 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
     const gauge=element('span',mission,'huo-gauge')
     gauge.hidden=!s.chapter || s.easy
     function pad(key){
-      const b=button(key,'')
-      b.className='huo-key'
+      const b=button(key,'','huo-key')
       const icon=element('span',b,'huo-glyph')
       icon.setAttribute('aria-hidden','true')
       const label=element('span',b,'huo-label')
       return {b,icon,label}
     }
+    mountStick()
     const side=s.easy || !s.chapter?null:pad(dock(s)?'peek':'cover')
     if(side)side.b.classList.add('huo-side')
     const focus=pad('focus')
@@ -218,8 +279,8 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
     const guide=['红靶','信号灯','实心红菱'][s.chapter]
     text(hint,s.reload?'换弹中…':s.bolt?'点拉栓，准备下一发':danger?(dock(s)?'警讯将至 · 点躲避':'警讯将至 · 点掩护'):
       s.covered && !dock(s)?'已掩护 · 等警讯消退':
-      s.scope?(controls.breathing?(controls.steady?'已屏息 · 点射击':'金环收紧后更稳'):'拖动微调 · 点射击'):
-      dock(s) && s.covered?'找信号灯 · 瞄准时探身':'拖动找'+guide+' · 点瞄准')
+      s.scope?(controls.breathing?(controls.steady?'已屏息 · 点射击':'金环收紧后更稳'):'微调准星 · 点射击'):
+      dock(s) && s.covered?'找信号灯 · 瞄准时探身':'找'+guide+' · 点瞄准')
     mission.classList.toggle('huo-danger',!!danger)
     if(!gauge.hidden)progress(gauge,s.age/scene.period)
     text(scope.label,controls.scope)
@@ -251,7 +312,10 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
     last=now
     const speed=dt*(s.scope?45:92)
     const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
-    if(keys.size)rules.aim(s,s.aim.x+axis('ArrowRight','ArrowLeft')*speed,s.aim.y+axis('ArrowDown','ArrowUp')*speed)
+    if(stick && stick.vector.power){
+      const p=huoStickStep(s.aim,stick.vector,dt,s.scope?rules.zoom:1)
+      rules.aim(s,p.x,p.y)
+    }else if(keys.size)rules.aim(s,s.aim.x+axis('ArrowRight','ArrowLeft')*speed,s.aim.y+axis('ArrowDown','ArrowUp')*speed)
     rules.tick(s,dt)
     if(s.phase!=='play'){render();return}
     sync(s)
@@ -265,6 +329,8 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
   }
   function report(s){
     stop()
+    mission.textContent='密函已收回'
+    stats.textContent='霍染「这一局，我赢了。」'
     cue.textContent=score(s.records)
     canvas.setAttribute('aria-label','破晓，霍染带着密函归来。')
   }
@@ -277,7 +343,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
     const chapter=rules.chapters[s.chapter]
     stats.textContent='霍家密令   /   0'+(s.chapter+1)
     canvas.setAttribute('aria-label','霍染 · '+chapter.name+' · '+chapter.order)
-    note.textContent='拖动或方向键移镜 · E / 右键开关镜 · J 射击 · R 拉栓或换弹 · 空格掩护 · Q 执棋 · P 暂停'
+    note.textContent='左摇杆轻推微调、推远加速、松手即停。也可拖动画面或按方向键移镜。E / 右键开关镜 · J 射击 · R 拉栓或换弹 · 空格掩护 · Q 执棋 · P 暂停'
     let active
     if(s.phase==='brief'){
       stats.textContent='云城  /  霍家密令'
@@ -288,7 +354,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
       button('easy','休闲 · 自动掩护')
     }else if(s.phase==='pause'){
       mission.textContent='行动暂停'
-      cue.textContent=s.easy?'拖动找目标，点瞄准再点射击。自动拉栓和掩护。':chapter.order
+      cue.textContent=s.easy?'推摇杆或拖动找目标，点瞄准再点射击。自动拉栓和掩护。':chapter.order
       active=button('pause','继续行动','major wide')
     }else if(s.phase==='lost'){
       mission.textContent='行踪暴露'
@@ -297,7 +363,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
     }else if(s.phase==='clear'){
       stats.textContent=chapter.name+' · 完成'
       mission.textContent=s.tip
-      cue.textContent=s.easy?'拖动找目标，瞄准后点射击。':rules.chapters[s.chapter+1].order
+      cue.textContent=s.easy?'推摇杆或拖动找目标，瞄准后点射击。':rules.chapters[s.chapter+1].order
       element('div',desk,'huo-route wide',score([s.records[s.chapter]]))
       active=button('next','前往'+rules.chapters[s.chapter+1].name,'major wide')
     }else{
@@ -321,7 +387,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
     if(!playing() || !view || drag)return
     e.preventDefault()
     if(e.button===2){command('scope');return}
-    if(e.button!==0)return
+    if(e.button!==0 || stick)return
     field.setPointerCapture(e.pointerId)
     const p=point(e)
     drag={id:e.pointerId,start:p,x:e.clientX,y:e.clientY,moved:false,

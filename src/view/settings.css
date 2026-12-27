@@ -112,6 +112,9 @@
   clip-path:polygon(40% 0,60% 0,60% 22%,70% 22%,70% 34%,100% 34%,100% 52%,80% 52%,80% 65%,72% 65%,72% 77%,85% 77%,85% 100%,68% 100%,68% 88%,56% 88%,56% 78%,44% 78%,44% 88%,32% 88%,32% 100%,15% 100%,15% 77%,28% 77%,28% 65%,20% 65%,20% 52%,0 52%,0 34%,30% 34%,30% 22%,40% 22%);
 }
 #progress-stars .lit { background:#ffb36b }
+#progress-stars .visited { background:#b2e2ed }
+#settings .pref-levels label:focus-within {color:#ffdaab}
+#settings.is-muted output {color:#c8d9e7}
 
 /* 矮屏收紧间隔，仍然保留至少 44px 的点击区。 */
 .compact .pref-switches { padding:4px 0 8px }

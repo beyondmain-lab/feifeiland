@@ -53,10 +53,10 @@
     radial-gradient(ellipse at 24% 45%,var(--wash),transparent 54%);
 }
 #opening-art {
-  position:absolute; top:0; bottom:0; left:0; width:68%; display:flex; align-items:center;
+  position:absolute; top:0; bottom:0; left:0; width:62%; display:flex; align-items:center;
   pointer-events:none; overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,#000 61%,transparent);
-  mask-image:linear-gradient(90deg,#000 61%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);
+  mask-image:linear-gradient(90deg,#000 70%,transparent);
 }
 #opening-art #film-art {
   display:block; width:100%; height:auto; max-height:100%; object-fit:contain; image-rendering:pixelated;
@@ -152,25 +152,12 @@
 .stacked #opening-actions,.stacked #opening-guide { max-width:none }
 .stacked #theatre[data-opening] .reel-top { background:var(--stock) }
 .stacked #theatre[data-opening] #opening-record { font-size:12px; letter-spacing:0; margin:0; padding:0 6px; text-align:right }
+.stacked #theatre[data-opening] .reel-top button {flex-shrink:0}
+.stacked #theatre[data-opening] #opening-record {min-width:0;line-height:1.3;overflow-wrap:anywhere}
 .stacked #theatre[data-opening] #reel-back { padding:0 2px; white-space:nowrap }
 .stacked #theatre[data-opening] #reel-back svg { margin-right:4px }
 
 /* 画面和菜单构成一张片头，宽屏留出右侧深色阅读区。 */
-#opening-art {width:62%}
-.opening-poster {position:absolute;left:0;right:0;top:0;bottom:0}
-#opening-art .opening-poster:not([hidden])+#film-art {display:none}
-.opening-poster>img {width:100%;height:100%;object-fit:cover}
-.opening-poster::before {
-  content:"";position:absolute;inset:0;left:0;top:0;right:0;bottom:0;
-  background:linear-gradient(var(--stock),transparent 31%,transparent 55%,var(--stock)),
-    linear-gradient(90deg,transparent 25%,var(--stock));
-}
-.opening-poster .poster-people {height:74%;width:80%;left:42%;top:53%}
-[data-opening="finale"] .opening-poster::after {
-  content:"✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦";position:absolute;bottom:9%;left:42%;transform:translateX(-50%);
-  font:600 clamp(12px,1.7vmin,22px)/1 var(--ui);white-space:nowrap;color:var(--light);letter-spacing:.22em;
-}
-[data-opening="date"] .opening-poster .poster-people {height:50%}
 #opening-copy {margin-left:55%;align-items:center;text-align:center;padding-right:6%}
 .opening-credit {justify-content:center}
 #opening-name {font-family:var(--ui);font-size:clamp(30px,5.5 * var(--film-width) / 100,100px);margin:.45em 0 .35em}
@@ -196,10 +183,7 @@
 .compact #opening-line::after {margin-top:.7em}
 .compact #opening-copy {padding-right:3%}
 .stacked #opening-copy {margin:0 auto auto;padding:0 0 20px}
-.stacked .opening-poster {height:calc(39 * var(--unit));min-height:180px;position:relative;width:100%}
-.stacked .opening-poster .poster-people {left:50%;height:84%}
-.stacked [data-opening="finale"] .opening-poster::after {left:50%;bottom:3%}
-.stacked [data-opening="date"] .opening-poster .poster-people {height:60%}
+.stacked #opening-art #film-art {max-height:none}
 .stacked #opening-line::after {margin-top:.8em}
 .stacked #opening-actions,.stacked #opening-guide {width:100%}
 
@@ -238,40 +222,73 @@ html:not(.compact) #theatre[open]:is([data-reel=hongluan],[data-reel=neon],[data
 }
 
 /* 收幕用实际结算画面与统计。保留样刊、回信、模式选择等关卡专属功能。 */
+#closing-credit {display:none}
 #theatre[open].closing-frame[data-reel] {
   --cream:#fff7eb; --muted:#f9e6d6; --accent:var(--light); --ink:#fff7eb;
   --room:calc(100 * var(--unit) - var(--top) - var(--bottom));
   display:grid;grid-template:auto 1fr auto / minmax(0,1fr);
   width:calc(var(--view-width) - 2 * var(--side));max-width:none;height:var(--room);max-height:none;
   overflow:auto; border:0;border-radius:0;color:var(--cream);
-  background:radial-gradient(ellipse at 10% 68%,var(--wash) 0,transparent 61%),var(--stock);
+  background:radial-gradient(ellipse at 16% 50%,var(--wash),transparent 64%),var(--stock);
 }
 #theatre.closing-frame[data-reel] .reel-top,#theatre.closing-frame[data-reel] .reel-foot {
-  color:var(--cream);border:0;box-shadow:none;background:none;padding-inline:3%;
+  color:var(--cream);border:0;box-shadow:none;background:none;padding:4px 3%;height:auto;
+}
+#theatre.closing-frame .reel-top #reel-back {margin-right:auto;border:0}
+#theatre.closing-frame[data-reel] .reel-top {
+  position:sticky;top:0;z-index:5;background:linear-gradient(var(--stock) 65%,transparent);
+}
+#theatre.closing-frame .reel-top button {color:var(--cream);background:none;border:0;box-shadow:none}
+#theatre.closing-frame .reel-top #reel-back svg {color:var(--light)}
+#theatre.closing-frame .reel-top>div:not(.lamp-head) {
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
+}
+#theatre.closing-frame #film-count,#theatre.closing-frame #replay {display:none}
+#theatre.closing-frame .reel-foot {justify-content:center;text-align:center}
+#theatre.closing-frame #reel-note {margin:0;color:var(--muted);font-size:14px}
+#theatre.closing-frame #closing-credit {
+  order:-3;display:flex;align-items:center;align-self:center;justify-content:center;
+  gap:.8em;margin:0 auto .9em;color:var(--light);font:700 clamp(14px,2.15vmin,20px)/1.6 var(--ui);
+  letter-spacing:.07em;font-variant-numeric:tabular-nums;
+}
+#closing-credit::before,#closing-credit::after {
+  content:"";width:1.5em;height:4px;
+  background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 8px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.still) .closing-frame #closing-credit.first-light {animation:film-light .52s steps(6) both}
+}
+@keyframes film-light {
+  from {opacity:.3;transform:translateY(5px)}
+  70% {color:#fff;text-shadow:0 0 12px var(--light)}
 }
 #theatre.closing-frame[data-reel] #screening {
   display:grid;grid-template:auto / minmax(0,1.38fr) minmax(280px,1fr);align-items:center;
-  gap:4%;padding:2% 5%;min-height:auto;background:transparent;
+  column-gap:4%;row-gap:16px;padding:12px 4%;min-height:auto;background:transparent;
 }
 #theatre.closing-frame[data-reel] .film-gate {
   grid-area:auto;width:100%;max-width:none;margin:0;justify-self:center;padding:0;
-  border:0;box-shadow:0 14px 46px #040b232e;background:none;
+  border:0;box-shadow:none;background:none;
 }
 #theatre.closing-frame .film-gate::before,#theatre.closing-frame .film-gate::after,
 #theatre.closing-frame #reel-desk::before,
 #theatre.closing-frame .peach-steps,#theatre.closing-frame .peach-pantry {display:none}
-#theatre.closing-frame[data-reel] .picture {outline:1px solid #fff5d329}
+#theatre.closing-frame[data-reel] .picture {outline:none;background:none}
+#theatre.closing-frame:not([data-reel=cover]):not([data-reel=neon]) #film-art {
+  -webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);
+  mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);
+}
 #theatre.closing-frame[data-reel] #reel-desk {
   grid-area:auto;position:static;display:flex;flex-direction:column;
   justify-self:center;width:100%;max-width:540px;max-height:none;margin:0;padding:0;
   text-align:center;color:var(--cream);background:none;border:none;box-shadow:none;overflow:visible;
 }
 #theatre.closing-frame[data-reel] #reel-stats {
-  order:-2;margin:0 0 .7em;color:var(--light); font:600 clamp(13px,2.1vmin,19px)/1.6 var(--ui);
+  order:0;margin:.45em 0;color:var(--light); font:600 clamp(13px,2.1vmin,19px)/1.6 var(--ui);
   background:none;letter-spacing:.08em;
 }
 #theatre.closing-frame[data-reel] #mission {
-  color:var(--cream);font:700 clamp(22px,4.4vmin,50px)/1.45 var(--serif);min-height:0;
+  order:-1;color:var(--cream);font:700 clamp(22px,4.4vmin,50px)/1.45 var(--serif);min-height:0;
   text-wrap:balance; margin:0;background:none;
 }
 #theatre.closing-frame #mission::after {
@@ -280,10 +297,18 @@ html:not(.compact) #theatre[open]:is([data-reel=hongluan],[data-reel=neon],[data
   font-size:14px;
 }
 #theatre.closing-frame[data-reel] #cue {color:var(--cream);margin:0;min-height:0;background:none}
-#theatre.closing-frame[data-reel] #commands {order:2;grid-gap:10px;overflow:visible;padding:0;margin:1em 0 0;color:inherit}
+#theatre.closing-frame[data-reel] #commands {
+  order:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:10px;
+  overflow:visible;padding:0;margin:1em 0 0;color:inherit;align-items:stretch;
+}
+#theatre.closing-frame #commands button:not(.result-map):not(.result-retry):not(.portrait-link) {
+  min-height:44px;background:#fff8de0c;color:var(--light);border:0;border-bottom:1px solid #ffefd538;
+  border-radius:0;box-shadow:none;text-shadow:none;padding:6px;line-height:1.4;
+}
+#theatre.closing-frame #commands button:disabled {opacity:.6}
+#theatre.closing-frame #commands button:focus-visible {outline:2px solid var(--light);outline-offset:1px}
 #theatre.closing-frame #commands .editor-help {color:var(--light)}
 #theatre.closing-frame[data-reel=cover] #reel-stats {justify-content:center;padding:0;border:0}
-#theatre.closing-frame[data-reel=cover] #commands button.wide {color:#512d40;border:0;box-shadow:none}
 #theatre.closing-frame[data-reel=cover] #reel-note {color:#512d40}
 #theatre.closing-frame[data-reel=cover] .reel-foot {width:auto;margin:0}
 #theatre.closing-frame #commands button.portrait-link {
@@ -310,6 +335,11 @@ html:not(.compact) #theatre[open]:is([data-reel=hongluan],[data-reel=neon],[data
 .compact #theatre.closing-frame #mission::after {margin:.3em auto}
 .stacked #theatre.closing-frame[data-reel] #screening {grid-template:auto auto / 100%;gap:18px;padding:14px 5%;align-content:center}
 .stacked #theatre.closing-frame[data-reel] .reel-foot {height:auto}
+#theatre.closing-frame #screening #commands button.result-retry {grid-column:1}
+#theatre.closing-frame #screening #commands button.result-map {grid-column:2}
+.compact #theatre.closing-frame #closing-credit {margin-bottom:4px}
+.compact #theatre.closing-frame[data-reel] #commands {margin-top:6px;gap:6px}
+.compact #theatre.closing-frame #screening .film-gate {max-width:calc((var(--room) - 100px) * 16 / 9)}
 
 /* 穗禾与萧情保留原全景谢幕。照片按相纸原比例显影。 */
 #theatre.cloud-end .cloud-finale {background:var(--stock)}

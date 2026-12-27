@@ -49,6 +49,7 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
     if(site==='shop')actor.style.setProperty('--ride-row',IslandAlbum.people.find(person=>person.name==='王一菲').row)
     let turns=0
     $('life').dataset.site=view.dataset.site=site
+    $('life').dataset.origin=fromBook?'book':'map'
     view.className=''
     $('life-background').src=image
     actor.hidden=site==='studio'||site==='light'
@@ -63,11 +64,11 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
     const label=add(primary,'span')
     const ride=site==='shop'
     const guard=site==='dock'
-    function update(){
+    function update(first=false){
       const helmet=state.life.helmet
       view.classList.toggle('capped',helmet)
       view.classList.toggle('riding',ride && state.life.ride)
-      $('life-state').textContent=owned(id)?'✓ 已收藏':'待收藏'
+      $('life-state').textContent=first?'新收录 · 百宝箱':owned(id)?'✓ 已收藏':'待收藏'
       $('life-state').classList.toggle('owned',owned(id))
       label.textContent=guard?(helmet?'敬礼':'戴上头盔'):ride?(state.life.ride?'下车':'骑车兜风'):
         ({dance:'系好丝带',academy:'打板',lake:owned(id)?'转动唱片':'收藏唱片',studio:'再听一次',light:'摸摸恐龙帽'})[site]
@@ -95,12 +96,11 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
           light:'嗷呜！小恐龙探头。'}[site]
       }
       turns++
-      if(first)text+='　'+name+'已收藏！'
       if((guard||ride) && state.life.ride && state.life.helmet)text+='　全岛巡逻中'
       line.textContent=text
       IslandSound.fx(first?'stamp':site==='academy'?'drawer':'pop')
       if(first||guard||ride){store();map.refresh()}
-      update()
+      update(first)
     }
     function pulse(name){
       view.classList.remove('saluting','hearts','spin','skip')
@@ -125,6 +125,12 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
     openPanel('life',title)
   }
   panel.addEventListener('close',IslandSound.stopPendant)
+  panel.addEventListener('cancel',event=>{
+    if(!panel.classList.contains('life-open') || $('life').dataset.origin!=='book')return
+    event.preventDefault()
+    IslandSound.stopPendant()
+    book('box')
+  })
   function page(key,title){
     const leaf=add(pages,'div')
     leaf.dataset.page=key
@@ -146,6 +152,7 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
       portrait.className='portrait'
       IslandAlbum.draw(portrait,reel.row,0,1)
       card.classList.toggle('developed',cleared)
+      card.classList.toggle('visited',opened && !cleared)
       add(card,'small',year+' · '+reel.who)
       add(card,'strong',reel.name)
       add(card,'span',cleared?'胶片 '+film+' ✓':opened?'已开演':'去地图')

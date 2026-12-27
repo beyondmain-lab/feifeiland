@@ -107,7 +107,32 @@
 
 #theatre.huo-play #commands {
   display:block; position:absolute; left:0; right:0; bottom:0; margin:0;
-  height:calc(1.24 * var(--shot)); pointer-events:none;
+  height:calc(2.12 * var(--shot)); pointer-events:none;
+}
+/* 左手移镜，右手开镜与射击。杆帽宽度的 75% 正好是从中心到内沿的行程。 */
+.huo-play .huo-stick {
+  position:absolute; left:5%; bottom:calc(.24 * var(--shot));
+  width:calc(1.44 * var(--shot)); height:calc(1.44 * var(--shot));
+  border-radius:50%; pointer-events:auto; touch-action:none; cursor:grab;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  background:radial-gradient(circle,#0b2737a1 42%,#386c7066 43% 45%,#061e2bcc 46%);
+  box-shadow:0 0 0 2px #07182391,inset 0 0 0 1px #f6bf73cc,inset 0 0 0 5px #10293396;
+}
+.huo-stick::before,.huo-stick::after {
+  content:""; position:absolute; left:6%; width:88%; top:calc(50% - 1px); height:2px;
+  background:linear-gradient(90deg,var(--brass) 11%,transparent 11% 89%,var(--brass) 89%);
+  pointer-events:none;
+}
+.huo-stick::after { transform:rotate(90deg) }
+.huo-knob {
+  position:absolute; left:30%; top:30%; width:40%; height:40%; z-index:1;
+  background:radial-gradient(circle,#fff1ca 10%,#215458 12%,#0d2e3b 70%);
+  border:2px solid var(--brass); border-radius:50%; pointer-events:none;
+  box-shadow:0 2px 5px #061922bf,inset 0 0 0 2px #0c202c;
+}
+.huo-stick.engaged { cursor:grabbing; box-shadow:0 0 0 2px #07182391,inset 0 0 0 2px var(--jade) }
+.huo-stick.engaged .huo-knob {
+  border-color:var(--jade); background:#26776a;
 }
 #theatre.huo-play #commands .huo-key {
   position:absolute; bottom:calc(.24 * var(--shot)); width:var(--shot); height:var(--shot);
@@ -136,15 +161,18 @@
 #theatre.huo-play #commands [data-huo=scope][aria-pressed=true] { --face:#0e2431db; --ring:#b6d1c9 }
 #theatre.huo-play #commands [data-huo=scope]:disabled { opacity:.65 }
 #theatre.huo-play #commands [data-huo=focus] {
-  left:3.6%; bottom:calc(.35 * var(--shot));
+  right:calc(3.6% + .12 * var(--shot)); bottom:calc(1.35 * var(--shot));
   height:calc(.76 * var(--shot)); width:calc(.76 * var(--shot));
   --ring:#ceffcf; --face:#206258e6; --line:#549684; font-size:.94em;
 }
-#theatre.huo-play #commands .huo-side + [data-huo=focus] { left:calc(3.6% + 1.05 * var(--shot)) }
+#theatre.huo-play #commands .huo-side + [data-huo=focus] {
+  right:calc(3.6% + 1.2 * var(--shot)); bottom:calc(1.27 * var(--shot));
+}
 #theatre.huo-play #commands [data-huo=focus]:disabled { --ring:#73a6a5; --face:#102832eb; --line:#264a52 }
 #theatre.huo-play #commands [data-huo=focus].huo-slow { --line:var(--jade); color:var(--jade) }
 #theatre.huo-play #commands .huo-side {
-  left:3.6%; bottom:calc(.28 * var(--shot)); height:calc(.91 * var(--shot)); width:calc(.91 * var(--shot));
+  right:calc(3.6% + .09 * var(--shot)); bottom:calc(1.35 * var(--shot));
+  height:calc(.82 * var(--shot)); width:calc(.82 * var(--shot));
   --ring:var(--jade); --face:#092d35de; --line:#519789; font-size:.92em;
 }
 #theatre.huo-play #commands .huo-side.huo-pressed { --ring:#c3ffe7; --face:#186458ea }
@@ -188,7 +216,7 @@
 .compact .huo-face { font-size:.86em }
 .compact .huo-ammo { padding:.28em .5em; font-size:11px }
 .compact #theatre.huo-play #mission { bottom:11%; padding:.2em .5em }
-.compact #theatre.huo-play #cue { bottom:1.7%; max-width:44%; padding:.14em .35em }
+.compact #theatre.huo-play #cue { bottom:1.7%; max-width:40%; padding:.14em .35em }
 .low #theatre.huo-play .huo-scene { position:static; transform:none; margin-right:.42em }
 .low #theatre.huo-play .reel-top > div:first-of-type { flex:1 }
 .low #theatre.huo-play .reel-top #reel-back { margin-right:.3em }
@@ -197,14 +225,13 @@
   .low .huo-ammo span { margin-left:0 }
   .low .huo-status { padding-left:.5em }
 }
-.low #theatre.huo-play #cue { max-width:42% }
 
 /* 竖屏用完整高度取景，瞄准和射击在右拇指范围内，提示置于按键上方。 */
 .stacked #theatre.huo-play[open] {
   --shot:60px; --type:12px; --bar:44px; max-width:720px;
 }
 @supports (width:clamp(1px,2vw,10px)) {
-  .stacked #theatre.huo-play[open] { --shot:clamp(54px,19vw,110px) }
+  .stacked #theatre.huo-play[open] { --shot:clamp(54px,min(19vw,var(--room) * .115),110px) }
 }
 .stacked #theatre.huo-play .reel-top { padding:0 }
 .stacked #theatre.huo-play .reel-top button:not(#reel-close) { padding:0; margin:0 }
@@ -218,8 +245,8 @@
 .stacked .huo-status { padding:.2em .5em }
 .stacked .huo-face { display:none }
 .stacked #theatre.huo-play #commands { bottom:2% }
-.stacked #theatre.huo-play #mission { bottom:calc(var(--shot) * 1.28 + 24px + 2%); max-width:95%; font-size:13px }
-.stacked #theatre.huo-play #cue { bottom:calc(var(--shot) * 1.28 + 2%); max-width:95%; font-size:12px }
+.stacked #theatre.huo-play #mission { bottom:calc(var(--shot) * 2.28 + 26px + 2%); max-width:95%; font-size:13px }
+.stacked #theatre.huo-play #cue { bottom:calc(var(--shot) * 2.28 + 2%); max-width:95%; font-size:12px }
 @media (max-width:390px) {
   .stacked #theatre.huo-play .huo-scene { display:none }
 }
