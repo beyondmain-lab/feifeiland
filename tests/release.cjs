@@ -183,6 +183,8 @@ function testPackages() {
     assert.throws(()=>collect(false,name=>name===photo?readSource(photo).subarray(0,64):readSource(name)),/无效拍立得 JPEG/)
   }
   corrupt('src/view/keepsakes.js','suihe.jpg','other.jpg',/非运行文件/)
+  corrupt('src/view/campus.js','academy-6.jpg','academy-5.jpg',/非运行文件/)
+  assert.throws(()=>collect(false,name=>name==='assets/campus/dance-2.jpg'?readSource(name).subarray(0,64):readSource(name)),/无效校园照片 JPEG/)
   const html = web.get('index.html').toString()
   const entry = html.indexOf('src/view/audio.js')
   assert(entry > 0 && entry < html.indexOf('src/view/theatre.js'))

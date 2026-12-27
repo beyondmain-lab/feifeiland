@@ -70,6 +70,8 @@ function createIslandMap(state, places, theatre, visit, controls) {
   let position = stops[0], target = null, gesture = null
   const dockRoad=position.road,lakeRoad=stops.find(stop=>stop.id==='lake').road
   let scale = 1, x = 0, y = 0, follow = true, full = false
+  let campusFrame=null
+  const stage=$('explore').parentElement
   let lastWidth=0, lastHeight=0
   let frame = 0, last = 0, traveled = 0, path, returning = false
   const visible = () => !$('explore').hidden
@@ -106,6 +108,10 @@ function createIslandMap(state, places, theatre, visit, controls) {
   }
   function center() {
     const w=view.clientWidth,h=view.clientHeight
+    if (campusFrame) {
+      camera(campusFrame.x-position.x*scale,campusFrame.y-position.y*scale)
+      return
+    }
     if (full) {
       camera((w-size[0]*scale)/2,(h-size[1]*scale)/2-8)
       return
@@ -131,6 +137,8 @@ function createIslandMap(state, places, theatre, visit, controls) {
     lastHeight=h
     const fit=Math.min((w-12)/size[0],Math.max(140,h-128)/size[1])
     scale=full ? fit : clamp(Math.round(Math.max(w/316,h/253)),h<400?2:3,Math.max(2,Math.floor((h-112)/85)))
+    campusFrame=stage.classList.contains('campus-view') ? campusCamera(w,h,IslandViewport.current.landscape) : null
+    if (campusFrame) scale=campusFrame.scale
     plane.style.width=size[0]*scale+'px'
     plane.style.height=size[1]*scale+'px'
     view.style.backgroundSize=64*scale+'px '+64*scale+'px'
@@ -262,6 +270,11 @@ function createIslandMap(state, places, theatre, visit, controls) {
   window.addEventListener('islandlayout',()=>{gesture=null;layout()})
   if (typeof ResizeObserver!=='undefined') new ResizeObserver(layout).observe(view)
   return {
+    frameCampus(active) {
+      stage.classList.toggle('campus-view',active)
+      mode(false)
+      if (!active && visible() && !panel.open) $('onward').focus({preventScroll:true})
+    },
     enter() { mode(false); describe() },
     rejoin(id) {
       // 直接从剧场回岛也定位在该片的地标，不代替玩家触发到站收集。

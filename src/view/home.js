@@ -105,6 +105,7 @@
     explore(true)
     map.rejoin(id)
   })
+  const campus=createCampusGallery(panel,openPanel,active=>map.frameCampus(active))
   const map = createIslandMap(state, places, theatre, stop => {
     const i = places.findIndex(place => place.id === stop.id)
     if (i>=0 && !state.found.includes(i)) {
@@ -116,6 +117,7 @@
     if (stop.id==='light') return openTea(stop)
     if (!previews[stop.id]) return
     const [image,text] = previews[stop.id]
+    if (stop.id==='academy' || stop.id==='dance') return campus(stop,image,text)
     $('#keepsake').src = image
     $('#caption').textContent = text
     $('#next').textContent = '回到地图'

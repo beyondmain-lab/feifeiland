@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./src/view/albums.css">
   <link rel="stylesheet" href="./src/view/ideas.css">
   <link rel="stylesheet" href="./src/view/map.css">
+  <link rel="stylesheet" href="./src/view/campus.css">
   <link rel="stylesheet" href="./src/view/theatre.css">
   <link rel="stylesheet" href="./src/view/cloud.css">
   <link rel="stylesheet" href="./src/view/huo.css">
@@ -76,6 +77,7 @@
   <script defer src="./src/view/keepsakes.js"></script>
   <script defer src="./src/view/theatre.js"></script>
   <script defer src="./src/view/map.js"></script>
+  <script defer src="./src/view/campus.js"></script>
   <script defer src="./src/view/ideas.generated.js"></script>
   <script defer src="./src/view/albums.js"></script>
   <script defer src="./src/view/home.js"></script>
@@ -156,6 +158,27 @@
     <button class="rotate-view" type="button" hidden>横屏</button>
     <button class="pixel close" aria-label="关闭" title="关闭">×</button>
     <h2 id="heading"></h2>
+    <section id="campus" hidden aria-label="校园相册">
+      <div class="campus-head">
+        <svg aria-hidden="true" viewBox="0 0 16 13" width="27" height="23" shape-rendering="crispEdges">
+          <path fill="#ffad54" d="M2 1h2v2h1V1h1V0h5v1h1v2h4v3H0V3h2z"/>
+          <path fill="#c8e0eb" d="M0 6h16v7H0z"/>
+          <path fill="#081e37" d="M6 4h4v1h2v6h-2v1H6v-1H4V5h2z"/>
+          <path fill="#fff8ea" d="M6 6h4v4H6zM13 4h2v1h-2z"/>
+        </svg>
+        <strong id="campus-title"></strong>
+        <span id="campus-count" aria-live="polite"></span>
+        <button id="campus-back" aria-label="关闭相册"></button>
+      </div>
+      <div id="campus-grid"></div>
+      <div id="campus-note"><img alt=""><span></span></div>
+      <div id="campus-viewer" hidden>
+        <button id="campus-prev" aria-label="上一张">‹</button>
+        <button id="campus-photo" aria-label="全屏查看照片" aria-pressed="false"><img alt=""></button>
+        <button id="campus-next" aria-label="下一张">›</button>
+      </div>
+      <div id="campus-strip" hidden></div>
+    </section>
     <section id="travelers" aria-label="选择岛上人物" hidden>
       <div id="fitting">
         <img src="./assets/island/trail-map.png" alt="">

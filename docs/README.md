@@ -17,6 +17,7 @@
 | 修改纪念档案双相册 | [相册素材清单](pixel-scenes.md#相册素材清单) → [相册显示与动作时序](../src/view/albums.js) → [验证步骤](../README.md#三平台打包) |
 | 调整全局横竖屏 | [方向规则](gdd.md#横屏操作) → [窗口与坐标](../src/view/viewport.js) → [方向样式](../src/view/viewport.css) → [地图测试](../tests/map.cjs)和[剧场测试](../tests/reels.cjs) |
 | 调整登岛地图 | [地图计划](plans/active/0018-island-landmarks.md) → [路网](../src/core/trails.js) → [像素绘制](../tools/map.cjs) → [镜头与行走](../src/view/map.js) → [地图测试](../tests/map.cjs) |
+| 调整两校相册 | [校园相册计划](plans/active/0024-campus.md) → [照片顺序和取景](../src/view/campus.js) → [三平台素材要求](release.md) |
 | 统一界面、修改首页与子页 | [美术规范](art-direction.md) → [入口](../index.html) → [海岸首页](../src/view/cape.css) / [基础与弹窗](../src/view/home.css) / [公共控件](../src/view/cinema.css) → [计划](plans/active/0021-cinema-ui.md) |
 | 修改平台适配、资源路径或打包 | [三平台规范](release.md) → [命令与产物](../README.md#三平台打包) → [打包工具](../tools/release.cjs) → [代码测试](../tests/release.cjs) |
 | 继续开发 | [路线图](roadmap.md) → 对应执行计划 → Git 差异与实际文件 |
