@@ -8,7 +8,7 @@
   --sprockets:repeating-linear-gradient(90deg,currentColor 0,currentColor 6px,transparent 6px,transparent 12px);
 }
 .sail-action,.deck-button,#panel .pixel:not(.close),.tea-snacks button,
-#commands button,.lantern-nav button,.lamp-book,.neon-file,.sy-pause {
+#commands button,.lamp-book,.neon-file {
   color:var(--cream); background:var(--button);
   border:1px solid var(--rim); border-radius:4px;
   box-shadow:none;
@@ -31,14 +31,14 @@
 }
 #panel .sail-action { margin-left:auto; margin-right:auto }
 #commands button[aria-pressed="true"],#commands button[aria-current="true"],
-.lantern-nav button[aria-current],#panel #zoom[aria-pressed="true"] {
+#panel #zoom[aria-pressed="true"] {
   border-color:var(--signal); box-shadow:inset 0 -2px var(--signal);
   color:var(--cream); background:#214867;
 }
 #commands button.major,#commands .jump,.neon-file { box-shadow:inset 3px 0 var(--signal) }
 @media (hover:hover) {
   .sail-action:hover,.deck-button:hover,#panel .pixel:not(.close):hover,
-  .lantern-nav button:hover,.lamp-book:hover,
+  .lamp-book:hover,
   .tea-snacks button:hover,.reel-top button:hover,#replay:hover {
     border-color:var(--accent); color:var(--accent);
   }

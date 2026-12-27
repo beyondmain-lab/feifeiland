@@ -1,0 +1,63 @@
+/* 独立灯箱保留底层纪念册的滚动位置与结算状态。 */
+#film-viewer {
+  width:min(924px,calc(var(--usable-width) - 20px));max-width:none;
+  max-height:calc(var(--usable-height) - 20px);padding:16px;
+  color:#fff7e5;border-color:var(--film-gold);border-radius:10px;
+  background:linear-gradient(120deg,var(--film-ink),#101625 70%);
+}
+#film-viewer::backdrop {background:#030918d9}
+#film-viewer[open] {
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(180px,24%,240px);
+  align-items:center;gap:20px;
+}
+.film-mount {
+  width:min(100%,calc((var(--usable-height) - 56px) * 208 / 170));
+  aspect-ratio:208/170;justify-self:center;
+}
+.film-mount :is(canvas,img) {
+  display:block;width:100%;height:auto;image-rendering:pixelated;
+  pointer-events:auto;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default;
+}
+.film-tools {display:grid;gap:10px;align-items:center}
+#film-viewer .film-close {
+  position:absolute;top:2px;right:2px;width:44px;height:44px;color:var(--film-gold);
+  font:400 26px/1 var(--ui);
+}
+#film-viewer h2 {display:block;margin:0;font-size:21px;letter-spacing:.04em}
+#film-viewer p {color:var(--film-gold);font-size:14px;margin:0}
+.film-tools nav {
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  font-variant-numeric:tabular-nums;border-block:1px solid #fff3d432;
+}
+.film-tools nav button {width:44px;height:44px;font-size:26px;color:var(--film-gold)}
+.film-tools nav button:disabled {opacity:.22;cursor:default}
+#film-save,#film-replay {
+  min-height:44px;display:grid;place-items:center;border-radius:5px;
+  font-size:16px;line-height:1.25;text-decoration:none;
+}
+#film-save {color:#191327;background:var(--film-gold)}
+#film-save:focus-visible {outline:2px solid white;outline-offset:2px}
+#film-replay {border:1px solid #fff3d479}
+html:not(.stacked) .film-tools {padding-top:28px}
+.compact #film-viewer {padding:10px}
+.compact #film-viewer[open] {gap:10px}
+.compact .film-tools {gap:5px}
+.compact #film-viewer h2 {font-size:17px}
+.stacked #film-viewer[open] {grid-template-columns:100%;gap:12px;padding:44px 12px 14px}
+.stacked .film-mount {width:min(100%,calc((var(--usable-height) - 258px) * 208 / 170));min-width: min(240px,100%)}
+.stacked .film-tools {grid-template-columns:1fr 1fr;gap:6px 10px}
+.stacked .film-tools :is(h2,p,nav),.stacked #film-viewer:not(.from-book) #film-save,
+.stacked #film-save[hidden]+#film-replay {grid-column:1/-1}
+
+#theatre.closing-frame #closing-credit {gap:.45em;letter-spacing:.03em;flex-wrap:wrap}
+#theatre #closing-credit [data-film-card] {
+  position:relative;font:inherit;color:inherit;border:1px solid currentColor;
+  min-height:0;border-radius:4px;padding:0 .5em;
+}
+#theatre.cloud-end .film-number {position:relative;min-height:0;color:inherit;font:inherit;text-shadow:inherit;line-height:1.45}
+#closing-credit [data-film-card]::after,#theatre.cloud-end .film-number::after {
+  content:"";position:absolute;inset:50% 0 auto;height:44px;transform:translateY(-50%);
+}
+.narrow #closing-credit::before,.narrow #closing-credit::after,
+.compact #closing-credit::before,.compact #closing-credit::after {display:none}
+#theatre[data-lamp=end] #objects button.film-stamp {pointer-events:auto}

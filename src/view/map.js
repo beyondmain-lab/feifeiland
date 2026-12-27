@@ -95,8 +95,10 @@ function createIslandMap(state, theatre, visit, controls) {
     const blocked=reel && !progress.available(state,showing),done=reel && progress.cleared(state,showing)
     const remaining=progress.missing(state)
     $('arrival-title').textContent=reel?reel.name:stop.name
-    $('arrival-cast').textContent=!reel?(state.life.items.includes(item)?'自由探索 · 已收藏':'自由探索'):blocked?'还差 '+remaining.length+' 年 · '+remaining[0].year+' 未完成':
-      reel.edition+' · '+reel.who+(done?'  ✓':'')
+    const credit=reel?mapCredit(showing,reel):'自由探索'
+    const status=blocked?'还差 '+remaining.length+' 张胶片，先去找'+theatre.preview(remaining[0].id).who:
+      !reel && state.life.items.includes(item)?'已收藏':''
+    $('arrival-cast').textContent=credit+(status?' · '+status:done?'  ✓':'')
     $('arrival-play').textContent=!reel?'去看看':blocked?'去补完':done?'重映':progress.unlocked(state,showing)?'进入':'开演'
     const art=$('arrival-art')
     art.dataset.stop=stop.id
@@ -204,7 +206,8 @@ function createIslandMap(state, theatre, visit, controls) {
       player.style.setProperty('--ride-row',traveler.row)
       player.style.setProperty('--ride-frame',pose.frame)
     }
-    player.style.backgroundPosition=(-column*33*unit)+'px '+(-traveler.row*44*unit)+'px'
+    const poseColumn=state.life.helmet && column>=10?column-9:column
+    player.style.backgroundPosition=(-poseColumn*33*unit)+'px '+(-traveler.row*44*unit)+'px'
     if (follow) center()
   }
   function layout() {
@@ -245,6 +248,9 @@ function createIslandMap(state, theatre, visit, controls) {
     follow=!full
     layout()
   }
+  function mapCredit(id,reel) {
+    return reel.edition+' · '+(id==='finale'?FinaleRules.anniversary.stage:reel.who)
+  }
   function describe() {
     for(const {bulb,id} of lights)bulb.classList.toggle('lit',progress.cleared(state,id))
     const {next,returning:away}=onward(position)
@@ -252,7 +258,7 @@ function createIslandMap(state, theatre, visit, controls) {
     $('directions').textContent=target ? '沿路行走中 · 可重新选点' : away ? '沿小径原路返回' : '点地面行走 · 拖动看地图'
     if(state.life.ride)$('directions').textContent=state.life.helmet?'全岛巡逻中':'骑车兜风中 · 点地面骑行'
     const reel=!target && !away && theatre.preview(next.id)
-    $('next-cast').textContent=reel ? reel.edition+'  ·  '+reel.who : ''
+    $('next-cast').textContent=reel ? mapCredit(next.id,reel) : ''
     $('next-stop').textContent=target ? '停在这里' : (away?'返回':next.s<position.s?'回到':'去')+(next.name || '主路')
     signs.forEach((b,i) => {
       const stop=stops[i]

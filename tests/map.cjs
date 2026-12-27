@@ -40,7 +40,7 @@ for (const group of Object.values(campusPhotos)) {
   assert(total<160*1024,'单所学校总览缩略图应控制在 160 KiB 内')
 }
 assert.equal(new Set(schoolPhotos).size,22)
-const {characters} = require('../art-source/pixel/characters.json')
+const {characters,palette} = require('../art-source/pixel/characters.json')
 // 故意改变展示顺序，按名字找回图集原行。无有效记录时默认使用王一菲本人。
 const people=characters.map(({name},row)=>({name,row})).reverse()
 characters.forEach(({name},row)=>assert.equal(resolveIslandTraveler(people,name).row,row))
@@ -53,7 +53,13 @@ assert.equal(resolveIslandTraveler(people,'韩雪').name,'韩雪')
 const named = id=>stops.find(v=>v.id===id)
 const trunk = stops.filter(v=>v.road===main)
 const {program,ids}=require('../src/core/reels.js')
-const {travelerPage,billScenes,billFeet,posterScene,posterRows}=require('../src/view/selection.js')
+const {travelerPage,billScenes,billFeet,posterScene,posterRows,posterFrame}=require('../src/view/selection.js')
+// 真实片名占高变化时，剧照止于文字上沿。双人签名只能取放得下的整数倍率。
+assert.deepEqual(posterFrame(390,800,94,432,155,true,2),{top:94,height:338,feet:422,scale:1})
+assert.equal(posterFrame(390,800,94,389,155,true,1).height,295)
+assert.deepEqual(posterFrame(744,366,46,80,96,false,1),{top:46,height:224,feet:260,scale:1})
+assert.equal(posterFrame(744,366,46,80,0,false,0).height,320,'终章不预留胶片带')
+assert.equal(posterFrame(320,530,94,116,105,true,1).scale,0,'剧照高度不足时不遮住片名')
 // 三平台的素材根目录不同，海报沿用相册路径，不能依赖图集展示顺序。
 for(const root of ['assets','critical']){
   const scenes=Object.values(billScenes).reverse().map(name=>({image:'./'+root+'/pixel/scenes/'+name+'.png'}))
@@ -290,7 +296,26 @@ for (const files of [web,xhs]) {
   }
   assert(files.get('src/view/map.css').toString().includes('#f97d1c'))
 }
-for (const [name,img] of images()) {
+const mapArt=new Map(images())
+const guard=mapArt.get('life-patrol'),helmet=mapArt.get('life-helmet')
+const guardPixel=(row,col,x,y)=>guard.p[(row*44+y)*guard.w+col*33+x]
+const faye=characters.findIndex(c=>c.name==='王一菲')
+const hoodColors=Array.from('<;:^>O',key=>parseInt(palette[key].slice(1),16))
+assert.deepEqual([guard.w,guard.h],[33*5,44*characters.length])
+for(let row=0;row<characters.length;row++){
+  for(const [col,dx,top] of [[0,0,11],[1,-1,11],[2,0,10],[3,1,11],[4,0,10]]){
+    const point=(x,y)=>guardPixel(row,col,x+dx,y+top)
+    for(let y=-5;y<11;y++)for(let x=3;x<30;x++)
+      assert.equal(point(x,y),helmet.p[(y+5)*27+x-3],'整盔随头移动，透明处不能露出原帽')
+    for(let y=14;y<=20;y++)for(let x=12;x<=20;x++){
+      const key=characters[row].rows[y][x]
+      assert.equal(point(x,y),parseInt(palette[key].slice(1),16),'保留角色原脸')
+    }
+    if(row===faye)for(let y=11;y<24;y++)for(let x=4;x<29;x++)
+      assert(!hoodColors.includes(point(x,y)),'帽齿、尖角和帽领不能叠在保安造型上')
+  }
+}
+for (const [name,img] of mapArt) {
   if(name==='life-bike'){
     // 坐姿沿用长车座和原车轮廓。
     assert.deepEqual([img.w,img.h],[45,26])
@@ -309,11 +334,31 @@ for (const [name,img] of images()) {
       }
       for(let y=0;y<52;y++)for(let x=0;x<45;x++){
         assert.equal(point(0,x,y),point(6,44-x,y),'转向时保留原画')
-        if(y>=18)assert.equal(point(0,x,y),point(12,x,y),'头盔不遮脸')
+        // 只有恐龙帽边、领口和帽齿需要替换，眉眼、车身、手和衣服保持原样。
+        const hood=row===faye && x>=18 && x<=40 && y>=19 && y<32 &&
+          (y<21 || y>29 || x<25 || x>33)
+        if(y>=19 && !hood)assert.equal(point(0,x,y),point(12,x,y),'头盔不遮脸')
       }
-      for(let y=2;y<18;y++)for(let x=0;x<27;x++){
-        const pixel=point(12,16+x,y)
-        if(pixel===0xfffffd || pixel===0xffffff)assert.equal(pixel,point(18,2+x,y),'保安字样不能镜像')
+      if(row===faye)for(let frame=0;frame<6;frame++){
+        const down=frame===1||frame===4?1:0
+        for(let y=-6;y<24;y++)for(let x=5;x<=27;x++){
+          const h=y+8+down
+          // 袖口、手套和车把挡住头发时，前景必须与未戴盔的骑行帧相同。
+          const before=point(frame,x+13,h)
+          const key=y>=0?characters[row].rows[y][x]:'.'
+          const foreground=y>=18 && before!==(key==='.'?-1:parseInt(palette[key].slice(1),16))
+          const expected=foreground?before:guardPixel(row,0,x,y+11)
+          assert.equal(point(frame+12,x+13,h),expected,'左行换盔应与步行一致 '+[frame,x,y])
+          assert.equal(point(frame+18,31-x,h),y<11?guardPixel(row,0,32-x,y+11):expected,'右行保持盔字正读')
+        }
+      }
+      for(let frame=0;frame<6;frame++){
+        const top=frame===1||frame===4?4:3
+        for(let y=0;y<16;y++)for(let x=0;x<27;x++){
+          const pixel=helmet.p[y*27+x]
+          assert.equal(point(12+frame,16+x,top+y),pixel,'左行头盔随起伏贴合')
+          assert.equal(point(18+frame,2+x,top+y),pixel,'右行头盔随起伏贴合且保安字样不能镜像')
+        }
       }
       assert.notEqual(point(0,10,44),point(1,10,44),'轮毂随路程转动')
     }

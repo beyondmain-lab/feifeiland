@@ -145,115 +145,25 @@ function sofa(x,y) {
   tile(x+2,y+14,46,9,rust,coral); tile(x+8,y+7,10,10,gold,sun)
   for(const a of [0,41])tile(x+a,y+10,9,14,red,coral)
 }
-function camera(x,y) {
-  for(const dx of [-12,0,12])l(x,y-29,x+dx,y,ink,2)
-  tile(x-10,y-40,20,13,grape,lilac); b(x-6,y-43,8,5,navy)
-  o(x,y-34,6,6,ink); o(x,y-34,4,4,lake); o(x,y-34,3,3,navy); d(x-1,y-36,paper)
-  r(x+5,y-38,3,2,ivory)
-}
-function office(modern) {
-  room(modern?0xffd3c3:0xf5bc77,modern?blush:honey)
+function office() {
+  room(0xf5bc77,honey)
   windowGrid(57,9,63,45)
-  carpet(96,93,61,modern?teal:rust,ivory)
-  if(modern) {
-    // 封面墙、红唇摆件、摄影区和带耳朵的玩偶
-    for(let i=0;i<3;i++){
-      const x=4+17*i
-      frame(x,13,16,24,[rose,teal,gold][i])
-      r(x+4,17,8,2,paper); o(x+8,25,3,4,plum); r(x+5,29,7,4,ivory)
-    }
-    tile(3,43,47,39,teal,ice)
-    for(let i=0;i<2;i++){r(6,47+i*16,41,14,pine);books(8,61+i*16,9,13)}
-    for(const dx of [-4,4])o(29+dx,40,6,3,rose)
-    o(29,42,8,3,rust); r(23,41,13,1,ivory)
-    tile(134,16,49,62,teal,ice); r(140,21,37,55,blush)
-    o(158,43,12,12,sun); star(158,43,paper,6)
-    camera(153,89); pot(181,88)
-    for(const x of [54,59])o(x,46,2,6,paper)
-    o(56,54,7,6,paper); d(54,53,ink); d(58,53,ink); d(56,55,rose)
-  } else {
-    shelf(4,10,42); sofa(6,61); pot(181,86)
-    frame(139,14,27,23,teal); o(151,25,5,5,ivory); r(144,29,15,4,coral)
-    tile(133,42,36,40,oak,honey)
-    for(let i=0;i<3;i++){tile(136,45+i*11,30,11,wood,honey); r(147,49+i*11,8,2,gold)}
-    tableLamp(150,42)
-  }
-  desk(54,60,80,modern?rose:oak,modern?blush:honey)
-  monitor(91,57,modern?blush:0xe9af77)
+  carpet(96,93,61,rust,ivory)
+  shelf(4,10,42); sofa(6,61); pot(181,86)
+  frame(139,14,27,23,teal); o(151,25,5,5,ivory); r(144,29,15,4,coral)
+  tile(133,42,36,40,oak,honey)
+  for(let i=0;i<3;i++){tile(136,45+i*11,30,11,wood,honey); r(147,49+i*11,8,2,gold)}
+  tableLamp(150,42)
+  desk(54,60,80)
+  monitor(91,57,0xe9af77)
   pot(119,57,true); mug(67,57)
   for(let i=0;i<3;i++)r(105+i,58-i*2,9,2,[teal,paper,sun][i])
-  tile(80,71,25,16,modern?teal:rust,modern?ice:coral)
-  tile(79,84,27,6,modern?pine:wood,modern?ice:coral)
+  tile(80,71,25,16,rust,coral)
+  tile(79,84,27,6,wood,coral)
   r(91,90,3,5,ink); r(83,95,19,2,ink)
   lamp(128,17)
 }
 
-function bag(x,y,c) {
-  o(x,y-9,5,6,ink); o(x,y-9,3,4,blush)
-  tile(x-8,y-10,17,11,c,ivory)
-  r(x-7,y-6,15,1,plum); r(x-1,y-7,3,4,gold); d(x,y-6,ivory)
-}
-function shop() {
-  room(0xffd79d,0xf3bb83)
-  windowGrid(67,16,60,44)
-  for(let i=0;i<12;i++) {
-    const x=4+i*16,c=i%2?red:ivory
-    o(x+6,13,8,6,wood); o(x+6,12,8,6,c); r(x-2,0,16,13,c)
-    r(x,0,3,12,i%2?coral:paper)
-  }
-  for(const x of [5,131]) {
-    tile(x,22,56,61,oak,honey)
-    for(let j=0;j<3;j++) {
-      const y=24+j*19
-      r(x+3,y,50,17,blush); r(x+3,y+17,50,1,ivory)
-      bag(x+15,y+16,[teal,red,gold][j]);bag(x+39,y+16,[rose,wood,sky][j])
-    }
-  }
-  carpet(93,96,56,teal,ice)
-  desk(54,66,83)
-  // 缝纫机与棉线轴
-  tile(67,59,34,5,pine,ice); tile(84,44,13,17,teal,ice)
-  tile(68,43,29,9,teal,ice); r(70,51,3,5,pine); r(71,55,1,4,ink)
-  o(96,49,5,5,ink); o(96,49,3,3,gold); star(96,49,ivory,1)
-  r(79,37,5,6,red); r(78,36,7,2,wood); bag(118,63,rose)
-  for(let i=0;i<4;i++)r(45+i*8,80,8,13,[red,teal,blush,sun][i])
-  tile(40,88,40,12,oak,honey); r(52,92,16,4,ivory)
-  pot(13,96);pot(177,96);star(128,47);star(108,54)
-}
-function clock(x,y) {
-  tile(x-10,y-46,21,47,wood,oak); tile(x-6,y-25,13,22,plum,honey)
-  r(x,y-22,1,12,honey); o(x,y-10,3,3,gold)
-  o(x,y-39,12,12,ink); o(x,y-39,10,10,honey); o(x,y-39,8,8,ivory)
-  l(x,y-39,x,y-45,ink); l(x,y-39,x-3,y-41,ink)
-  for(const dx of [-7,7])d(x+dx,y-39,wood)
-  tile(x-12,y-3,25,5,wood,honey)
-}
-function mansion(study) {
-  room(pine,0x25605a,true)
-  windowGrid(64,9,54,47,true)
-  curtain(57,1,rust,red,wood,64); curtain(125,-1,rust,red,wood,64)
-  carpet(94,93,62,rust,honey)
-  if(study) {
-    shelf(3,9,50); shelf(139,9,50)
-    clock(33,86); desk(58,65,78,wood,oak); tableLamp(115,62)
-    for(const dx of [0,11]) {tile(75+dx,55,12,9,ivory,paper); r(78+dx,58,6,1,oak);r(78+dx,60,5,1,oak)}
-    tile(147,56,32,29,navy,grape); tile(151,60,24,21,pine,lake)
-    o(163,70,6,6,ink); o(163,70,4,4,gold); star(163,70,wood)
-  } else {
-    tile(4,42,65,42,wood,honey); tile(9,48,55,22,rust,coral)
-    tile(6,63,64,15,blush,ivory); tile(11,57,23,10,blush,ivory)
-    tile(32,63,39,17,rust,red); r(35,65,3,13,gold)
-    for(let i=0;i<4;i++)star(42+7*i,70,honey,1)
-    for(const x of [5,65]) {r(x,16,4,70,ink);r(x,16,2,66,oak);o(x+1,15,3,3,gold)}
-    curtain(0,1,rust,red,plum,80)
-    tile(76,64,24,20,wood,honey); r(84,71,7,2,gold); tableLamp(88,64)
-    o(150,41,18,23,ink);o(150,41,16,21,honey);o(150,41,14,19,lake)
-    l(139,42,154,27,sky,2);l(140,51,161,30,sky)
-    desk(121,62,60,wood,oak); tile(132,56,13,5,ivory,paper); r(135,58,6,1,wood)
-    o(164,58,4,4,rose); r(163,52,3,4,gold); pot(183,93)
-  }
-  lamp(126,16);dust(24,31,56,[honey,sun])
-}
 function hills(y,base,c) {
   for(let x=0;x<192;x++){
     const h=Math.floor(base*(1+.4*Math.sin(x*.084+base)+.22*Math.sin(x*.18)+.09*Math.cos(x*.37)))
@@ -544,8 +454,8 @@ function cinema(stage) {
   if(stage)dust(96,64,44,[sun,rose,ice])
 }
 const scenes = {
-  studio:()=>cinema(false), office:()=>office(false), editor:()=>office(true), forest,
-  bedroom:()=>mansion(false), corridor:()=>estate(false), study:()=>mansion(true), garden:()=>estate(true),
-  river:()=>wasteland(false), city:()=>wasteland(true), palace, shop, stage:()=>cinema(true)
+  studio:()=>cinema(false), forest, river:()=>wasteland(false), city:()=>wasteland(true), palace,
+  // 仅作选片预览后备图。
+  office, corridor:()=>estate(false), garden:()=>estate(true), stage:()=>cinema(true)
 }
 module.exports = () => Object.entries(scenes).map(([name,paint])=>[name,draw(192,108,paint)])

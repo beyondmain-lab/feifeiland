@@ -14,7 +14,7 @@
 }
 @supports (width:clamp(1px,2vw,10px)) {
   #theatre.cloud-run[open] {
-    --key:clamp(58px,min(var(--view-width) * .115,var(--room) * .204),184px);
+    --key:clamp(58px,min(var(--usable-width) * .115,var(--room) * .204),184px);
     --type:clamp(12px,calc(var(--key) * .15),26px);
     --bar:clamp(44px,calc(var(--key) * .54),96px);
   }
@@ -110,15 +110,17 @@ html:not(.stacked) #theatre.cloud-run #commands .cloud-jump.near:not(:active) { 
 .compact #theatre.cloud-run #reel-stats { padding:.35em .6em }
 .compact .cloud-slot { width:1.32em; margin-left:.34em }
 .compact .cloud-step { padding:0 .54em }
-@media (max-width:580px) and (orientation:landscape),(max-height:580px) and (orientation:portrait) {
-  .compact #theatre.cloud-run .reel-top #reel-back { font-size:0; margin:0 }
-  .compact .cloud-run #reel-back svg { margin:0 }
-  .compact #theatre.cloud-run #reel-stats { left:46% }
-  .compact #theatre.cloud-run #reel-title { font-size:1.12em }
-  .compact #theatre.cloud-run .cloud-fan { width:2.45em }
-  .compact #reel-stats .cloud-mist { display:none }
+.compact.narrow #theatre.cloud-run .reel-top #reel-back { font-size:0; margin:0 }
+.compact.narrow .cloud-run #reel-back svg { margin:0 }
+.compact.narrow #theatre.cloud-run #reel-stats { left:46% }
+.compact.narrow #theatre.cloud-run #reel-title { font-size:1.12em }
+.compact.narrow #theatre.cloud-run .cloud-fan { width:2.45em }
+.compact.narrow #reel-stats .cloud-mist { display:none }
+.stacked #theatre.cloud-run[open] { max-width:720px; --key:clamp(60px,var(--room) * .135,96px); --bar:44px; --type:14px; overflow:auto }
+.stacked #theatre.cloud-run .film-gate {
+  max-width:max(192px,calc((var(--room) - var(--bar) - 1.32 * var(--key) - 46px) * 16 / 9));
+  margin-inline:auto;
 }
-.stacked #theatre.cloud-run[open] { max-width:720px; --key:84px; --bar:44px; --type:14px; overflow:auto }
 .stacked #theatre.cloud-run .reel-top { position:relative; font-size:13px; padding:0; background:#153752 }
 .stacked #theatre.cloud-run .reel-top button:not(#reel-close) { padding:0; margin:0 }
 .stacked #theatre.cloud-run .reel-top #reel-back { font-size:0 }

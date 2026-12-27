@@ -55,10 +55,10 @@
 }
 #bill-year { color:var(--accent); padding-right:.7em; margin-right:.7em; border-right:1px solid var(--muted); font-variant-numeric:tabular-nums }
 #bill-title {
-  font-size:3em; font-size:clamp(32px,6.6vw,100px); margin:.2em 0 .48em; line-height:1.12;
+  font-size:3em; font-size:clamp(32px,var(--usable-width) * .066,100px); margin:.2em 0 .48em; line-height:1.12;
   text-shadow:0 .055em #102c47,0 3px 10px #071426b0; letter-spacing:.025em;
 }
-#bill-title.long-title { font-size:2em; font-size:clamp(22px,4.6vw,67px) }
+#bill-title.long-title { font-size:2em; font-size:clamp(22px,var(--usable-width) * .046,67px) }
 .bill-actions { display:flex; align-items:center }
 #bill-play {
   min-height:44px; font-size:1.04em; flex:none; letter-spacing:.04em; padding:0 6px 0 0;
@@ -224,7 +224,7 @@
 #bill-grid .program-card {
   display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
   text-align:left;line-height:1.3;color:#fff6e6;background:var(--stock);border:1px solid #f9e0bc26;
-  font-size:clamp(15px,1.64vw,30px);border-radius:3px;
+  font-size:clamp(15px,var(--usable-width) * .0164,30px);border-radius:3px;
 }
 .program-art,.program-art img,.program-art::after {position:absolute;left:0;top:0;height:100%;width:100%}
 .program-art {z-index:-1;width:70%;overflow:hidden}
@@ -232,10 +232,9 @@
 .program-art img,.poster-people,.program-art canvas {image-rendering:pixelated}
 .program-art canvas {width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .program-card.awaiting .program-art img,.program-card.awaiting canvas {filter:saturate(.4) brightness(.7)}
-#bill-scene.illustrated canvas {left:35%;width:65%;top:var(--head);height:calc(100% - var(--head) - var(--rail));object-fit:contain}
-#bill-scene.illustrated #bill-cast {left:91%}
-.stacked #bill-scene.illustrated canvas {left:0;top:calc(var(--head) + 42px);width:100%;height:calc(100% - var(--rail) - 260px)}
-.stacked #bill-scene.illustrated #bill-cast {left:86%}
+#bill-scene.illustrated canvas {left:35%;width:65%;top:var(--shot-top);height:var(--shot-height);object-fit:contain}
+#bill-scene.illustrated #bill-cast {left:auto;right:2%;transform:translateY(-86.36%)}
+.stacked #bill-scene.illustrated canvas {left:0;width:100%}
 .program-card.awaiting .poster-people {filter:brightness(.5) saturate(.5)}
 .program-card.awaiting .program-state {color:#ffe7be}
 .program-art::after {content:"";background:linear-gradient(90deg,transparent 27%,var(--stock) 76%)}
@@ -256,7 +255,7 @@
 .program-name>* {display:block}
 .program-name small,.program-state {font-weight:500;font-size:.7em;color:var(--light);font-variant-numeric:tabular-nums}
 .program-name strong {margin:.32em 0;font-size:1em}
-.program-state {color:#f4ecddc9;font-size:clamp(11px,1.02vw,17px)}
+.program-state {color:#f4ecddc9;font-size:clamp(11px,var(--usable-width) * .0102,17px)}
 #bill-grid .program-card:focus-visible,#bill-grid .program-card:hover {outline:2px solid var(--light);outline-offset:-3px}
 #bill-grid:not([data-group="years"]) .program-card {align-items:flex-end;text-align:center}
 #bill-grid:not([data-group="years"]) .program-art {width:100%}
@@ -269,6 +268,8 @@
 .compact #bill-grid {grid-template-rows:repeat(3,minmax(82px,1fr));grid-gap:6px}
 .compact #bill-grid[data-group="years"] .program-card {font-size:14px}
 .compact #bill-grid .program-name small {font-size:11px}
+.compact.narrow #bill-grid[data-group="years"] {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(90px,1fr);grid-template-rows:none}
+.compact.narrow #bill-grid[data-group="extras"] {grid-template-rows:minmax(155px,1fr)}
 .stacked #bill-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(110px,1fr);grid-template-rows:none;grid-gap:9px}
 .stacked #bill-grid .program-card {font-size:15px}
 .stacked #bill-grid[data-group="years"] .program-name {margin-left:34%;width:66%}

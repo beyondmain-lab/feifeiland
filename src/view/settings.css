@@ -32,8 +32,8 @@
 /* 同地图镜头工具，图标和文字浮在实景上。 */
 #panel.prefs-open {
   --pad:6px; --sea:#a0e7ee; --track:#d5ebfa54; --knob:#ffb05f;
-  --start:calc(var(--side) + 7 * var(--view-width) / 100);
-  width:min(450px,calc(var(--view-width) - 2 * var(--gutter)),max(330px,40%));
+  --start:calc(var(--side) + var(--usable-width) * .07);
+  width:min(450px,var(--usable-width) * .86,max(330px,var(--usable-width) * .4));
   padding:0 var(--pad) 4px; margin:auto auto auto var(--start);
   border:0; border-radius:0; box-shadow:none; background:transparent;
   color:#fff; font:600 13px/1.55 var(--ui); text-shadow:0 1px 4px #051730,0 1px 1px #051730;

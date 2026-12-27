@@ -1,4 +1,4 @@
-// 相册仅保留本次打开页面的翻页位置，不读写纪念物存档。
+// 相册仅保留本次打开页面的翻页位置，不读写存档。
 const IslandAlbum = (() => {
   'use strict'
   const $ = selector => document.querySelector(selector)
@@ -16,18 +16,10 @@ const IslandAlbum = (() => {
   const albums = {
     scenes: [
       { name:'像素电影厂', image:'./assets/pixel/scenes/studio.png' },
-      { name:'韩雪的办公室', image:'./assets/pixel/scenes/office.png' },
-      { name:'时尚编辑部', image:'./assets/pixel/scenes/editor.png' },
       { name:'穗禾的云上森林', image:'./assets/pixel/scenes/forest.png' },
-      { name:'深宅卧房', image:'./assets/pixel/scenes/bedroom.png' },
-      { name:'月下回廊', image:'./assets/pixel/scenes/corridor.png' },
-      { name:'午夜书房', image:'./assets/pixel/scenes/study.png' },
-      { name:'花园与宅门', image:'./assets/pixel/scenes/garden.png' },
       { name:'枯河', image:'./assets/pixel/scenes/river.png' },
       { name:'荒城', image:'./assets/pixel/scenes/city.png' },
-      { name:'魔神大殿', image:'./assets/pixel/scenes/palace.png' },
-      { name:'陆筱杉的小小包店', image:'./assets/pixel/scenes/shop.png' },
-      { name:'十周年舞台', image:'./assets/pixel/scenes/stage.png' }
+      { name:'魔神大殿', image:'./assets/pixel/scenes/palace.png' }
     ],
     people: [
       { name:'姒婴', paper:'#efa38c', sway:'发梢' },
@@ -293,5 +285,12 @@ const IslandAlbum = (() => {
   document.addEventListener('visibilitychange', refresh)
   window.addEventListener('islandlayout', refresh)
   // 地图共享相册排序、图集行号和原画绘制，翻页与播放状态仍由相册独立管理。
-  return { people, draw, clips, scenes:albums.scenes, select }
+  // 选片预览有独立的后备静帧，不参与相册缩略图和翻页。
+  const posterScenes=albums.scenes.concat([
+    { image:'./assets/pixel/scenes/office.png' },
+    { image:'./assets/pixel/scenes/corridor.png' },
+    { image:'./assets/pixel/scenes/garden.png' },
+    { image:'./assets/pixel/scenes/stage.png' }
+  ])
+  return { people, draw, clips, scenes:albums.scenes, posterScenes, select }
 })()

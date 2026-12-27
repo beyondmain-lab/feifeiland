@@ -4,7 +4,8 @@
   const root = document.documentElement
   const stage = $('.stage')
   const panel = $('#panel')
-  IslandViewport.init()
+  $('#anniversary-years').textContent=FinaleRules.anniversary.range
+  const refreshViewport=IslandViewport.init()
   const key = 'feifeiland.island-demo.v1'
   const {progress,program}=ReelRules
   const state = progress.reset({ night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches })
@@ -20,6 +21,7 @@
   try {
     platform = await window.islandPlatform.connect(insets => {
       for (const side of ['top','bottom','side']) root.style.setProperty('--' + side, insets[side] + 'px')
+      refreshViewport()
     })
     const saved = JSON.parse(await platform.read(key))
     if (saved) {
@@ -34,6 +36,7 @@
       state.detour=DetourRules.read(saved.detour)
       state.finale=FinaleRules.read(saved.finale)
       if(state.finale)state.finaleTicket=FinaleRules.readTicket(saved.finaleTicket)
+      if(state.finale)state.finalePhoto=FinaleRules.readPhoto(saved.finalePhoto,IslandAlbum.people.length)
       state.qin=QinScore.read(saved.qin)
       if(state.films.includes('duel') && Number.isSafeInteger(saved.siyingBest) && saved.siyingBest>0)state.siyingBest=saved.siyingBest
       if(state.films.includes('lantern'))state.festival=LanternRules.collection(saved.festival)
@@ -165,36 +168,37 @@
     const stars=$('#progress-stars'), years=$('#progress-years')
     stars.textContent=years.textContent=''
     const remaining=progress.missing(state).length
-    const done=program.length-remaining
-    for(const {id,year} of program){
+    const roll=progress.filmRoll
+    const done=roll.filter(({id})=>progress.cleared(state,id)).length
+    for(const {id,film} of roll){
       const cleared=progress.cleared(state,id), opened=progress.unlocked(state,id)
       const star=document.createElement('i')
       if(cleared)star.className='lit'
       else if(opened)star.className='visited'
-      star.title=year+' · '+theatre.preview(id).name
+      const {edition,who,name}=theatre.preview(id)
+      star.title=edition+' · '+who+' · '+name
       stars.append(star)
       const item=document.createElement('li')
       item.className=cleared?'cleared':opened?'opened':'locked'
-      const title=theatre.preview(id).name
       const status=cleared?'已通关':opened?'已开演':'未解锁'
-      for(const part of [year,title,status]){
+      for(const part of [film,name,status]){
         const label=document.createElement('span')
         label.textContent=part
         item.append(label)
       }
-      item.title=year+' 年 · '+title+' · '+status
+      item.title=star.title+' · '+status
       item.setAttribute('aria-label',item.title)
       years.append(item)
     }
-    $('#progress-open').setAttribute('aria-label','游戏进度，已通关 '+done+' / '+program.length+' 个年份，查看登岛手记')
-    $('#progress-count').textContent=String(done).padStart(2,'0')+' / '+String(program.length).padStart(2,'0')
-    $('#pref-count').textContent=done+' / '+program.length
+    $('#progress-open').setAttribute('aria-label','游戏进度，已收集胶片 '+progress.filmCount(state)+'，查看登岛手记')
+    $('#progress-count').textContent=String(done).padStart(2,'0')+' / '+roll.length
+    $('#pref-count').textContent=progress.filmCount(state)
     const opened=program.filter(item=>progress.unlocked(state,item.id)).length
     const extras=progress.extras.filter(id=>progress.cleared(state,id)).length
     $('#progress-opened').textContent=opened+' / '+program.length
     $('#progress-extras').textContent=extras+' / '+progress.extras.length
     $('#progress-rewards').textContent=rewards.unlocked().length+' / '+keepsakeItems.length
-    $('#progress-finale').textContent=remaining?'再完成 '+remaining+' 个年份，开启终章《十年归途》':
+    $('#progress-finale').textContent=remaining?'再收集 '+remaining+' 张胶片，开启终章《十年归途》':
       progress.cleared(state,'finale')?'《十年归途》已通关，可再次回看':'星光舞台已点亮，去北岸开启《十年归途》'
   }
   const resetCheck=$('#reset-check')

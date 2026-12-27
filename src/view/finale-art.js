@@ -1,11 +1,13 @@
-// 三层合影台只取原图集第 0 帧。灯光逐排亮起，人物不做变形或补帧。
+// 片头取第 0 帧，合照按原图集行号选择站姿。
 function finaleRows(people){
   const rows=people.filter(p=>!p.first).map(p=>p.row)
   rows.splice(rows.length-4,0,people.find(p=>p.first).row)
   return [rows.slice(0,9),rows.slice(9,18),rows.slice(18)]
 }
-if(typeof module!=='undefined')module.exports={finaleRows}
-function drawFinaleCast(canvas,people,rows,lit,dressed){
+function finaleSeat(row,index,count){
+  return [192+(index-(count-1)/2)*(34+row*2),72+row*54]
+}
+function drawFinaleCast(canvas,people,rows,lit,dressed,photo){
   const g=resetReelCanvas(canvas)
   g.setTransform(canvas.width/384,0,0,canvas.height/216,0,0)
   const {rect,line,disk}=reelBrush(g)
@@ -27,7 +29,7 @@ function drawFinaleCast(canvas,people,rows,lit,dressed){
     rect(margin,y-1,384-margin*2,12,'#30264a')
     rect(margin,y-2,384-margin*2,2,j<lit?gold:'#85596a')
     row.forEach((id,i)=>{
-      const x=192+(i-(row.length-1)/2)*step
+      const [x]=finaleSeat(j,i,row.length)
       const center=j===2 && i===4
       if(j<lit){
         for(let k=0;k<7;k++)rect(x-10-k,y-44+6*k,20+2*k,6,center?'#b65942':'#3e3a6088')
@@ -38,11 +40,16 @@ function drawFinaleCast(canvas,people,rows,lit,dressed){
         for(let n=0;n<11;n++)rect(x-7-n,y-11+n,15+2*n,1,n===10?gold:'#4761a1')
         for(let n=-2;n<=2;n++)disk(x+n*5,y-34+Math.abs(n)*2,1,cream)
       }
-      g.drawImage(people,0,id*44,33,44,x-16,y-38,33,44)
+      g.drawImage(people,(photo && !center?photo[id]:0)*33,id*44,33,44,x-16,y-38,33,44)
       g.globalAlpha=1
     })
   })
   for(let x=22;x<370;x+=10)rect(x,199,5,3,'#926348')
+  if(photo){
+    rect(96,192,192,22,'#101932')
+    g.fillStyle=cream;g.font='bold 11px monospace'
+    g.fillText('FEIFEILAND  '+FinaleRules.anniversary.range,192,205)
+  }
 }
 
 // 回忆页的小物件只作图签，独立于地图百宝箱的收集条件。
@@ -80,29 +87,91 @@ function drawFinaleToken(g,lit){
   g.restore()
 }
 
-// 九颗星取自九个年份。前三点是一，后六点闭合成零。
-const finaleStars=[[42,35],[63,16],[63,72],[121,18],[146,31],[146,59],[121,72],[96,59],[96,31]]
-function drawFinaleStars(canvas,people,lit,chosen){
-  drawFinale(canvas,people,lit,false)
-  const g=canvas.getContext('2d'),{rect,line,disk}=reelBrush(g)
-  const points=finaleStars
-  rect(0,0,192,108,'#071430c9')
-  for(let i=0;i<64;i++)rect(i*83%192,i*i%107,1,1,'#6e79a5')
-  points.forEach(([x,y],i)=>{
-    const prev=i===3?8:i-1
-    if(i && chosen.includes(prev) && chosen.includes(i))line(...points[prev],x,y,'#ffc065',2)
-  })
-  points.forEach(([x,y],i)=>{
-    const on=chosen.includes(i)
-    disk(x,y,on?7:4,on?'#ff9b4444':'#63749977')
-    for(let n=-5;n<=5;n++){
-      const w=Math.max(0,3-Math.abs(n)*2)
-      rect(x-w,y+n,w*2+1,1,on?'#ffe897':'#96afd3')
+// 先按真实画幅选取能放下最大触区的行数，再用空余间距错开星位。
+function finaleOrbit(width,height,count){
+  let rows=1,cell=0
+  for(let n=1;n<=count;n++){
+    const room=Math.min(width/Math.ceil(count/n),height/n)
+    if(room>cell){rows=n;cell=room}
+  }
+  const size=Math.min(124,Math.floor(Math.min(cell,Math.max(44,cell*.8))))
+  const points=[]
+  for(let r=0;r<rows;r++){
+    const cols=Math.round(count*(r+1)/rows)-points.length
+    const dx=width/cols,dy=height/rows
+    for(let col=0;col<cols;col++){
+      const id=points.length
+      const x=(col+.5)*dx+Math.sin(1.73*id+r)*.42*(dx-size)
+      const y=(r+.5)*dy+Math.sin(1.51*col+2.3*r)*.46*(dy-size)
+      points.push({x,y,size,link:col>0})
     }
-    disk(x,y,1,'#fffde9')
+  }
+  return points
+}
+function finaleConstellation(count){
+  const one=Math.round(count/3)
+  return Array.from({length:count},(_,i)=>{
+    if(i<3)return [43+i*15,48-i*15]
+    if(i<one)return [73,Math.round(18+56*(i-2)/(one-3))]
+    const a=2*Math.PI*(i-one)/(count-one)
+    return [Math.round(124+24*Math.sin(a)),Math.round(46-29*Math.cos(a))]
   })
-  g.textAlign='center';g.font='bold 8px monospace';g.fillStyle='#ffe1a1'
-  g.fillText('2 0 1 7   ·   2 0 2 6',96,94)
+}
+if(typeof module!=='undefined')module.exports={finaleRows,finaleSeat,finaleOrbit,finaleConstellation}
+// 星河使用自己的透明画布，长廊原画在后方保持等比，合照和题目仍用原尺寸。
+function drawFinaleStars(canvas,people,points,chosen,focus,progress){
+  const g=canvas.getContext('2d'),{rect,line,disk}=reelBrush(g)
+  const w=canvas.width,h=canvas.height
+  g.clearRect(0,0,w,h)
+  g.imageSmoothingEnabled=false
+  const unit=Math.max(1,Math.round(Math.min(w,h)/260))
+  for(let i=1;i<160;i++){
+    const x=w*((i*.61803)%1),y=h*((i*i*.07129)%1)
+    rect(x,y,unit,unit,i%6?'#aecff578':'#ffdb89c9')
+  }
+  function spark(x,y,r,c){
+    const k=Math.max(1,Math.floor(r/4))
+    disk(x,y,r+2,c+'22')
+    rect(x-r,y-k,2*r+1,2*k,c);rect(x-k,y-r,2*k,2*r+1,c)
+    disk(x,y,k+1,'#fffde9')
+  }
+  if(progress===null){
+    points.forEach(({x,y,link},i)=>{
+      if(!link)return
+      const p=points[i-1],both=chosen.has(i-1)&&chosen.has(i)
+      line(p.x,p.y,x,y,both?'#ffc57791':'#9fb5df35',unit)
+    })
+    points.forEach(({x,y,size},id)=>{
+      const on=chosen.has(id),r=Math.floor(size*.39)
+      const k=Math.min(size/34,Math.max(1,Math.round(size/38)))
+      const z=Math.round(33*k),a=Math.round(44*k)
+      if(on){
+        disk(x,y,r+2,id===focus?'#f97d1c':'#ffe9a768')
+        disk(x,y,r,id===focus?'#763a33':'#354061')
+      }else disk(x,y,r,'#203660bf')
+      g.globalAlpha=on?1:.48
+      g.drawImage(people,0,id*44,33,44,Math.round(x-z/2),Math.round(y-a*.56),z,a)
+      g.globalAlpha=1
+      const ray=Math.max(4,Math.floor(size*(.093+.018*(id%3))))
+      spark(x+r*.74,y-r*.67,ray,on?'#ffc56b':'#a8d9ff')
+    })
+    return
+  }
+  const stars=finaleConstellation(points.length)
+  const scale=Math.min(w/136,h/102)
+  const targets=stars.map(([x,y])=>[w/2+(x-96)*scale,h/2+(y-52)*scale])
+  const split=Math.round(points.length/3)
+  if(progress===1)targets.forEach(([x,y],i)=>{
+    if(i)line(...targets[i===split?targets.length-1:i-1],x,y,'#ffc065',unit*2)
+  })
+  targets.forEach(([x,y],i)=>{
+    const p=points[i]
+    spark(x*progress+p.x*(1-progress),y*progress+p.y*(1-progress),
+      Math.max(3,Math.round(scale*(i%3?1.8:3.2))),'#ffbd56')
+  })
+  g.textAlign='center';g.font='bold '+Math.max(12,Math.round(scale*6))+'px monospace'
+  g.fillStyle='#ffe1a1'
+  g.fillText(FinaleRules.anniversary.stars,w/2,h/2+42*scale,w*.9)
 }
 
 // 横向票根按原画布八倍绘制，右侧给中文留言留三行。
@@ -120,7 +189,7 @@ function drawFinaleTicket(canvas,people,ticket){
     g.fillStyle=color;g.fillText(str,x,y,width)
   }
   type('菲来岛   /   十周年',9,21,6,paper,52)
-  type('2017  —  2026',12,93,6,gold,48)
+  type(FinaleRules.anniversary.range,12,93,6,gold,48)
   if(people){
     const portrait=document.createElement('canvas')
     portrait.width=384;portrait.height=216
@@ -203,6 +272,8 @@ function drawFinale(canvas,people,lit,starlight,portrait=false){
   r(153,57,23,6,ink)
   for(let i=0;i<38;i++)r(i*29%186,63+i*7%13,3+i%4,1,'#4e7295')
   for(let i=0;i<6;i++)r(161-i%3,63+i*2,7+i%4,1,gold)
+  // 星河另画全员，背景只留城市、灯塔和海面，避免重复出现恐龙帽菲。
+  if(!people)return
   r(0,77,192,31,ink)
   for(let i=0;i<5;i++)r(0,78+i*6,192,5,i%2?'#27335a':'#303a5f')
   r(0,67,192,2,ink)

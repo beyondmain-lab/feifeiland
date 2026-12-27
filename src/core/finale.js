@@ -3,9 +3,18 @@ const FinaleRules=(()=>{
   'use strict'
   const title='十年归途'
   const skin='十年归途·星光菲'
-  const opening='走到这里，已经是第十年了。\n那些走过的路、演过的角色、等待过的时刻，都在这里。\n这一次，我想把十年的答案，认真说给你听。'
-  const ending='从北京的少年舞步，到荧幕上的惊鸿一瞥；\n经历过沉寂，也迎来重逢。\n王一菲 Faye 0614，出道十周年快乐。'
-  const farewell='谢谢你找到我了，谢谢你还在这。'
+  // 周年跨度独立于年度胶片，不能用节目单长度推算终章年份。
+  const startYear=2017,endYear=2027
+  const anniversary={
+    range:startYear+' — '+endYear,
+    stars:[startYear,endYear].map(year=>String(year).split('').join(' ')).join('   ·   '),
+    stage:'十周年',
+    edition:'终章',
+    line:'从'+startYear+'到'+endYear+'，我们一起走过了十年。'
+  }
+  const opening='转眼间，我们已经一起走过十年了。\n那些走过的路、演过的角色、等待过的时刻，都在这里。\n这一次，我想把十年的答案，认真说给你听。'
+  const ending='十盏灯都亮了。\n菲菲，谢幕的时候，\n记得多听一会儿掌声。'
+  const farewell='王一菲，出道十周年快乐！'
   const retry='这段回忆还没有完全点亮，再试一次吧。'
   const questions=[
     {group:'少年与北京',ask:'少年时期，我曾在寄宿学校生活。后来，我走上舞蹈之路，考入了哪一所舞蹈附中？',
@@ -61,8 +70,11 @@ const FinaleRules=(()=>{
     ['姒婴','那天撑开的赤伞，也为你留了一半。'],
     ['另一个角色','原来，故事里还有一个属于你的开场。'],
     ['一次偶遇','谢谢那一次偶然，让我们在小岛重逢。'],
-    ['今天','那么，从今天开始认识，也刚刚好。']
+    ['今天','那么，从今天开始认识，也刚刚好。'],
+    ['霍染','云城的钟声一响，我就想起了初见你的那一刻。']
   ]
+  // 票根保存的是原始序号。旧票根的「今天」仅供回看，新选项按展示顺序排列。
+  const meetingChoices=[0,1,2,6,3,4]
   const wish='愿你永远自由，永远热烈。'
   function clean(text,max){
     return Array.from(text.replace(/[\u0000-\u001f\u007f]/g,' ').trim()).slice(0,max).join('')
@@ -73,7 +85,18 @@ const FinaleRules=(()=>{
     return {met:data.met,name:clean(data.name,12)||'岛上旅人',message:clean(data.message,36)||wish}
   }
   function read(saved){return saved===true}
-  return {title,skin,opening,ending,farewell,retry,questions,begin,answer,next,read,
-    interlude,meetings,wish,readTicket}
+  // 按图集行号记录姿势，不保存图片，也不使用会因展示排序变化的相册下标。
+  const poses=[0,4,7,14,20]
+  function readPhoto(saved,count){
+    if(!Array.isArray(saved) || !saved.length || saved.length>count)return null
+    const photo=Array(count).fill(0)
+    for(let i=0;i<saved.length;i++){
+      if(!poses.includes(saved[i]))return null
+      photo[i]=saved[i]
+    }
+    return photo
+  }
+  return {title,skin,anniversary,opening,ending,farewell,retry,questions,begin,answer,next,read,
+    interlude,meetings,meetingChoices,wish,readTicket,poses,readPhoto}
 })()
 if(typeof module!=='undefined')module.exports=FinaleRules

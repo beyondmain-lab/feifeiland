@@ -5,7 +5,6 @@ const {cast, poses, images, pose, portraits,neonSource} = require('../tools/albu
 const {png, pngChunk} = require('../tools/pixels.cjs')
 const {collect, readSource} = require('../tools/release.cjs')
 const library = require('../art-source/pixel/characters.json')
-const web = collect(), xhs = collect(true)
 const exported = new Map(images())
 const sheet = exported.get('characters/motion')
 assert.deepEqual(cast.map(actor=>actor.name),['姒婴','霍染','穗禾','韩雪','阮苏','知鹤','林兮','卿瑶','肖宝丽','柳如烟','郑异','路云溪',
@@ -13,11 +12,34 @@ assert.deepEqual(cast.map(actor=>actor.name),['姒婴','霍染','穗禾','韩雪
   '幽璃','杨心遥','萧情','连清','陆筱杉','徐小慧','朝颜','龙芷'])
 assert.deepEqual(library.characters.map(c=>c.name),cast.map(actor=>actor.name))
 assert.deepEqual([sheet.w,sheet.h],[693,1188])
-const {finaleRows}=require('../src/view/finale-art.js')
+const {finaleRows,finaleSeat,finaleOrbit,finaleConstellation}=require('../src/view/finale-art.js')
 const ensemble=finaleRows(cast.map((actor,row)=>({row,first:actor.name==='王一菲'})))
 assert.deepEqual(ensemble.map(row=>row.length),[9,9,9])
 assert.deepEqual([].concat(...ensemble).sort((a,b)=>a-b),cast.map((actor,row)=>row))
 assert.equal(cast[ensemble[2][4]].name,'王一菲')
+const stars=finaleConstellation(cast.length)
+assert.equal(new Set(stars.map(p=>p.join(','))).size,cast.length,'每位成员在数字 10 上各有一颗星')
+for(const [x,y] of stars)assert(x>=6 && x<=186 && y>=6 && y<=80,'为周年文字留白')
+// 模拟扣完工具栏、底部控件和安全区的星河尺寸，同一套位置供画布和按钮使用。
+for(const [width,height] of [[320,244],[375,490],[390,674],[480,144],[568,201],[736,274],[844,280],[768,828],[1366,615],[1920,960]]){
+  const hits=finaleOrbit(width,height,cast.length)
+  assert.equal(hits.length,cast.length,'全员必须同时出现')
+  for(const [i,{x,y,size}] of hits.entries()){
+    assert(size>=44,'星位可点区域 '+width+'×'+height)
+    assert(x>=size/2 && x<=width-size/2 && y>=size/2 && y<=height-size/2,'星位触区不能裁切')
+    for(const hit of hits.slice(0,i)){
+      const distance=(hit.size+size)/2
+      assert(Math.abs(x-hit.x)>=distance || Math.abs(y-hit.y)>=distance,'星位触区不能重叠')
+    }
+  }
+}
+for(const [j,line] of ensemble.entries()){
+  for(const i of line.keys()){
+    const [cx,foot]=finaleSeat(j,i,line.length)
+    assert(cx>=16 && cx<=367 && foot>=38 && foot+6<192,'合照人物不裁切，不挡题字')
+  }
+}
+const web = collect(), xhs = collect(true)
 // 衣橱不用浏览器读回 PNG，但所有原画、闭眼、转身格必须与相册对应帧逐格一致。
 const wardrobe=require('../src/view/neon-cast.generated.js')
 const baoli=cast.find(actor=>actor.name==='肖宝丽')
@@ -32,8 +54,27 @@ for(const files of [web,xhs]){
   assert(html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/neon-art.js'))
   assert.equal(files.get(name).toString().replace(/\r/g,''),neonSource(),'请执行 node tools/albums.cjs 更新衣橱原画')
 }
-for (const id of ['albums','map','theatre']) {
+for (const id of ['albums','map','editor','huo']) {
   assert(web.get('src/view/'+id+'.css').toString().includes('background-size:2100% auto'),id+' 图集缩放比例不符')
+}
+const posterCSS=web.get('src/view/selection.css').toString()
+assert.match(posterCSS,/\.poster-people>span\s*\{[^}]*aspect-ratio:33\/44[^}]*background-size:auto 2700%/,'剧场选片头像应按原图比例显示')
+assert.match(posterCSS,/\.poster-people>span\s*\{[^}]*background-size:2100% 2700%/,'旧设备按 21 列 27 行取帧')
+const sceneNames=['studio','forest','river','city','palace']
+for(const [files,root] of [[web,'assets/'],[xhs,'critical/']]){
+  const album=files.get('src/view/albums.js').toString()
+  const list=album.match(/scenes:\s*\[([^\]]+)\]/)[1]
+  const names=source=>[...source.matchAll(/pixel\/scenes\/(\w+)\.png/g)].map(m=>m[1])
+  assert.deepEqual(names(list),sceneNames,'后台选片静帧不应出现在相册')
+  const active=new Set(['theatre','finale'].flatMap(name=>names(files.get('src/view/'+name+'.js').toString())))
+  assert.deepEqual(active,new Set(sceneNames),'请核对关卡实景与相册')
+  const required=new Set([...active,...Object.values(require('../src/view/selection.js').billScenes)])
+  const packaged=[...files.keys()].filter(k=>k.startsWith(root+'pixel/scenes/'))
+  assert.deepEqual(new Set(packaged),new Set([...required].map(id=>root+'pixel/scenes/'+id+'.png')))
+  assert.deepEqual(new Set(names(album)),required,'相册与选片必须覆盖需要的静帧')
+  for(const old of ['album','clouds','flowers','gulls','heart','island','lighthouse','projector','sail','sea','title']){
+    assert(!files.has(root+'island/'+old+'.png'),'已停用的首页素材不应入包 '+old)
+  }
 }
 const viewer = web.get('src/view/albums.js').toString()
 const people = viewer.match(/people:\s*\[([^\]]+)\]/)
@@ -216,4 +257,4 @@ for (const [id,img] of exported) {
     assert(source.equals(files.get(root+key)),root+key+' 包内文件与源文件不一致')
   }
 }
-console.log('相册核对通过，共 %d 张场景、%d 位人物、每人 %d 个动作帧。',exported.size-1,cast.length,poses.length)
+console.log('相册核对通过，%d 张场景、%d 张选片备用图、%d 位人物、每人 %d 个动作帧。',sceneNames.length,exported.size-1-sceneNames.length,cast.length,poses.length)

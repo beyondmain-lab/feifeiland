@@ -157,7 +157,8 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
     bg.drawImage(canvas,0,0,192,108)
     const stage=element('div',ending,'fan-farewell')
     const heading=element('div',stage,'fan-heading')
-    element('span',heading,'film-number','菲光胶片 '+ReelRules.filmNumber('cloud'))
+    const strip=element('button',heading,'film-number','菲光胶片 '+ReelRules.filmNumber('cloud')+' · 查看 ›')
+    strip.dataset.filmCard='cloud'
     element('h2',heading,'','穗羽扇，完成！')
     const line=element('div',heading,'fan-total')
     feathers.forEach((f,i)=>{

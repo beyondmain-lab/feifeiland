@@ -50,20 +50,28 @@ const openingFilms={
     mark:'M5 3h14v18H5zM9 3v18M13 3v8l2-2 2 2V3'
   },
   finale:{
-    line:'走到这里，已经是第十年了。',
+    line:(typeof module!=='undefined'?require('../core/finale.js'):FinaleRules).anniversary.line,
     mark:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z'
   }
 }
-// 只展示调用方已经核实的结果，番外与终章不参与九张胶片的编号。
+// 番外各自记录收藏，主线及终章按胶片编号展示。
 function closingLabel(id,first){
   const rules=typeof module!=='undefined'?require('../core/reels.js'):ReelRules
-  if(rules.ids.includes(id))return '菲光胶片 '+rules.filmNumber(id)+(first?' · 新解锁':' · 已收藏')
-  const title={kiss:'心动留影',date:'约会簿',detour:'四季手账',finale:'星光菲'}[id]
+  if(rules.filmNumber(id))return '菲光胶片 '+rules.filmNumber(id)+(first?' · 新解锁':' · 已收藏')
+  const title={kiss:'心动留影',date:'约会簿',detour:'四季手账'}[id]
   return title+(first?' · 新解锁':' · 已收藏')
 }
 function showClosing(film,first){
   const credit=film.querySelector('#closing-credit')
   credit.textContent=closingLabel(film.dataset.reel,first)
+  if(ReelRules.filmNumber(film.dataset.reel)){
+    const show=document.createElement('button')
+    show.type='button'
+    show.dataset.filmCard=film.dataset.reel
+    show.textContent='查看'
+    show.setAttribute('aria-label','查看'+credit.textContent)
+    credit.appendChild(show)
+  }
   credit.classList.toggle('first-light',!!first)
   film.classList.add('closing-frame')
   film.scrollTop=film.querySelector('#reel-desk').scrollTop=0

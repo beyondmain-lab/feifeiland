@@ -2,6 +2,7 @@
 const pixel=require('./pixels.cjs')
 const {draw,rect:r,dot:d,oval:o,box:b,line:l,path}=pixel
 const cast=require('../art-source/pixel/characters.json')
+const motion=require('./albums.cjs')
 const ink=0x202036,black=0x131827,steel=0x566280,sky=0x8ddbec,blue=0x347ba4,
   foam=0xfff5dc,white=0xfffffd,gold=0xffc45d,orange=0xf97d1c,red=0xc34649,
   rose=0xfd9a9d,wood=0xad5942,oak=0xed9c5d,shade=0x693c46,mint=0x62bd9b
@@ -19,6 +20,52 @@ function helmet(){
       for(let i=0;i<3;i++){d(x-a*i,8+i,white);d(x+a*(1-i),10+i,white)}
     }
     r(6,12,15,1,steel);r(7,14,13,1,0x485470)
+  })
+}
+// 原画 y=11 起露出头发，站立和骑行都以此定位盔沿。
+const hairTop=11
+// 恐龙帽包住整张脸，换盔时补上头发和衣领，
+// 保留第 13 至 21 行的原脸、刘海、眼睛和腮红。原画和未戴盔的帧不变。
+function underHelmet({name,rows}){
+  const dressed=rows.slice()
+  dressed.fill('.'.repeat(33),0,hairTop)
+  if(name==='王一菲'){
+    const hair=[
+      'XggsssgggggggsssggX',
+      'XgggssgggggggssgggX',
+      ...rows.slice(13,22).map((line,i)=>{
+        const edge=i<7?'Xg':i===7?'Xgg':'Xggg'
+        return edge+line.slice(7+edge.length,26-edge.length)+Array.from(edge).reverse().join('')
+      }),
+      'XgggggXFFFFFXgggggX',
+      'XggggXxxwwwxxXggggX'
+    ]
+    hair.forEach((line,i)=>{dressed[hairTop+i]='.......'+line+'.......'})
+  }
+  return dressed
+}
+// 保安造型只用站立和四个步态。先画原动作，再把盔沿对准左右移重和换步抬头。
+function patrol(){
+  const cap=helmet(),columns=[0,10,11,12,13]
+  return draw(33*columns.length,44*cast.characters.length,()=>{
+    cast.characters.forEach((person,row)=>{
+      const actor=motion.cast.find(a=>a.name===person.name)
+      const rows=underHelmet(person)
+      columns.forEach((column,i)=>{
+        const dx=column===10?-1:column===12?1:0
+        const lift=column===11||column===13?1:0
+        const x=i*33,y=row*44,top=y+11-lift
+        pixel.put(motion.pose(actor,column),x,y)
+        r(x,y,33,top-y+hairTop,-1)
+        if(person.name==='王一菲'){
+          r(x,top+hairTop,33,24-hairTop,-1)
+          for(let j=hairTop;j<24;j++)Array.from(rows[j]).forEach((key,k)=>{
+            if(key!=='.')d(x+k+dx,top+j,parseInt(cast.palette[key].slice(1),16))
+          })
+        }
+        pixel.put(cap,x+3+dx,top+hairTop-cap.h)
+      })
+    })
   })
 }
 function bike(){
@@ -43,12 +90,13 @@ function riders(){
   const vehicle=bike(),cap=helmet()
   const color=c=>parseInt(cast.palette[c].slice(1),16)
   return draw(45*24,52*cast.characters.length,()=>{
-    cast.characters.forEach(({rows},row)=>{
+    cast.characters.forEach((person,row)=>{
+      const {rows}=person,capped=underHelmet(person)
       const cloth=Array.from(rows[24].slice(13,20)).find(c=>c!=='.')
       const coat=cloth?color(cloth):steel
       for(let frame=0;frame<6;frame++){
         const down=frame===1||frame===4?1:0
-        const rider=draw(45,52,()=>{
+        const rider=outfit=>draw(45,52,()=>{
           pixel.put(vehicle,0,26)
           // 轮毂高光绕轴转动，轮胎最下沿固定。
           const [dx,dy]=[[3,0],[2,-3],[-2,-3],[-3,0],[-2,3],[2,3]][frame]
@@ -58,7 +106,7 @@ function riders(){
             d(x+dx,44+dy,white);d(x,44,foam)
           }
           // 复用原画头发、表情、衣领和上身，衣摆在座面收住。
-          rows.slice(0,26).forEach((line,y)=>Array.from(line).forEach((c,x)=>{
+          outfit.slice(0,26).forEach((line,y)=>Array.from(line).forEach((c,x)=>{
             if(c!=='.')d(x+13,y+8+down,color(c))
           }))
           // 侧坐，膝盖朝前，靴子踩在踏板上。
@@ -74,10 +122,11 @@ function riders(){
           b(18,28,5,5,0xffddc6,black)
           d(20,29,white)
         })
+        const normal=rider(rows),patrolling=rider(capped)
         for(let variant=0;variant<4;variant++){
           const right=variant%2===1,x=(variant*6+frame)*45,y=row*52
-          pixel.put(rider,x,y,right)
-          if(variant>=2)pixel.put(cap,x+(right?2:16),y+2+down)
+          pixel.put(variant>=2?patrolling:normal,x,y,right)
+          if(variant>=2)pixel.put(cap,x+(right?2:16),y+8+down+hairTop-cap.h)
         }
       }
     })
@@ -251,6 +300,7 @@ function scenic(key){
 }
 function images(){
   const props=trinkets()
+  props.patrol=patrol()
   props.ride=riders()
   return Object.keys(props).map(k=>['life-'+k,props[k]]).concat(
     ['dock','shop','dance','academy','lake'].map(k=>['life-'+k,scenic(k)]))

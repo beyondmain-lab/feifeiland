@@ -23,8 +23,10 @@ const ReelRules = (() => {
   ]
   const ids = program.map(item=>item.id)
   program.forEach((item,index)=>{item.film=String(index+1).padStart(2,'0')})
+  // 终章仅加入收藏。开演条件仍只看 program，避免第十张反过来锁住自己。
+  const filmRoll=program.concat({id:'finale',film:'10'})
   function filmNumber(id) {
-    const item=program.find(entry=>entry.id===id)
+    const item=filmRoll.find(entry=>entry.id===id)
     return item && item.film
   }
   const extras=['kiss','date','detour']
@@ -46,13 +48,13 @@ const ReelRules = (() => {
   function resetProgress(state){
     return Object.assign(state,{opened:[],found:[],life:readLife(),films:[],fan:null,festival:[],curtain:false,
       seenRewards:[],neon:neon.read(),heart:heart.read(),detour:detour.read(),
-      qin:null,siyingBest:null,finale:false,finaleTicket:null})
+      qin:null,siyingBest:null,finale:false,finaleTicket:null,finalePhoto:null})
   }
   function missing(state){
     return program.filter(({id})=>!cleared(state,id))
   }
   function filmCount(state){
-    return (ids.length-missing(state).length)+' / '+ids.length
+    return filmRoll.filter(({id})=>cleared(state,id)).length+' / '+filmRoll.length
   }
   function cleared(state,id){
     if(id==='finale')return state.finale && !missing(state).length
@@ -82,7 +84,7 @@ const ReelRules = (() => {
     state.opened.push(id)
     return true
   }
-  const progress={reset:resetProgress,extras,locationFor,missing,filmCount,cleared,restoreOpened,available,unlocked,premiere,
+  const progress={reset:resetProgress,extras,locationFor,missing,filmRoll,filmCount,cleared,restoreOpened,available,unlocked,premiere,
     treasures,readLife,collectLife}
   function nextReel(current,films,qin){
     const at=program.findIndex(item=>item.id===current)

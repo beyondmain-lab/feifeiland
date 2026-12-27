@@ -2,7 +2,7 @@
 function createIslandLife(state,store,map,theatre,openPanel,campus){
   'use strict'
   const $=id=>document.getElementById(id)
-  const {progress,program}=ReelRules
+  const {progress}=ReelRules
   const panel=$('panel'),pages=$('book-pages'),line=$('life-line'),prop=$('life-prop')
   const radioHint='【自行去某云听】'
   const scenes={
@@ -46,7 +46,7 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
     const [title,image,welcome]=scenes[site],id=progress.treasures[site]
     const [name,src]=goods[id],view=$('life-view'),actions=$('life-actions')
     const actor=$('life-actor')
-    if(site==='shop')actor.style.setProperty('--ride-row',IslandAlbum.people.find(person=>person.name==='王一菲').row)
+    actor.style.setProperty('--ride-row',IslandAlbum.people.find(person=>person.name==='王一菲').row)
     let turns=0
     $('life').dataset.site=view.dataset.site=site
     $('life').dataset.origin=fromBook?'book':'map'
@@ -143,25 +143,36 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
   function book(start='films'){
     pages.textContent=''
     const films=page('films','银幕足迹　·　胶片 '+progress.filmCount(state))
-    for(const {id,year,film} of program){
+    for(const {id} of progress.filmRoll){
       const reel=theatre.preview(id),cleared=progress.cleared(state,id)
       const opened=progress.unlocked(state,id)
-      const card=add(films,'button','',()=>{panel.close();theatre.open(id)})
-      card.setAttribute('aria-label',year+' · '+reel.name+'，'+(cleared?'再次观看':opened?'进入片头':'前往地图解锁'))
-      const portrait=add(card,'span')
-      portrait.className='portrait'
-      IslandAlbum.draw(portrait,reel.row,0,1)
+      const card=add(films,'button','',()=>{
+        if(cleared)return theatre.cards.inspect(id,true)
+        panel.close()
+        theatre.open(id)
+      })
+      const action=cleared?'查看胶片':opened?'进入片头':'前往地图'
+      card.setAttribute('aria-label',reel.edition+' · '+reel.who+' · '+reel.name+'，'+action)
+      if(cleared)card.setAttribute('aria-haspopup','dialog')
+      theatre.cards.thumbnail(add(card,'canvas'),id)
       card.classList.toggle('developed',cleared)
       card.classList.toggle('visited',opened && !cleared)
-      add(card,'small',year+' · '+reel.who)
-      add(card,'strong',reel.name)
-      add(card,'span',cleared?'胶片 '+film+' ✓':opened?'已开演':'去地图')
+      add(card,'small',reel.who)
+      add(card,'span',action+' ›')
     }
-    if(state.finaleTicket && progress.cleared(state,'finale')){
-      const ticket=add(films,'button','',()=>{panel.close();theatre.open('finale','ticket')})
-      ticket.className='developed anniversary-ticket'
-      add(ticket,'strong','✦ 十年归途 · 纪念票根')
-      add(ticket,'small',state.finaleTicket.name+'　·　查看与保存')
+    if(progress.cleared(state,'finale') && (state.finaleTicket || state.finalePhoto)){
+      const prints=add(films.parentNode,'div')
+      prints.className='anniversary-prints'
+      if(state.finaleTicket){
+        const ticket=add(prints,'button','',()=>{panel.close();theatre.open('finale','ticket')})
+        add(ticket,'strong','✦ 十年归途 · 纪念票根')
+        add(ticket,'small',state.finaleTicket.name+'　·　查看与保存')
+      }
+      if(state.finalePhoto){
+        const photo=add(prints,'button','',()=>{panel.close();theatre.open('finale','photo')})
+        add(photo,'strong','✦ 十年归途 · 全员合照')
+        add(photo,'small','查看与保存')
+      }
     }
     const box=page('box','肥菲的百宝箱　·　'+state.life.items.length+' / '+Object.keys(goods).length)
     for(const [site,id] of Object.entries(progress.treasures)){

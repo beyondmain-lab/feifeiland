@@ -25,7 +25,7 @@
 }
 @supports (width:clamp(1px,2vw,10px)) {
   #theatre.huo-play[open] {
-    --shot:clamp(56px,min(var(--view-width) * .125,var(--room) * .217),118px);
+    --shot:clamp(56px,min(var(--usable-width) * .125,var(--room) * .217),118px);
     --type:clamp(12px,calc(var(--shot) * .148),19px);
     --bar:clamp(44px,calc(var(--shot) * .457),90px);
   }
@@ -67,7 +67,8 @@
 
 /* 只有实际控件接收指针。人物和弹药避开目标的两行高度。 */
 #theatre.huo-play #reel-desk {
-  position:absolute; top:0; left:0; right:0; bottom:0; padding:0; overflow:visible;
+  position:absolute; top:0; left:0; right:0; bottom:0; padding:0 0 calc(var(--room) * .025); overflow:visible;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px;
   pointer-events:none; font-size:var(--type); font-variant-numeric:tabular-nums;
 }
 #theatre.huo-play #reel-stats {
@@ -90,11 +91,11 @@
 .huo-ammo i { width:.46em; height:1.08em; margin-right:.35em; background:var(--brass); border-radius:.22em .22em 0 0; box-shadow:0 2px #40291c,0 4px var(--brass) }
 .huo-ammo i.spent { --brass:#546d74 }
 #theatre.huo-play #mission,#theatre.huo-play #cue {
-  position:absolute; left:50%; transform:translateX(-50%); text-align:center; margin:0;
+  flex:none; text-align:center; margin:0;
   padding:.33em .75em; width:max-content; max-width:40%; min-height:0; font:700 1em/1.38 var(--ui);
   color:#fff4d7; text-shadow:0 1px #071820; background:#04161fd6; border-radius:4px;
 }
-#theatre.huo-play #mission { bottom:12%; display:flex; flex-direction:column-reverse; align-items:center }
+#theatre.huo-play #mission { display:flex; flex-direction:column-reverse; align-items:center }
 #theatre.huo-play #mission.huo-danger { color:#ff9a7b }
 .huo-gauge {
   width:8.5em; height:.3em; margin:.15em 0 .4em;
@@ -102,7 +103,7 @@
 }
 .huo-gauge::after { content:""; display:block; height:100%; background:repeating-linear-gradient(to right,transparent 0,transparent 8%,#0a2029 8%,#0a2029 10%) }
 .huo-danger .huo-gauge { --brass:#ff7055 }
-#theatre.huo-play #cue { bottom:3%; font-size:.9em; color:var(--jade) }
+#theatre.huo-play #cue { font-size:.9em; color:var(--jade) }
 #theatre.huo-play #cue:empty { display:none }
 
 #theatre.huo-play #commands {
@@ -215,11 +216,13 @@
 .compact .huo-status { padding:.14em .52em .14em 0; font-size:11px }
 .compact .huo-face { font-size:.86em }
 .compact .huo-ammo { padding:.28em .5em; font-size:11px }
-.compact #theatre.huo-play #mission { bottom:11%; padding:.2em .5em }
-.compact #theatre.huo-play #cue { bottom:1.7%; max-width:40%; padding:.14em .35em }
-.low #theatre.huo-play .huo-scene { position:static; transform:none; margin-right:.42em }
-.low #theatre.huo-play .reel-top > div:first-of-type { flex:1 }
-.low #theatre.huo-play .reel-top #reel-back { margin-right:.3em }
+.compact #theatre.huo-play #mission { padding:.2em .5em }
+.compact #theatre.huo-play #cue { padding:.14em .35em }
+.low #theatre.huo-play .huo-scene,.compact.narrow #theatre.huo-play .huo-scene { position:static; transform:none; margin-right:.42em }
+.low #theatre.huo-play .reel-top > div:first-of-type,.compact.narrow #theatre.huo-play .reel-top > div:first-of-type { flex:1 }
+.low #theatre.huo-play .reel-top #reel-back,.compact.narrow #theatre.huo-play .reel-top #reel-back { margin-right:.3em }
+.compact.narrow #theatre.huo-play .reel-top #reel-back { font-size:0 }
+.compact.narrow #theatre.huo-play #reel-back svg { margin:0 }
 @media (max-width:319px),(max-height:319px) {
   .low .huo-ammo i,.low .huo-face { display:none }
   .low .huo-ammo span { margin-left:0 }
@@ -231,7 +234,7 @@
   --shot:60px; --type:12px; --bar:44px; max-width:720px;
 }
 @supports (width:clamp(1px,2vw,10px)) {
-  .stacked #theatre.huo-play[open] { --shot:clamp(54px,min(19vw,var(--room) * .115),110px) }
+  .stacked #theatre.huo-play[open] { --shot:clamp(54px,min(var(--usable-width) * .19,var(--room) * .105),110px) }
 }
 .stacked #theatre.huo-play .reel-top { padding:0 }
 .stacked #theatre.huo-play .reel-top button:not(#reel-close) { padding:0; margin:0 }
@@ -245,8 +248,9 @@
 .stacked .huo-status { padding:.2em .5em }
 .stacked .huo-face { display:none }
 .stacked #theatre.huo-play #commands { bottom:2% }
-.stacked #theatre.huo-play #mission { bottom:calc(var(--shot) * 2.28 + 26px + 2%); max-width:95%; font-size:13px }
-.stacked #theatre.huo-play #cue { bottom:calc(var(--shot) * 2.28 + 2%); max-width:95%; font-size:12px }
+.stacked #theatre.huo-play #reel-desk { padding-bottom:calc(var(--shot) * 2.28 + var(--room) * .02) }
+.stacked #theatre.huo-play #mission { max-width:95%; font-size:13px }
+.stacked #theatre.huo-play #cue { max-width:95%; font-size:12px }
 @media (max-width:390px) {
   .stacked #theatre.huo-play .huo-scene { display:none }
 }
