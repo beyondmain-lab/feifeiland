@@ -21,7 +21,7 @@
 | 统一界面、修改首页与子页 | [美术规范](art-direction.md) → [入口](../index.html) → [海岸首页](../src/view/cape.css) / [基础与弹窗](../src/view/home.css) / [公共控件](../src/view/cinema.css) → [计划](plans/active/0021-cinema-ui.md) |
 | 修改平台适配、资源路径或打包 | [三平台规范](release.md) → [命令与产物](../README.md#三平台打包) → [打包工具](../tools/release.cjs) → [代码测试](../tests/release.cjs) |
 | 继续开发 | [路线图](roadmap.md) → 对应执行计划 → Git 差异与实际文件 |
-| 查阅未定创意 | [需求池](roadmap.md#需求池) → [王一菲出道十周年像素游戏构思](ideas/anniversary.md)（仅供讨论） → [文字脑洞](../README.md#文字脑洞) |
+| 查阅未定创意 | [需求池](roadmap.md#需求池) → [王一菲出道十周年像素游戏构思](ideas/anniversary.md)（仅供讨论） |
 | 讨论或修改玩法 | [业务上下文](../CONTEXT.md) → [角色剧场试玩设计](gdd.md) → [核心规则](../src/core/reels.js) → [影响映射](ownership.yaml) |
 | 调整韩雪的工位与样刊 | [编辑部玩法](gdd.md#韩雪的时尚编辑部) → [规则](../src/core/editor.js) → [像素绘制](../src/view/editor-art.js)与[交互](../src/view/editor.js) → [计划](plans/active/0007-editor.md) |
 | 调整穗羽扇 | [关卡设计](gdd.md#穗羽扇) → [云桥规则](../src/core/reels.js) → [绘制](../src/view/cloud-art.js)与[交互](../src/view/theatre.js) → [计划](plans/active/0008-suiyu-fan.md) |

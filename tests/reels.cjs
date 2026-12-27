@@ -3,9 +3,27 @@ const assert=require('node:assert/strict')
 const {ids,fresh,collection,act,fly,camera,platforms,program,nextReel}=require('../src/core/reels.js')
 const {collect}=require('../tools/release.cjs')
 const {measure,canvasX}=require('../src/view/viewport.js')
+// 每片只能有一个开场。核对静态配置和状态快照，不触发按钮或加载场景。
+{
+  const {openingFilms,openingIntro}=require('../src/view/opening.js')
+  const {extras}=require('../src/core/reels.js').progress
+  const films=program.map(item=>item.id).concat(extras,'finale')
+  assert.deepEqual(Object.keys(openingFilms).sort(),films.slice().sort())
+  assert.equal(new Set(films.map(id=>openingFilms[id].mark)).size,films.length)
+  for(const id of films){
+    if(id==='qin'||id==='finale')continue
+    const initial=extras.includes(id)?{id}:fresh(id)
+    if(id==='duel')initial.fight={mode:'title'}
+    assert.notEqual(!!openingFilms[id].play,openingIntro(initial),id+' 应使用原有模式选择或独立开始按钮之一')
+  }
+  for(const snapshot of [{id:'duel',fight:null},{id:'duel',fight:{mode:'play'}},
+    {id:'curtain',phase:'intro',letterOpen:true},{id:'escape',phase:'pause'},{id:'lantern',mode:'end'}]){
+    assert.equal(openingIntro(snapshot),false)
+  }
+}
 // 纪念册读取已校验的存档。回合练习的胶片不能单独解锁姒婴照片。
 {
-  const {unlockedKeepsakes:rewards}=require('../src/view/keepsakes.js')
+  const {unlockedKeepsakes:rewards,keepsakePreview:preview}=require('../src/view/keepsakes.js')
   assert.deepEqual(rewards({films:[],siyingBest:1,curtain:true,fan:['白','金','粉']}),[])
   const legacy={films:['cloud','curtain','duel']}
   assert.deepEqual(rewards(legacy),['cloud'])
@@ -16,6 +34,13 @@ const {measure,canvasX}=require('../src/view/viewport.js')
   const all={...run,fan:['白','金','粉']}
   assert.deepEqual(rewards(all),['cloud','behind','letter','duel'])
   assert.deepEqual(rewards({...all,siyingBest:3500,seenRewards:['duel']}),rewards(all))
+  assert.equal(preview(legacy,'duel'),'待解锁 · 拍立得')
+  assert.equal(preview(legacy,'curtain'),'待解锁 · 信件')
+  assert.equal(preview(run,'duel'),'新收藏 · 拍立得')
+  assert.equal(preview({...run,seenRewards:['duel']},'duel'),'已收藏 · 拍立得')
+  assert.equal(preview({...all,seenRewards:['cloud']},'cloud'),'新收藏 · 幕后照')
+  assert.equal(preview({...all,seenRewards:['cloud','behind']},'cloud'),'已收藏 · 拍立得、幕后照')
+  assert.equal(preview(all,'cover'),'')
 }
 // 十年归途：只核对独立题目快照，不加载界面或模拟整局操作。
 {
@@ -68,8 +93,12 @@ assert.deepEqual(collection(['cloud','cloud','bad',null,'cover']),['cover','clou
 const lineup=['cover','cloud','lantern','curtain','hongluan','neon','duel','qin','escape']
 assert.deepEqual(program.map(item=>item.id),lineup)
 assert.deepEqual(program.map(item=>item.year),lineup.map((_,i)=>2017+i))
-assert.deepEqual(program.map(item=>item.film),['01','02','03','07','08','09','05',undefined,'04'])
-assert.deepEqual(ids,lineup.filter(id=>id!=='qin'))
+assert.deepEqual(program.map(item=>item.film),['01','02','03','04','05','06','07','08','09'])
+const {filmNumber}=require('../src/core/reels.js')
+assert.deepEqual(collection(['escape','bag','duel','neon','yunxi','curtain','hongluan']).map(filmNumber),['04','05','06','07','09'])
+for(const id of ['bag','kiss','date','detour','finale'])assert.equal(filmNumber(id),undefined)
+assert.deepEqual(ids,lineup)
+const savedIds=lineup.filter(id=>id!=='qin')
 for(let i=0;i<lineup.length-1;i++)assert.equal(nextReel(lineup[i],[],null),lineup[i+1])
 assert.equal(nextReel('duel',[],{score:0}),'escape')
 assert.equal(nextReel('escape',['cover','escape'],{}),'cloud')
@@ -123,14 +152,17 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
   p.restoreOpened(state,JSON.parse(JSON.stringify(state.opened)).concat('cover'))
   assert.deepEqual(state.opened,['cover','date'])
   state.films=collection(ids.concat(['bag','cover']))
+  assert.equal(p.filmCount(state),'8 / 9')
   assert.deepEqual(p.missing(state).map(item=>item.id),['qin'])
   state.finale=true
   p.restoreOpened(state)
   assert(!p.unlocked(state,'finale') && !p.cleared(state,'finale'))
   state.qin={score:0,full:false}
+  assert.equal(p.filmCount(state),'9 / 9')
   assert(p.unlocked(state,'finale') && p.cleared(state,'finale'))
-  for(const id of ids){
-    state.films=ids.filter(name=>name!==id)
+  for(const id of savedIds){
+    state.films=savedIds.filter(name=>name!==id)
+    assert.equal(p.filmCount(state),'8 / 9')
     assert.deepEqual(p.missing(state).map(item=>item.id),[id])
     assert(!p.available(state,'finale'))
   }
@@ -165,7 +197,7 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
 }
 // 旧档只剔除已下架的手作关，保留其余胶片并去重。
 assert.deepEqual(collection(['bag']),[])
-assert.deepEqual(collection([...ids,'bag','curtain']),ids)
+assert.deepEqual(collection([...ids,'bag','curtain']),savedIds)
 assert.deepEqual(collection(['neon','neon']),['neon'])
 // 衣橱只测试造型条件、单次规则转换、存档格式和边界。
 const closet=require('../src/core/neon.js')
@@ -196,6 +228,33 @@ function canvasProbe(){
   return {ctx,stack,getContext:()=>ctx,width:384,height:216}
 }
 const mirrorProbe=canvasProbe()
+// 保留空画布探针，仅记录人物层指令。核对初始形象和试穿时的原画保护区。
+{
+  const original=require('../art-source/pixel/characters.json')
+  const rows=original.characters.find(c=>c.name==='肖宝丽').rows
+  function instructions(look){
+    const probe=canvasProbe()
+    const calls=[]
+    probe.ctx.fillRect=function(...args){if(this.origin===96)calls.push([...args,this.fillStyle])}
+    probe.ctx.scale=()=>assert.fail('衣橱人物不能用拉伸代替相册动作')
+    drawNeon(probe,look)
+    return calls
+  }
+  const expected=[]
+  rows.forEach((row,y)=>[...row].forEach((key,x)=>{
+    if(key!=='.')expected.push([4*x-66,4*y-11,4,4,original.palette[key]])
+  }))
+  const base=closet.fresh()
+  assert.deepEqual(instructions(base),expected,'首次进入衣橱应与肖宝丽原画一致')
+  const face=([x,y,w,h])=>x<18 && x+w>-18 && y<69 && y+h>41
+  for(let hair=0;hair<closet.options[1].length;hair++){
+    base.look.wear[1]=hair
+    for(let dress=0;dress<closet.options[0].length;dress++){
+      base.look.wear[0]=dress
+      assert.deepEqual(instructions(base).filter(face),expected.filter(face),'换发型或旗袍不能改变面部')
+    }
+  }
+}
 const fanLook=Object.assign(layout(2),{mode:'dress',badge:true})
 drawNeon(mirrorProbe,fanLook,{action:'fan',t:.3})
 assert.equal(mirrorProbe.stack.length,0)
@@ -535,7 +594,7 @@ assert(!drift.done)
 assert.equal(drift.flow,1)
 assert.equal(drift.wish,'万家灯火')
 assert.deepEqual(lamps.memories(drift),[])
-// 霍染保留胶片 04。只检查独立规则快照，不加载游戏。
+// 霍染保留旧片目 ID。只检查独立规则快照，不加载游戏。
 {
   const huo=require('../src/core/huo.js')
   assert.deepEqual(huo.chapters.map(c=>c.goal),[6,8,5])
@@ -884,7 +943,8 @@ for (let i=1;i<platforms.length;i++) {
     [sheet,66,row*44,33,44,-5,41,33,44],
     [sheet,0,row*44,33,44,-5,41,33,44]
   ],'琴台应复用相册原画，演奏时在左岸眨眼，减少动效时保持原画')
-  assert(!ids.includes('qin'))
+  assert.equal(filmNumber('qin'),'08')
+  assert.deepEqual(collection(['qin']),[],'无完奏记录时不能只凭片目 ID 获得琴姬胶片')
   assert.equal(q.read(),null)
   assert.equal(q.read({score:1001}),null)
   assert.deepEqual(q.read({score:713,full:true}),{score:713,full:true})
@@ -969,6 +1029,15 @@ for(const xhs of [false,true]) {
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/home.js'))
   }
   const code=files.get('src/view/theatre.js').toString()
+  for(const name of ['src/view/opening.js','src/view/opening.css']){
+    assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
+  }
+  const styles=files.get('src/view/opening.css').toString()
+  for(const key of ['map-theatre','arrival-item','bill-mode','bill-grid'])assert(html.includes('id="'+key+'"'),key)
+  for(const id of Object.keys(require('../src/view/opening.js').openingFilms)){
+    assert(styles.includes('[data-opening="'+id+'"]'),id+' 缺少片头配色')
+    assert(styles.includes('[data-reel="'+id+'"]'),id+' 未将片头配色传给游戏和谢幕')
+  }
   assert(code.includes('resetReelCanvas(canvas)'),'剧场换片前需要重置画布')
   for(const name of ['src/core/neon.js','src/view/neon.js','src/view/neon-art.js','src/view/neon.css'])
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
@@ -1015,9 +1084,12 @@ for(const xhs of [false,true]) {
   assert(html.indexOf('src/view/cloud.js')<html.indexOf('src/view/theatre.js'))
   for(const path of ['src/view/keepsakes.js','src/view/keepsakes.css'])
     assert(files.has(path) && html.includes(path) && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
-  for(const name of ['theatre','qin','neon','detour','heart','finale']){
+  assert(html.includes('<template id="result-retry-icon">'))
+  for(const name of ['theatre','cloud','qin','neon','detour','heart','finale']){
     const page=files.get('src/view/'+name+'.js').toString()
     assert(page.includes('回到地图') && page.includes('toMap'),name)
+    assert(page.includes('result-map'),name+' 返回地图沿用帆船导航')
+    assert(page.includes('result-retry'),name+' 重玩沿用回转图标')
     assert(!/addNext|nextReel|['"]下一幕['"]/.test(page),name)
   }
   assert(html.indexOf('src/view/cloud-art.js')<html.indexOf('src/view/reel-art.js'))

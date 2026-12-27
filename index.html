@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="./src/view/cinema.css">
   <link rel="stylesheet" href="./src/view/cape.css">
   <link rel="stylesheet" href="./src/view/albums.css">
-  <link rel="stylesheet" href="./src/view/ideas.css">
   <link rel="stylesheet" href="./src/view/map.css">
   <link rel="stylesheet" href="./src/view/campus.css">
   <link rel="stylesheet" href="./src/view/theatre.css">
@@ -32,6 +31,7 @@
   <link rel="stylesheet" href="./src/view/keepsakes.css">
   <link rel="stylesheet" href="./src/view/settings.css">
   <link rel="stylesheet" href="./src/view/life.css">
+  <link rel="stylesheet" href="./src/view/opening.css">
   <script defer src="./src/platform/web.js"></script>
   <script defer src="./src/core/trails.js"></script>
   <script defer src="./src/core/editor.js"></script>
@@ -60,6 +60,7 @@
   <script defer src="./src/view/siying-art.js"></script>
   <script defer src="./src/view/stick.js"></script>
   <script defer src="./src/view/siying.js"></script>
+  <script defer src="./src/view/neon-cast.generated.js"></script>
   <script defer src="./src/view/neon-art.js"></script>
   <script defer src="./src/view/neon.js"></script>
   <script defer src="./src/view/heart-art.js"></script>
@@ -77,10 +78,10 @@
   <script defer src="./src/view/selection.js"></script>
   <script defer src="./src/view/cloud.js"></script>
   <script defer src="./src/view/keepsakes.js"></script>
+  <script defer src="./src/view/opening.js"></script>
   <script defer src="./src/view/theatre.js"></script>
   <script defer src="./src/view/map.js"></script>
   <script defer src="./src/view/campus.js"></script>
-  <script defer src="./src/view/ideas.generated.js"></script>
   <script defer src="./src/view/albums.js"></script>
   <script defer src="./src/view/tea.js"></script>
   <script defer src="./src/view/life.js"></script>
@@ -95,13 +96,22 @@
       <p>十年潮汐，一座自由的岛</p>
     </header>
     <div class="top-actions">
+      <button id="map-theatre" title="角色剧场" aria-label="角色剧场" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h20v16H2zM6 4v16M18 4v16M2 9h4m12 0h4M2 15h4m12 0h4"/></svg></button>
       <button id="collection" title="小岛纪念册" aria-label="小岛纪念册" hidden><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 2h14v20H6a3 3 0 0 1-3-3V5q0-3 3-3zM3 19q0-3 3-3h14M8 2v14m4-9h5"/></svg></button>
       <button class="pixel icon" id="map-prefs" aria-label="设置" title="设置" hidden></button>
       <button class="pixel icon rotate-view" type="button" hidden>横屏</button>
       <button class="pixel icon" id="time" aria-label="切换到夜晚" title="切换到夜晚"></button>
+      <button id="cape-sound" type="button" aria-label="全部静音" aria-pressed="false" title="全部静音">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="sound-on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
       <button class="pixel icon" id="fullscreen" aria-label="全屏" title="全屏" hidden></button>
     </div>
     <nav id="home-menu" class="cape-nav" aria-label="首页菜单">
+      <span class="cape-welcome" aria-hidden="true">
+        <span class="cape-pier"></span>
+        <span class="cape-host"><img src="./assets/pixel/characters/motion.png" alt=""></span>
+        <span class="cape-cat"></span>
+      </span>
       <button id="start">
         <svg class="ferry-frame" aria-hidden="true" viewBox="0 0 300 90"><defs><linearGradient id="water" x2="0" y2="1"><stop stop-color="#081e37" stop-opacity=".22"/><stop offset="1" stop-color="#081e37" stop-opacity=".41"/></linearGradient></defs>
           <path d="M12 1H288V4H294V7H297V12H299V78H297V83H294V86H288V89H12V86H6V83H3V78H1V12H3V7H6V4H12Z" fill="url(#water)" stroke="#fff3d7" stroke-opacity=".82" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
@@ -129,7 +139,7 @@
       <div id="arrival" role="region" aria-label="到站片目" hidden>
         <button id="arrival-side" class="deck-button" hidden></button>
         <nav id="bench-shows" aria-label="爱心长椅番外" hidden></nav>
-        <span class="arrival-still" aria-hidden="true"><span id="arrival-art"></span></span>
+        <span class="arrival-still" aria-hidden="true"><span id="arrival-art"></span><img id="arrival-item" alt="" hidden></span>
         <div aria-live="polite"><small id="arrival-cast"></small><strong id="arrival-title"></strong></div>
         <button id="arrival-play" class="sail-action">开演</button>
         <button id="arrival-hide" aria-label="收起片目" title="收起片目">
@@ -240,25 +250,46 @@
       </div>
     </section>
     <section id="settings" hidden>
-      <div class="pref-switches">
-        <label><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#ffbd74" d="M6 1h3v2H6v2H5v5h2v2h5v-2h2V8h1v4h-2v2h-3v1H5v-1H3v-2H1V6h1V4h2V2h2zM12 1h1v2h2v1h-2v2h-1V4h-2V3h2z"/></svg>
-          夜间景色<input id="night" type="checkbox" role="switch"></label>
-        <label><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M9 1h6v6h-2v2h-2v2H7v2H4v2H1v-2h2v-2h2V6h2V3h2z"/><path fill="#20425a" d="M6 9h2V7h2V5h2v2h-2v2H8v2H6z"/></svg>
-          减少动效<input id="still" type="checkbox" role="switch"></label>
-        <label><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 6h3V4h2V2h2v12H6v-2H4v-2H1z"/><path fill="#ffbd74" d="M10 5h2v2h2V5h2v2h-2v2h2v2h-2V9h-2v2h-2V9h2V7h-2z"/></svg>
-          全部静音<input id="audio-muted" type="checkbox" role="switch"></label>
+      <div class="pref-switches" role="group" aria-label="快捷开关">
+        <label>
+          <input id="night" type="checkbox" role="switch" aria-label="夜间景色">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z M17 3v6m-3-3h6"/>
+          </svg>
+          <span>夜景</span>
+        </label>
+        <label>
+          <input id="still" type="checkbox" role="switch" aria-label="减少动效">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 18v-5l9-9a4 4 0 0 1 6 6l-8 8H6ZM3 21l12-12m-4 6h5"/>
+          </svg>
+          <span>减少动效</span>
+        </label>
+        <label>
+          <input id="audio-muted" type="checkbox" role="switch" aria-label="全部静音">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6"/>
+          </svg>
+          <span>静音</span>
+        </label>
       </div>
-      <div class="pref-levels">
-        <label><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M5 3h5V2h5v11h-1v1h-4v-3h1v-1h2V5H9v1H7v8H6v1H2v-3h1v-1h2z"/></svg>
-          背景音乐<input id="audio-music" type="range" min="0" max="100"><output for="audio-music"></output></label>
-        <label><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 6h2v5H1zM4 3h2v10H4zM10 4h2v8h-2zM13 6h2v4h-2z"/><path fill="#ffbd74" d="M7 1h2v14H7z"/></svg>
-          游戏音效<input id="audio-fx" type="range" min="0" max="100"><output for="audio-fx"></output></label>
-        <label><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M0 6h3V4h3v2h4V4h3v2h3v2h-4V6h-1v2H5V6H4v2H0zM0 11h3V9h3v2h4V9h3v2h3v2h-4v-2h-1v2H5v-2H4v2H0z"/></svg>
-          环境声音<input id="audio-sea" type="range" min="0" max="100"><output for="audio-sea"></output></label>
+      <div class="pref-levels" role="group" aria-label="音量">
+        <label>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17V6l12-3v12M8 10l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>音乐</span>
+          <input id="audio-music" type="range" min="0" max="100"><output for="audio-music"></output>
+        </label>
+        <label>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 2v20m4.5-14v8M21 10v4"/></svg>音效</span>
+          <input id="audio-fx" type="range" min="0" max="100"><output for="audio-fx"></output>
+        </label>
+        <label>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9q2.5-4 5 0t5 0 5 0 5 0M2 15q2.5-4 5 0t5 0 5 0 5 0"/></svg>环境声</span>
+          <input id="audio-sea" type="range" min="0" max="100"><output for="audio-sea"></output>
+        </label>
       </div>
       <button id="progress-open" aria-controls="island-progress">
-        <svg aria-hidden="true" viewBox="0 0 20 16"><path fill="#ffbd74" fill-rule="evenodd" d="M0 1h20v14H0zM2 5v6h16V5zM2 2v2h2V2zM7 2v2h2V2zM11 2v2h2V2zM16 2v2h2V2zM2 12v2h2v-2zM7 12v2h2v-2zM11 12v2h2v-2zM16 12v2h2v-2z"/></svg>
-        游戏进度<span id="progress-stars" aria-hidden="true"></span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>进度</span>
+        <span id="progress-stars" aria-hidden="true"></span><span id="pref-count"></span>
       </button>
     </section>
     <section id="island-progress" hidden>
@@ -267,7 +298,6 @@
         <div class="log-photo"><img id="progress-coast" alt=""></div>
         <div class="log-count">年份通关<strong id="progress-count"></strong></div>
         <ol id="progress-years" aria-label="历年足迹"></ol>
-        <div class="log-key">✓ 已通关　－ 已开演　空格 未解锁</div>
       </div>
       <div class="log-details">
         <dl id="progress-totals">
@@ -287,34 +317,19 @@
       <div id="leaf-nav">
         <button id="leaf-prev" aria-label="上一页">‹</button>
         <div id="album-tabs" role="group" aria-label="纪念册目录">
-          <button type="button" data-album="films" aria-pressed="false">银幕足迹</button>
+          <button type="button" data-album="films" aria-pressed="true">银幕足迹</button>
           <button type="button" data-album="keepsakes" aria-pressed="false">角色珍藏</button>
           <button type="button" data-album="box" aria-pressed="false">肥菲的百宝箱</button>
           <button type="button" data-album="schools" aria-pressed="false">校园时光</button>
           <button type="button" data-album="extras" aria-pressed="false">番外手账</button>
-          <button type="button" data-album="souvenirs" aria-pressed="true">旧纪念物</button>
           <button type="button" data-album="scenes" aria-pressed="false">场景相册</button>
           <button type="button" data-album="people" aria-pressed="false">人物相册</button>
-          <button type="button" data-album="ideas" aria-pressed="false">文字脑洞</button>
         </div>
         <span id="leaf-count" aria-live="polite"></span>
         <button id="leaf-next" aria-label="下一页">›</button>
       </div>
       <div id="book-pages" hidden></div>
       <div id="keepsakes" hidden></div>
-      <div id="ideas"><p>设计草稿 · 玩法待定</p></div>
-      <div id="souvenirs">
-        <div class="journal-page" aria-live="polite">
-          <div class="print"><img id="journal-photo" alt=""></div>
-          <div class="entry"><strong id="journal-title"></strong><span id="journal-no"></span></div>
-          <p id="guide"></p>
-        </div>
-        <div class="journal-index">
-          <div class="entry"><strong>岛上拾光</strong><span id="count"></span></div>
-          <div id="cards"></div>
-          <button class="pixel primary sail-action" id="go">去岛上看看</button>
-        </div>
-      </div>
       <div id="album" hidden>
         <button type="button" id="zoom" class="pixel" aria-pressed="false" hidden>放大</button>
         <button type="button" id="motion-pause" class="pixel" aria-controls="actor" hidden>暂停</button>
@@ -348,16 +363,20 @@
       </div>
     </section>
     <section id="life" hidden>
-      <div id="life-view">
-        <img id="life-background" alt="">
-        <div id="life-actor"><img src="./assets/island/life-hat.png" alt="像素菲"><i></i></div>
-        <button id="life-prop"><img alt=""></button>
+      <button id="life-back"></button>
+      <div id="life-stage">
+        <div id="life-view">
+          <img id="life-background" alt="">
+          <div id="life-actor"><img src="./assets/island/life-hat.png" alt="像素菲"><i></i></div>
+          <button id="life-prop"><img alt=""></button>
+        </div>
       </div>
       <div id="life-copy">
-        <small id="life-name"></small>
-        <p id="life-line" aria-live="polite"></p>
+        <div>
+          <strong id="life-name"></strong><small id="life-state"></small>
+          <p id="life-line" aria-live="polite"></p>
+        </div>
         <div id="life-actions"></div>
-        <button id="life-back"></button>
       </div>
     </section>
     <p id="storage-message" class="note" hidden>当前环境无法保存，离开此页后进度可能丢失。</p>
@@ -370,23 +389,38 @@
       <button id="reset-accept">确认清空</button>
     </div>
   </dialog>
+  <template id="result-retry-icon">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 10a8.5 8.5 0 1 1 1.5 7M4 4v6h6"/>
+    </svg>
+  </template>
   <dialog id="theatre" aria-labelledby="reel-title">
     <header class="reel-top">
-      <button id="reel-back" hidden>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M8 2H6v2H4v2H2v4h2v2h2v2h2M2 8h13"/>
+      <button id="reel-back" aria-label="返回选片" title="返回选片" hidden>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 2 2 9l7 7M2 9h15"/>
         </svg>选片
       </button>
       <div><small id="reel-kicker" lang="en">FEIFEILAND CINEMA</small><h2 id="reel-title">角色剧场</h2></div>
       <span id="film-count"></span>
-      <button id="reel-sound" type="button" aria-label="全部静音" hidden>静音</button>
+      <button id="reel-sound" type="button" aria-label="全部静音" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M2 7h3l5-4v14l-5-4H2z"/>
+          <path class="audible" d="M13 7q3 3 0 6M15 4q6 6 0 12"/>
+          <path class="silent" d="m13 7 6 6m0-6-6 6"/>
+        </svg>
+      </button>
       <button class="rotate-view" type="button" hidden>横屏</button>
-      <button id="reel-close" aria-label="关闭角色剧场">×</button>
+      <button id="reel-close" aria-label="关闭角色剧场" title="关闭角色剧场">
+        <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 12 12M3 15 15 3"/></svg>
+      </button>
     </header>
     <div id="posters" hidden>
       <div id="bill-tabs" role="group" aria-label="剧场分类">
         <button>正片</button><button>番外</button><button>终章</button>
       </div>
+      <button id="bill-mode" aria-controls="bill-grid">片目详情</button>
+      <div id="bill-grid" role="group" aria-label="剧场海报"></div>
       <div id="bill-scene" aria-hidden="true">
         <img alt=""><canvas width="384" height="216" hidden></canvas>
         <div id="bill-cast"></div>
@@ -405,6 +439,22 @@
       </div>
       <div id="bill-strip" role="group" aria-label="选择影片"></div>
     </div>
+    <section id="opening" aria-labelledby="opening-name" hidden>
+      <div id="opening-art" aria-hidden="true"></div>
+      <div id="opening-copy">
+        <div class="opening-credit">
+          <svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path id="opening-mark"/></svg>
+          <span id="opening-year"></span><span id="opening-cast"></span>
+        </div>
+        <h3 id="opening-name"></h3>
+        <p id="opening-line"></p>
+        <div id="opening-actions"></div>
+        <details id="opening-guide">
+          <summary>操作说明</summary>
+          <p></p>
+        </details>
+      </div>
+    </section>
     <div id="screening" role="group" aria-labelledby="reel-title" tabindex="-1" hidden>
       <div class="film-gate">
         <div class="picture">

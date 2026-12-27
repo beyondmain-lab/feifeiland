@@ -10,7 +10,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
     cancelAnimationFrame(frame)
     clearTimeout(timer)
     if(puzzle){puzzle.remove();puzzle=null}
-    film.classList.remove('heart-match','heart-play','detour-story')
+    film.classList.remove('heart-match','heart-play','detour-story','closing-frame')
     delete film.dataset.season
   }
   function reset(heading,title,body,help){
@@ -93,8 +93,9 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
       page.disabled=i>=n
     })
     if(complete){
-      button('从春天重玩',()=>{run=DetourRules.read();board=deal();grid()})
-      button('回到地图',toMap,'major')
+      film.classList.add('closing-frame')
+      button('从春天重玩',()=>{run=DetourRules.read();board=deal();grid()},'result-retry')
+      button('回到地图',toMap,'result-map')
     }else button(ready(run)?'继续看故事':'继续三消',resume,'major wide')
   }
   function grid(){

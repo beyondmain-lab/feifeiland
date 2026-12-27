@@ -65,7 +65,7 @@ const IslandAlbum = (() => {
   const first = people.findIndex(person => person.first)
   if (first > 0) people.unshift(people.splice(first,1)[0])
   const position = { scenes:0, people:0 }
-  let category = 'souvenirs'
+  let category = pages[0]
   let enlarged = false
 
   // 每帧 33 × 44，每行一位角色。图集包含跳跃位移，换帧时保持落点不动。
@@ -217,7 +217,8 @@ const IslandAlbum = (() => {
     return button
   }
   function select(next) {
-    if (category === next) return
+    // 纪念册每次打开都会重建内容，即使停在同一页也要刷新可见页。
+    if (category === next && albums[next]) return
     stop()
     if (enlarged) setZoom(false)
     category = next
@@ -234,7 +235,6 @@ const IslandAlbum = (() => {
     }
     panel.classList.toggle('album-open', !!items)
     $('#keepsakes').hidden = next !== 'keepsakes'
-    $('#souvenirs').hidden = next !== 'souvenirs'
     $('#album').hidden = !items
     frame.hidden = zoom.hidden = next !== 'scenes'
     actor.hidden = motions.hidden = next !== 'people'
@@ -280,7 +280,9 @@ const IslandAlbum = (() => {
     show(position[category] + direction)
     if (strip.contains(event.target)) strip.children[position[category]].focus()
   })
-  panel.addEventListener('close', () => select('souvenirs'))
+  panel.addEventListener('close', () => {
+    if (category !== pages[0]) select(pages[0])
+  })
   function refresh() {
     if (!albums[category]) return
     stop()

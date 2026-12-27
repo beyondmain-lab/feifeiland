@@ -25,7 +25,6 @@
 .turned #panel.album-open:not(.enlarged) #album-tabs {
   width:calc(100% - 154px); margin-left:58px; margin-right:96px;
 }
-.turned #panel[data-archive="ideas"] #album-tabs { margin-right:90px }
 .turned #actor:not([hidden]) ~ #thumbnails button { flex-direction:row }
 @media (max-width:540px) {
   .stacked #theatre:not([data-reel="menu"]) #film-count { display:none }

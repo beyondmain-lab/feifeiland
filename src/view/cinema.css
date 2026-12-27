@@ -2,8 +2,8 @@
 :root {
   --cue-bg:#193e5a;
   --rim:#fff3d779;
-  --button:linear-gradient(180deg,#214668b8,#0d2845db);
-  --lit:linear-gradient(180deg,#295579e0,#103351e6);
+  --button:#0b2946a6;
+  --lit:#22506d;
   /* 一格 12px，两端保留完整齿孔。到站小像和剧场画框共用。 */
   --sprockets:repeating-linear-gradient(90deg,currentColor 0,currentColor 6px,transparent 6px,transparent 12px);
 }
@@ -11,23 +11,22 @@
 #commands button,.lantern-nav button,.lamp-book,.neon-file,.sy-pause {
   color:var(--cream); background:var(--button);
   border:1px solid var(--rim); border-radius:4px;
-  box-shadow:inset 0 1px #ffffff12,0 2px 0 #061c3259;
+  box-shadow:none;
   text-shadow:0 1px 2px #081e37aa;
 }
 .sail-action,.deck-button,#panel .primary {
   min-height:44px; padding:0 16px;
 }
-.sail-action,#panel .primary,#commands button.major,#commands .jump,.neon-file {
+#panel .primary,#commands button.major,#commands .jump,.neon-file {
   border-color:#fff3d7ce; background:var(--lit);
 }
 .sail-action {
-  display:flex; align-items:center; justify-content:center;
-  background:linear-gradient(#081e3799,#081e37cf);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:transparent; border:0; text-shadow:0 1px 4px #051730,0 1px 1px #051730;
 }
-.sail-action::before {
-  content:""; flex:none; width:31px; height:24px; margin-right:10px;
-  border-right:1px solid #ffefcf70;
-  background:url(../../assets/island/cape-sail.png) left center/23px 24px no-repeat;
+.sail-action::before,.result-map::before {
+  content:""; flex:none; width:23px; height:24px;
+  background:url(../../assets/island/cape-sail.png) center/contain no-repeat;
   image-rendering:pixelated;
 }
 #panel .sail-action { margin-left:auto; margin-right:auto }
@@ -40,7 +39,7 @@
 @media (hover:hover) {
   .sail-action:hover,.deck-button:hover,#panel .pixel:not(.close):hover,
   .lantern-nav button:hover,.lamp-book:hover,
-  .tea-snacks button:hover,.reel-top button:hover,#replay:hover,#cards button:enabled:hover {
+  .tea-snacks button:hover,.reel-top button:hover,#replay:hover {
     border-color:var(--accent); color:var(--accent);
   }
   .top-actions button:hover { background-color:#ffffff1f }
@@ -54,5 +53,5 @@
   outline:2px solid var(--signal); outline-offset:2px;
 }
 @media (max-width:360px) {
-  .stacked .sail-action::before { width:25px; background-size:19px 20px; margin-right:6px }
+  .stacked .sail-action::before { width:19px; height:20px }
 }

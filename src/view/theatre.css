@@ -1,34 +1,33 @@
 /* 角色剧场：选片像一张场刊，放映时将画面和操作台并排。 */
 #theatre {
-  width:94vw; max-width:980px; padding:0; text-align:left;
+  width:94vw; max-width:clamp(980px,139 * var(--unit),1160px); padding:0; text-align:left;
   max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 20px);
   width:calc(var(--view-width) - 2 * var(--side) - 20px);
   background:linear-gradient(130deg,#24557466,transparent 58%),var(--surface);
-  border-color:var(--rim); border-radius:6px;
-  box-shadow:inset 0 0 0 3px #061a2e66,0 6px 0 #04142366,0 18px 50px #04142380;
+  border-color:var(--rule); border-radius:10px;
+  box-shadow:0 18px 56px #04142380;
   overscroll-behavior:contain; user-select:none; -webkit-user-select:none;
 }
 #theatre::backdrop { background:#061526cc }
 #theatre button { min-height:44px }
-.reel-top,.reel-foot { display:flex; align-items:center; padding:13px 21px }
+.reel-top,.reel-foot { display:flex; align-items:center; padding:10px 20px }
 .reel-top {
-  color:var(--cream); border-bottom:1px solid var(--rule);
-  background:var(--reel-marquee,linear-gradient(90deg,#163f5b,#0a243e 65%));
-  box-shadow:inset 0 2px #ffffff0d;
+  color:var(--cream); border-bottom:1px solid #ffffff19;
+  background:linear-gradient(90deg,#08122212,#08122242);
 }
 .reel-top small,#reel-stats,.reel-no {
   font:700 12px/1.3 "Courier New",monospace; letter-spacing:.12em;
 }
 .reel-top small { display:block; color:var(--accent); margin-bottom:4px }
 #reel-kicker::before {
-  content:""; display:inline-block; width:6px; height:6px; vertical-align:2px;
-  margin-right:8px; background:var(--signal);
+  content:""; display:inline-block; width:16px; height:2px; vertical-align:4px;
+  margin-right:8px; background:currentColor;
 }
 #reel-title { display:block; margin:0; font:800 25px/1.2 var(--ui); letter-spacing:.05em; text-wrap:balance }
 #reel-title::before,#reel-title::after { display:none }
 #film-count {
   margin-left:auto; white-space:nowrap; font-size:14px; font-variant-numeric:tabular-nums;
-  color:var(--muted); padding:3px 16px 3px 0; border-right:1px solid var(--rule);
+  color:var(--muted); padding:3px 16px 3px 0; font-weight:500;
 }
 #film-count::before {
   content:""; display:inline-block; vertical-align:-2px; width:18px; height:12px; margin-right:7px;
@@ -40,14 +39,38 @@
 }
 #reel-back {
   display:flex; align-items:center; justify-content:center; min-width:44px; padding-right:16px;
-  margin-right:16px; color:var(--cream); border-right:1px solid var(--rule);
+  margin-right:16px; color:var(--cream); border-right:1px solid #ffffff24;
 }
 #reel-back svg { margin-right:6px; color:var(--accent) }
 #reel-sound { flex:none; min-width:44px; margin-left:10px; font-size:14px; color:var(--cream) }
-#reel-sound[aria-pressed=true] { color:var(--accent); box-shadow:inset 0 -2px var(--signal) }
+#reel-sound[aria-pressed=true] { color:var(--accent) }
+#reel-sound[aria-pressed=true] .audible,#reel-sound:not([aria-pressed=true]) .silent { display:none }
+#reel-close svg,#reel-sound svg { display:block; margin:auto; pointer-events:none }
+#reel-sound,#reel-close,.reel-top .rotate-view { border-radius:50% }
+@media (hover:hover) {
+  #reel-sound:hover,#reel-close:hover,.reel-top .rotate-view:hover { background-color:#abc3cd24 }
+  #reel-back:hover,#replay:hover { text-decoration:underline; text-underline-offset:4px }
+}
 .stacked #reel-sound { margin-left:2px; font-size:13px }
 #reel-close { width:44px; margin-left:8px; font:500 26px/1 system-ui }
 #theatre button:focus-visible { outline:3px solid var(--signal); outline-offset:1px }
+/* 结算导航与游戏内的招式、选项分开。沿用所在台面文字色，兼容纸页和暗景。 */
+#theatre #screening #commands button.result-retry,
+#theatre #screening #commands button.result-map {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:48px; min-width:44px; gap:3px; padding:2px 4px;
+  background:transparent; border:0; box-shadow:none; border-radius:0; color:inherit;
+  font:600 13px/1.45 var(--ui); text-shadow:none; letter-spacing:.02em;
+}
+.result-retry svg,.result-map::before { width:22px; height:22px; flex:none; pointer-events:none }
+.result-map::before { filter:drop-shadow(0 1px 1px #08152c80) }
+#theatre .result-retry:active,#theatre .result-map:active { transform:translateY(2px) }
+@media (hover:hover) {
+  #theatre #commands button.result-map:hover,#theatre #commands button.result-retry:hover,
+  .fan-skip:hover,.sky-return:hover {
+    text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--signal);
+  }
+}
 #posters {
   display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-gap:16px;
   padding:22px 24px 16px;
@@ -72,8 +95,8 @@
 .film-label small { color:var(--muted); font-size:13px; display:block; margin-bottom:3px }
 
 .reel-foot {
-  border-top:1px solid var(--rule); padding:6px 23px; color:var(--muted);
-  background:#04182c59; font-size:14px; font-weight:500;
+  border-top:1px solid #ffffff1c; padding:3px 20px; color:var(--muted);
+  background:#04182c30; font-size:14px; font-weight:500;
 }
 #reel-note { flex:1; min-width:0 }
 .reel-top > div { min-width:0; overflow-wrap:anywhere }
@@ -82,7 +105,7 @@
 #replay { flex:none; margin-left:10px; color:var(--accent); padding:0 3px; font-weight:700 }
 #screening {
   display:grid; grid-template-columns:minmax(0,1.8fr) minmax(276px,1fr); align-items:center;
-  grid-gap:20px; padding:22px;
+  grid-gap:clamp(16px,2.4vmin,30px); padding:16px 20px 16px 14px;
 }
 /* 齿孔和引片线限定在画布外，各关只指定胶片色，保留原有触点坐标。 */
 .film-gate {
@@ -121,7 +144,7 @@
 }
 #objects .inspected { color:white; background:radial-gradient(circle,#237b63 0 34%,#fff9ce 36% 40%,transparent 42%) }
 #reel-stats { color:var(--accent); font-size:14px; letter-spacing:.04em; margin-bottom:10px }
-#mission { display:block; font:800 21px/1.45 var(--ui); min-height:2.9em }
+#mission { display:block; font:800 21px/1.45 var(--ui); text-wrap:balance }
 #commands { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-gap:10px; margin:18px 0 12px }
 #commands button { font-size:15px; padding:5px 2px }
 #commands button:disabled { opacity:.48; cursor:default }
@@ -132,7 +155,7 @@
 [data-reel="cloud"] #mission { min-height:0 }
 [data-reel="cloud"] #cue { min-height:1.6em }
 #commands button:not(:disabled):active,.poster:active { transform:translateY(2px); box-shadow:none }
-#cue { font-size:14px; min-height:3em; color:var(--muted); font-weight:500; line-height:1.5 }
+#cue { font-size:14px; color:var(--muted); font-weight:500; line-height:1.6 }
 @media (hover:hover) {
   .fan-gallery:hover,.poster:hover { border-color:var(--accent); background:#214763 }
   #commands button:not(:disabled):hover { filter:brightness(1.1) }
@@ -215,15 +238,17 @@
 #theatre[data-reel="hongluan"],#theatre[data-reel="neon"],#theatre[data-reel="qin"],
 #theatre.heart-play,#theatre[data-reel="finale"] {
   --rule:var(--trim); --rim:var(--trim); --muted:var(--copy);
-  --button:linear-gradient(var(--tile),var(--shade)); --lit:var(--action);
-  --reel-marquee:linear-gradient(110deg,var(--tile),var(--shade) 78%);
-  border-color:var(--trim); background:var(--scenery); color:var(--cream);
+  --button:var(--shade); --lit:var(--action);
+  border-color:#fff3d736; background:var(--scenery); color:var(--cream);
+}
+#theatre[data-reel] #commands button:enabled:focus-visible { outline-offset:2px }
+@media (hover:hover) {
+  #commands button:not(.major):enabled:hover { background-color:var(--tile) }
 }
 #theatre[data-reel="hongluan"] #commands button.major,#theatre[data-reel="neon"] #commands button.major,
 #theatre[data-reel="qin"] #commands button.major,#theatre.heart-play #commands button.major,
 #theatre[data-reel="finale"] #commands button.major {
-  border-color:var(--accent); font-weight:700;
-  box-shadow:inset 0 1px #fff3db55,inset 0 -3px #170e2436,0 2px #170e243b;
+  border-color:#fff3d789; font-weight:700; box-shadow:none;
 }
 .compact .reel-top .rotate-view { margin-left:2px }
 .compact #reel-title { letter-spacing:.03em }

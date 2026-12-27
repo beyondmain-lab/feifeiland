@@ -12,7 +12,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
     clearTimeout(timer)
     cancelAnimationFrame(frame)
     if(puzzle){puzzle.remove();puzzle=null}
-    film.classList.remove('heart-play','heart-match','heart-alert')
+    film.classList.remove('heart-play','heart-match','heart-alert','closing-frame')
   }
   function reset(){
     stop()
@@ -114,12 +114,13 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
         IslandSound.fx('stamp')
         if(book.scenes<=index){book.scenes=index+1;store()}
         reset()
+        film.classList.toggle('closing-frame',final)
         mission.textContent=final?'今晚不用说晚安':'心动留影 · '+place
         cue.textContent=words
         canvas.setAttribute('aria-label',place+' · 两人相吻')
         footer('心动留影 '+book.scenes+' / '+places.length+' · 已保留解锁进度')
-        button(final?'回到地图':'去'+places[index+1][0],final?toMap:()=>kiss(index+1),'major').focus({preventScroll:true})
-        button('再来一次',()=>kiss(index))
+        button(final?'回到地图':'去'+places[index+1][0],final?toMap:()=>kiss(index+1),final?'result-map':'major').focus({preventScroll:true})
+        button('再来一次',()=>kiss(index),'result-retry')
         return
       }
       const safe=s.phase==='quiet', alert=s.phase==='warning'
@@ -161,11 +162,12 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
         b.disabled=book.gifts[i]<goal
       })
       const done=counts.every(v=>v===goal)
+      film.classList.toggle('closing-frame',done)
       button(done?'再约一次':'继续消除',()=>{
         if(done){counts=dates.map(()=>0);board=HeartRules.deal()}
         grid()
-      },'major').focus({preventScroll:true})
-      if(done)button('回到地图',toMap)
+      },done?'result-retry':'major').focus({preventScroll:true})
+      if(done)button('回到地图',toMap,'result-map')
       footer('重玩不会清空已解锁的约会。')
     }
     function grid(){

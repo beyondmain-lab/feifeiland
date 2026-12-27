@@ -5,11 +5,6 @@
   const stage = $('.stage')
   const panel = $('#panel')
   IslandViewport.init()
-  const places = [
-    { id: 'light', title: '引航灯', image: './assets/island/lighthouse.png', text: '白塔的灯转过海面，照亮了一行小字。\n「晚一点回来也没关系。」' },
-    { id: 'curtain', title: '旧胶片', image: './assets/island/projector.png', text: '胶片里只有几秒的夏天。风吹动了窗帘，镜头外有人笑出了声。' },
-    { id: 'cover', title: '向日葵', image: './assets/island/flowers.png', text: '栈道旁夹着一枚压平的花瓣。背面写着，明年花开时，再来这里见。' }
-  ]
   const key = 'feifeiland.island-demo.v1'
   const {progress,program}=ReelRules
   const state = progress.reset({ night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches })
@@ -44,7 +39,8 @@
       state.curtain=state.films.includes('curtain') && saved.curtain===true
       if(state.films.includes('cloud')) state.fan=ReelRules.readFan(saved.fan)
       if (typeof saved.still === 'boolean') state.still = saved.still
-      if (Array.isArray(saved.found)) state.found = places.map((_,i) => i).filter(i => saved.found.includes(i))
+      // 旧探访编号仅随存档保留，不再参与到站或解锁。
+      if (Array.isArray(saved.found)) state.found = [0,1,2].filter(i => saved.found.includes(i))
       progress.restoreOpened(state,saved.opened)
     }
     canWrite = true
@@ -92,7 +88,6 @@
     full.setAttribute('aria-label',full.title)
   })
 
-  // 旧存档的三件纪念物保留原顺序，不把路线顺序当作存档编号。
   const previews = {
     academy:['./assets/island/academy.png','2013 年，王一菲考入北京电影学院表演学院。场记板上的数字，记着这一年的开场。'],
     dance:['./assets/island/dance.png','王一菲曾就读北京舞蹈学院附中歌舞系。窗边的舞鞋还系着一对蝴蝶结。'],
@@ -104,18 +99,11 @@
     else map.rejoin(id)
   })
   const campus=createCampusGallery(panel,openPanel,active=>map.frameCampus(active))
-  const map = createIslandMap(state, places, theatre, stop => {
-    const i = places.findIndex(place => place.id === stop.id)
-    if (i>=0 && !state.found.includes(i)) {
-      IslandSound.fx('stamp')
-      state.found.push(i)
-      map.refresh()
-      store()
-    }
+  const map = createIslandMap(state, theatre, stop => {
     if (stop.id==='light') return openTea(stop)
     if (stop.id==='academy' || stop.id==='dance') return life.visit(stop.id)
     if (progress.treasures[stop.id]) return life.visit(stop.id)
-  }, {openPanel,store})
+  }, {openPanel,store,lifeArt:site=>life.art(site)})
 
   // 每次落座重新开始，点心和对白不进入存档。
   const replies = {
@@ -144,7 +132,7 @@
     if (!active) map.leave()
     stage.classList.toggle('exploring',active)
     IslandSound.scene(active?'map':'home')
-    $('#collection').hidden = $('#map-prefs').hidden = $('#explore').hidden = !active
+    $('#map-theatre').hidden = $('#collection').hidden = $('#map-prefs').hidden = $('#explore').hidden = !active
     if (active) map.enter()
     ;(active ? $('#onward') : $('#start')).focus({preventScroll:true})
   }
@@ -160,38 +148,14 @@
     $('#heading').textContent = heading
     if (!panel.open) panel.showModal()
     panel.scrollTop = 0
-    $('.close').focus({preventScroll:true})
+    $(id==='life'?'#life-back':'.close').focus({preventScroll:true})
   }
   function archive() {
     rewards.refresh()
-    const n = state.found.length
-    $('#count').textContent = '已收集 ' + n + ' / ' + places.length
-    $('#cards').textContent = ''
-    const photos = [state.night ? './assets/island/cape-wide1.png' : './assets/island/cape-wide0.png',
-      './assets/pixel/scenes/stage.png','./assets/pixel/scenes/editor.png']
-    function read(index) {
-      const place = places[index]
-      $('#journal-photo').src = place ? photos[index] : photos[0]
-      $('#journal-title').textContent = place ? place.title : '小岛的第一站'
-      $('#journal-no').textContent = '0' + (index + 1) + ' / 0' + places.length
-      $('#guide').textContent = place ? place.text : '探访时尚编辑部、肥肥茶话会和露天剧场，留下三份纪念。'
-      Array.from($('#cards').children).forEach((card,i) => card.setAttribute('aria-pressed',String(i===index)))
-    }
-    places.forEach((place,i) => {
-      const card = document.createElement('button')
-      const art = new Image()
-      art.src = place.image
-      art.alt = ''
-      card.disabled = !state.found.includes(i)
-      card.append(art,card.disabled ? '未发现' : place.title)
-      card.addEventListener('click', () => read(i))
-      $('#cards').append(card)
-    })
-    read(places.findIndex((place,i) => state.found.includes(i)))
-    $('#go').textContent = stage.classList.contains('exploring') ? '回到岛上' : '去岛上看看'
     life.book()
   }
-  for (const id of ['#start','#go']) $(id).addEventListener('click', () => explore(true))
+  $('#start').addEventListener('click', () => explore(true))
+  $('#map-theatre').addEventListener('click',()=>theatre.open())
   $('#home').addEventListener('click', () => explore(false))
   for (const id of ['#collection','#archives']) $(id).addEventListener('click', archive)
   function totals(){
@@ -206,13 +170,20 @@
       stars.append(star)
       const item=document.createElement('li')
       item.className=cleared?'cleared':opened?'opened':'locked'
-      item.textContent=String(year).slice(-2)
-      item.title=year+' 年 · '+(cleared?'已通关':opened?'已开演，未通关':'未解锁')
+      const title=theatre.preview(id).name
+      const status=cleared?'已通关':opened?'已开演':'未解锁'
+      for(const part of [year,title,status]){
+        const label=document.createElement('span')
+        label.textContent=part
+        item.append(label)
+      }
+      item.title=year+' 年 · '+title+' · '+status
       item.setAttribute('aria-label',item.title)
       years.append(item)
     }
     $('#progress-open').setAttribute('aria-label','游戏进度，已通关 '+done+' / '+program.length+' 个年份，查看登岛手记')
     $('#progress-count').textContent=String(done).padStart(2,'0')+' / '+String(program.length).padStart(2,'0')
+    $('#pref-count').textContent=done+' / '+program.length
     const opened=program.filter(item=>progress.unlocked(state,item.id)).length
     const extras=progress.extras.filter(id=>progress.cleared(state,id)).length
     $('#progress-opened').textContent=opened+' / '+program.length
@@ -223,14 +194,15 @@
   }
   const resetCheck=$('#reset-check')
   function backToSettings(){
-    openPanel('settings','设置')
+    openPanel('settings','小岛设置')
     $('#progress-open').focus()
   }
-  for (const id of ['#prefs','#map-prefs']) $(id).addEventListener('click', () => {
+  function showSettings(){
     $('#reset-result').textContent=''
     totals()
-    openPanel('settings','设置')
-  })
+    openPanel('settings','小岛设置')
+  }
+  for (const id of ['#prefs','#map-prefs']) $(id).addEventListener('click',showSettings)
   $('#progress-open').addEventListener('click',()=>{
     $('#progress-coast').src=state.night?'./assets/island/cape-wide1.png':'./assets/island/cape-wide0.png'
     openPanel('island-progress','登岛手记')
@@ -275,7 +247,9 @@
   })
   if (location.hash==='#map' || location.hash==='#tea') explore(true)
   if (location.hash==='#book') archive()
+  if (location.hash==='#settings') showSettings()
   // 预览不触发地点收集。
+  if (location.hash==='#academy') { explore(true); life.visit('academy') }
   if (location.hash==='#tea') openTea(IslandTrails.stops.find(stop => stop.id==='light'))
   if (location.hash==='#theatre') theatre.open()
   if (location.hash==='#finale') theatre.open('finale')

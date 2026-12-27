@@ -5,7 +5,16 @@ const {main,roads,stops,forward,destination,route,distance,nearest,at,onward} = 
 const {images} = require('../tools/map.cjs')
 const {png} = require('../tools/pixels.cjs')
 const {collect,readSource} = require('../tools/release.cjs')
-const {resolveIslandTraveler} = require('../src/view/map.js')
+const {resolveIslandTraveler,ridingPose} = require('../src/view/map.js')
+// 相同的轮胎位移对应同一帧。上下行保留朝向，折返时调转车头。
+for(const unit of [1,2,3,4,5]){
+  for(let frame=0;frame<=6;frame++){
+    const traveled=frame*8*unit/4
+    assert.deepEqual(ridingPose(traveled,4,unit,0,true),{frame:frame%6,right:true})
+    assert.deepEqual(ridingPose(traveled,4,unit,-1,true),{frame:frame%6,right:false})
+  }
+}
+assert.deepEqual(ridingPose(0,3,2,1,false),{frame:0,right:true})
 const {campusCamera,campusPhotos} = require('../src/view/campus.js')
 for (const [w,h,wide] of [[320,480,false],[390,844,false],[768,1024,false],[568,320,true],[844,390,true],[1440,810,true]]) {
   const {x,y,scale}=campusCamera(w,h,wide)
@@ -39,7 +48,17 @@ for (const value of [undefined,null,3,'不存在',{}]) assert.equal(resolveIslan
 const named = id=>stops.find(v=>v.id===id)
 const trunk = stops.filter(v=>v.road===main)
 const {program,ids}=require('../src/core/reels.js')
-const {travelerPage,billScenes,billFeet}=require('../src/view/selection.js')
+const {travelerPage,billScenes,billFeet,posterScene,posterRows}=require('../src/view/selection.js')
+// 三平台的素材根目录不同，海报沿用相册路径，不能依赖图集展示顺序。
+for(const root of ['assets','critical']){
+  const scenes=Object.values(billScenes).reverse().map(name=>({image:'./'+root+'/pixel/scenes/'+name+'.png'}))
+  for(const [id,name] of Object.entries(billScenes)){
+    assert.equal(posterScene(id,scenes),'./'+root+'/pixel/scenes/'+name+'.png')
+  }
+}
+assert.equal(posterScene('finale',[]),'./assets/island/cape-wide1.png')
+assert.deepEqual(posterRows({row:0},people),[0])
+assert.deepEqual(posterRows({who:'陆筱杉 × 黎雯'},people),['陆筱杉','黎雯'].map(name=>characters.findIndex(c=>c.name===name)))
 // 缩窄和手动转向后，原来的预览人物仍落在可见页，所有人物都可选。
 for(const width of [180,247,302,431,550,1190]){
   const seen=[]
@@ -110,6 +129,23 @@ assert.equal(destination({x:99,y:79},3),named('light'))
 assert.equal(named('light').name,'肥肥茶话会')
 assert.equal(destination({x:448,y:84},.65),side)
 assert.equal(destination({x:393,y:61},.65),umbrella)
+// 普通弯道逐步转向，停靠点与岔口仍须落在原坐标上。
+for (const [i,v] of main.vertices.entries()) {
+  if (v.id) continue
+  const a=main.vertices[i-1], b=main.vertices[i+1]
+  const cos=((v.x-a.x)*(b.x-v.x)+(v.y-a.y)*(b.y-v.y))/(distance(a,v)*distance(v,b))
+  assert(cos>Math.cos(Math.PI/6),`主路急折或重复采样 (${v.x},${v.y})`)
+}
+assert(main.radius>named('academy').road.radius)
+for (const side of [-1,1]) {
+  for (const scale of [.5,3]) {
+    const entrance=destination({x:221+side*main.radius,y:274},scale)
+    assert(distance(entrance,{x:221,y:274})<.01,'主路两侧不能误进学校')
+    const schoolPath=named('academy').road
+    const tile=destination({x:178,y:299+side*schoolPath.radius},scale)
+    assert(tile.road===schoolPath && distance(tile,{x:178,y:299})<.01,'石板边缘仍落在校园小径')
+  }
+}
 // 路面优先于附近地标的外接框。逐格检查道路中心线，排除站点本身。
 for (const line of roads) {
   for (let s=0;s<=line.length;s++) {
@@ -219,6 +255,11 @@ for (const files of [web,xhs]) {
   const taps=Array.from(tea.matchAll(/<button data-tea="(\w+)"/g),m=>m[1])
   assert.deepEqual(taps.sort(),['cake','cat','cup','hat','mochi','orange'])
   const home=files.get('src/view/home.js').toString()
+  assert(home.includes('saved.found') && !home.includes('state.found.push'))
+  assert(!map.includes('state.found') && map.includes('state.life.items.includes'))
+  for(const icon of ['lighthouse','projector','flowers']){
+    assert(!files.has((files===web?'assets/':'critical/')+'island/'+icon+'.png'))
+  }
   const campus=files.get('src/view/campus.js').toString()
   assert(campus.includes('overview(false,photos.length-1)'))
   assert(html.includes('id="campus-strip"') && html.includes('id="campus-modes"'))
@@ -244,6 +285,37 @@ for (const files of [web,xhs]) {
   assert(files.get('src/view/map.css').toString().includes('#f97d1c'))
 }
 for (const [name,img] of images()) {
+  if(name==='life-bike'){
+    // 坐姿沿用长车座和原车轮廓。
+    assert.deepEqual([img.w,img.h],[45,26])
+    for(let x=25;x<=33;x++){
+      assert.equal(img.p[6*img.w+x],-1,'车座上方给人物留白')
+      assert.notEqual(img.p[7*img.w+x],-1,'长坐垫必须托住人物')
+    }
+    for(const wheel of [7,37])assert.notEqual(img.p[25*img.w+wheel],-1,'车轮必须落地')
+  }
+  if(name==='life-ride'){
+    assert.deepEqual([img.w,img.h],[45*24,52*characters.length])
+    for(let row=0;row<characters.length;row++){
+      const point=(frame,x,y)=>img.p[(row*52+y)*img.w+frame*45+x]
+      for(let frame=0;frame<24;frame++){
+        for(const x of [7,37])assert.notEqual(point(frame,x,51),-1,'换帧时轮胎仍着地')
+      }
+      for(let y=0;y<52;y++)for(let x=0;x<45;x++){
+        assert.equal(point(0,x,y),point(6,44-x,y),'转向时保留原画')
+        if(y>=18)assert.equal(point(0,x,y),point(12,x,y),'头盔不遮脸')
+      }
+      for(let y=2;y<18;y++)for(let x=0;x<27;x++){
+        const pixel=point(12,16+x,y)
+        if(pixel===0xfffffd || pixel===0xffffff)assert.equal(pixel,point(18,2+x,y),'保安字样不能镜像')
+      }
+      assert.notEqual(point(0,10,44),point(1,10,44),'轮毂随路程转动')
+    }
+  }
+  if(/^life-(dock|shop|dance|academy|lake)$/.test(name)){
+    assert.deepEqual([img.w,img.h],[480,270],name+' 需要保留场景两翼和上下留景')
+    assert(!img.p.includes(-1),name+' 背景不能露底')
+  }
   if(/^tea-.*(day|night)$/.test(name))assert.deepEqual([img.w,img.h],[208,120])
   if(name==='tea-tv')assert.deepEqual([img.w,img.h],[200,28])
   const key='island/'+name+'.png', source=readSource('assets/'+key)

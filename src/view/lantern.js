@@ -307,9 +307,9 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
     if(s.mode==='intro'){
       toolbar(s,'intro','萧府灯俗志','萧情 · 上元夜')
       mission.textContent='给归人留一盏灯'
-      action('begin','前往制灯坊  ›','major wide')
+      action('begin','前往制灯坊','major wide')
       if(state.festival.includes(1) && !state.festival.includes(2))button('番外 · 萧情手记',()=>start('lantern','extra'))
-      if(state.festival.length)button('自在游府  ›',()=>start('lantern',true))
+      if(state.festival.length)button('自在游府',()=>start('lantern',true))
       state.festival.forEach(i=>button('回看 · '+rules.endings[i][0],()=>start('lantern',false,i),''))
     }else if(s.mode!=='explore')puzzles(s)
     else if(s.free)free(s)

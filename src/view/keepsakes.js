@@ -12,7 +12,75 @@ const keepsakeItems=[
 function unlockedKeepsakes(state){
   return keepsakeItems.filter(item=>state.films.includes(item.film) && (!item.earned || item.earned(state))).map(item=>item.id)
 }
-if(typeof module!=='undefined')module.exports={unlockedKeepsakes,keepsakeItems}
+// 片目通关与珍藏解锁各有条件。同一片有多件时，优先提示还没看过的那件。
+function keepsakePreview(state,film){
+  const items=keepsakeItems.filter(item=>item.film===film)
+  if(!items.length)return ''
+  const unlocked=unlockedKeepsakes(state)
+  const owned=items.filter(item=>unlocked.includes(item.id))
+  if(!owned.length)return '待解锁 · '+items[0].kind
+  const seen=Array.isArray(state.seenRewards)?state.seenRewards:[]
+  const fresh=owned.find(item=>!seen.includes(item.id))
+  return fresh?'新收藏 · '+fresh.kind:'已收藏 · '+owned.map(item=>item.kind).join('、')
+}
+if(typeof module!=='undefined')module.exports={unlockedKeepsakes,keepsakeItems,keepsakePreview}
+
+// 《幕布大冒险》的戏票随信收藏。用剧场画笔在独立画布绘制，不借用正在放映的画面。
+function drawCurtainLetter(canvas){
+  canvas.width=96
+  canvas.height=88
+  canvas.setAttribute('aria-hidden','true')
+  const {rect,box,line,disk,glyph}=reelBrush(canvas.getContext('2d'))
+  const ink='#432637',red='#942945',gold='#ffcb74',cream='#fff4d5'
+  const star=['..x..','..x..','xxxxx','..x..','..x..']
+  for(const [x,y] of [[10,19],[37,5],[84,26],[7,62],[75,77]]){
+    glyph(x,y,star,{x:gold})
+    rect(x+2,y+2,1,1,cream)
+  }
+  // 打开的信封内衬和折痕。
+  rect(16,42,68,35,'#10252b')
+  for(let i=0;i<=24;i++){
+    const w=Math.round(i*34/24)
+    rect(48-w,13+i,2*w+1,1,ink)
+    if(w>1)rect(49-w,13+i,2*w-1,1,'#c48253')
+  }
+  box(14,37,69,37,'#b56849',ink)
+  // 票根斜插在信纸后，沿短边留一排齿孔。
+  for(let x=0;x<19;x++){
+    const y=10+Math.floor(x/3)
+    rect(63+x,y,1,29,ink)
+    rect(63+x,y+1,1,27,gold)
+    if(x>1 && x<17)rect(63+x,y+3,1,10,red)
+    if(x%3===1)rect(63+x,y+15,1,1,ink)
+  }
+  glyph(70,18,star,{x:cream})
+  box(22,19,52,44,'#cf9b70',ink)
+  box(24,16,47,46,cream,ink)
+  rect(27,19,41,1,'#e5bc7b')
+  for(const [x,y,w] of [[30,24,10],[30,29,21],[53,29,11],[30,33,13],[45,33,15],[30,37,27]]){
+    rect(x,y,w,1,'#ac745a')
+  }
+  // 两侧折纸与下方袋面，明暗沿对角线交接。
+  for(let i=0;i<35;i++){
+    const w=Math.min(34,Math.round(i*33/21))
+    rect(15,38+i,w,1,'#f2d197')
+    rect(82-w,38+i,w,1,'#e7b77e')
+  }
+  for(let i=0;i<19;i++){
+    const w=Math.round(i*33/18)
+    rect(48-w,54+i,2*w+1,1,'#ffe8b8')
+  }
+  for(const x of [15,81]){
+    line(x,38,48,59,'#aa6947')
+    line(x,72,43+(x===15?0:10),56,'#c88c56')
+  }
+  rect(18,70,61,1,'#d8a45c')
+  // 酒红火漆上的金星。
+  disk(48,57,8,'#a96043')
+  disk(48,55,8,ink);disk(48,55,7,red)
+  disk(48,54,6,'#eb6860');disk(48,55,5,'#ad2841')
+  glyph(44,51,['....x....','....x....','...xxx...','xxxxxxxxx','.xxxxxxx.','..xxxxx..','..xx.xx..','.xx...xx.'],{x:gold})
+}
 
 function createKeepsakes(state,store){
   const unlocked=()=>unlockedKeepsakes(state)
@@ -30,12 +98,7 @@ function createKeepsakes(state,store){
     parent.appendChild(node)
     return node
   }
-  function preview(film){
-    const item=keepsakeItems.find(entry=>entry.film===film)
-    if(!item)return ''
-    const stamp=state.films.includes(film)?'✓ ':''
-    return stamp+(unread(item.id)?'新收藏':has(item.id)?'已收藏':'待解锁')+' · '+item.kind
-  }
+  const preview=film=>keepsakePreview(state,film)
   function badges(){
     const any=unlocked().some(unread)
     tab.classList.toggle('unread',any)
@@ -61,7 +124,10 @@ function createKeepsakes(state,store){
         const image=add(slot,'img','')
         image.alt=''
         image.src=item.src
-      }else add(slot,'span','keepsake-envelope','✦')
+      }else{
+        slot.classList.add('keepsake-envelope')
+        drawCurtainLetter(add(slot,'canvas',''))
+      }
       add(card,'strong','',item.title)
       add(card,'small','',earned?'翻看'+item.kind:'查看解锁条件')
       add(card,'b','keepsake-new','NEW').dataset.badge=item.id
@@ -71,7 +137,10 @@ function createKeepsakes(state,store){
   }
   function cancel(){
     clearTimeout(timer)
-    if(sound)sound.pause()
+    if(sound){
+      sound.pause()
+      sound=null
+    }
     if(viewer){
       viewer.close()
       viewer.remove()
@@ -94,7 +163,10 @@ function createKeepsakes(state,store){
       const photo=add(frame,'img','')
       photo.alt=item.alt
       photo.src=item.src
-    }else add(dialog,'p','keepsake-letter',CurtainRules.letter)
+    }else{
+      const paper=add(dialog,'p','keepsake-letter')
+      for(const paragraph of CurtainRules.letter.split('\n\n'))add(paper,'span','',paragraph)
+    }
     const actions=add(dialog,'div','keepsake-actions')
     function finish(){
       cancel()
@@ -120,10 +192,13 @@ function createKeepsakes(state,store){
     dialog.addEventListener('cancel',event=>{event.preventDefault();cancel()})
     dialog.showModal()
     if(earned && !fresh)read(item.id)
-    if(fresh && item.src && IslandSound.level('fx')){
-      sound=new Audio('./assets/neon/shutter.wav')
-      sound.volume=IslandSound.level('fx')
-      sound.play().catch(()=>{})
+    if(fresh && item.src && IslandSound.level('fx') && typeof Audio==='function'){
+      try{
+        sound=new Audio('./assets/neon/shutter.wav')
+        sound.volume=IslandSound.level('fx')
+        const pending=sound.play()
+        if(pending)pending.catch(()=>{})
+      }catch(error){sound=null} // 离线容器可能没有可用的音频接口，仍允许翻看和收藏。
     }
   }
   function open(id,sky){

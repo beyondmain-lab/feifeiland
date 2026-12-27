@@ -1,12 +1,29 @@
-/* 装备跟随 33 × 44 帧，原画脚底在第 37 行。 */
-#traveler.wear-cap::after,#try-actor .wear-cap::before,#life-view.capped #life-actor::before {
-  content:""; position:absolute; z-index:2; left:9%; top:12%; width:82%; height:36.36%;
+/* 装备跟随 33 × 44 帧。头盔占第 5 至 20 行，露出眉眼。 */
+#traveler.wear-cap:not(.on-bike)::after,#try-actor .wear-cap:not(.on-bike)::before,#life-view.capped:not(.riding) #life-actor::before {
+  content:""; position:absolute; z-index:2; left:calc(300% / 33); top:calc(500% / 44);
+  width:calc(2700% / 33); height:calc(1600% / 44);
   background:url(../../assets/island/life-helmet.png) center/100% 100%; pointer-events:none;
 }
-#traveler.on-bike::before,#try-actor .on-bike::after {
-  content:""; position:absolute; z-index:1; left:-18%; top:44%; width:136.36%; height:44%;
-  background:url(../../assets/island/life-bike.png) center bottom/100% 100% no-repeat;
-  border-radius:0; pointer-events:none;
+/* 45 × 52 的坐姿图集与步行图集共用落点。只替换外观，不移动路网坐标。 */
+#traveler.on-bike,#try-actor .portrait.on-bike {background-image:none !important}
+#traveler.ride-right {--direction:6}
+#traveler.wear-cap,#try-actor .wear-cap,#life-view.capped #life-actor {--cap-frame:12}
+#traveler.on-bike::before,#try-actor .portrait.on-bike::after,#life-view.riding #life-actor::after {
+  --bank:calc(var(--direction,0) + var(--cap-frame,0));
+  content:"";display:block;pointer-events:none;border-radius:0;z-index:1;
+  background:url(../../assets/island/life-ride.png) no-repeat;
+  background-size:2400% 2700%;
+  background-position:calc((var(--bank) + var(--ride-frame,0)) * 100% / 23) calc(var(--ride-row) * 100% / 26);
+}
+#traveler.on-bike::before,#try-actor .portrait.on-bike::after {
+  position:absolute;left:calc(-600% / 33);top:calc(-1400% / 44);
+  width:calc(4500% / 33);height:calc(5200% / 44);
+}
+html:not(.still) #try-actor .portrait.on-bike::after {animation:ride-cycle .54s steps(6) infinite}
+html:not(.still) #life-view.riding #life-actor::after {animation:ride-cycle .35s steps(6) 2}
+@keyframes ride-cycle {
+  from {background-position-x:calc(var(--bank) * 100% / 23)}
+  to {background-position-x:calc((var(--bank) + 6) * 100% / 23)}
 }
 #gear { position:absolute; left:10px; bottom:8px; display:grid; gap:6px }
 #gear button,#life-copy button {
@@ -33,16 +50,61 @@ html:not(.still) .pixel-love,html:not(.still) #life-view.hearts::after { animati
 @keyframes charm-swing { 25%{transform:rotate(24deg)} 65%{transform:rotate(-18deg)} }
 @keyframes charm-love { 0%{transform:scale(.25)} 55%{transform:translateY(-100%) scale(1.25)} 100%{transform:translateY(-170%);opacity:0} }
 
-/* 地点特写，场景坐标为 192 × 108。 */
-#panel.life-open { width:calc(var(--view-width) - 2 * var(--gutter)); max-width:1000px; padding:14px 18px 20px }
-#panel.life-open #heading { min-height:44px; margin:0 0 10px; font:800 21px/1.4 var(--serif) }
-#life { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(195px,1fr); align-items:center; gap:16px }
-#life-view { position:relative; overflow:hidden; background:#142e49; image-rendering:pixelated; border:2px solid #f9da9a; border-radius:4px }
-#life-background { display:block; width:100% }
-.night #life-background { filter:brightness(.65) hue-rotate(20deg) saturate(.88) }
+/* 画面中间的 192 × 108 承载所有触点，周边只延伸风景。 */
+#panel.life-open {
+  --visit-h:calc(100 * var(--unit) - var(--top) - var(--bottom));
+  --visit-nav:64px;
+  width:var(--view-width); height:var(--visit-h); max-width:none; max-height:none;
+  padding:0; border:0; border-radius:0; background:#10223a;
+}
+#panel.life-open[open] { display:flex; flex-direction:column }
+#panel.life-open .close,#panel.life-open #heading::before,#panel.life-open #heading::after { display:none }
+#panel.life-open #heading {
+  position:absolute; z-index:1; width:100%; height:var(--visit-nav); padding:0 calc(112px + var(--side));
+  margin:0; font:800 22px/1.25 var(--ui); letter-spacing:.06em; color:var(--cream);
+  background:linear-gradient(#071628de,#07162888 66%,transparent);
+  text-shadow:0 2px 2px #071628; pointer-events:none;
+}
+#panel.life-open .rotate-view,#life-back {
+  position:absolute; z-index:2; top:calc(var(--visit-nav) / 2 - 22px); min-height:44px;
+  padding:0 12px; font-size:15px; color:var(--cream); text-shadow:0 2px 2px #071628;
+}
+#panel.life-open .rotate-view { right:var(--gutter) }
+#life-back { left:var(--gutter); display:flex; align-items:center; gap:8px }
+#life-back::before {
+  content:""; width:16px; height:14px; background:currentColor;
+  clip-path:polygon(0 40%,38% 0,55% 0,55% 16%,34% 38%,100% 38%,100% 62%,34% 62%,55% 84%,55% 100%,38% 100%,0 60%);
+}
+#life {
+  --wash:#102439; --paper:#ffdf9e; --sky:#448ab9;
+  position:relative; flex:1 0 auto; height:0; min-height:270px; overflow:hidden;
+  display:flex; flex-direction:column; padding-top:var(--visit-nav);
+  background:linear-gradient(var(--sky) 50%,var(--wash) 50%);
+}
+#life[data-site=academy] { --wash:#261f33; --sky:#6286b0 }
+#life[data-site=dance] { --wash:#39243b; --paper:#ffcece; --sky:#6286b0 }
+#life[data-site=shop] { --wash:#103034; --paper:#bdf2d6 }
+#life[data-site=lake] { --wash:#0b2340; --paper:#a7f0ef }
+#life[data-site=light],#life[data-site=studio] { --sky:var(--wash) }
+#life-stage { flex:1 1 auto; min-height:125px; display:flex; align-items:center; justify-content:center; container-type:size }
+#life-view {
+  position:relative; flex:none; width:min(100%,calc((var(--visit-h) - 142px) * 16 / 9));
+  aspect-ratio:16/9; image-rendering:pixelated;
+}
+@supports (width:1cqh) {
+  #life-view { width:min(100%,177.77cqh) }
+}
+#life-background { position:absolute; left:-75%; top:-100%; width:250%; height:250%; max-width:none }
+#life-view[data-site=light] #life-background,#life-view[data-site=studio] #life-background {
+  left:0; top:0; width:100%; height:100%; object-fit:contain;
+}
+.night #life-stage::before {
+  content:""; position:absolute; inset:0; background:linear-gradient(var(--sky) 50%,transparent 50%);
+}
+.night #life-background,.night #life-stage::before { filter:brightness(.65) hue-rotate(20deg) saturate(.88) }
 #life-actor { position:absolute; width:34.375%; top:31.5%; left:51% }
 #life-actor img,#life-prop img { display:block; width:100%; pointer-events:none }
-#life-view.capped #life-actor::before { top:-13%; height:59.26% }
+#life-view.capped #life-actor::before { top:calc(-600% / 27); height:calc(1600% / 27) }
 #life-view.saluting #life-actor i {
   position:absolute; z-index:3; left:-3%; top:38%; width:43%; height:45%;
   background:url(../../assets/island/life-salute.png) center/contain no-repeat;
@@ -51,13 +113,18 @@ html:not(.still) .pixel-love,html:not(.still) #life-view.hearts::after { animati
 #life-view.capped[data-site=dock] #life-prop { left:53%; bottom:46%; width:30%; height:30% }
 #life-view.capped[data-site=dock] #life-prop img { visibility:hidden }
 #life-view[data-site=shop] #life-prop { width:43%; bottom:13%; left:6% }
-#life-view.riding[data-site=shop] #life-prop { width:40%; bottom:9%; left:48% }
-#life-view.riding #life-actor { top:22% }
+#life-view.riding[data-site=shop] #life-prop,#life-view.riding #life-actor {
+  width:40%; top:auto; bottom:9%; left:48%;
+}
+#life-view.riding #life-actor img {display:none}
+#life-view.riding #life-actor::after {padding-top:calc(5200% / 45)}
+/* 保留点击车身与车把小熊的原触点，画面改由同一张坐姿图呈现。 */
+#life-view.riding #life-prop img {visibility:hidden}
 #life-view[data-site=dance] #life-prop { left:13%; bottom:15% }
 #life-view[data-site=academy] #life-prop { left:16%; bottom:11% }
 #life-view[data-site=lake] #life-prop { left:7%; width:16.15%; bottom:39% }
 #life-view[data-site=lake]::before {
-  content:""; position:absolute; left:50%; top:35%; width:8%; height:16%;
+  content:""; position:absolute; z-index:1; left:50%; top:35%; width:8%; height:16%; pointer-events:none;
   background:url(../../assets/island/boat.png) center/contain no-repeat;
 }
 #life-view.listening #life-actor i {
@@ -71,28 +138,70 @@ html:not(.still) .pixel-love,html:not(.still) #life-view.hearts::after { animati
 #life-view[data-site=studio] #life-prop { width:26%; left:37% }
 #life-view[data-site=studio].hearts::after { left:59%; top:34% }
 #life-view.riding.hearts::after { left:54%; top:28% }
-#life-copy { color:var(--cream); text-align:left }
-#life-name { color:#ffc989; font-weight:700 }
-#life-line { margin:8px 0 14px; font-size:16px; line-height:1.6; min-height:3.2em }
-#life-actions { display:flex; flex-wrap:wrap; gap:6px }
-#life-actions button { flex:1 auto }
-#life-copy #life-back { margin-top:10px; background:transparent; width:100% }
+#life-copy {
+  position:relative; display:flex; gap:18px; align-items:center; justify-content:space-between;
+  padding:15px max(var(--gutter),calc(50% - 525px)) 18px;
+  color:var(--cream); text-align:left; background:var(--wash);
+}
+#life-copy::before {
+  content:""; position:absolute; bottom:100%; height:25px; left:0; right:0; pointer-events:none;
+  background:linear-gradient(transparent,var(--wash));
+}
+#life-name { color:var(--paper); font-size:19px; line-height:1.3 }
+#life-state { color:#e1d8d4; margin-left:12px; font-size:13px; white-space:nowrap }
+#life-state.owned { color:#a8f0cf }
+#life-line { margin:4px 0 0; font-size:16px; line-height:1.45 }
+#life-actions { display:flex; gap:9px; flex:none }
+#life-actions button { display:flex; align-items:center; justify-content:center; gap:8px; background:#ffffff0c }
+#life-actions button:first-child {
+  background:var(--paper); color:var(--wash); border:0; padding:5px 18px; font-size:16px;
+}
+#life-actions img { width:34px; height:34px; object-fit:contain }
+#life-actions .life-album::before {
+  content:""; width:14px; height:12px; border:2px solid currentColor;
+  box-shadow:-3px 3px var(--wash),-4px 4px currentColor;
+  background:linear-gradient(135deg,transparent 50%,currentColor 50%) center/9px 7px no-repeat;
+}
+#life-actions button:active { transform:translateY(2px) }
+#panel.life-open #storage-message { margin:0; padding:3px; font-size:13px }
+@media (hover:hover) {
+  #life-actions button:hover,#life-prop:hover { filter:brightness(1.12) }
+  #life-back:hover { color:var(--accent) }
+}
 html:not(.still) #life-view.spin #life-prop { animation:life-disc 2s linear }
 html:not(.still) #life-view.skip #life-prop { animation:life-hop .55s steps(6) }
 html:not(.still) #life-view.riding #life-prop,html:not(.still) #life-view.riding #life-actor { animation:life-roll .7s steps(10) }
 @keyframes life-disc { to{transform:rotate(360deg)} }
 @keyframes life-hop { 45%{transform:translateY(-22%) rotate(12deg)} }
-@keyframes life-roll { from{transform:translateX(90%)} }
-.compact #panel.life-open { padding:5px 10px 10px }
-.compact #panel.life-open #heading { font-size:17px; margin-bottom:3px }
-.compact #life { gap:9px }
-.compact #life-view { width:100%; max-width:calc(154 * var(--unit)); justify-self:center }
-.compact #life-copy button { font-size:14px; padding:4px 7px }
-.compact #life-line { font-size:14px; margin:5px 0 }
-.stacked #life { grid-template-columns:1fr }
-.stacked #panel.life-open { padding:12px }
-.stacked #panel.life-open #heading { font-size:16px; padding-right:76px; justify-content:flex-start }
-.stacked #panel.life-open #heading::before,.stacked #panel.life-open #heading::after { display:none }
+@keyframes life-roll { from{left:84%} }
+.compact #panel.life-open,.stacked #panel.life-open { --visit-nav:50px }
+.compact #panel.life-open #heading,.stacked #panel.life-open #heading { font-size:17px }
+.compact #life-copy { gap:10px; padding-block:7px 9px }
+.compact #life-copy::before { height:12px }
+.compact #life-name { font-size:16px }
+.compact #life-line { font-size:14px; margin:1px 0 0 }
+.compact #life-actions { gap:5px }
+.compact #life-actions button { font-size:14px; padding:4px 9px; gap:5px }
+.compact #life-actions img { width:26px; height:26px }
+.stacked #life { min-height:400px }
+.stacked #life-view { width:100%; max-width:177.77cqh }
+.stacked #life-view:not([data-site=light]):not([data-site=studio]) {
+  top:clamp(0px,50cqh - 56.25cqw,12cqh);
+}
+.stacked #life-copy { display:block; padding:12px 16px clamp(20px,5 * var(--unit),52px) }
+.stacked #life-line { min-height:3em; margin:7px 0 16px }
+.stacked #life-actions { gap:6px; flex-wrap:wrap }
+.stacked #life-actions button { flex:1 auto; padding:6px; min-height:50px; gap:4px }
+.stacked #life-actions img { width:27px }
+.stacked #life-copy::before { height:34px }
+.stacked #life[data-site=shop] #life-actions button:first-child { flex-basis:100% }
+.stacked #panel.life-open #heading { padding:0 60px 0 95px; letter-spacing:0; font-size:16px }
+.stacked #life-back { left:2px; font-size:13px; padding:0 6px; gap:3px }
+.stacked #panel.life-open .rotate-view { right:3px; padding:0 6px }
+@supports not (aspect-ratio:16/9) {
+  #life-background { position:relative; margin-top:-56.25%; margin-bottom:-28.125%; height:auto }
+  #life-view[data-site=studio] #life-background,#life-view[data-site=light] #life-background { margin:0; height:auto }
+}
 
 /* 活页索引常驻前后翻页键，窄屏横向滚动书签。 */
 #panel.book-open #leaf-nav {
@@ -144,3 +253,58 @@ html:not(.still) #life-view.riding #life-prop,html:not(.still) #life-view.riding
 .stacked .leaf-grid article,.stacked .leaf-grid button,.compact .leaf-grid article { padding:8px; font-size:14px }
 .stacked .leaf-grid .portrait,.compact .leaf-grid .portrait { margin-right:3px }
 .stacked [data-page=schools] button img { height:calc(21 * var(--unit)) }
+
+/* 自由探索场景保留各自物件、对话和灯色。 */
+#life-actions button {border:0;border-bottom:1px solid #fff6e74a;border-radius:0;min-height:44px}
+#life-actions button:first-child {
+  clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
+}
+#life-actions button:first-child:focus-visible {box-shadow:inset 0 0 0 3px var(--wash)}
+#life-name {font-family:var(--serif);letter-spacing:.05em}
+
+/* 对页的装订只画在左右留空的页面，长文与放大相册使用单张整纸。 */
+#panel.book-open:not(.enlarged) {
+  border:0;border-radius:0;box-shadow:0 0 0 var(--view-width) #0d1726cc;
+  background:repeating-linear-gradient(0deg,#11091629 0 2px,transparent 2px 42px),linear-gradient(#101a2d,#593737);
+}
+#panel.book-open:not(.enlarged) #book {
+  border-color:#ac5940;border-radius:10px;box-shadow:0 3px #f0b872,0 7px #793f31,0 14px 18px #190e1b72;
+}
+#panel.book-open #leaf-nav #album-tabs button {
+  color:#ffedd4;background:#774638;border-radius:8px 8px 0 0;min-height:44px;padding-inline:7px;
+}
+html:not(.stacked):not(.compact) #panel.book-open #leaf-nav {left:188px;right:94px}
+#panel.book-open #leaf-nav #album-tabs button[aria-pressed=true] {
+  background:#ffcf85;color:#512919;box-shadow:0 8px #ffcf85;
+}
+#panel.book-open #leaf-nav #album-tabs button[aria-pressed=true]::after {display:none}
+#panel.book-open #leaf-nav #album-tabs button:focus-visible {outline-color:currentColor}
+#panel.book-open #book-pages h3,#panel.book-open .keepsake-count {letter-spacing:.08em}
+#panel.book-open .leaf-grid button:focus-visible {outline:3px solid #b74a22;outline-offset:-3px}
+[data-page=films] .leaf-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column}
+[data-page=films] .leaf-grid button {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 6px;
+  text-align:left;background:none;box-shadow:none;border:0;border-bottom:1px dashed #b17f4b83;
+  padding:7px 3px;color:var(--ink);
+}
+[data-page=films] .leaf-grid .portrait {grid-row:1/3;margin:0}
+[data-page=films] .leaf-grid button:not(.developed) .portrait {filter:sepia(.7);opacity:.7}
+[data-page=films] .leaf-grid button span:last-child {grid-area:1/3/3/4;font-size:13px;white-space:nowrap}
+[data-page=films] .leaf-grid button.developed span:last-child {color:#1e7768}
+[data-page=box] .leaf-grid button,[data-page=schools] .leaf-grid button {border:0;box-shadow:1px 3px 5px #6a3c242d}
+#panel.book-open .keepsake-slot img {background:transparent}
+html:not(.stacked) #panel.book-open:is([data-archive=films],[data-archive=box],[data-archive=schools],[data-archive=keepsakes]) #book {
+  background:linear-gradient(90deg,#fff0cf 44%,#eed9b5 49.8%,#a37053 50%,#dfc49b 50.2%,#fff0cf 56%);
+}
+html:not(.stacked) #panel.book-open:is([data-archive=films],[data-archive=box],[data-archive=schools],[data-archive=keepsakes]) #book::after {
+  content:"";position:absolute;top:5%;bottom:5%;left:calc(50% - 15px);width:30px;pointer-events:none;
+  background:radial-gradient(circle at 3px 8px,#803e2e 3px,transparent 3.5px),
+    radial-gradient(circle at 27px 8px,#803e2e 3px,transparent 3.5px),
+    linear-gradient(transparent 6px,#a3683b 6px,#ffdfa1 8px,#875232 10px,transparent 10px);
+  background-size:100% 39px;
+}
+html:not(.stacked) #panel.book-open [data-page]:not([data-page=extras]) .leaf-grid,
+html:not(.stacked) #panel.book-open .keepsake-grid {column-gap:44px}
+.stacked [data-page=films] .leaf-grid {grid-template-columns:100%;grid-template-rows:auto;grid-auto-flow:row;gap:0}
+.compact [data-page=films] .leaf-grid button {font-size:13px}
+.compact [data-page=films] .leaf-grid button span:last-child {font-size:12px}

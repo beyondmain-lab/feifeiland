@@ -45,26 +45,32 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
     const [title,image,welcome]=scenes[site],id=progress.treasures[site]
     const [name,src]=goods[id],view=$('life-view'),actions=$('life-actions')
     const actor=$('life-actor')
+    if(site==='shop')actor.style.setProperty('--ride-row',IslandAlbum.people.find(person=>person.name==='王一菲').row)
     let turns=0
-    view.dataset.site=site
+    $('life').dataset.site=view.dataset.site=site
     view.className=''
     $('life-background').src=image
     actor.hidden=site==='studio'||site==='light'
     prop.firstElementChild.src=src
-    prop.setAttribute('aria-label',name)
+    $('life-name').textContent=name
     actions.textContent=''
     line.textContent=welcome
     const action=(text,fn)=>add(actions,'button',text,fn)
     const primary=action('',()=>use())
+    add(primary,'img').src=src
+    primary.firstElementChild.alt=''
+    const label=add(primary,'span')
     const ride=site==='shop'
     const guard=site==='dock'
     function update(){
       const helmet=state.life.helmet
       view.classList.toggle('capped',helmet)
       view.classList.toggle('riding',ride && state.life.ride)
-      $('life-name').textContent=name+(owned(id)?'　✓ 已收藏':'　· 轻触收藏')
-      primary.textContent=guard?(helmet?'敬礼':'戴上头盔'):ride?(state.life.ride?'下车':'骑车兜风'):
+      $('life-state').textContent=owned(id)?'✓ 已收藏':'待收藏'
+      $('life-state').classList.toggle('owned',owned(id))
+      label.textContent=guard?(helmet?'敬礼':'戴上头盔'):ride?(state.life.ride?'下车':'骑车兜风'):
         ({dance:'系好丝带',academy:'打板',lake:owned(id)?'转动唱片':'收藏唱片',studio:'再听一次',light:'摸摸恐龙帽'})[site]
+      prop.setAttribute('aria-label',name+' · '+label.textContent)
     }
     function use(){
       if(site==='studio'){line.textContent=replay();pulse('hearts');return}
@@ -111,7 +117,7 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
       event.currentTarget.textContent=on?'摘下耳机':'戴上耳机'
       line.textContent=(on?'戴好耳机，等一首《安全岛》。':'摘下耳机。')+'原曲待接入。'
     })
-    if(site==='academy'||site==='dance')action('翻看校园相册',()=>campus(site,()=>visit(site,fromBook)))
+    if(site==='academy'||site==='dance')action('校园相册',()=>campus(site,()=>visit(site,fromBook))).className='life-album'
     $('life-back').textContent=fromBook?'返回百宝箱':'返回地图'
     $('life-back').onclick=()=>{IslandSound.stopPendant();if(fromBook)book('box');else panel.close()}
     update()
@@ -128,19 +134,20 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
     return grid
   }
   function book(start='films'){
-    IslandAlbum.select('souvenirs')
     pages.textContent=''
-    const films=page('films','银幕足迹　·　胶片 '+state.films.length+' / '+ReelRules.ids.length)
+    const films=page('films','银幕足迹　·　胶片 '+progress.filmCount(state))
     for(const {id,year,film} of program){
       const reel=theatre.preview(id),cleared=progress.cleared(state,id)
-      const card=add(films,'article')
+      const opened=progress.unlocked(state,id)
+      const card=add(films,'button','',()=>{panel.close();theatre.open(id)})
+      card.setAttribute('aria-label',year+' · '+reel.name+'，'+(cleared?'再次观看':opened?'进入片头':'前往地图解锁'))
       const portrait=add(card,'span')
       portrait.className='portrait'
       IslandAlbum.draw(portrait,reel.row,0,1)
       card.classList.toggle('developed',cleared)
       add(card,'small',year+' · '+reel.who)
       add(card,'strong',reel.name)
-      add(card,'span',(film?'胶片 '+film:'特演')+(cleared?' ✓':' · 未完成'))
+      add(card,'span',cleared?'胶片 '+film+' ✓':opened?'已开演':'去地图')
     }
     const box=page('box','肥菲的百宝箱　·　'+state.life.items.length+' / '+Object.keys(goods).length)
     for(const [site,id] of Object.entries(progress.treasures)){
@@ -184,5 +191,5 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
     openPanel('book','小岛纪念册')
     IslandAlbum.select(start)
   }
-  return {book,visit,collect,owned,replay}
+  return {book,visit,collect,owned,replay,art:site=>goods[progress.treasures[site]][1]}
 }

@@ -198,3 +198,68 @@ save('ferry',draw(300,90,()=>{
   sail(35,16,3)
   typeset('登上小岛',136,29,38,2,0xfffaf0)
 }))
+
+// 首页前景单独出图。脚下为第 36 行，木板延伸到竖屏菜单下方。
+function jetty(night){
+  const [edge,shade,wood,grain,light,rope]=night
+    ? [0x281c37,0x503046,0x914e4c,0x733942,0xef9267,0xffdaa2]
+    : [0x24243a,0x66343a,0xb96743,0x914634,0xffbf73,0xffebae]
+  return draw(200,220,()=>{
+    let y=22
+    for(let j=0;y<220;j++){
+      const a=max(0,44-4*j),h=min(19,9+j)
+      r(a,y,200-2*a,h,edge)
+      r(a+2,y+1,196-2*a,h-2,shade)
+      r(a+2,y+1,196-2*a,h-4,wood)
+      r(a+2,y+1,196-2*a,1,light)
+      for(let i=0;i<5;i++){
+        const x=a+7+(j*23+i*31)%(162-2*a)
+        r(x,y+3+(i*7+j)%(h-6),7+(j+i*3)%17,1,grain)
+      }
+      for(const x of [a+5,193-a])r(x,y+3,2,2,shade)
+      y+=h
+    }
+    o(88,36,27,3,shade);o(130,36,14,2,shade)
+    for(const x of [39,161]){
+      r(x-8,0,17,43,edge);r(x-6,2,13,39,shade)
+      r(x-6,2,9,38,wood);r(x-5,2,2,37,light)
+      r(x-6,2,13,5,light);r(x-3,3,7,2,wood)
+      r(x-9,12,19,12,shade)
+      for(let i=0;i<3;i++){
+        r(x-9,12+4*i,19,3,light);r(x-8,12+4*i,14,2,rope)
+      }
+    }
+  })
+}
+for(const phase of [0,1])save('jetty'+phase,jetty(phase))
+
+// 每帧 40 × 30，猫爪和耳尖固定，只换尾巴。
+const kitten=[
+  '00...........00',
+  '0100.......0010',
+  '012100...001210',
+  '012111000111210',
+  '.0121133311210.',
+  '..01131313110..',
+  '..01001110010..',
+  '..01401110410..',
+  '..04441214440..',
+  '...011141110...',
+  '....0000000....',
+  '...013113110...',
+  '..0144114410...',
+  '..0000000000...'
+]
+save('kitten',draw(120,30,()=>{
+  const coat=[0x292337,0xa8a3a1,0xe8928c,0x716270,0xfff1d6]
+  for(let i=0;i<3;i++){
+    const x=i*40
+    for(const [w,c] of [[6,coat[0]],[3,coat[1]]]){
+      const d=F(w/2)
+      p([x+23-d,26-d,x+31-d,26-d,x+35-d,22-d,x+35-d,18-d+i*2,x+32-d+i*2,15-d+i*2],c,w)
+    }
+    kitten.forEach((row,j)=>[...row].forEach((ch,k)=>{
+      if(ch!=='.')r(x+k*2,2+j*2,2,2,coat[ch])
+    }))
+  }
+}))

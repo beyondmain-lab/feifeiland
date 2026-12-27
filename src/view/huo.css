@@ -1,7 +1,7 @@
 /* 霍家密令与战斗共用墨青和黄铜，剧情卡片沿用剧场排版。 */
 #theatre[data-reel="escape"] {
   --accent:#f6bf73; --muted:#c1dbd6; --rule:#86c2af52; --rim:#bfaa7a;
-  --button:linear-gradient(#1b4249,#102b36); --lit:linear-gradient(#58422b,#412f21);
+  --button:#133741; --lit:#503923;
   background:linear-gradient(125deg,#173f48,#071722 78%);
 }
 [data-reel="escape"] .reel-top { background:#0b222b }

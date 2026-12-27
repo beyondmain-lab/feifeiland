@@ -136,11 +136,19 @@ function testCinema(files) {
   for (const id of ['start','showtime','archives','prefs','time','fullscreen','collection','map-prefs',
     'here','directions','next-stop','next-cast','onward','arrival-play','arrival-side','overview','locate',
     'reel-back','reel-close','reel-sound','commands','cue','replay']) assert(ids.includes(id), id)
-  for (const style of ['cape','cinema','map','theatre','albums','ideas','viewport','settings'])
+  for (const style of ['cape','cinema','map','theatre','albums','scrapbook','life','viewport','settings'])
     assert(files.has('src/view/'+style+'.css'), style)
   const controls = html.match(/<section id="settings"[^>]*>([\s\S]*?)<\/section>/)[1]
   const log = html.match(/<section id="island-progress"[^>]*>([\s\S]*?)<\/section>/)[1]
   for (const id of ['night','still','audio-muted','progress-open','progress-stars']) assert(controls.includes('id="'+id+'"'),id)
+  assert(controls.includes('id="pref-count"'))
+  for (const group of ['快捷开关','音量']) assert(controls.includes('role="group" aria-label="'+group+'"'),group)
+  assert.equal((controls.match(/role="switch"/g)||[]).length,3)
+  assert.equal((controls.match(/<svg viewBox="0 0 24 24" aria-hidden="true"/g)||[]).length,7)
+  const prefs=files.get('src/view/settings.css').toString()
+  assert(prefs.includes('.stage.prefs-active::after') && prefs.includes('#panel.prefs-open::backdrop { background:transparent }'))
+  const coast=files.get('src/view/cape.css').toString()
+  for (const i of [0,1]) assert(coast.includes('cape-wide'+i+'.png'),'设置与首页共用的昼暮实景需要随包提供')
   for (const channel of ['music','fx','sea']) {
     assert(controls.includes('id="audio-'+channel+'" type="range" min="0" max="100"><output for="audio-'+channel+'"'),channel)
   }
@@ -161,6 +169,14 @@ function testCinema(files) {
   checkSize('ferry',300,90)
   checkSize('sail',19,20)
   checkSize('rotate',24,26)
+  checkSize('jetty0',200,220)
+  checkSize('jetty1',200,220)
+  checkSize('kitten',120,30)
+  assert(!files.get('assets/island/cape-jetty0.png').equals(files.get('assets/island/cape-jetty1.png')))
+  assert.match(html, /class="cape-host"><img src="\.\/assets\/pixel\/characters\/motion\.png"/)
+  assert.match(html, /id="cape-sound"[^>]*aria-pressed="false"/)
+  assert(coast.includes('.exploring #cape-sound') && coast.includes('.prefs-active .cape-welcome'))
+  assert(coast.includes('prefers-reduced-motion:reduce'))
 }
 
 function testPackages() {
@@ -184,7 +200,7 @@ function testPackages() {
   corrupt('index.html', '<head>', '<head><script>alert(1)</script>', /内联/)
   corrupt('index.html', './assets/', 'https://example.org/', /外部地址/)
   corrupt('src/view/cape.css', 'cape-wide0.png', 'missing.png', /缺失/)
-  corrupt('src/view/home.js', 'flowers.png', 'missing.png', /缺失/)
+  corrupt('src/view/home.js', 'academy.png', 'missing.png', /缺失/)
   for(const file of ['cloud/suihe.jpg','cloud/behind.jpg','siying/portrait.jpg']){
     const photo='assets/'+file
     assert.deepEqual(web.get(photo),readSource(photo))
