@@ -114,23 +114,23 @@ const acts=require('../src/view/shore-patterns.js').create()
 assert.deepEqual(acts.map(v=>v.title),['扬帆向海','七步猫爪','月亮上的猫','歪头飞行','十周年蛋糕','王一菲出道十周年快乐','all is well','祝我们　祝未来　祝当下'])
 assert.equal(acts[1].steps.length,7)
 const shoreChoices=sky.programme(acts)
-assert.deepEqual(shoreChoices.map(choice=>choice.index),[null,0,1,2,3,4,5,6,7])
-assert.equal(shoreChoices[0].label,'完整烟花秀')
-assert.equal(sky.moment(acts,acts[0].duration+.02,true,shoreChoices[0].index).index,1)
-assert.equal(new Set(shoreChoices.map(choice=>choice.icon.join('/'))).size,9)
+assert.deepEqual(shoreChoices.map(choice=>choice.index),[0,1,2,3,4,5,6,7])
+assert.equal(shoreChoices[0].label,'第1幕 · 扬帆向海')
+assert.equal(sky.moment(acts,acts[0].duration+.02,true,shoreChoices[0].index),null)
+assert.equal(new Set(shoreChoices.map(choice=>choice.icon.join('/'))).size,8)
 for(const {icon} of shoreChoices){
   assert(icon.length<=16 && /[oycws]/.test(icon.join('')))
   for(const row of icon)assert(row.length===icon[0].length && row.length<=16 && /^[.oycws]+$/.test(row))
 }
-let duration=0
 for(const [i,act] of acts.entries()){
-  assert.equal(shoreChoices[i+1].label,'第'+(i+1)+'幕 · '+act.title)
-  assert.equal(sky.moment(acts,0,true,shoreChoices[i+1].index).index,i)
-  assert.equal(sky.moment(acts,duration+.02,true).index,i)
-  assert.equal(sky.moment(acts,duration+1.52,false).index,i)
-  assert.equal(sky.moment(acts,duration+.02,true).pan,1)
-  // 任选一幕须沿用原构图，结束后不能串到下一幕。
-  assert.deepEqual(sky.moment(acts,0,true,i),sky.moment(acts,duration+.02,true))
+  assert.equal(shoreChoices[i].label,'第'+(i+1)+'幕 · '+act.title)
+  const peak=sky.moment(acts,0,true,shoreChoices[i].index)
+  assert.equal(peak.index,i)
+  assert.equal(peak.pan,1)
+  assert.deepEqual(peak,sky.moment(acts,act.duration-.01,true,i))
+  assert.equal(sky.moment(acts,0,false,i).pan,0)
+  assert.equal(sky.moment(acts,1.52,false,i).pan,1)
+  // 单幕到时回到选择栏，不串到下一幕。
   assert.equal(sky.moment(acts,act.duration+.01,true,i),null)
   assert.equal(sky.moment(acts,1.52,false,i).index,i)
   const back=sky.moment(acts,act.duration+2,false,i)
@@ -144,11 +144,38 @@ for(const [i,act] of acts.entries()){
       assert(Number.isFinite(x+y+k+start) && c && start+figure.delay<act.duration)
     }
   }
-  duration+=act.duration
 }
-assert.equal(sky.moment(acts,duration+.01,true),null)
-assert.equal(sky.moment(acts,duration+3,false),null)
-for(const invalid of [-1,acts.length,2.5])assert.equal(sky.moment(acts,0,true,invalid),null)
+// 核对两句中文的实际点阵，不启动演出，转屏不改原始点位。
+for(const [w,h] of [[320,568],[390,844],[844,390],[640,280],[768,1024],[1024,768],[1920,1080],[3840,2160]]){
+  const {sky:unit,mid}=sky.framing(w,h)
+  acts.forEach((act,i)=>{
+    const layout=sky.lettering(i,w,h,act.figures)
+    if(i!==5 && i!==7){assert.equal(layout,null);return}
+    const {lines,scale,radius,ratio}=layout
+    const [width,height]=i===5?[370,330]:w<h?[218,365]:[518,245]
+    const fit=Math.min((w-24)/width,h/height)
+    if(i===7)assert(scale<fit && scale>=fit*.95)
+    else assert.equal(scale,fit)
+    assert(radius>(i===5?3.04:2.54)*1.24)
+    assert(scale>=unit && radius<4)
+    assert(ratio>Math.min(2,1250/Math.max(w,h)))
+    assert(ratio*ratio*w*h<=3200001)
+    if(i===7 && w<h){
+      assert.deepEqual(lines.map(line=>line.x),[288,288,288])
+      assert(lines[0].y<lines[1].y && lines[1].y<lines[2].y)
+      assert.deepEqual(act.figures.map(line=>line.x),[108,288,468])
+    }else assert.strictEqual(lines,act.figures)
+    lines.forEach((line,row)=>{
+      assert.strictEqual(line.p,act.figures[row].p)
+      for(const [dx,dy] of line.p){
+        const x=w/2+(line.x+dx-288)*scale,y=mid+(line.y+dy-96)*scale
+        assert(x>radius*scale && x<w-radius*scale)
+        assert(y>radius*scale && y+radius*scale<h*.6)
+      }
+    })
+  })
+}
+for(const invalid of [null,undefined,-1,acts.length,2.5])assert.equal(sky.moment(acts,0,true,invalid),null)
 for(const [w,h] of [[320,640],[390,844],[844,390],[640,280],[1366,768]]){
   const {scale,feet,sky:unit,mid}=sky.framing(w,h)
   assert(w/2+64*scale<w && mid+90*unit<feet-22*scale && mid-86*unit>0)
