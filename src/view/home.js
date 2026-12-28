@@ -104,6 +104,7 @@
     if(travel)map.travelTo(id)
     else map.rejoin(id)
   },()=>explore(false))
+  IslandAlbum.setPainter(theatre.paintScene)
   const campus=createCampusGallery(panel,openPanel,active=>map.frameCampus(active))
   const map = createIslandMap(state, theatre, stop => {
     if (stop.id==='light') return openTea(stop)

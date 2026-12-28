@@ -38,9 +38,9 @@
 #panel.book-open.album-open:not(.enlarged) { max-width:880px }
 #panel.book-open.album-open:not(.enlarged) #heading { padding-left:48px; font-size:19px; letter-spacing:0 }
 #panel.book-open.album-open:not(.enlarged) #album-tabs { left:22%; width:64% }
-#panel.book-open #scene-preview img { max-height:calc(54 * var(--unit)); object-fit:contain }
+#panel.book-open #scene-preview img,#panel.book-open #scene-preview canvas { max-height:calc(54 * var(--unit)); object-fit:contain }
 #panel.book-open.enlarged { max-width:1500px }
-#panel.book-open.enlarged #scene-preview img { max-height:none }
+#panel.book-open.enlarged #scene-preview img,#panel.book-open.enlarged #scene-preview canvas { max-height:none }
 #panel.book-open #zoom,#panel.book-open #motion-pause { top:-60px; left:0 }
 #panel.book-open .album-controls button { background:var(--jade) }
 #panel.book-open #item-number { color:var(--jade) }

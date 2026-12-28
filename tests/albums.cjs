@@ -61,9 +61,22 @@ const posterCSS=web.get('src/view/selection.css').toString()
 assert.match(posterCSS,/\.poster-people>span\s*\{[^}]*aspect-ratio:33\/44[^}]*background-size:auto 2700%/,'剧场选片头像应按原图比例显示')
 assert.match(posterCSS,/\.poster-people>span\s*\{[^}]*background-size:2100% 2700%/,'旧设备按 21 列 27 行取帧')
 const sceneNames=['studio','forest','river','city','palace']
+const plan=require('../src/view/scene-list.js')
+const reels=require('../src/core/reels.js')
+const views=plan(sceneNames.map((name,i)=>({name,id:i>=2?'duel':undefined,image:'./assets/pixel/scenes/'+name+'.png'})),
+  ...['lantern','curtain','neon','huo','heart','detour'].map(id=>require('../src/core/'+id+'.js')))
+assert.deepEqual(new Set(views.map(item=>item.id).filter(Boolean)),
+  new Set([...reels.ids,...reels.progress.extras,'finale']))
+assert.equal(new Set(views.map(item=>item.group+' · '+item.name)).size,views.length)
+for(const [id,count] of Object.entries({lantern:5,curtain:5,escape:3,cloud:3,duel:3,neon:6,kiss:5,date:5,detour:8})){
+  assert.equal(views.filter(v=>v.id===id).length,count,id+' 应覆盖每处取景')
+}
 for(const [files,root] of [[web,'assets/'],[xhs,'critical/']]){
+  assert(files.has('src/view/scene-list.js'))
+  for(const item of views)if(item.image)assert(files.has(item.image.replace('./assets/',root)),item.name)
   const album=files.get('src/view/albums.js').toString()
   const list=album.match(/scenes:\s*\[([^\]]+)\]/)[1]
+  assert.equal(list.match(/id:'duel'/g).length,3)
   const names=source=>[...source.matchAll(/pixel\/scenes\/(\w+)\.png/g)].map(m=>m[1])
   assert.deepEqual(names(list),sceneNames,'后台选片静帧不应出现在相册')
   const active=new Set(['theatre','finale'].flatMap(name=>names(files.get('src/view/'+name+'.js').toString())))
@@ -257,4 +270,4 @@ for (const [id,img] of exported) {
     assert(source.equals(files.get(root+key)),root+key+' 包内文件与源文件不一致')
   }
 }
-console.log('相册核对通过，%d 张场景、%d 张选片备用图、%d 位人物、每人 %d 个动作帧。',sceneNames.length,exported.size-1-sceneNames.length,cast.length,poses.length)
+console.log('相册核对通过，%d 张场景、%d 张选片备用图、%d 位人物、每人 %d 个动作帧。',views.length,exported.size-1-sceneNames.length,cast.length,poses.length)

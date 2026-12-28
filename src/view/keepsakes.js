@@ -1,3 +1,16 @@
+// 关内读信与纪念册使用同一份原文。纸张装饰不写入正文。
+function curtainLetter(host){
+  const paper=document.createElement('article')
+  paper.className='keepsake-letter wide'
+  paper.tabIndex=0
+  paper.setAttribute('aria-label','柳如烟的信 · 局中人收官')
+  for(const paragraph of CurtainRules.letter.split('\n\n')){
+    const line=document.createElement('p')
+    line.textContent=paragraph
+    paper.appendChild(line)
+  }
+  host.appendChild(paper)
+}
 // 以已校验的通关记录为准。存档只额外记录哪些纪念品已被翻看。
 const keepsakeItems=[
   {id:'cloud',film:'cloud',kind:'拍立得',title:'穗禾的拍立得',hint:'抵达云桥尽头，展开穗羽扇。无需集齐羽毛。',
@@ -174,8 +187,8 @@ function createKeepsakes(state,store){
       }
       photo.src=item.src
     }else{
-      const paper=add(dialog,'p','keepsake-letter')
-      for(const paragraph of CurtainRules.letter.split('\n\n'))add(paper,'span','',paragraph)
+      dialog.classList.add('letter-view')
+      curtainLetter(dialog)
     }
     const actions=add(dialog,'div','keepsake-actions')
     function finish(){

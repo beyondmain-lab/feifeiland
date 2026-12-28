@@ -1,4 +1,4 @@
-/* 单曲特映不参与胶片计数。四条弦在画面内整列可触。 */
+/* 四条弦在画面内整列可触，判定提示放在右侧留白。 */
 #theatre[data-reel=qin] {
   --trim:#e8b2b985; --copy:#f1d6e6; --accent:#ffe2a7; --tile:#513858; --shade:#211f40;
   --action:#904765; --scenery:radial-gradient(ellipse at 56% 0,#653e61,transparent 65%),#1d1c39;
@@ -42,9 +42,10 @@ html:not(.stacked) #theatre.qin-live #screening { grid-template-columns:minmax(0
 }
 #theatre .qin-keys button:active { color:white; background:#ffe3a514 }
 #objects .qin-sign {
-  position:absolute; top:9%; left:50%; transform:translateX(-50%);
-  background:#181832ee; padding:4px 12px; border:1px solid #edaf85;
-  color:#fff0bd; font:700 17px/1.25 var(--serif); white-space:nowrap;
+  position:absolute; top:12%; left:93.75%; transform:translateX(-50%);
+  background:#181832ee; padding:8px 3px; border:1px solid #edaf85;
+  color:#fff0bd; font:700 16px/1.1 var(--serif); white-space:nowrap;
+  writing-mode:vertical-rl; text-orientation:upright; letter-spacing:.12em;
 }
 .stacked #theatre .qin-keys button { padding-bottom:2%; font-size:14px }
 .stacked [data-reel=qin] #screening { grid-gap:12px }

@@ -7,6 +7,9 @@ const IslandAlbum = (() => {
   const pages = tabs.map(tab=>tab.dataset.album)
   const strip = $('#thumbnails')
   const frame = $('#scene-frame')
+  const picture = $('#scene-art'), painting = $('#scene-paint')
+  let paintScene, revision=0
+  const setPainter=paint=>{paintScene=paint}
   const zoom = $('#zoom')
   const actor = $('#actor')
   const portrait = $('#actor .portrait')
@@ -17,9 +20,9 @@ const IslandAlbum = (() => {
     scenes: [
       { name:'像素电影厂', image:'./assets/pixel/scenes/studio.png' },
       { name:'穗禾的云上森林', image:'./assets/pixel/scenes/forest.png' },
-      { name:'枯河', image:'./assets/pixel/scenes/river.png' },
-      { name:'荒城', image:'./assets/pixel/scenes/city.png' },
-      { name:'魔神大殿', image:'./assets/pixel/scenes/palace.png' }
+      { name:'枯河', id:'duel', image:'./assets/pixel/scenes/river.png' },
+      { name:'荒城', id:'duel', image:'./assets/pixel/scenes/city.png' },
+      { name:'魔神大殿', id:'duel', image:'./assets/pixel/scenes/palace.png' }
     ],
     people: [
       { name:'姒婴', paper:'#efa38c', sway:'发梢' },
@@ -147,7 +150,34 @@ const IslandAlbum = (() => {
     frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2
     frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2
   }
-  $('#scene-art').addEventListener('load', centerScene)
+  picture.addEventListener('load', centerScene)
+  // 滚入缩略条时再画。只保存小尺寸像素，不从画布读回图片。
+  async function renderScene(canvas,item,token){
+    const temp=document.createElement('canvas')
+    try{
+      await paintScene(temp,item)
+      if((token!==undefined && token!==revision) || !canvas.isConnected)return
+      const g=canvas.getContext('2d')
+      g.imageSmoothingEnabled=false
+      g.drawImage(temp,0,0,canvas.width,canvas.height)
+      if(canvas===painting)centerScene()
+    }catch(error){
+      if((token!==undefined && token!==revision) || !canvas.isConnected)return
+      console.warn('场景未载入',item.name,error)
+      const g=canvas.getContext('2d')
+      g.fillStyle='#ffeed1'
+      g.font='16px sans-serif'
+      g.textAlign='center'
+      g.fillText('翻页重试',canvas.width/2,canvas.height/2)
+    }
+  }
+  const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting && entry.target.isConnected){
+      observer.unobserve(entry.target)
+      const canvas=entry.target
+      renderScene(canvas,albums.scenes[canvas.dataset.scene])
+    }
+  },{root:strip,rootMargin:'120px'})
   function setZoom(active) {
     enlarged = active
     panel.classList.toggle('enlarged', active)
@@ -178,8 +208,18 @@ const IslandAlbum = (() => {
       strip.children[n].setAttribute('aria-pressed', String(n === i))
     }
     if (category === 'scenes') {
-      $('#scene-art').src = items[i].image
-      $('#scene-art').alt = items[i].name
+      const item=items[i]
+      revision++
+      picture.hidden=!item.image
+      painting.hidden=!!item.image
+      if(item.image){
+        picture.src=item.image
+        picture.alt=item.name
+      }else{
+        painting.setAttribute('aria-label',item.name)
+        painting.getContext('2d').clearRect(0,0,painting.width,painting.height)
+        renderScene(painting,item,revision)
+      }
       centerScene()
     } else {
       actor.style.setProperty('--paper',items[i].paper)
@@ -192,13 +232,21 @@ const IslandAlbum = (() => {
   function thumbnail(item, index) {
     const button = document.createElement('button')
     button.type = 'button'
-    button.title = item.name
-    button.setAttribute('aria-label', item.name)
+    button.title = item.group?item.group+' · '+item.name:item.name
+    button.setAttribute('aria-label', button.title)
     if (item.image) {
       const img = new Image()
       img.src = item.image
       img.alt = ''
       button.append(img)
+    } else if(item.id){
+      const mini=document.createElement('canvas')
+      mini.width=192
+      mini.height=108
+      mini.dataset.scene=index
+      button.append(mini)
+      if(observer)observer.observe(mini)
+      else renderScene(mini,item)
     } else {
       const cell = document.createElement('span')
       cell.className = 'portrait'
@@ -229,6 +277,8 @@ const IslandAlbum = (() => {
     $('#keepsakes').hidden = next !== 'keepsakes'
     $('#album').hidden = !items
     frame.hidden = zoom.hidden = next !== 'scenes'
+    revision++
+    if(observer)observer.disconnect()
     actor.hidden = motions.hidden = next !== 'people'
     pause.hidden = true
     $('#album').classList.toggle('people-open', next === 'people')
@@ -292,5 +342,6 @@ const IslandAlbum = (() => {
     { image:'./assets/pixel/scenes/garden.png' },
     { image:'./assets/pixel/scenes/stage.png' }
   ])
-  return { people, draw, clips, scenes:albums.scenes, posterScenes, select }
+  albums.scenes=islandSceneList(albums.scenes,LanternRules,CurtainRules,NeonRules,HuoRules,HeartRules,DetourRules)
+  return { people, draw, clips, scenes:albums.scenes, posterScenes, select, setPainter }
 })()

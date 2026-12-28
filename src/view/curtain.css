@@ -86,7 +86,11 @@
   font:800 17px/1.5 var(--serif); margin-bottom:8px;
 }
 [data-curtain="end"] #reel-desk::before { content:"纪  念  票  根" }
-.stage-letter { white-space:pre-line; text-align:left; font:600 16px/1.85 var(--serif); color:#572738 }
+#theatre[data-curtain=letter] #screening {display:block;overflow:auto}
+#theatre[data-curtain=letter] .film-gate {display:none}
+#theatre[data-curtain=letter] #reel-desk {margin:auto;width:100%;max-width:620px;text-align:center}
+#theatre[data-curtain=letter] #commands {display:block;margin:0}
+#theatre[data-curtain=letter] #commands button {margin-top:10px;width:100%}
 .stage-poster {
   position:absolute; left:12%; right:12%; bottom:4%; text-align:center; letter-spacing:.14em;
   font:700 16px/1.6 var(--serif); color:#fff1c2; border:3px double #ffc874; background:#7e2239;
