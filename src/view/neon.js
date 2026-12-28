@@ -3,14 +3,16 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
   const R=NeonRules
   const sounds={jazz:'./assets/neon/jazz.wav',shutter:'./assets/neon/shutter.wav',pearls:'./assets/neon/pearls.wav',cloth:'./assets/curtain/cloth.wav'}
   const tracks={}
+  const loadTrack=IslandSound.library('neon',tracks,sounds,'jazz')
   const swatches={0:['#a9233f','#19614f','#ddf0f0','#edba67','#80a6df','#8ab2ab'],
     3:['#c32438','#aa5f68','#dc552c','#da2d68','#f19697','#da8b82']}
   let active=null,timer=0,frame=0
   function pause(){Object.keys(tracks).forEach(k=>tracks[k].pause())}
   function play(key){
-    if(!active||IslandSound.muted||document.hidden||typeof Audio==='undefined')return
+    if(!active || document.hidden || typeof Audio==='undefined')return
+    if(!IslandSound.level(key==='jazz'?'music':'fx'))return
     try{
-      const a=tracks[key] || (tracks[key]=new Audio(sounds[key]))
+      const a=loadTrack(key)
       if(key==='jazz'){
         if(!a.paused)return
         IslandSound.volume(a,'music',.36);a.loop=true
@@ -89,6 +91,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     const old=s.mode,tab=s.tab
     const wasHidden=R.hidden(s.book)
     const write=R.act(s,s.book,key)
+    if(s.mode==='dress' && s.look.wear[5]===0)IslandAlbum.remember('neon')
     s.justSaved=a==='save' && write && R.cleared(s.book)
     s.firstPrint=s.justSaved && !state.films.includes('neon')
     if(write){
@@ -237,6 +240,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     button(note,'回衣橱','dress','neon-primary')
   }
   function show(s){
+    if(s.mode==='dress' && s.look.wear[5]===0)IslandAlbum.remember('neon')
     active=s;cancel()
     document.getElementById('replay').hidden=true
     note.textContent=''

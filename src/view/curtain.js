@@ -1,29 +1,44 @@
 'use strict'
+function curtainRecordState(muted,level,playing){
+  if(muted)return {label:'已静音',hint:'先打开声音，再来听唱片吧。',disabled:true,playing:false}
+  if(!level)return {label:'音乐 0%',hint:'请到设置中调高背景音乐音量。',disabled:true,playing:false}
+  return {label:playing?'停唱片':'放唱片',hint:'',disabled:false,playing:!!playing}
+}
+if(typeof module!=='undefined')module.exports={curtainRecordState}
+
 function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,element,paint,render,start,state,rewards}) {
   const R=CurtainRules
   const sounds={record:'./assets/curtain/record.wav',final:'./assets/curtain/final.wav',clap:'./assets/curtain/clap.wav',
     jump:'./assets/curtain/skirt.wav',cloth:'./assets/curtain/cloth.wav',bell:'./assets/lantern/ding.wav',paper:'./assets/lantern/page.wav'}
   const audio={},held=new Map()
+  const loadTrack=IslandSound.library('curtain',audio,sounds,'record')
+  const closetHelp='点舞台再谢幕。选一个位置，再选要摆的物件。'
   const top=film.querySelector('.reel-top'),title=film.querySelector('#reel-title')
   let tools,pass,roomLabel,hideLabel,beats
   let active=null,frame=0,last=0,music=true,points=[],poseButtons=[]
+  function recordState(){
+    return curtainRecordState(IslandSound.muted,IslandSound.level('music'),audio.record && !audio.record.paused)
+  }
   function recordLabel(){
     const b=document.getElementById('record-toggle')
     if(!b)return
-    b.disabled=IslandSound.muted
-    const playing=audio.record && !audio.record.paused
-    b.classList.toggle('playing',!!playing)
-    set(b,playing?'停唱片':'放唱片')
+    const {label,hint,disabled,playing}=recordState()
+    b.disabled=disabled
+    b.title=hint
+    b.setAttribute('aria-label',hint?'唱片，'+hint:label)
+    b.classList.toggle('playing',playing)
+    set(b,label)
   }
   function silence(){
     Object.keys(audio).forEach(k=>audio[k].pause())
   }
   function play(k){
-    if(!k || !active || IslandSound.muted || document.hidden || typeof Audio==='undefined')return
+    if(!k || !active || document.hidden || typeof Audio==='undefined')return
+    if(!IslandSound.level(k==='record'||k==='final'?'music':'fx') || (k==='record' && !music))return
     try{
-      const a=audio[k] || (audio[k]=new Audio(sounds[k]))
+      const a=loadTrack(k)
       if(k==='record'){
-        if(!music || !a.paused)return
+        if(!a.paused)return
         a.loop=true;IslandSound.volume(a,'music',.32)
         a.onplaying=a.onpause=recordLabel
         if(audio.final)audio.final.pause()
@@ -71,8 +86,15 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   function press(key){
     const s=active
     if(!s)return
+    if(key==='music' || key==='gram'){
+      const {disabled,hint}=recordState()
+      if(disabled){
+        if(s.phase==='closet')set(cue,hint)
+        else {s.tip=hint;s.say=3}
+        return
+      }
+    }
     if(key==='music'){
-      if(IslandSound.muted)return
       music=!audio.record || audio.record.paused
       if(music)play('record')
       else if(audio.record)audio.record.pause()
@@ -80,7 +102,6 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
       return
     }
     if(key==='gram'){
-      if(IslandSound.muted){s.tip='先打开声音，再来听唱片吧。';s.say=2;return}
       if(audio.record){audio.record.pause();audio.record.currentTime=0}
       music=true;play('record');recordLabel()
       s.tip='把唱针轻轻放回最外圈。';s.say=2;return
@@ -117,6 +138,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     clearFrame()
     const phase=s.letterOpen?'letter':s.poster?'poster':s.done?'end':s.phase
     const stage=phase==='dance'||phase==='bow',live=stage||phase==='walk'
+    if(stage || phase==='gate')IslandAlbum.remember('curtain')
     film.dataset.curtain=phase
     film.classList.toggle('curtain-live',live)
     film.classList.toggle('curtain-run',phase==='walk')
@@ -139,6 +161,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
       if(IslandSound.muted)silence()
       else if(!s.done)play('record')
       set(e.currentTarget,IslandSound.muted?'开启声音':'静音')
+      if(s.phase==='closet')set(cue,closetHelp)
       recordLabel()
     })
     mute.className='curtain-mute'
@@ -290,7 +313,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   function closet(s){
     stats.textContent='自由探班 · '+['白天','黄昏','夜晚'][s.day]
     mission.textContent='今晚穿哪一身？'
-    cue.textContent='点舞台再谢幕。选一个位置，再选要摆的物件。'
+    cue.textContent=closetHelp
     command('再谢幕','dance','major');command('逛后台','return')
     const groups=[['原装','青瓷','紫罗兰'],['无披肩','月白','绯红'],['无头饰','红花','翠玉']]
     groups.forEach((names,i)=>command(['旗袍','披肩','头饰'][i]+' · '+names[s.style[i]],'style:'+i))

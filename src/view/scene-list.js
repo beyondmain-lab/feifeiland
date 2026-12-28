@@ -35,4 +35,69 @@ function islandSceneList(stills,lantern,curtain,neon,huo,heart,detour){
   add('十年归途','星光舞台','finale')
   return pictures
 }
+// 完整取景目录仍供画师和资源检查使用。影集只选代表画面，存档用稳定的地点键。
+islandSceneList.travel=function(sources){
+  const photos=[]
+  function add(key,item,hint,extra){
+    photos.push(Object.assign({},item,{key,hint},extra))
+  }
+  function pair(key,group,index,hint){
+    const items=sources.filter(v=>v.group===group)
+    add(key,items[index],hint,{name:items[index].name.split(' · ')[0],night:items[index+1].image})
+  }
+  pair('cape','海岛漫游',0,'')
+  const island=sources.filter(v=>v.group==='海岛漫游')
+  ;['dock','dance','academy','shop','lake'].forEach((key,i)=>{
+    const site=island[i+2]
+    add(key,site,'到访'+site.name)
+  })
+  ;['tea','sofa','studio'].forEach((key,i)=>{
+    pair(key,'肥肥茶话会',i*2,'去肥肥茶话会的'+['露台','客厅','手工房'][i]+'坐坐')
+    photos[photos.length-1].room=i
+  })
+  function reel(key,id,index,hint){
+    const item=sources.filter(v=>v.id===id)[index]
+    add(key,item,hint || '进入'+item.group+'的故事',{index})
+  }
+  reel('cover','cover',0)
+  reel('cloud','cloud',0)
+  reel('fan','cloud',2,'和穗禾一起抵达扇架')
+  reel('yard','lantern',2,'到萧府庭院看花灯')
+  reel('lotus','lantern',4,'去萧府河边看莲灯')
+  reel('curtain','curtain',4,'跟柳如烟走上谢幕舞台')
+  reel('hongluan','hongluan',0)
+  reel('neon','neon',0,'在衣橱里选用霓虹舞厅背景')
+  reel('duel','duel',0,'和姒婴踏入枯河')
+  reel('palace','duel',2,'与姒婴闯到魔神大殿')
+  reel('qin','qin',0,'在月下琴台开始演奏或自由拨弦')
+  reel('escape','escape',1,'到霍染的第二幕看看')
+  reel('kiss','kiss',4,'读到《偷偷心动》第五幕')
+  reel('date','date',3,'读到《今天约会去》的雨伞故事')
+  reel('detour','detour',1,'读到《顺路而已》的海洋馆故事')
+  add('fireworks',{group:'特别纪念',name:'烟花夜',image:island[1].image},'入夜后去西岸放一次烟花')
+  reel('finale','finale',0,'进入《十年归途》的星光舞台')
+  return photos
+}
+
+// 旧版直达北电可能只存了场记板。其余地点仅在旧档没有影集时推断到访。
+islandSceneList.restore=function(photos,state,progress,goal){
+  const saved=Array.isArray(state.travel)?state.travel:null
+  const known=new Set(saved || [])
+  if(state.life.items.includes(progress.treasures.academy))known.add('academy')
+  if(!saved){
+    for(const site of ['dance','shop','lake','studio']){
+      if(state.life.items.includes(progress.treasures[site]))known.add(site)
+    }
+    if(known.has('studio') || state.life.items.includes('hat'))known.add('tea')
+    for(const photo of photos){
+      if(photo.id && progress.cleared(state,photo.id) && photo.key!=='lotus' && photo.key!=='neon')known.add(photo.key)
+    }
+    if(state.festival.includes(1))known.add('lotus')
+    if(state.neon.looks.some(look=>look && look.wear[5]===0) ||
+       state.neon.photos.some(p=>p.look.wear[5]===0))known.add('neon')
+    if(state.heart.gifts[3]===goal)known.add('date')
+    if(state.detour.seen>=2)known.add('detour')
+  }
+  return photos.map(p=>p.key).filter(k=>k==='cape'||k==='dock'||known.has(k))
+}
 if(typeof module!=='undefined')module.exports=islandSceneList

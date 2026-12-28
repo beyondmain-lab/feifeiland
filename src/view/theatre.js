@@ -100,31 +100,43 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     drawEntrance(target,createReelPainter(target,art),s)
   }
   // 只画相册指定的一帧。所有角色、镜头和道具均使用独立快照。
-  async function paintScene(target,{id,index}){
+  async function paintScene(target,{id,index},withPeople=true){
     await preload()
     target.width=384
     target.height=216
-    if(id==='kiss'||id==='date')return HeartArt.draw(target,art.people,index+(id==='kiss'?0:5),.6)
-    if(id==='detour')return DetourArt.draw(target,art.people,index,1)
+    const sheet=withPeople?art.people:null
+    if(id==='kiss'||id==='date')return HeartArt.draw(target,sheet,index+(id==='kiss'?0:5),.6)
+    if(id==='detour')return DetourArt.draw(target,sheet,index,1)
     if(id==='escape'){
       const s=Object.assign(fresh(id),{phase:'play',chapter:index,still:true})
-      return createHuoField(resetReelCanvas(target))(s,HuoRules.view(192,108),false)
+      const g=resetReelCanvas(target)
+      createHuoField(g)(s,HuoRules.view(192,108),false)
+      if(sheet)g.drawImage(sheet,14*33,44,33,44,14,19,66,88)
+      return
     }
     if(id==='qin'){
       resetReelCanvas(target)
-      return QinArt.draw(target,art.people,null,0,true)
+      return QinArt.draw(target,sheet,null,0,true)
     }
-    if(id==='finale')return drawFinaleCast(target,art.people,finaleRows(IslandAlbum.people),3,false)
+    if(id==='finale')return drawFinaleCast(target,sheet,finaleRows(IslandAlbum.people),3,false)
     const s=fresh(id)
     s.still=true
+    s.scenery=!withPeople
+    if(id==='cover' && withPeople)Object.assign(s,{reaction:'eat',snacks:['keys']})
+    if(id==='duel')s.fight={mode:index===2?'won':'title',scenery:s.scenery}
     if(id==='cloud'){
+      if(index===2){
+        s.done=true
+        s.taken=ReelRules.feathers.filter(f=>(state.fan || []).includes(f.key)).map(f=>f.cloud)
+      }
       const ground=[0,Math.floor(ReelRules.platforms.length/2),ReelRules.platforms.length-1][index]
       const [a,b,y]=ReelRules.platforms[ground]
       Object.assign(s,{ground,x:(a+b)/2,y})
     }
-    if(id==='lantern')Object.assign(s,{area:index,mode:'explore',scenery:true,free:true})
-    if(id==='curtain' && index<4)Object.assign(s,{phase:'walk',x:index*192+78})
+    if(id==='lantern')Object.assign(s,{area:index,mode:'explore',free:true,flow:1})
+    if(id==='curtain')Object.assign(s,{phase:'bow',poseTime:1,pose:3})
     if(id==='neon'){
+      s.look.hands=[1,0]
       s.look.wear[5]=index
       s.look.time=NeonRules.lighting[index]
     }
@@ -326,6 +338,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
       s.ready=true
       if(id==='detour')return detour.show(art.people)
       if(extras[id])return heart.show(id,art.people)
+      if(['cover','cloud','hongluan'].includes(id))IslandAlbum.remember(id)
       render()
       if(id==='cloud' && !s.done)frame=requestAnimationFrame(animate)
     }
@@ -484,6 +497,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     }
     const previous=state.fan
     if(s.id==='cloud' && !s.review)state.fan=ReelRules.bestFan(previous,ReelRules.fanColors(s.taken))
+    if(s.id==='cloud')IslandAlbum.remember('fan')
     const earned=s.id==='lantern'?LanternRules.memories(s).filter(i=>!state.festival.includes(i)):[]
     if(earned.length)state.festival.push(...earned)
     const letter=s.id==='curtain' && s.perfect && !state.curtain
@@ -534,6 +548,16 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     cue.textContent=s.tip
     paint(s)
     if(s.done) {finish(s);focusScreen();return}
+    if(s.id==='lantern' && s.mode==='explore'){
+      if(s.area===2)IslandAlbum.remember('yard')
+      if(s.area===4)IslandAlbum.remember('lotus')
+    }
+    if(s.id==='escape' && s.chapter===1 && s.phase==='play')IslandAlbum.remember('escape')
+    if(s.id==='duel' && (!s.fight || s.fight.mode==='play')){
+      const area=s.fight?s.fight.number:s.wave
+      if(area===0)IslandAlbum.remember('duel')
+      if(area===2)IslandAlbum.remember('palace')
+    }
     const drawPanel={cover,escape:huo.show,cloud:bridge.show,duel,hongluan:peach.draw,neon:neon.show,lantern:lantern.show,curtain:curtain.show}
     drawPanel[s.id](s)
     if(opening.isIntro(s))return opening.show(s.id)

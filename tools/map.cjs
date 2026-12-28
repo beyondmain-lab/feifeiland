@@ -284,7 +284,9 @@ return draw(W,H,()=>{
   // 植被留白和沙粒密度按控制点计算，不随弯道采样密度变化。
   const gate=site('escape'),stage=site('finale')
   const nodes=stops.filter(v=>v.road===main && v.id!=='dock' && v!==stage)
-  const lines=roads.map(line=>line.points)
+  // 沙滩延长段单独铺碎贝壳，不改变原路沿线砂砾与植物的随机序列。
+  const tea=site('light'),stall=site('fireworks')
+  const lines=roads.map(line=>line===tea.road?line.points.slice(0,line.vertices.indexOf(tea)+1):line.points)
   const split=main.points.findIndex(p=>p[2]===gate.id)
   const approach=lines[0].slice(split)
   lines[0]=lines[0].slice(0,split+1)
@@ -298,9 +300,9 @@ return draw(W,H,()=>{
    else flower(x,y,[milk,pink,0xffdc31][rand(3)])
   }
   // 层层内收，避免在岔口、转角和地标前场留下一圈接缝。
-  function paving(line,layers){
+  function paving(line,layers,length=line.length){
    const spine=[]
-   for(let s=0;s<=line.length;s+=.5)spine.push(at(line,s))
+   for(let s=0;s<=length;s+=.5)spine.push(at(line,s))
    for(const [inset,color] of layers){
     const w=line.radius-inset
     for(const p of spine)o(R(p.x),R(p.y),w,w,color)
@@ -311,10 +313,11 @@ return draw(W,H,()=>{
   }
   // 支路的浅石板夹着草缝，栈桥上另铺木板。
   for(const line of roads.slice(1)){
-   paving(line,[[0,0x95c268],[1,0xc4db82]])
-   const count=R(line.length/6)
+   const length=line===tea.road?tea.s:line.length
+   paving(line,[[0,0x95c268],[1,0xc4db82]],length)
+   const count=R(length/6)
    for(let i=1;i<=count;i++){
-    const p=at(line,line.length*i/count),x=R(p.x),y=R(p.y)
+    const p=at(line,length*i/count),x=R(p.x),y=R(p.y)
     const w=i%3===0?2:3
     o(x,y+1,w,2,0x999057);o(x,y,w,2,i%2?0xffe8b2:0xffdfa1)
     r(x-w+1,y-1,w+1,1,0xfff9d9)
@@ -374,7 +377,28 @@ return draw(W,H,()=>{
    r(x-2,y-6,5,7,ink)
   }
   for(const [x,y,n] of [[51,55,1],[45,290,0],[475,257,1],[111,199,2],[129,197,2],[145,199,0],[182,203,0],[197,211,0],[254,230,2],[265,242,2],[293,183,1],[278,189,1],[370,227,0],[386,228,0],[420,217,2],[237,55,1],[66,149,0],[148,87,2],[161,92,2],[322,99,2],[336,90,2],[356,92,0]])tree(x,y,n)
-  const tea=site('light')
+  function fireworkStall(){
+    for(let i=1;i<14;i++){
+      const p=at(tea.road,tea.s+(stall.s-tea.s)*i/14),x=R(p.x)+(i%2?1:-1),y=R(p.y)
+      o(x,y,2,1,0xdf9257);r(x-1,y-1,3,1,milk)
+      d(x+2,y-2,honey)
+    }
+    // 海风小摊的烟花箱、彩筒和一串暖灯。
+    const sx=stall.x+12,sy=stall.y-3
+    for(let i=0;i<3;i++){
+      const x=sx-4+i*4,y=sy-6-(i===1?3:0)
+      b(x-2,y,5,9,[red,honey,cyan][i],ink)
+      r(x-1,y+2,3,1,milk);d(x,y-1,ink);d(x+1,y-2,milk)
+    }
+    b(sx-7,sy-1,15,6,chest,ink);r(sx-6,sy,13,1,honey)
+    r(sx-1,sy,3,4,honey);d(sx,sy+1,milk)
+    for(let i=0;i<=24;i++)d(sx+7+i,sy+2+R(i*.48+2*Math.sin(i/8)),ink)
+    for(let i=0;i<4;i++){
+      const x=sx+9+i*6,y=sy+6+i*3+R(Math.sin(i))
+      r(x,y-3,1,3,ink);o(x,y,1,2,red);r(x,y-1,1,2,milk)
+    }
+  }
+  fireworkStall()
   lighthouse(tea.x+31,tea.y-6)
   const tx=tea.x-2,ty=tea.y-9
   o(tx,ty+3,14,3,grass[3])
@@ -519,15 +543,38 @@ function devonRex(x,y,colors){
 }
 
 // 小屋三景使用相同的 208 × 120 坐标和原版恐龙帽像素。
-function guest(x,y){
+function guest(x,y,pose){
  const rows=cast.characters.find(a=>a.name==='王一菲').rows
- rows.forEach((s,j)=>[...s].forEach((c,i)=>{
+ // 只取原画的帽子和脸。站姿自带的手脚从第 24 行开始，不能透到坐姿两侧。
+ rows.slice(0,23).forEach((s,j)=>[...s].forEach((c,i)=>{
   if(c!=='.')r(x-33+i*2,y+j*2,2,2,parseInt(cast.palette[c].slice(1),16))
  }))
- for(const a of [-1,1]){
-  const u=x+a*15
-  b(u-5,y+43,11,8,0x958a94,ink);b(u-4,y+46,9,6,0xffe1cd,ink)
- }
+ // 从肩膀向内收，沙发上露出膝盖和鞋，桌边的袖口搭过桌沿。
+ const half=pose==='lap'?[
+  '...##hhhhsss',
+  '..#llhhsssss',
+  '.#lllls##sss',
+  '.#slllsss###',
+  '.#ssss##fff#',
+  '..#ss##ffff#',
+  '...###b#ppp#',
+  '....#bb#####',
+  '....##bbbb##',
+  '.....kkkkkk.',
+  '.....kkkkkk.'
+ ]:[
+  '.##hhhhhssss',
+  '#lllhhssssss',
+  '#lllls##bbbb',
+  '#sllllss#bbb',
+  '#ss####ss#bb',
+  '.##ffff###bb',
+  '..#fffff#...',
+  '..#pfffp#...',
+  '...#####....'
+ ]
+ sprite(half.map(row=>row+[...row].reverse().join('')),x-12,y+44,
+  {'#':0x211d30,h:0xd9d4d0,l:0xbeb9c2,s:0x908996,b:0x484350,f:0xfcefe7,p:0xe8bda9,k:0x160f1b})
 }
 const cocoa=0x58313a
 function strawberry(x,y){
@@ -561,10 +608,8 @@ function windowSea(dark){
   const x=i*39+9,y=16+i%3*7,c=dark?0x506297:milk
   o(x,y,13,2,c);o(x+3,y-3,6,4,c)
  }
- for(const x of [77,122]){
-  o(x,14,7,7,light)
-  if(dark)o(x-3,11,6,6,0x25355f)
- }
+ o(77,14,7,7,light)
+ if(dark)o(74,11,6,6,0x25355f)
  if(dark)for(let i=0;i<26;i++)d((17*i)%180,(i*13)%29,milk)
  r(0,41,208,25,water[1])
  for(let i=0;i<32;i++)r(i*29%180,42+i*3%14,8,1,water[3])
@@ -572,7 +617,38 @@ function windowSea(dark){
  b(83,25,9,6,light,ink);r(82,24,11,2,ink);r(85,22,5,2,ink)
  for(let i=0;i<4;i++)r(82+i,46+i*2,10-i*2,1,light)
 }
-function lounge(dark){
+// 左扶手上的「菲常困」。枕套按列倾斜，字形单独排格，避免挤断细笔画。
+function sleepyPillow(x,y){
+ const trim=0xffb777,cloth=0xffebce,thread=0x571f27,orange=0xf9671a
+ for(let j=0;j<28;j++){
+  const start=F(j/6),inset=j<2||j>25?0:1
+  for(let i=inset;i<41-inset;i++){
+   const edge=min(i-inset,40-i-inset,j,27-j)
+   const u=start+i
+   d(x+u,y+j-F(u/5),edge===0?cocoa:edge===1?trim:cloth)
+  }
+ }
+ const type={a:thread}
+ sprite([
+  '..a...a..','aaaaaaaaa','..a...a..','...a.a...','aaaa.aaaa',
+  '...a.a...','.aaa.aaa.','...a.a...','aaaa.aaaa','...a.a...','..aa.a...'
+ ],x+7,y+6,type)
+ sprite([
+  '.a..a..a.','..a.a.a..','...aaaaaa','aaaa....a','a.......a',
+  '..aaaaa..','..a...a..','..aaaaa..','....a....','.aaaaa...','.a..aaaa.','.a..a..a.','....a.aa.'
+ ],x+18,y+1,type)
+ sprite([
+  '...aaaaa.','.aaa...aa','aa..a...a','a...a...a','a.aaaaa.a',
+  'a..aaa..a','a.a.a.a.a','a...a...a','aa......a','.aaaaaaaa'
+ ],x+29,y+1,type)
+ sprite(['..aa...aa...','..apa.aapa..','..agggggga..','.agggwgggga.',
+         'aaawawwwawaa','awwawwpwawwa','.aa.aaaa.aa.'],x+7,y-7,
+        {a:ink,g:0x96929c,p:pink,w:white})
+ sprite(['........aaa','.........a.','....aaa.aaa','.....a.....','aaa.aaa....','.a.........','aaa........'],x+26,y-5,{a:orange})
+ path([x+8,y+20,x+12,y+18,x+17,y+19,x+22,y+16,x+25,y+16],orange)
+ sprite(['.aaa.......','a...a..aaa.','a.a.a.a...a','a...a.a.a.a','.aaa..a...a','...a.a.aaa.','....a......'],x+28,y+12,{a:orange})
+}
+function lounge(dark,empty=false){
  theme(dark)
  return draw(208,120,()=>{
   windowSea(dark)
@@ -591,9 +667,10 @@ function lounge(dark){
   b(89,48,99,41,0xb7454d,cocoa);r(92,49,92,3,0xec7667)
   b(81,75,109,22,0xc8524c,cocoa);r(85,76,98,3,0xf38b70)
   for(const x of [73,179]){b(x,66,19,33,0x9c3848,cocoa);r(x+2,67,15,3,0xf38b70)}
-  b(94,60,21,17,milk,cocoa);sprite(masks.heart,101,65,{r:red,w:white})
+  l(83,87,120,80,0x862e40,2)
+  sleepyPillow(76,60)
   b(168,67,15,22,honey,cocoa);for(let i=0;i<4;i++)r(170+i*3,68,1,22,milk)
-  guest(143,29);devonRex(143,1)
+  if(!empty){guest(143,29,'lap');devonRex(143,1)}
   b(0,79,69,25,wood,cocoa);r(2,80,65,3,chest)
   for(let i=0;i<6;i++)b(6+i*5,86+i%2*2,6,15-i%2*2,[honey,cyan,pink][i%3],cocoa)
   b(42,87,19,12,milk,cocoa);r(48,90,7,2,wood)
@@ -611,7 +688,7 @@ function lounge(dark){
   b(137,92,14,14,milk,cocoa);r(139,93,10,2,wood);sprite(masks.heart,141,97,{r:red,w:white})
  })
 }
-function studio(dark){
+function studio(dark,empty=false){
  theme(dark)
  return draw(208,120,()=>{
   windowSea(dark)
@@ -636,9 +713,10 @@ function studio(dark){
    b(x,37,10,13,[cyan,honey,pink][i],wood);r(x,37,10,2,milk);r(x,48,10,2,milk)
   }
   r(165,50,38,3,wood)
-  guest(116,25);devonRex(56,45)
+  if(!empty)devonRex(56,45)
   r(0,78,208,42,chest);r(0,79,208,39,0xe8ae6c)
   for(let j=82;j<120;j+=10)r(0,j,208,1,0xd99255)
+  if(!empty)guest(116,26,'table')
   b(45,83,112,37,green,leaf[0])
   for(let i=48;i<156;i+=8)r(i,84,1,35,leaf[4])
   for(let j=86;j<120;j+=8)r(46,j,110,1,leaf[4])
@@ -684,7 +762,7 @@ function programmes(){
 }
 
 // 茶桌、帽子、杯子与小猫的位置对应 map.css 内的触点。
-function teaScene(dark){
+function teaScene(dark,empty=false){
  theme(dark)
  return draw(208,120,()=>{
   r(0,0,208,60,dark?0x24345e:0x82d7ed)
@@ -715,16 +793,15 @@ function teaScene(dark){
   parasol(104,22,14)
   for(const x of [6,44,86,125,166,201])b(x,71,7,49,woodSet[2],woodSet[0])
   b(0,77,208,7,woodSet[2],woodSet[0]);r(0,78,208,2,woodSet[3])
-  guest(104,30)
   // 奶油格子桌布与小碟。
   o(104,112,103,32,wood);o(104,111,101,30,0xf59286)
   for(let j=0;j<40;j++)for(let i=0;i<208;i++){
    if(((i-104)/100)**2+((j-28)/27)**2<=1)
     d(i,80+j,[0xfff2d9,0xffceae,0xfda892][(F(i/10)%2)+(F(j/6)%2)])
   }
+  if(!empty)guest(104,28,'table')
   for(const [y,w,h,c] of [[99,23,7,0xd5816c],[97,23,7,wood],[97,22,6,white],[97,17,4,0xf2c891],[98,16,3,milk]])o(104,y,w,h,c)
-  o(162,89,16,2,0xd5816c)
-  devonRex(162,56)
+  if(!empty){o(162,89,16,2,0xd5816c);devonRex(162,56)}
   strawberry(106,105);sundae(138,111);cameraBox(167,102)
   b(69,90,19,15,0xe69841,cocoa);b(69,87,19,13,honey,cocoa)
   for(const x of [75,81])o(x,93,3,2,wood)
@@ -785,7 +862,12 @@ function images(){
   ['tea-day',teaScene(false)],['tea-night',teaScene(true)],['tea-snacks',snacks()],
   ['tea-sofa-day',lounge(false)],['tea-sofa-night',lounge(true)],
   ['tea-studio-day',studio(false)],['tea-studio-night',studio(true)],['tea-tv',programmes()],
-  ...require('./treasures.cjs').images()]
+  ...require('./treasures.cjs').images(),
+  ['tea-empty',draw(416,360,()=>[teaScene,lounge,studio].forEach((room,i)=>{
+    put(room(false,true),0,i*120)
+    put(room(true,true),208,i*120)
+  }))],
+  ['travel-cat',draw(48,36,()=>devonRex(24,0))]]
 }
 if(require.main===module)for(const [name,img] of images()){
  fs.writeFileSync(files.join(__dirname,'../assets/island',name+'.png'),png(img))

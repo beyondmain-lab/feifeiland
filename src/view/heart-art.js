@@ -136,6 +136,7 @@ const HeartArt=(()=>{
       }
       for(let i=0;i<12;i++)star(4+16*i,11+round(10*Math.sin(i*.3)),shine)
     }
+    if(!people){g.restore();return}
     // 右侧面 / 左侧面。接吻时只在眼部补闭眼与腮红，脚底对齐第 37 行。
     const kissing=near>=1 && (scene<5 || scene===9)
     const gap=round(30-13*near)

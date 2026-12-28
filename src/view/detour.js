@@ -48,6 +48,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
     grid()
   }
   function story(i,review){
+    if(i===1)IslandAlbum.remember('detour')
     IslandSound.fx(review?'page':'stamp')
     const c=chapters[i]
     reset(heading(i),c.title,c.before,'一页手账 · '+(i+1)+' / '+chapters.length)

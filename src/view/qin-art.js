@@ -98,7 +98,7 @@ const QinArt=(()=>{
     const cycle=wave%4.2
     const pose=still?0:cycle<1.4?0:cycle<1.48?1:cycle<1.57?2:cycle<1.65?1:
       cycle<2.6?0:cycle<3.1?3:cycle<3.6?4:0
-    g.drawImage(people,pose*33,16*44,33,44,x-16*scale,y-37*scale,33*scale,44*scale)
+    if(people)g.drawImage(people,pose*33,16*44,33,44,x-16*scale,y-37*scale,33*scale,44*scale)
     function sleeves(){
       for(const side of [-1,1]){
         const lane=side<0?0:2
@@ -124,7 +124,7 @@ const QinArt=(()=>{
       for(let i=0;i<13;i++)r(39+i*8,74,2,2,paper)
       r(145,75,3,18,ink);r(148,75,1,17,gold)
       r(154,89,1,15,gold);disk(154,98,2,jade);r(153,101,3,7,'#f55368')
-      sleeves()
+      if(people)sleeves()
       return
     }
     // 演奏时只占左岸 24 格，第一弦从 x=24 起。

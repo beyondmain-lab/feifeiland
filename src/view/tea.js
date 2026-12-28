@@ -167,6 +167,7 @@ function createTeaHouse(panel,replies,life){
     IslandSound.stopPendant()
     pop.textContent=''
     room=(n+3)%3;spots.textContent=''
+    IslandAlbum.remember(['tea','sofa','studio'][room])
     root.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.room)===room)))
     if(room===0){
       spot('仙豆糕',67,84,23,25,()=>react('cake'))

@@ -29,7 +29,7 @@
 }
 #scene-frame { overflow:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch }
 #scene-preview { display:block; width:100%; cursor:zoom-in; touch-action:manipulation }
-#scene-art, #scene-paint { width:100%; height:auto; aspect-ratio:16 / 9 }
+#scene-paint { width:100%; height:auto; aspect-ratio:16 / 9; object-fit:contain }
 #scene-preview:focus-visible { outline-offset:-5px }
 #panel.enlarged { max-width:1500px; padding:14px 12px 16px }
 @supports (width:max(1px,2px)) {
@@ -144,7 +144,7 @@
   grid-area:1 / 1; height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 176px);
   min-height:122px; max-height:338px;
 }
-.compact #panel.album-open:not(.enlarged) #scene-preview, .compact #panel.album-open:not(.enlarged) #scene-art, .compact #panel.album-open:not(.enlarged) #scene-paint {
+.compact #panel.album-open:not(.enlarged) #scene-preview, .compact #panel.album-open:not(.enlarged) #scene-paint {
   height:100%; object-fit:contain;
 }
 .compact .album-controls { grid-area:2 / 1; margin:8px 0 0 }
@@ -161,7 +161,7 @@
 .compact #panel.enlarged { max-width:none }
 .compact #panel.enlarged #scene-frame { max-height:none; width:calc(100% - 112px); margin:auto }
 .compact #panel.enlarged #scene-preview { min-width:0 }
-.compact #panel.enlarged #scene-art, .compact #panel.enlarged #scene-paint { height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 102px); min-height:140px; object-fit:contain }
+.compact #panel.enlarged #scene-paint { height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 102px); min-height:140px; object-fit:contain }
 .compact #panel.enlarged .album-controls { display:block; margin-top:7px }
 .compact #panel.enlarged .album-controls button { position:absolute; top:48%; width:44px }
 .compact #panel.enlarged #previous-item { left:12px }
@@ -171,3 +171,56 @@
 .low #motions { grid-gap:4px; padding:0 0 2px }
 #thumbnails canvas,#scene-paint {image-rendering:pixelated}
 #scene-paint:not([hidden]) {display:block}
+
+/* 旅行影集。未抵达时只有空相纸，切换画面不会改变岛上时辰。 */
+#scene-preview:disabled { opacity:1; cursor:default }
+#travel-blank:not([hidden]) {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  aspect-ratio:16/9; padding:12px; gap:8px; color:#69503a; font:600 14px/1.5 var(--ui);
+  background:linear-gradient(135deg,#fff9e9,#e7dbc4); outline:1px dashed #bc9e69; outline-offset:-8px;
+}
+#travel-blank strong { font:700 19px/1.3 var(--ui); letter-spacing:.12em }
+#panel.book-open #thumbnails .unvisited {
+  width:90px; height:55px; align-self:center; background:#ede2cc; color:#856444;
+  font:700 14px monospace; outline:1px dashed #ae895e; outline-offset:-6px;
+}
+#panel.book-open #thumbnails .unvisited[aria-pressed=true] {border-color:#cd641f}
+#travel-tools:not([hidden]) {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  gap:8px; margin:7px auto 0; font:700 14px/1.45 var(--ui); color:var(--jade)
+}
+#travel-tools button {
+  padding:0 12px; min-height:42px; border-radius:4px; border:1px solid #24676155;
+  font:inherit; background:#e2e9d8; color:#194a45;
+}
+#travel-tools button:active {background:#ffdfb3}
+#panel[data-archive="scenes"] .album-controls {margin-top:4px}
+.compact #panel.album-open[data-archive="scenes"]:not(.enlarged) #album {
+  grid-template-columns:82px minmax(0,1fr) 105px;
+}
+.compact #panel[data-archive="scenes"]:not(.enlarged) #travel-tools {grid-area:1 / 1 / 3 / 2; flex-direction:column; text-align:center}
+.compact #panel[data-archive="scenes"]:not(.enlarged) #scene-frame {grid-area:1 / 2}
+.compact #panel[data-archive="scenes"]:not(.enlarged) .album-controls {grid-area:2 / 2}
+.compact #panel[data-archive="scenes"]:not(.enlarged) #thumbnails {grid-area:1 / 3 / 3 / 4}
+.compact #panel[data-archive="scenes"] #item-title {font-size:14px; letter-spacing:0}
+.compact #travel-blank {width:100%; height:100%}
+.compact #panel.enlarged #travel-tools {display:none}
+.travel-notice {
+  position:absolute; z-index:120; top:calc(12px + var(--top)); right:calc(12px + var(--side));
+  max-width:80%; padding:5px 12px 5px 6px; display:flex; align-items:center; gap:9px;
+  color:#fff7df; background:#0b263dee; border:1px solid #ffdc9e99; border-radius:5px;
+  box-shadow:0 3px 12px #07192942; pointer-events:none; font:600 13px/1.4 var(--ui);
+}
+.travel-notice canvas { width:58px; height:34px; border:2px solid #fff6dc; image-rendering:pixelated }
+dialog .travel-notice {top:54px; right:12px}
+.stacked .travel-notice {font-size:12px; line-height:1.35}
+.travel-notice::before {
+  content:''; position:absolute; left:46px; bottom:4px; width:16px; height:12px;
+  background:radial-gradient(circle,#17344b 0 2px,#fff3dc 2px 3px,#ef781c 3px);
+  border:1px solid #fff3dc; border-radius:2px; box-shadow:0 -5px 0 -3px #fff3dc;
+}
+html:not(.still) .travel-notice { animation:travel-print 2.1s both }
+@keyframes travel-print {
+  0%,100% {opacity:0; transform:translateY(-8px)}
+  14%,83% {opacity:1; transform:translateY(0)}
+}

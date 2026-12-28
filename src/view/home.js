@@ -26,6 +26,7 @@
     const saved = JSON.parse(await platform.read(key))
     if (saved) {
       state.seenRewards = saved.seenRewards
+      state.travel=saved.travel
       state.audio = saved.audio
       state.traveler = saved.traveler
       state.life = progress.readLife(saved.life)
@@ -74,6 +75,7 @@
   function change(opt) {
     state[opt] = !state[opt]
     applySettings()
+    if(opt==='night')map.refresh()
     store()
   }
   $('#time').addEventListener('click', () => change('night'))
@@ -104,13 +106,13 @@
     if(travel)map.travelTo(id)
     else map.rejoin(id)
   },()=>explore(false))
-  IslandAlbum.setPainter(theatre.paintScene)
+  IslandAlbum.connect(theatre.paintScene,state,store)
   const campus=createCampusGallery(panel,openPanel,active=>map.frameCampus(active))
   const map = createIslandMap(state, theatre, stop => {
     if (stop.id==='light') return openTea(stop)
     if (stop.id==='academy' || stop.id==='dance') return life.visit(stop.id)
     if (progress.treasures[stop.id]) return life.visit(stop.id)
-  }, {openPanel,store,lifeArt:site=>life.art(site)})
+  }, {openPanel,store,lifeArt:site=>life.art(site),night:()=>{if(!state.night)change('night')}})
 
   // 每次落座重新开始，点心和对白不进入存档。
   const replies = {
@@ -130,8 +132,8 @@
   })
   const teaHouse=createTeaHouse(panel,replies,life)
   function openTea(stop) {
-    teaHouse(state.night)
     openPanel('tea',stop.name)
+    teaHouse(state.night)
   }
   function explore(active) {
     if (panel.open) panel.close()
@@ -237,6 +239,7 @@
     if(!resetCheck.open)return
     resetCheck.close()
     progress.reset(state)
+    IslandAlbum.resetTravel()
     rewards.cancel()
     rewards.refresh()
     map.reset()
@@ -259,13 +262,20 @@
     if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) dismissPanel()
   })
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !panel.open && !$('#theatre').open && stage.classList.contains('exploring')) explore(false)
+    if (event.key === 'Escape' && !panel.open && !$('#theatre').open && stage.classList.contains('exploring')){
+      if(!map.endShow())explore(false)
+    }
   })
   if (location.hash==='#map' || location.hash==='#tea') explore(true)
   if (location.hash==='#book') archive()
   if (location.hash==='#settings') showSettings()
   // 预览不触发地点收集。
-  if (location.hash==='#academy') { explore(true); life.visit('academy') }
+  if (location.hash==='#academy') {
+    explore(true)
+    life.visit('academy')
+    // 直达不会经过地图的到站回调。只留影，场记板仍由玩家打板收取。
+    IslandAlbum.remember('academy')
+  }
   if (location.hash==='#tea') openTea(IslandTrails.stops.find(stop => stop.id==='light'))
   if (location.hash==='#theatre') theatre.open()
   if (location.hash==='#finale') theatre.open('finale')

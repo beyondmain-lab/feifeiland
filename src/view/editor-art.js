@@ -176,14 +176,14 @@ function drawEditor(canvas,people,s,beat=0) {
     const nap=s.reaction==='han' || beat===4, eating=s.reaction==='eat'
     const col=nap||eating?2:beat===1?1:beat===2?2:beat===3?3:0
     const y=nap?22:0
-    g.drawImage(people,33*col,44*3,33,44,195,3+y,99,132)
+    if(!s.scenery)g.drawImage(people,33*col,44*3,33,44,195,3+y,99,132)
     if(nap)text('Z z',271,63,13,navy)
     if(eating || s.reaction==='found' || s.reaction==='drawer')heart(273,47,red,2)
     if(s.reaction==='clock')text('?',274,50,16,ink)
     for(let i=0;i<4;i++)rect(0,106+i*20,384,21,['#75b6ae','#86cec0','#98dacf','#b5e6cf'][i])
     for(let i=0;i<30;i++)rect(i*47%375,109+i*13%67,9,1,'#ffffff4d')
     if(s.step>1)rect(0,106,384,78,'#ffb85830')
-    for(const x of [222,254]){box(x,102,14,10,light);box(x+1,104,12,8,'#ffe0c8')}
+    if(!s.scenery)for(const x of [222,254]){box(x,102,14,10,light);box(x+1,104,12,8,'#ffe0c8')}
     if(eating)snack(235,beat===1?86:92,EditorRules.snacks.findIndex(r=>r[0]===s.snacks[s.snacks.length-1]))
     monitor()
     // 爱心台灯、悬挂的小兔。

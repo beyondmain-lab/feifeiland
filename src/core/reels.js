@@ -46,7 +46,7 @@ const ReelRules = (() => {
   }
   // 初始和重置共用一份清单。状态对象由各视图共享，重置时保留其引用与个人设置。
   function resetProgress(state){
-    return Object.assign(state,{opened:[],found:[],life:readLife(),films:[],fan:null,festival:[],curtain:false,
+    return Object.assign(state,{opened:[],found:[],travel:[],life:readLife(),films:[],fan:null,festival:[],curtain:false,
       seenRewards:[],neon:neon.read(),heart:heart.read(),detour:detour.read(),
       qin:null,siyingBest:null,finale:false,finaleTicket:null,finalePhoto:null})
   }

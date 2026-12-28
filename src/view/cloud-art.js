@@ -306,9 +306,9 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     rect(x-3,y+11,2,5,'#d8506c')
   }
   function finale(s,t) {
-    if(s.scenery)return
     bridge(35,91,122)
     stand(53,91)
+    if(s.scenery)return
     hero(2,0,90,90,2)
     const p=Math.min(1,t/1.15)
     feathers.forEach((f,i)=>{
@@ -361,6 +361,7 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
       if(x-left< -12 || x-left>212)continue
       puff(x-left,y)
     }
+    if(s.scenery){g.restore();return}
     const col=s.ground<0?(s.vy<0?6:8):s.moving?10+Math.floor(s.x/6)%4:0
     const x=s.x-left
     if(s.ground>=0)rect(x-7,s.y+1,14,2,'#799aba')

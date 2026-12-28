@@ -45,6 +45,7 @@ const DetourArt=(()=>{
       colors.forEach((c,i)=>r(0,i*h,192,h+1,c))
     }
     function actor(row,x,y,pose=0,scale=2){
+      if(!people)return
       const left=round(x-16.5*scale)
       g.drawImage(people,pose*33,row*44,33,44,left,y-38*scale,33*scale,44*scale)
     }

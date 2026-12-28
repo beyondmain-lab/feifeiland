@@ -319,6 +319,7 @@ function drawNeon(canvas,s,fx={}){
     g.setTransform(scale,0,0,scale,0,0)
     if(scene===3||scene===5)city()
     else room()
+    if(s.scenery)return
     if(bonus){
       for(let j=0;j<20;j++){
         const a=2*PI*j/20

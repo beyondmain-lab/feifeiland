@@ -40,6 +40,7 @@ function createIslandMap(state, theatre, visit, controls) {
   const card=$('arrival')
   const side=$('arrival-side')
   const bench=stops.find(stop=>stop.id==='detour')
+  const beach=stops.find(stop=>stop.id==='fireworks')
   const umbrella=bench.road.junction
   const benchShows=$('bench-shows')
   let showing,requested
@@ -61,17 +62,24 @@ function createIslandMap(state, theatre, visit, controls) {
     return {bulb,id:i<program.length?program[i].id:'finale'}
   })
   side.addEventListener('click',()=>{
-    if(position.id==='escape')go(onward(position).next)
+    if(position.id==='light')go(beach)
+    else if(position.id==='escape')go(onward(position).next)
     else go(position===umbrella?bench:umbrella,position===bench)
   })
   function dismiss(returnFocus=false) {
-    const restore=returnFocus || card.contains(document.activeElement)
+    if(!card.hidden)IslandSound.queue(null)
+    const restore=returnFocus || card.contains(document.activeElement) || invite.contains(document.activeElement)
+    invite.hidden=true
+    if(!programme.hidden)hours(false)
+    $('explore').classList.remove('shore-open')
     card.hidden=true
     $('journey').hidden=false
     if (restore) $('onward').focus({preventScroll:true})
   }
   function arrive(stop) {
     IslandSound.fx('arrive')
+    if(progress.treasures[stop.id])IslandAlbum.remember(stop.id)
+    if(stop===beach)return welcome()
     present(stop,requested)
   }
   function present(stop,id,focus=true) {
@@ -90,9 +98,10 @@ function createIslandMap(state, theatre, visit, controls) {
       b.setAttribute('aria-pressed',String(key===showing))
       b.setAttribute('aria-label',b.textContent+' · '+theatre.preview(key).name)
     })
-    side.hidden=stop!==umbrella && stop!==bench && stop.id!=='escape'
-    side.textContent=stop.id==='escape'?'去'+onward(stop).next.name+' ›':stop===umbrella?'岔路 · 爱心长椅 ›':'‹ 返回赤伞'
+    side.hidden=stop!==umbrella && stop!==bench && stop.id!=='escape' && stop.id!=='light'
+    side.textContent=stop.id==='light'?'去烟花滩 ›':stop.id==='escape'?'去'+onward(stop).next.name+' ›':stop===umbrella?'岔路 · 爱心长椅 ›':'‹ 返回赤伞'
     const blocked=reel && !progress.available(state,showing),done=reel && progress.cleared(state,showing)
+    IslandSound.queue(reel && !blocked?showing:null)
     const remaining=progress.missing(state)
     $('arrival-title').textContent=reel?reel.name:stop.name
     const credit=reel?mapCredit(showing,reel):'自由探索'
@@ -144,6 +153,68 @@ function createIslandMap(state, theatre, visit, controls) {
   let frame = 0, last = 0, traveled = 0, path, returning = false
   let ridingRight=false
   const visible = () => !$('explore').hidden
+  const invite=$('shore-invite'),fire=$('shore-start'),programme=$('shore-program')
+  function hours(expanded=!programme.hidden){
+    const picking=state.night && expanded
+    programme.hidden=!picking
+    fire.hidden=picking
+    invite.classList.toggle('picking',picking)
+    fire.setAttribute('aria-expanded',String(picking))
+    $('shore-hide').setAttribute('aria-label',picking?'收起烟花选择栏':'收起烟花提示')
+    $('shore-hours').textContent=state.night?'今晚营业中 · 共八幕':'入夜后营业 · 切换夜景即可放烟花'
+    fire.textContent=state.night?'放烟花':'切换夜景'
+  }
+  function focusChoice(button=programme.querySelector('[aria-pressed="true"]')){
+    button.focus({preventScroll:true})
+    // 仅滚动选幕列表，避免手动横屏时把整张地图一起推走。
+    const left=button.offsetLeft,right=left+button.offsetWidth
+    if(left<programme.scrollLeft)programme.scrollLeft=left
+    else if(right>programme.scrollLeft+programme.clientWidth)programme.scrollLeft=right-programme.clientWidth
+  }
+  function welcome(){
+    hours()
+    invite.hidden=false
+    $('explore').classList.add('shore-open')
+    $('journey').hidden=true
+    if(programme.hidden)fire.focus({preventScroll:true})
+    else focusChoice()
+  }
+  const show=createShoreShow(stage,view,plane,beach,()=>({x,y,scale}),()=>{
+    plane.style.transformOrigin=''
+    camera(x,y)
+    view.style.backgroundSize=64*scale+'px '+64*scale+'px'
+    if(visible())welcome()
+  })
+  function foldProgramme(){
+    if(invite.hidden || programme.hidden)return false
+    hours(false)
+    fire.focus({preventScroll:true})
+    return true
+  }
+  function playFireworks(index){
+    if(invite.hidden || programme.hidden || !state.night || position!==beach || target || show.active)return
+    gesture=null
+    invite.hidden=true
+    show.start(state.still,index)
+    IslandAlbum.remember('fireworks')
+    return true
+  }
+  programme.addEventListener('keydown',event=>{
+    if(event.key!=='ArrowLeft' && event.key!=='ArrowRight')return
+    const step=event.key==='ArrowRight'?1:-1
+    const entries=Array.from(programme.children),current=entries.indexOf(event.target)
+    if(current<0)return
+    event.preventDefault()
+    focusChoice(entries[(current+step+entries.length)%entries.length])
+  })
+  $('shore-hide').addEventListener('click',()=>{if(!foldProgramme())dismiss(true)})
+  fire.addEventListener('click',()=>{
+    if(invite.hidden || position!==beach || target || show.active)return
+    if(!state.night)return controls.night()
+    show.populate(programme,playFireworks)
+    hours(true)
+    focusChoice()
+  })
   const signs = stops.map(stop => {
     const button = document.createElement('button')
     button.className = 'map-stop' + (stop.road.junction ? ' detour' : '')
@@ -242,6 +313,7 @@ function createIslandMap(state, theatre, visit, controls) {
     draw(0)
     if (full) center()
     else if (!follow) camera(w/2-focusX*scale,h/2-focusY*scale)
+    if(show.active)show.resize()
   }
   function mode(all) {
     full=all
@@ -283,6 +355,7 @@ function createIslandMap(state, theatre, visit, controls) {
   }
   function stop() {
     cancelAnimationFrame(frame)
+    IslandSound.queue(null)
     target=null
     marker.hidden=true
     draw(0)
@@ -315,12 +388,15 @@ function createIslandMap(state, theatre, visit, controls) {
     if(stop)go(stop,false,id)
   }
   function go(point,backToRoad=false,id) {
-    if (!visible() || panel.open || $('theatre').open) return
+    if (!visible() || panel.open || $('theatre').open || show.active) return
+    if(!backToRoad && point.road===beach.road && point.s>=beach.s-10)point=beach
     dismiss()
     cancelAnimationFrame(frame)
     target=point
     requested=id
     returning=backToRoad
+    const destination=id || point.id
+    IslandSound.queue(!backToRoad && destination && progress.available(state,destination)?destination:null)
     path=route(position,target)
     last=traveled=0
     mode(false)
@@ -390,6 +466,7 @@ function createIslandMap(state, theatre, visit, controls) {
     },
     travelTo,
     reset() {
+      show.end()
       gesture=null
       cancelAnimationFrame(frame)
       target=null
@@ -410,8 +487,9 @@ function createIslandMap(state, theatre, visit, controls) {
       if(position.name && theatre.preview(id))present(position,id)
       else $('onward').focus({preventScroll:true})
     },
-    leave() { gesture=null; dismiss(); stop() },
-    refresh(){describe();if(visible())draw(0)}
+    endShow(){return show.end() || foldProgramme()},
+    leave() { show.end(); gesture=null; dismiss(); stop() },
+    refresh(){hours();describe();if(visible())draw(0)}
   }
 }
 if (typeof module!=='undefined') module.exports={resolveIslandTraveler,ridingPose}

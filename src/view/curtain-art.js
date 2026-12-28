@@ -267,7 +267,7 @@ function createCurtainPainter(g,{rect,box,disk,line,glyph,hero,shine}){
       })
     }
     if(s.hidden && s.phase==='closet')velvet(77,4,38,84)
-    else actor(s,96,86,intro?3:2)
+    else if(!s.scenery)actor(s,96,86,intro?3:2)
     if(intro){gram(47,78);trunk(144,84);prop(0,142,61);shine(61,32);shine(133,24)}
     if(dance && R.cue(s)){shine(60,56);shine(132,56)}
     for(let i=0;i<16;i++){

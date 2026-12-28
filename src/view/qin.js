@@ -27,12 +27,35 @@ function qinClockState(state,elapsed,waiting){
 function qinInterrupted(last,time){
   return time-last>.18 || time<last-.01
 }
-if(typeof module!=='undefined')module.exports={crossedStrings,qinLatency,qinInputTime,qinClockState,qinInterrupted}
+// 直达片头时可能还没有用户手势。先解出 PCM，等共享时钟可用后再转成播放缓冲。
+function createQinSample(readTone){
+  let pcm,buffer
+  return engine=>{
+    if(buffer)return buffer
+    if(!pcm){
+      const raw=atob(readTone().replace(/-/g,'+').replace(/_/g,'/'))
+      pcm=new Float32Array(raw.length/2)
+      for(let i=0;i<pcm.length;i++){
+        const v=raw.charCodeAt(2*i)+raw.charCodeAt(2*i+1)*256
+        pcm[i]=(v>=32768?v-65536:v)/32768
+      }
+    }
+    if(!engine || engine.state==='closed')return
+    const sample=engine.createBuffer(1,pcm.length,16000)
+    sample.getChannelData(0).set(pcm)
+    pcm=null
+    buffer=sample
+    return buffer
+  }
+}
+if(typeof module!=='undefined')module.exports={crossedStrings,qinLatency,qinInputTime,qinClockState,qinInterrupted,createQinSample}
 function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,count,toMap,focusScreen,opening}){
   const Q=QinScore, keys=['KeyD','KeyF','KeyJ','KeyK']
   const names=['初见','远行','归梦'], strings=[62,64,66,69]
   const pointers=new Map()
   const voices=new Set()
+  const prepareSample=createQinSample(()=>QinTone)
+  IslandSound.registerMusic('qin',prepareSample)
   let current,ctx,sample,bus,delay,limiter,frame,origin,clock,offset,mode,sign
   let latency=0,nextBacking=0,lastProgress=0
   function clearSound(){
@@ -53,16 +76,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
       const pending=ctx.resume()
       if(pending)pending.catch(()=>{})
     }
-    if(!sample){
-      const raw=atob(QinTone.replace(/-/g,'+').replace(/_/g,'/'))
-      const buffer=ctx.createBuffer(1,raw.length/2,16000)
-      const data=buffer.getChannelData(0)
-      for(let i=0;i<data.length;i++){
-        const v=raw.charCodeAt(2*i)+raw.charCodeAt(2*i+1)*256
-        data[i]=(v>=32768?v-65536:v)/32768
-      }
-      sample=buffer
-    }
+    sample=prepareSample(ctx)
     bus=ctx.createGain()
     bus.gain.value=.63*IslandSound.level('music')
     limiter=ctx.createDynamicsCompressor()
@@ -215,6 +229,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     }
     function run(withAudio){
       if(!active())return
+      IslandAlbum.remember('qin')
       cancelAnimationFrame(frame)
       clock=withAudio
       mode='playing'

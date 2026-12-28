@@ -1,0 +1,84 @@
+/* 西岸小摊沿用地图的到站操作，不在舞台外再开窗口。 */
+#shore-invite {
+  position:absolute; z-index:7; left:50%; bottom:var(--map-y); transform:translateX(-50%);
+  width:max-content; max-width:calc(100% - 2 * var(--map-x));
+  background:linear-gradient(105deg,#071f39f7,#103750f2);
+  border:1px solid #fbe2b18c; border-radius:8px; box-shadow:0 5px 18px #03172847;
+  padding:10px 5px 10px 15px; color:#fffaf1; text-align:left;
+}
+#shore-invite:not([hidden]) {display:flex;align-items:center}
+#shore-invite strong {font:700 19px/1.5 var(--serif);letter-spacing:.06em}
+#shore-hours {display:block;color:#ffda96;font:600 13px/1.55 var(--ui)}
+#shore-invite button,#shore-end {
+  min-height:44px; min-width:40px; font:700 15px/1 var(--ui); color:#fff7e0; flex:none;
+  white-space:nowrap; touch-action:manipulation; cursor:pointer;
+}
+#shore-start,#shore-end {
+  padding:0 13px; margin-left:12px; border-radius:6px; border:1px solid #ffc574a6;
+  background:#16485d;
+}
+#shore-start::before {content:'✦';color:#ffaf4b;margin-right:5px}
+#shore-invite #shore-hide {font-size:22px}
+#shore-start:active,#shore-end:active {background:#326880}
+#explore.shore-open .camera-tools {visibility:hidden}
+#viewport .map-stop[data-stop="fireworks"] {margin-top:0;transform:translate(-50%,-100%);top:var(--roof);color:#ffe4ae}
+#viewport .map-stop[data-stop="fireworks"]::before {content:'✦';position:static;margin-right:4px;color:#ffaf42}
+#viewport.mini .map-stop[data-stop="fireworks"] {opacity:1;pointer-events:auto}
+#shore-show,#shore-show canvas {position:absolute;inset:0;top:0;left:0;width:100%;height:100%}
+#shore-show {z-index:10;overflow:hidden;touch-action:none}
+#shore-show canvas {pointer-events:none}
+#shore-act {position:absolute;height:1px;width:1px;clip-path:inset(50%);overflow:hidden}
+#shore-end {position:absolute;right:var(--map-x);bottom:var(--map-y);background:#071e36bf;font-size:13px}
+.stage.shore-live .top-actions,.shore-live .island-nav,.shore-live .camera-tools,
+.shore-live #journey,.shore-live .map-stop,.shore-live #explore::after {visibility:hidden}
+.shore-live #viewport {pointer-events:none}
+.shore-live #traveler {transform-origin:48.485% 84.091%}
+.stacked #shore-invite {width:calc(100% - 2 * var(--map-x));padding:9px 0 9px 10px}
+.stacked #shore-invite > div:first-child {flex:1}
+.stacked #shore-start {padding:0 8px;margin-left:4px}
+.stacked #shore-hours {font-size:12px}
+
+/* 只让图标在窄屏横向滚动，分隔线和关闭键始终留在右侧。 */
+#shore-invite.picking:not([hidden]) {
+  --shore-key:54px;--shore-gap:8px;
+  width:max-content;max-width:calc(100% - 2 * var(--map-x));
+  bottom:calc(var(--bottom) + 15px);padding:6px 8px;gap:8px;
+  border:1px solid #80c3df80;border-radius:18px;background:#10243ff7;
+  box-shadow:0 4px 15px #06142640;
+}
+#shore-invite.picking > div:first-child {display:none}
+#shore-program:not([hidden]) {
+  position:relative;display:flex;min-width:0;gap:var(--shore-gap);
+  overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;
+  scrollbar-width:none;scroll-snap-type:x proximity;
+}
+#shore-program::-webkit-scrollbar {display:none}
+#shore-program button,#shore-invite.picking #shore-hide {
+  display:grid;place-items:center;width:var(--shore-key);height:var(--shore-key);
+  flex:none;position:relative;margin:0;
+}
+#shore-program button {
+  border:2px solid transparent;border-radius:13px;
+  scroll-snap-align:start;touch-action:pan-x;
+}
+#shore-program canvas {width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
+#shore-program button[aria-pressed="true"],#shore-program button:active {
+  background:#69452b;border-color:#ffad55;
+}
+#shore-invite.picking #shore-hide {
+  width:calc(var(--shore-key) + 5px);padding-left:6px;
+  font:500 30px/1 var(--ui);color:#e4f1ff;border-radius:10px;
+}
+#shore-invite.picking #shore-hide::before {
+  content:'';position:absolute;left:0;top:18%;height:64%;width:2px;background:#617790;
+}
+#shore-invite.picking button:focus-visible {outline:2px solid #a7e7ff;outline-offset:-4px;box-shadow:none}
+@media (hover:hover) {
+  #shore-program button[aria-pressed="false"]:hover {background:#21425e}
+  #shore-invite.picking #shore-hide:hover {color:#ffc07b}
+}
+.narrow #shore-invite.picking:not([hidden]),.compact #shore-invite.picking:not([hidden]) {
+  --shore-key:44px;--shore-gap:5px;gap:5px;padding:5px 6px;
+  bottom:calc(var(--bottom) + 8px);border-radius:15px;
+}
+.narrow #shore-program button,.compact #shore-program button {border-radius:10px}

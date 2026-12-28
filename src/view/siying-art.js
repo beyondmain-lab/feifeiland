@@ -89,6 +89,7 @@ function createSiyingPainter(g,{rect,box,disk,line,hero,shine,img,glyph,demon}){
   return (s,still)=>{
     if(s.mode==='title'||s.mode==='won'){
       backdrop(s.mode==='won'?2:0,0)
+      if(s.scenery)return
       rect(0,0,192,108,'#41142a45')
       disk(104,43,36,'#ffae5c38')
       parasol(110,43,29,.2,s.mode==='won'?purple:gold)
