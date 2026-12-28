@@ -141,7 +141,7 @@ const NeonRules=(()=>{
     s.tip=first?'解锁 '+rewards[s.theme]:'海报已收入相册'
     return true
   }
-  return {names,options,tasks,themes,rewards,frames,formats,captions,times,limit,checklist,read,cleared,hidden,
+  return {names,options,tasks,themes,rewards,frames,formats,captions,times,lighting,limit,checklist,read,cleared,hidden,
     fresh,open,photo,current,act}
 })()
 if(typeof module!=='undefined')module.exports=NeonRules

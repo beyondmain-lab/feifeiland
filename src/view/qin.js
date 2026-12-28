@@ -1,4 +1,11 @@
 'use strict'
+// 一帧内手指可能越过多条弦，按经过的先后顺序检查滑音。
+function crossedStrings(from,to){
+  const lanes=[]
+  for(let i=1;i<=Math.abs(to-from);i++)lanes.push(from+Math.sign(to-from)*i)
+  return lanes
+}
+if(typeof module!=='undefined')module.exports={crossedStrings}
 function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,count,toMap,focusScreen,opening}){
   const Q=QinScore, keys=['KeyD','KeyF','KeyJ','KeyK']
   const names=['初见','远行','归梦'], strings=[62,64,66,69]
@@ -129,21 +136,24 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
   function begin(free){
     opening.hide()
     cancelAnimationFrame(frame)
-    current=Object.assign(Q.fresh(),{free,lights:[0,0,0,0],t:0})
+    current=Object.assign(Q.fresh(),{free,lights:[-2,-2,-2,-2],t:0})
     if(free)current.notes=[]
     offset=0
     resume()
   }
   function pause(){
     if(mode!=='playing' && mode!=='starting')return
+    const at=mode==='starting'?offset:Math.max(offset,now()-origin)
     mode='pause'
     const s=current
     cancelAnimationFrame(frame)
     clearSound()
     pointers.clear()
-    offset=Math.max(0,Q.rewindHeld(s,s.t))
+    offset=Q.rewindHeld(s,at)
+    s.t=offset
     s.lights.fill(-2)
     panel()
+    paint(s)
     mission.textContent='已暂停'
     cue.textContent=s.free?'可以继续自由弹奏。':'继续时会预留一秒准备。'
     button('继续演奏',resume,'major wide').focus({preventScroll:true})
@@ -182,11 +192,16 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
         area.setPointerCapture(e.pointerId)
         strike(lane(e),e.pointerId)
       })
-      area.addEventListener('pointermove',e=>{
-        if(pointers.has(e.pointerId) && pointers.get(e.pointerId)!==lane(e))move(e.pointerId,lane(e))
-      })
-      for(const name of ['pointerup','lostpointercapture','pointercancel'])
-        area.addEventListener(name,e=>lift(e.pointerId))
+      function track(e){
+        if(mode!=='playing' || !pointers.has(e.pointerId))return
+        const i=lane(e)
+        if(pointers.get(e.pointerId)!==i)move(e.pointerId,i)
+      }
+      area.addEventListener('pointermove',track)
+      // 部分手机只在抬手时送达最后坐标，先结算跨弦，再松手。
+      area.addEventListener('pointerup',e=>{track(e);lift(e.pointerId)})
+      for(const name of ['lostpointercapture','pointercancel'])
+        area.addEventListener(name,e=>{if(pointers.has(e.pointerId))pause()})
       sign=element('span',objects,'qin-sign')
       button(s.free?'回到曲目':'暂停',s.free?show:pause,'major')
       if(withAudio)volume()
@@ -200,7 +215,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
         for(const n of Q.backing)if(n.at>=offset)pluck(n.pitch,n.volume,origin+n.at)
         if(!offset)for(let i=1;i<=3;i++)pluck(74,.23,origin+Q.lead-2*Q.unit*i)
       }
-      frame=requestAnimationFrame(tick)
+      tick()
     }
     try{await sound()}catch(error){
       if(s===current && pending.isConnected)clearSound()
@@ -232,8 +247,11 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
   }
   function move(id,i){
     const t=now()-origin
+    const from=pointers.get(id)
     pointers.set(id,i)
-    ring(i,current.free?strings[i]:Q.glide(current,id,i,t),t)
+    for(const lane of crossedStrings(from,i)){
+      ring(lane,current.free?strings[lane]:Q.glide(current,id,lane,t),t)
+    }
   }
   function lift(id){
     if(pointers.delete(id) && mode==='playing')Q.release(current,id,now()-origin)
@@ -250,7 +268,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
       if(!e.repeat)strike(i,e.code)
     }
   })
-  film.addEventListener('keyup',e=>lift(e.code))
+  window.addEventListener('keyup',e=>lift(e.code))
   function tick(){
     const s=current
     if(!film.open || mode!=='playing')return
@@ -265,7 +283,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
       const line=s.combo+' 连击  ·  '+s.perfect+' 绝妙'
       if(mission.textContent!==line)mission.textContent=line
     }
-    const msg=s.free?'':s.t<Q.lead-.5?String(Math.ceil((Q.lead-.5-s.t)/(2*Q.unit))):s.t<offset?'准备':s.until>s.t?s.feedback:''
+    const msg=s.free?'':s.t<offset?'准备':s.t<Q.lead-.5?String(Math.ceil((Q.lead-.5-s.t)/(2*Q.unit))):s.until>s.t?s.feedback:''
     sign.hidden=!msg
     if(sign.textContent!==msg)sign.textContent=msg
     paint(s)

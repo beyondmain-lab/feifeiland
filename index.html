@@ -84,6 +84,7 @@
   <script defer src="./src/view/theatre.js"></script>
   <script defer src="./src/view/map.js"></script>
   <script defer src="./src/view/campus.js"></script>
+  <script defer src="./src/view/scene-list.js"></script>
   <script defer src="./src/view/albums.js"></script>
   <script defer src="./src/view/tea.js"></script>
   <script defer src="./src/view/life.js"></script>
@@ -338,6 +339,7 @@
         <div id="scene-frame" hidden>
           <button type="button" id="scene-preview" aria-label="放大场景">
             <img id="scene-art" alt="" width="192" height="108">
+            <canvas id="scene-paint" width="384" height="216" role="img" hidden></canvas>
           </button>
         </div>
         <button type="button" id="actor" hidden>

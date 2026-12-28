@@ -302,10 +302,10 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     point('留声机','music',[35,60,132,157][s.slots.indexOf(3)],70,18,29)
   }
   function letter(s){
-    stats.textContent='剧情档案 · 私人信笺'
+    stats.textContent='局中人 · 收官留念'
     mission.textContent='柳如烟的信'
     cue.textContent=''
-    element('div',desk,'stage-letter wide',R.letter)
+    curtainLetter(desk)
     command('收好信件','letter','major wide')
   }
   function show(s){

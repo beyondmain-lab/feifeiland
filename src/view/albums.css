@@ -29,7 +29,7 @@
 }
 #scene-frame { overflow:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch }
 #scene-preview { display:block; width:100%; cursor:zoom-in; touch-action:manipulation }
-#scene-art { width:100%; height:auto; aspect-ratio:16 / 9 }
+#scene-art, #scene-paint { width:100%; height:auto; aspect-ratio:16 / 9 }
 #scene-preview:focus-visible { outline-offset:-5px }
 #panel.enlarged { max-width:1500px; padding:14px 12px 16px }
 @supports (width:max(1px,2px)) {
@@ -92,7 +92,7 @@
   border-color:var(--accent); color:var(--accent); background:#224b6b;
 }
 #thumbnails button:focus-visible { outline:3px solid var(--signal); outline-offset:-4px; box-shadow:none }
-#thumbnails img { width:80px; height:45px; border-radius:1px }
+#thumbnails img,#thumbnails canvas { width:80px; height:45px; border-radius:1px }
 #actor:not([hidden]) ~ #thumbnails button {
   min-width:96px; white-space:nowrap; display:flex; align-items:center;
   justify-content:center; font-size:15px;
@@ -105,7 +105,7 @@
   #motions { grid-gap:4px }
   #motions button { font-size:14px }
   #actor-hint { letter-spacing:0 }
-  #thumbnails img { width:72px; height:auto }
+  #thumbnails img,  #thumbnails canvas { width:72px; height:auto }
   #thumbnails button + button { margin-left:5px }
   #actor:not([hidden]) ~ #thumbnails button { flex-direction:column; min-width:62px; font-size:14px }
   #thumbnails .portrait { margin:0 }
@@ -144,7 +144,7 @@
   grid-area:1 / 1; height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 176px);
   min-height:122px; max-height:338px;
 }
-.compact #panel.album-open:not(.enlarged) #scene-preview, .compact #panel.album-open:not(.enlarged) #scene-art {
+.compact #panel.album-open:not(.enlarged) #scene-preview, .compact #panel.album-open:not(.enlarged) #scene-art, .compact #panel.album-open:not(.enlarged) #scene-paint {
   height:100%; object-fit:contain;
 }
 .compact .album-controls { grid-area:2 / 1; margin:8px 0 0 }
@@ -154,14 +154,14 @@
   min-height:174px; max-height:390px; padding:1px 2px 5px;
 }
 .compact #thumbnails button + button { margin:6px 0 0 }
-.compact #thumbnails img { width:100%; height:auto }
+.compact #thumbnails img,.compact #thumbnails canvas { width:100%; height:auto }
 /* 四个缩略图超出矮屏时从顶部开始滚动，避免首位角色被裁掉。 */
 .compact #actor:not([hidden]) ~ #thumbnails button { min-width:0; min-height:54px; max-height:84px }
 /* 放大时把翻页按钮也移到两侧，竖向空间留给完整画面。 */
 .compact #panel.enlarged { max-width:none }
 .compact #panel.enlarged #scene-frame { max-height:none; width:calc(100% - 112px); margin:auto }
 .compact #panel.enlarged #scene-preview { min-width:0 }
-.compact #panel.enlarged #scene-art { height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 102px); min-height:140px; object-fit:contain }
+.compact #panel.enlarged #scene-art, .compact #panel.enlarged #scene-paint { height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 102px); min-height:140px; object-fit:contain }
 .compact #panel.enlarged .album-controls { display:block; margin-top:7px }
 .compact #panel.enlarged .album-controls button { position:absolute; top:48%; width:44px }
 .compact #panel.enlarged #previous-item { left:12px }
@@ -169,3 +169,5 @@
 .compact #panel.enlarged #item-title, .compact #panel.enlarged #item-number { display:inline; margin:0 4px }
 .low #panel.album-open:not(.enlarged) #album-tabs { margin-bottom:4px }
 .low #motions { grid-gap:4px; padding:0 0 2px }
+#thumbnails canvas,#scene-paint {image-rendering:pixelated}
+#scene-paint:not([hidden]) {display:block}

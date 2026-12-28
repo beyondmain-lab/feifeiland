@@ -59,7 +59,7 @@ modules:
 
   - id: island_map
     status: active
-    paths: [index.html, src/core/trails.js, src/view/home.js, src/view/map.js, src/view/map.css, src/view/campus.js, src/view/campus.css, "assets/campus/**", src/view/selection.js, src/view/selection.css, src/view/scrapbook.css, src/view/albums.js, src/view/albums.css, tools/map.cjs, tools/treasures.cjs, tools/albums.cjs, "assets/island/life-*.png", src/view/life.js, src/view/life.css, src/view/film-cards.js, src/view/film-cards.css, src/view/audio.js, assets/sound/pendant.wav, tools/pixels.cjs, tests/map.cjs, assets/island/trail-map.png, assets/island/open-sea.png, src/view/tea.js, "assets/island/tea-*.png", assets/island/academy.png, assets/island/dance.png, assets/pixel/characters/motion.png, art-source/pixel/characters.json, src/view/theatre.js, src/core/reels.js, src/platform/web.js]
+    paths: [index.html, src/core/trails.js, src/view/home.js, src/view/map.js, src/view/map.css, src/view/campus.js, src/view/campus.css, "assets/campus/**", src/view/selection.js, src/view/selection.css, src/view/scrapbook.css, src/view/scene-list.js, src/view/albums.js, src/view/albums.css, tools/map.cjs, tools/treasures.cjs, tools/albums.cjs, "assets/island/life-*.png", src/view/life.js, src/view/life.css, src/view/film-cards.js, src/view/film-cards.css, src/view/audio.js, assets/sound/pendant.wav, tools/pixels.cjs, tests/map.cjs, assets/island/trail-map.png, assets/island/open-sea.png, src/view/tea.js, "assets/island/tea-*.png", assets/island/academy.png, assets/island/dance.png, assets/pixel/characters/motion.png, art-source/pixel/characters.json, src/view/theatre.js, src/core/reels.js, src/platform/web.js]
     responsibility: 地图素材、漫游镜头、地标与位置反馈
     manual_docs: [README.md, CONTEXT.md, docs/gdd.md, docs/pixel-scenes.md, docs/release.md, docs/plans/active/0018-island-landmarks.md, docs/plans/active/0024-campus.md, docs/plans/active/0025-island-book.md, docs/art-direction.md]
     generated_docs: []
@@ -68,7 +68,7 @@ modules:
 
   - id: pixel_art
     status: active
-    paths: [docs/art-direction.md, tools/cape.cjs, docs/pixel-scenes.md, docs/pixel-motion.md, "art-source/pixel/**", "assets/pixel/**", tools/pixels.cjs, tools/scenes.cjs, tools/albums.cjs, src/view/neon-cast.generated.js, tests/albums.cjs, "src/view/albums.*"]
+    paths: [docs/art-direction.md, tools/cape.cjs, docs/pixel-scenes.md, docs/pixel-motion.md, "art-source/pixel/**", "assets/pixel/**", tools/pixels.cjs, tools/scenes.cjs, tools/albums.cjs, src/view/neon-cast.generated.js, tests/albums.cjs, src/view/scene-list.js, "src/view/albums.*"]
     responsibility: 像素角色源数据、动效制作、导出素材与场景搭建流程
     manual_docs: [docs/art-direction.md, docs/pixel-scenes.md, docs/pixel-motion.md, docs/README.md, README.md]
     generated_docs: []

@@ -51,21 +51,29 @@ const QinScore=(()=>{
     s.feedback={perfect:'绝妙',good:'清音',miss:'失弦'}[grade]
     s.until=t+.46
   }
+  // 统一窗口端点。谱面和输入分别换算成秒，浮点舍入不能把边界判成漏音。
+  const epsilon=1e-8
   function advance(s,t){
     for(const n of s.notes){
       if(n.at>t)break
-      if(n.status==='new' && t>n.at+windowSec)judge(s,n,'miss',t)
+      if(n.status==='new' && t>n.at+windowSec+epsilon)judge(s,n,'miss',t)
       if(n.status==='held'){
-        if(n.slide && t>n.at+.48)judge(s,n,'miss',t)
+        if(n.slide && t>n.at+.48+epsilon)judge(s,n,'miss',t)
         if(n.hold && t>=n.at+n.hold)judge(s,n,n.grade,t)
       }
     }
   }
   function press(s,lane,t,owner){
     advance(s,t)
-    const n=s.notes.find(n=>n.lane===lane && n.status==='new' && Math.abs(t-n.at)<=windowSec)
+    let n
+    for(const candidate of s.notes){
+      if(candidate.at>t+windowSec+epsilon)break
+      if(candidate.lane!==lane || candidate.status!=='new')continue
+      const gap=Math.abs(t-candidate.at)
+      if(gap<=windowSec+epsilon && (!n || gap<Math.abs(t-n.at)))n=candidate
+    }
     if(!n)return null
-    n.grade=Math.abs(t-n.at)<=.085?'perfect':'good'
+    n.grade=Math.abs(t-n.at)<=.085+epsilon?'perfect':'good'
     if(n.slide || n.hold){n.owner=owner;n.status='held'}
     else judge(s,n,n.grade,t)
     return n.pitch
@@ -80,14 +88,20 @@ const QinScore=(()=>{
   function release(s,owner,t){
     advance(s,t)
     const n=s.notes.find(n=>n.status==='held' && n.owner===owner)
-    if(n)judge(s,n,n.hold && t>=n.at+n.hold-.09?n.grade:'miss',t)
+    if(n)judge(s,n,n.hold && t+epsilon>=n.at+n.hold-.09?n.grade:'miss',t)
   }
   function rewindHeld(s,t){
     for(const n of s.notes)if(n.status==='held'){
       t=Math.min(t,n.at)
       n.status='new'
+      delete n.owner
+      delete n.grade
     }
-    return t
+    s.feedback=''
+    s.until=-Infinity
+    // 暂停时尚在宽限期的同拍第二音也要给足重新准备的时间。
+    const pending=s.notes.find(n=>n.status==='new')
+    return pending?Math.min(t,pending.at):t
   }
   function result(s){
     const score=Math.round((s.perfect+.7*s.good)*1000/notes.length)

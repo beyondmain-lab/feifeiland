@@ -12,7 +12,7 @@ const CurtainRules=(()=>{
   const covers=[154,336,404,470,542,706]
   const actions=['抬手','转身','提裙','鞠躬']
   const furniture=['口红','剧本','戏票','留声机']
-  const letter='给台下的你：\n\n那天我在侧幕等开场，听见外面有人仔细地把戏票折好，放进口袋。那一刻我突然不紧张了。\n\n往后每一场，灯亮时，我都会往那个座位看一眼。\n\n柳如烟'
+  const letter='第一次剪了那么短的头发，每次收工总能自己玩大半天满头的羊毛卷，定完的造型，镜头里为了最好的呈现，导演也是一次二次亲自去调整力求到最完美，对我说的最多的也是一菲你只管相信自己去演，剩余的都交给我...\n\n局中人即将收官啦！烟烟子也下线啦～虽然戏份不多，但是我超爱超爱的一个组，也认识了超多温暖的人，感恩所有...\n\n那就继续加油努力[心][干杯]#电视剧局中人#'
   const ground=92,gate=752,beat=2
   function fresh(){
     return {phase:'intro',x:22,y:ground,vy:0,t:0,walk:0,left:false,held:false,buffer:0,

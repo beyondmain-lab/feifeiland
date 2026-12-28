@@ -99,6 +99,37 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     if(id==='duel')s.fight={mode:'title',number:0,taken:0}
     drawEntrance(target,createReelPainter(target,art),s)
   }
+  // 只画相册指定的一帧。所有角色、镜头和道具均使用独立快照。
+  async function paintScene(target,{id,index}){
+    await preload()
+    target.width=384
+    target.height=216
+    if(id==='kiss'||id==='date')return HeartArt.draw(target,art.people,index+(id==='kiss'?0:5),.6)
+    if(id==='detour')return DetourArt.draw(target,art.people,index,1)
+    if(id==='escape'){
+      const s=Object.assign(fresh(id),{phase:'play',chapter:index,still:true})
+      return createHuoField(resetReelCanvas(target))(s,HuoRules.view(192,108),false)
+    }
+    if(id==='qin'){
+      resetReelCanvas(target)
+      return QinArt.draw(target,art.people,null,0,true)
+    }
+    if(id==='finale')return drawFinaleCast(target,art.people,finaleRows(IslandAlbum.people),3,false)
+    const s=fresh(id)
+    s.still=true
+    if(id==='cloud'){
+      const ground=[0,Math.floor(ReelRules.platforms.length/2),ReelRules.platforms.length-1][index]
+      const [a,b,y]=ReelRules.platforms[ground]
+      Object.assign(s,{ground,x:(a+b)/2,y})
+    }
+    if(id==='lantern')Object.assign(s,{area:index,mode:'explore',scenery:true,free:true})
+    if(id==='curtain' && index<4)Object.assign(s,{phase:'walk',x:index*192+78})
+    if(id==='neon'){
+      s.look.wear[5]=index
+      s.look.time=NeonRules.lighting[index]
+    }
+    createReelPainter(target,art).paint(s)
+  }
   // 只用独立画布和新快照，不改变正在结算的关卡、进度或相机。
   function paintCard(target,id,coast){
     if(id==='finale')return drawCurtainCall(target,art.people,coast)
@@ -516,5 +547,5 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     }
     focusScreen()
   }
-  return {open,preview,cards}
+  return {open,preview,cards,paintScene}
 }
