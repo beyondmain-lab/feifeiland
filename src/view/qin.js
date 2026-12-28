@@ -5,37 +5,67 @@ function crossedStrings(from,to){
   for(let i=1;i<=Math.abs(to-from);i++)lanes.push(from+Math.sign(to-from)*i)
   return lanes
 }
-if(typeof module!=='undefined')module.exports={crossedStrings}
+// 音频线程可能比扬声器先走一段。每次开奏取一次延迟，避免播放中来回校时。
+function qinLatency(time,stamp,now,output){
+  if(stamp && stamp.contextTime>0 && stamp.performanceTime>0){
+    const elapsed=(now-stamp.performanceTime)/1000
+    const lag=time-stamp.contextTime-elapsed
+    if(elapsed>=0 && elapsed<.5 && lag>0 && lag<=.5)return lag
+  }
+  return output>0 && output<=.5?output:0
+}
+const inputGrace=.06
+function qinInputTime(time,stamp,now){
+  // 旧宿主可能返回 Unix 时间戳，不能直接当成页面计时。
+  const age=(now-stamp)/1000
+  return time-(stamp>0 && age>0 && age<=inputGrace?age:0)
+}
+function qinClockState(state,elapsed,waiting){
+  if(state==='running' && elapsed>=.05)return 'ready'
+  return state==='closed' || waiting>=2500?'retry':'waiting'
+}
+function qinInterrupted(last,time){
+  return time-last>.18 || time<last-.01
+}
+if(typeof module!=='undefined')module.exports={crossedStrings,qinLatency,qinInputTime,qinClockState,qinInterrupted}
 function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,element,state,store,count,toMap,focusScreen,opening}){
   const Q=QinScore, keys=['KeyD','KeyF','KeyJ','KeyK']
   const names=['初见','远行','归梦'], strings=[62,64,66,69]
   const pointers=new Map()
   const voices=new Set()
-  let current,ctx,sample,bus,delay,frame,origin,clock,offset,mode,sign
+  let current,ctx,sample,bus,delay,limiter,frame,origin,clock,offset,mode,sign
+  let latency=0,nextBacking=0,lastProgress=0
   function clearSound(){
-    for(const source of voices)source.stop()
+    for(const source of voices){
+      try{source.stop()}catch(error){/* 宿主可能已结束此声部。 */}
+    }
     voices.clear()
     if(bus)bus.disconnect()
     if(delay)delay.disconnect()
-    delay=bus=null
+    if(limiter)limiter.disconnect()
+    limiter=delay=bus=null
   }
   function sound(){
     clearSound()
-    if(!ctx){
-      const Audio=window.AudioContext || window.webkitAudioContext
-      if(!Audio)return
-      ctx=new Audio()
+    ctx=IslandSound.engine()
+    if(!ctx)return
+    if(ctx.state!=='running'){
+      const pending=ctx.resume()
+      if(pending)pending.catch(()=>{})
+    }
+    if(!sample){
       const raw=atob(QinTone.replace(/-/g,'+').replace(/_/g,'/'))
-      sample=ctx.createBuffer(1,raw.length/2,16000)
-      const data=sample.getChannelData(0)
+      const buffer=ctx.createBuffer(1,raw.length/2,16000)
+      const data=buffer.getChannelData(0)
       for(let i=0;i<data.length;i++){
         const v=raw.charCodeAt(2*i)+raw.charCodeAt(2*i+1)*256
         data[i]=(v>=32768?v-65536:v)/32768
       }
+      sample=buffer
     }
     bus=ctx.createGain()
     bus.gain.value=.63*IslandSound.level('music')
-    const limiter=ctx.createDynamicsCompressor()
+    limiter=ctx.createDynamicsCompressor()
     limiter.threshold.value=-10
     bus.connect(limiter)
     limiter.connect(ctx.destination)
@@ -44,7 +74,6 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     const echo=ctx.createGain()
     echo.gain.value=.16
     bus.connect(delay);delay.connect(echo);echo.connect(limiter)
-    if(ctx.state!=='running')return ctx.resume()
   }
   function pluck(pitch,volume,when){
     if(!bus)return
@@ -60,7 +89,15 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     voices.add(src)
   }
   function now(){
-    return clock?ctx.currentTime:performance.now()/1000
+    return clock?ctx.currentTime-latency:performance.now()/1000
+  }
+  function schedule(){
+    // 只预排接下来一小段，避免首次进入时一次性创建整首曲子的节点。
+    const until=ctx.currentTime-origin+.8
+    while(nextBacking<Q.backing.length && Q.backing[nextBacking].at<=until){
+      const n=Q.backing[nextBacking++]
+      if(n.at>=offset)pluck(n.pitch,n.volume,origin+n.at)
+    }
   }
   function stop(){
     film.classList.remove('qin-live','closing-frame')
@@ -68,10 +105,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     pointers.clear()
     cancelAnimationFrame(frame)
     clearSound()
-    if(ctx){
-      if(ctx.close)ctx.close().catch(()=>{})
-      ctx=sample=null
-    }
+    ctx=null
   }
   function button(title,fn,cls=''){
     const b=element('button',desk,cls,title)
@@ -143,7 +177,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
   }
   function pause(){
     if(mode!=='playing' && mode!=='starting')return
-    const at=mode==='starting'?offset:Math.max(offset,now()-origin)
+    const at=mode==='starting'?offset:Math.max(offset,current.t)
     mode='pause'
     const s=current
     cancelAnimationFrame(frame)
@@ -160,18 +194,30 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     button('回到曲目',show)
     volume()
   }
-  async function resume(){
+  function resume(){
     const s=current
     mode='starting'
     panel()
     mission.textContent='正在调弦…'
+    cue.textContent='等待声音就绪…'
     const pending=button('无声继续',()=>{clearSound();run(false)},'wide')
+    pending.hidden=true
+    function active(){return current===s && mode==='starting' && pending.isConnected && film.open}
+    function retry(){
+      if(!active())return
+      clearSound()
+      mission.textContent='声音未能启动'
+      cue.textContent='进度已保留，请点重试。也可以选择无声继续。'
+      pending.hidden=false
+      const again=button('重试声音',resume,'major wide')
+      desk.insertBefore(again,pending)
+      again.focus({preventScroll:true})
+    }
     function run(withAudio){
-      if(current!==s || mode!=='starting' || !pending.isConnected || !film.open)return
+      if(!active())return
+      cancelAnimationFrame(frame)
       clock=withAudio
       mode='playing'
-      origin=now()-offset+(s.free || !offset?0:1)
-      s.t=now()-origin
       panel()
       film.classList.add('qin-live')
       const area=element('div',objects,'qin-keys')
@@ -190,16 +236,16 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
         if(e.button!==0)return
         e.preventDefault()
         area.setPointerCapture(e.pointerId)
-        strike(lane(e),e.pointerId)
+        strike(lane(e),e.pointerId,e.timeStamp)
       })
       function track(e){
         if(mode!=='playing' || !pointers.has(e.pointerId))return
         const i=lane(e)
-        if(pointers.get(e.pointerId)!==i)move(e.pointerId,i)
+        if(pointers.get(e.pointerId)!==i)move(e.pointerId,i,e.timeStamp)
       }
       area.addEventListener('pointermove',track)
       // 部分手机只在抬手时送达最后坐标，先结算跨弦，再松手。
-      area.addEventListener('pointerup',e=>{track(e);lift(e.pointerId)})
+      area.addEventListener('pointerup',e=>{track(e);lift(e.pointerId,e.timeStamp)})
       for(const name of ['lostpointercapture','pointercancel'])
         area.addEventListener(name,e=>{if(pointers.has(e.pointerId))pause()})
       sign=element('span',objects,'qin-sign')
@@ -211,16 +257,32 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
       if(!withAudio)element('span',cue,'qin-pair','无声演奏')
       mission.textContent=s.free?'随心而奏':'等花瓣落在金线上'
       if(s.free)stats.textContent='自由拨弦  /  不计分'
+      if(withAudio && !IslandSound.muted && !IslandSound.level('music'))
+        element('span',cue,'qin-pair','背景音乐音量为 0，请在设置中调高。')
+      lastProgress=performance.now()
+      origin=(clock?ctx.currentTime:lastProgress/1000)-offset+(s.free || !offset?0:1)
+      s.t=now()-origin
       if(!s.free && withAudio){
-        for(const n of Q.backing)if(n.at>=offset)pluck(n.pitch,n.volume,origin+n.at)
+        nextBacking=0
         if(!offset)for(let i=1;i<=3;i++)pluck(74,.23,origin+Q.lead-2*Q.unit*i)
       }
       tick()
     }
-    try{await sound()}catch(error){
-      if(s===current && pending.isConnected)clearSound()
+    try{sound()}catch(error){retry();return}
+    if(!bus){retry();return}
+    const start=performance.now(),initial=ctx.currentTime
+    function ready(){
+      if(!active())return
+      const time=performance.now()
+      const readiness=qinClockState(ctx.state,ctx.currentTime-initial,time-start)
+      if(readiness==='retry'){retry();return}
+      if(readiness==='waiting'){frame=requestAnimationFrame(ready);return}
+      let stamp
+      try{if(ctx.getOutputTimestamp)stamp=ctx.getOutputTimestamp()}catch(error){/* 回退到设备延迟。 */}
+      latency=qinLatency(ctx.currentTime,stamp,time,ctx.outputLatency)
+      run(true)
     }
-    if(s===current && pending.isConnected)run(!!bus && ctx.state==='running')
+    ready()
   }
   function lane(e){
     const x=IslandViewport.canvasX(canvas.getBoundingClientRect(),e.clientX,e.clientY,IslandViewport.current.turned)
@@ -231,10 +293,21 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     current.lights[i]=t+.2
     pluck(pitch,.9)
   }
-  function strike(i,id){
+  // 输入可能先于下一帧到达，计分前和绘制前都要检查时钟是否中断。
+  function playTime(stamp){
+    const t=now()-origin,wall=performance.now()
+    if((clock && ctx.state!=='running') || (!current.free && qinInterrupted(current.t,t)) ||
+        (clock && t===current.t && wall-lastProgress>1000)){
+      pause()
+      return null
+    }
+    return qinInputTime(t,stamp,wall)
+  }
+  function strike(i,id,stamp){
     const s=current
     if(mode!=='playing' || pointers.has(id))return
-    const t=now()-origin
+    const t=playTime(stamp)
+    if(t===null)return
     pointers.set(id,i)
     if(typeof id==='string' && !s.free){
       for(const owner of pointers.keys()){
@@ -245,16 +318,19 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     }
     ring(i,s.free?strings[i]:Q.press(s,i,t,id),t)
   }
-  function move(id,i){
-    const t=now()-origin
+  function move(id,i,stamp){
+    const t=playTime(stamp)
+    if(t===null)return
     const from=pointers.get(id)
     pointers.set(id,i)
     for(const lane of crossedStrings(from,i)){
       ring(lane,current.free?strings[lane]:Q.glide(current,id,lane,t),t)
     }
   }
-  function lift(id){
-    if(pointers.delete(id) && mode==='playing')Q.release(current,id,now()-origin)
+  function lift(id,stamp){
+    if(!pointers.delete(id) || mode!=='playing')return
+    const t=playTime(stamp)
+    if(t!==null)Q.release(current,id,t)
   }
   film.addEventListener('keydown',e=>{
     if(!film.open || !current || e.altKey || e.metaKey || e.ctrlKey)return
@@ -265,17 +341,21 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     const i=keys.indexOf(e.code)
     if(i>=0 && mode==='playing'){
       e.preventDefault()
-      if(!e.repeat)strike(i,e.code)
+      if(!e.repeat)strike(i,e.code,e.timeStamp)
     }
   })
-  window.addEventListener('keyup',e=>lift(e.code))
+  window.addEventListener('keyup',e=>lift(e.code,e.timeStamp))
   function tick(){
     const s=current
     if(!film.open || mode!=='playing')return
-    if(clock && ctx.state!=='running'){pause();return}
-    s.t=now()-origin
+    const t=playTime()
+    if(t===null)return
+    if(t!==s.t)lastProgress=performance.now()
+    s.t=t
     if(!s.free){
-      Q.advance(s,s.t)
+      if(clock)schedule()
+      // 给已发生但还在排队的输入留出派发时间，实际按键仍按原窗口判定。
+      Q.advance(s,s.t>=Q.end?s.t:s.t-inputGrace)
       if(s.t>=Q.end){finish(s);return}
       const part=names[Math.min(2,Math.max(0,Math.floor((s.t-Q.lead)/(40*Q.unit))))]
       const label=part+'  /  '+Math.max(0,Math.ceil(Q.end-s.t))+' 秒'

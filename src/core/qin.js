@@ -43,12 +43,13 @@ const QinScore=(()=>{
     return {notes:notes.map(n=>Object.assign({status:'new'},n)),combo:0,best:0,
       perfect:0,good:0,miss:0,feedback:'',until:0}
   }
-  function judge(s,n,grade,t){
+  function judge(s,n,grade,t,reason){
     n.status=grade
     s[grade]++
     s.combo=grade==='miss'?0:s.combo+1
     s.best=Math.max(s.best,s.combo)
-    s.feedback={perfect:'绝妙',good:'清音',miss:'失弦'}[grade]
+    s.feedback=reason || (grade==='perfect'?'绝妙':'清音')
+    s.missedLane=grade==='miss'?n.lane:null
     s.until=t+.46
   }
   // 统一窗口端点。谱面和输入分别换算成秒，浮点舍入不能把边界判成漏音。
@@ -56,9 +57,9 @@ const QinScore=(()=>{
   function advance(s,t){
     for(const n of s.notes){
       if(n.at>t)break
-      if(n.status==='new' && t>n.at+windowSec+epsilon)judge(s,n,'miss',t)
+      if(n.status==='new' && t>n.at+windowSec+epsilon)judge(s,n,'miss',t,'漏音')
       if(n.status==='held'){
-        if(n.slide && t>n.at+.48+epsilon)judge(s,n,'miss',t)
+        if(n.slide && t>n.at+.48+epsilon)judge(s,n,'miss',t,'未滑到')
         if(n.hold && t>=n.at+n.hold)judge(s,n,n.grade,t)
       }
     }
@@ -88,7 +89,9 @@ const QinScore=(()=>{
   function release(s,owner,t){
     advance(s,t)
     const n=s.notes.find(n=>n.status==='held' && n.owner===owner)
-    if(n)judge(s,n,n.hold && t+epsilon>=n.at+n.hold-.09?n.grade:'miss',t)
+    if(!n)return
+    if(n.hold && t+epsilon>=n.at+n.hold-.09)judge(s,n,n.grade,t)
+    else judge(s,n,'miss',t,n.slide?'未滑到':'早松')
   }
   function rewindHeld(s,t){
     for(const n of s.notes)if(n.status==='held'){
@@ -98,6 +101,7 @@ const QinScore=(()=>{
       delete n.grade
     }
     s.feedback=''
+    s.missedLane=null
     s.until=-Infinity
     // 暂停时尚在宽限期的同拍第二音也要给足重新准备的时间。
     const pending=s.notes.find(n=>n.status==='new')
