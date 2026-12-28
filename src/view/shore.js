@@ -7,19 +7,14 @@ const ShoreSky=(()=>{
   const gold='#ffac49',blue='#22bdff',white='#ffedbb'
   const approach=1.5,returning=1.25
   // 单幕仍用原来的幕号，保留文字夜色、英文烟花的位置和两侧配色。
-  function moment(acts,elapsed,still,solo=null){
-    const first=solo===null?0:solo,last=solo===null?acts.length-1:solo
-    if(!Number.isInteger(first) || first<0 || last>=acts.length || first>last)return null
-    let t=elapsed-(still?0:approach)
-    for(let i=first;i<=last;i++){
-      const a=acts[i]
-      if(t<a.duration){
-        const peak=a.steps?4.3:a.duration>5?3.56:2.62
-        return {index:i,t:still?peak:t,pan:still?1:ease(elapsed/approach)}
-      }
-      t-=a.duration
+  function moment(acts,elapsed,still,index){
+    if(!Number.isInteger(index) || index<0 || index>=acts.length)return null
+    const act=acts[index],t=elapsed-(still?0:approach)
+    if(t<act.duration){
+      const peak=act.steps?4.3:act.duration>5?3.56:2.62
+      return {index,t:still?peak:t,pan:still?1:ease(elapsed/approach)}
     }
-    if(!still && t<returning)return {index:last,t:20,pan:1-ease(t/returning)}
+    if(!still && t<act.duration+returning)return {index,t:20,pan:1-ease((t-act.duration)/returning)}
     return null
   }
   // 海岸保留在画面下方，超宽屏限制取景高度，窄屏也给灯塔留出右边距。
@@ -27,15 +22,25 @@ const ShoreSky=(()=>{
     const scale=min(w/150,h/120)
     return {scale,feet:h*.78,sky:min((w-18)/535,h/360),mid:h*(w<h ? .315 : .268)}
   }
-  // 每个图标在 16 格画布上居中。整场、八幕的次序与节目单一致。
+  // 中文按行书的实际字幅取景。末幕竖屏每句一行，仍按原顺序写出。
+  function lettering(index,w,h,figures){
+    if(index!==5 && index!==7)return null
+    const stacked=index===7 && w<h
+    const [width,height]=index===5?[370,330]:stacked?[218,365]:[518,245]
+    const fit=min((w-24)/width,h/height)
+    return {
+      // 末幕略收一圈，接近方形的横屏保留地图烟花原有的最小字号。
+      scale:index===7?max(framing(w,h).sky,fit*.95):fit,
+      lines:stacked?figures.map((fig,i)=>Object.assign({},fig,{x:288,y:96+(i-1)*66})):figures,
+      // 高密屏给笔画保留细节，大屏限制整张画布的内存开销。
+      ratio:min(3,2560/max(w,h),Math.sqrt(3200000/(w*h))),
+      radius:(index===5?3.04:2.54)*1.30
+    }
+  }
+  // 每个图标在 16 格画布上居中，与八幕一一对应。
   const palette={o:'#ff843b',y:'#ffbd52',c:'#73d8f5',w:'#fff1cf',s:'#acd1e6'}
   const heart=['.ooo...ooo.','ooooo.ooooo','ooooooooooo','ooooooooooo','.ooooooooo.','..ooooooo..','...ooooo...','....ooo....','.....o.....']
   const icons=[
-    [
-      '.......y.......','..o....o....o..','...o...o...o...','o...y.....y...o','.oo....y....oo.',
-      '....o..y..o....','......www......','oy..yywwwyy..yo','......www......','....o..y..o....',
-      '.oo....y....oo.','o...y.....y...o','...o...o...o...','..o....o....o..','.......y.......'
-    ],
     [
       '.......w.......','......ow.c.....','.....oow.cc....','.....oow.cc....','....ooow.ccc...',
       '...oooow.cccc..','..ooooow.ccccc.','.oooooow.cccccc','.......w.......','wwwwwwwwwwwwwww',
@@ -79,26 +84,36 @@ const ShoreSky=(()=>{
     }))
   }
   function programme(acts){
-    const full={index:null,label:'完整烟花秀',icon:icons[0]}
-    return [full,...acts.map((act,index)=>({
-      index,label:'第'+(index+1)+'幕 · '+act.title,icon:icons[index+1]
-    }))]
+    return acts.map((act,index)=>({
+      index,label:'第'+(index+1)+'幕 · '+act.title,icon:icons[index]
+    }))
   }
   function renderer(canvas,thumbnail=false){
     const g=canvas.getContext('2d')
     const points=new Map()
     const random=i=>{const v=sin(35.13+i*397.37)*43758.5453;return v-Math.floor(v)}
     // 同色星点共用一块离屏辉光，避免为每个粒子逐帧分配渐变。
-    function brush(color){
-      if(points.has(color))return points.get(color)
+    function brush(color,letter=false){
+      const key=letter?'ink'+color:color
+      if(points.has(key))return points.get(key)
       const c=document.createElement('canvas')
       c.width=c.height=24
       const b=c.getContext('2d'),halo=b.createRadialGradient(12,12,0,12,12,12)
-      halo.addColorStop(0,color);halo.addColorStop(.21,color+'73');halo.addColorStop(1,color+'00')
+      if(letter){
+        // 字点之间只让微光重叠，保留笔画里的暗缝，不在字上叠十字闪光。
+        halo.addColorStop(0,'#f4fdff');halo.addColorStop(.22,'#c4efff')
+        halo.addColorStop(.32,color);halo.addColorStop(.47,color+'45')
+        halo.addColorStop(.70,color+'10')
+      }else{
+        halo.addColorStop(0,color);halo.addColorStop(.21,color+'73')
+      }
+      halo.addColorStop(1,color+'00')
       b.fillStyle=halo;b.fillRect(0,0,24,24)
-      b.fillStyle=color;b.fillRect(10,10,4,4)
-      b.fillStyle='#fff';b.fillRect(11,11,2,2)
-      points.set(color,c)
+      if(!letter){
+        b.fillStyle=color;b.fillRect(10,10,4,4)
+        b.fillStyle='#fff';b.fillRect(11,11,2,2)
+      }
+      points.set(key,c)
       return c
     }
     function light(x,y,c,power,r=1){
@@ -129,7 +144,7 @@ const ShoreSky=(()=>{
         g.fillRect(x+(f-.5)*27,Math.max(y+size+6,149)+40*v,1+random(i+54)*8,1)
       }
     }
-    function outline(fig,t,duration,still){
+    function outline(fig,t,duration,still,letters){
       const age=t-fig.delay
       if(age<0){
         const u=1+age/.87
@@ -150,10 +165,17 @@ const ShoreSky=(()=>{
         if(a<0)return
         const ink=tag==='ink',u=ease(a/.71)
         const slip=max(0,t-duration+(duration>5?1.44:1.62)-.68*random(j))
-        const bright=fig.shine*k*clamp(1-slip*1.54)*clamp(a*6)*(1+.18*sin(j*7+a*7.31))
+        const bright=fig.shine*k*clamp(1-slip*1.54)*clamp(a*6)*(1+(letters ? .07 : .18)*sin(j*7+a*7.31))
         const q=ink?1:1-(1-u)**2+.105*sin(PI*u)
         let x=fig.x+dx*q+slip*slip*(random(j+12)-.5)*26
         let y=fig.y+dy*q+slip*slip*(34+random(j+45)*32)
+        if(letters){
+          // 保留原始墨量重心的小数坐标，避免相邻字点先取整再一起放大。
+          const radius=letters.radius
+          g.globalAlpha=clamp(bright*1.1+(a<.1 ? .16 : 0))
+          g.drawImage(brush(color,true),x-radius,y-radius,radius*2,radius*2)
+          return
+        }
         if(tag==='wave')y+=sin(dx*.066+t*4)*2
         if(tag==='flame'){x+=1.7*cos(t*9+dy*.1);y+=1.1*sin(t*11)}
         if(tag==='eye')light(x,y,gold,bright*.74,3.2)
@@ -197,7 +219,8 @@ const ShoreSky=(()=>{
       g.restore()
     }
     return function render(act,index,t,pan,elapsed,w,h,feet,scale,still){
-      const ratio=min(2,1250/max(w,h))
+      const letters=lettering(index,w,h,act.figures)
+      const ratio=letters?letters.ratio:min(2,1250/max(w,h))
       if(canvas.width!==round(w*ratio)||canvas.height!==round(h*ratio)){
         canvas.width=round(w*ratio);canvas.height=round(h*ratio)
       }
@@ -206,7 +229,7 @@ const ShoreSky=(()=>{
       const {sky,mid}=thumbnail?{sky:min(w/550,h/206),mid:h/2}:framing(w,h)
       const clock=still?0:elapsed
       const shade=g.createLinearGradient(0,0,0,h*.76)
-      const dark=index===5 || index===7
+      const dark=!!letters
       shade.addColorStop(0,'#061e3e')
       shade.addColorStop(.5,'#07416aee')
       shade.addColorStop(.8,'#07678e54')
@@ -224,7 +247,7 @@ const ShoreSky=(()=>{
       g.save()
       g.globalCompositeOperation='lighter'
       for(let i=0;i<165;i++){
-        g.globalAlpha=pan*(.17+.58*sin(i+clock*.91)**2)
+        g.globalAlpha=pan*(dark ? .4 : 1)*(.17+.58*sin(i+clock*.91)**2)
         g.fillStyle=i%4?'#6abbff':'#fff3ce'
         g.fillRect(round(w*random(i)),round(.61*h*random(i+371)),i%9?1:2,1)
       }
@@ -236,14 +259,19 @@ const ShoreSky=(()=>{
           const amount=dark ? .18 : 1
           shell(index===6?61:94,105,still ? .81 : t-.46,index===6?26:40,left,amount)
           shell(index===6?511:467,81,still ? .7 : t-1.21,index===6?29:36,right,amount)
-          act.figures.forEach(fig=>outline(fig,t,act.duration,still))
+          if(letters){
+            const zoom=letters.scale/sky
+            g.translate(288,96);g.scale(zoom,zoom);g.translate(-288,-96)
+          }
+          const lines=letters?letters.lines:act.figures
+          lines.forEach(fig=>outline(fig,t,act.duration,still,letters))
         }else paws(act.steps,t)
       }
       g.restore()
       g.globalAlpha=1
     }
   }
-  return {renderer,framing,moment,programme,paintIcon}
+  return {renderer,framing,lettering,moment,programme,paintIcon}
 })()
 if(typeof module!=='undefined')module.exports=ShoreSky
 
@@ -259,7 +287,7 @@ function createShoreShow(stage,view,plane,beach,base,restore){
       const button=document.createElement('button'),image=document.createElement('canvas')
       button.title=label
       button.setAttribute('aria-label',label)
-      button.setAttribute('aria-pressed',String(index===null))
+      button.setAttribute('aria-pressed',String(index===0))
       image.setAttribute('aria-hidden','true')
       ShoreSky.paintIcon(image,icon)
       button.appendChild(image)
@@ -314,7 +342,7 @@ function createShoreShow(stage,view,plane,beach,base,restore){
     }
     if(active)frame=requestAnimationFrame(tick)
   }
-  function start(reduced,index=null){
+  function start(reduced,index){
     if(active)return
     if(!acts)acts=ShorePatterns.create()
     if(!paint)paint=ShoreSky.renderer(canvas)
