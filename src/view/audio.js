@@ -104,16 +104,22 @@ const IslandSound=(()=>{
       }
     }catch(error){/* 环境声不可用时保留本地配乐。 */}
   }
+  // 琴台复用首次手势解锁的时钟。各声部只断开自己的节点。
+  function engine(){
+    const AudioEngine=window.AudioContext || window.webkitAudioContext
+    if((!ctx || ctx.state==='closed') && AudioEngine){
+      ctx=new AudioEngine()
+      master=ctx.createGain()
+      master.gain.value=level('fx')
+      master.connect(ctx.destination)
+    }
+    return ctx
+  }
   function unlock(){
     unlocked=true
     if(settings.muted || document.hidden)return
     try{
-      const AudioEngine=window.AudioContext || window.webkitAudioContext
-      if(!ctx && AudioEngine){
-        ctx=new AudioEngine()
-        master=ctx.createGain()
-        master.connect(ctx.destination)
-      }
+      engine()
       if(ctx && ctx.state!=='running')ctx.resume().catch(()=>{})
     }catch(error){/* 不阻止控件响应。 */}
     sync()
@@ -243,6 +249,6 @@ const IslandSound=(()=>{
       sync()
     })
   }
-  return {read,mix,sea,init,scene,level,volume,toggle,fx,love,stopPendant,get muted(){return settings.muted}}
+  return {read,mix,sea,init,scene,level,volume,toggle,fx,love,stopPendant,engine,get muted(){return settings.muted}}
 })()
 if(typeof module!=='undefined')module.exports=IslandSound

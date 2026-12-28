@@ -148,7 +148,7 @@ const QinArt=(()=>{
     for(const n of s.notes){
       if(n.at-t>1.85)break
       if(n.status!=='new' && n.status!=='held')continue
-      const x=42+n.lane*36,y=n.status==='held'?84:Math.min(88,round(84-(n.at-t)*47))
+      const x=42+n.lane*36,y=n.status==='held'?84:round(84-(n.at-t)*47)
       const col=n.hold?jade:n.slide?gold:pink
       if(n.hold){
         const top=round(84-(n.at+n.hold-t)*47)
@@ -161,6 +161,12 @@ const QinArt=(()=>{
         r(x-5,y,11,1,ink)
         for(let i=0;i<3;i++)r(x+(5-i)*n.slide,y-i,1,1+2*i,ink)
       }else star(x,y,paper)
+    }
+    // 标出漏掉的那根弦，尤其是双音只弹中一根时。避开金线和键名。
+    if(s.missedLane!=null && s.until>t){
+      const x=42+s.missedLane*36
+      r(x-16,105,33,2,'#ff786c')
+      for(let i=-2;i<=2;i++)for(const side of [-1,1])r(x+side*13+i,92+i*side,2,2,'#ffb197')
     }
     if(!s.free)r(0,0,Math.max(0,192*t/score.end),2,jade)
   }
