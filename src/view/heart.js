@@ -33,6 +33,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
     HeartArt.draw(canvas,people,scene,near,phase,state.still?0:time)
   }
   function memory(i,next){
+    if(i===3)IslandAlbum.remember('date')
     IslandSound.fx('arrive')
     reset()
     const entry=dates[i]
@@ -54,6 +55,7 @@ function createHeartView({film,canvas,stats,mission,desk,cue,note,element,state,
     play(begin)
   }
   function kiss(index){
+    if(index===4)IslandAlbum.remember('kiss')
     reset()
     const s=HeartRules.scene(index)
     const [place,warning,visit,flustered,words]=places[index]

@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="./src/view/life.css">
   <link rel="stylesheet" href="./src/view/opening.css">
   <link rel="stylesheet" href="./src/view/film-cards.css">
+  <link rel="stylesheet" href="./src/view/shore.css">
   <script defer src="./src/platform/web.js"></script>
   <script defer src="./src/core/trails.js"></script>
   <script defer src="./src/core/editor.js"></script>
@@ -82,6 +83,8 @@
   <script defer src="./src/view/opening.js"></script>
   <script defer src="./src/view/film-cards.js"></script>
   <script defer src="./src/view/theatre.js"></script>
+  <script defer src="./src/view/shore-patterns.js"></script>
+  <script defer src="./src/view/shore.js"></script>
   <script defer src="./src/view/map.js"></script>
   <script defer src="./src/view/campus.js"></script>
   <script defer src="./src/view/scene-list.js"></script>
@@ -134,6 +137,17 @@
           <span id="destination" hidden></span>
           <span id="traveler" aria-hidden="true"></span>
         </div>
+      </div>
+      <aside id="shore-invite" hidden aria-label="海风烟花夜">
+        <div aria-live="polite"><strong>海风烟花夜</strong><small id="shore-hours"></small></div>
+        <button id="shore-start" aria-controls="shore-program" aria-expanded="false"></button>
+        <div id="shore-program" hidden role="group" aria-label="选择完整烟花秀或单幕"></div>
+        <button id="shore-hide" aria-label="收起烟花提示">×</button>
+      </aside>
+      <div id="shore-show" hidden role="region" aria-label="海风烟花夜">
+        <canvas aria-hidden="true"></canvas>
+        <span id="shore-act" aria-live="polite"></span>
+        <button id="shore-end">结束观看</button>
       </div>
       <nav class="island-nav" aria-label="岛上菜单">
         <button id="home" aria-label="返回首页" title="返回首页"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4l-8 8 8 8M2 12h20"/></svg></button>
@@ -325,7 +339,7 @@
           <button type="button" data-album="box" aria-pressed="false">肥菲的百宝箱</button>
           <button type="button" data-album="schools" aria-pressed="false">校园时光</button>
           <button type="button" data-album="extras" aria-pressed="false">番外手账</button>
-          <button type="button" data-album="scenes" aria-pressed="false">场景相册</button>
+          <button type="button" data-album="scenes" aria-pressed="false">旅行影集</button>
           <button type="button" data-album="people" aria-pressed="false">人物相册</button>
         </div>
         <span id="leaf-count" aria-live="polite"></span>
@@ -338,9 +352,14 @@
         <button type="button" id="motion-pause" class="pixel" aria-controls="actor" hidden>暂停</button>
         <div id="scene-frame" hidden>
           <button type="button" id="scene-preview" aria-label="放大场景">
-            <img id="scene-art" alt="" width="192" height="108">
             <canvas id="scene-paint" width="384" height="216" role="img" hidden></canvas>
+            <span id="travel-blank" hidden><strong>等待留影</strong><span id="travel-hint"></span></span>
           </button>
+        </div>
+        <div id="travel-tools" hidden>
+          <span id="travel-count"></span>
+          <button type="button" id="travel-time" hidden></button>
+          <button type="button" id="travel-cast" hidden></button>
         </div>
         <button type="button" id="actor" hidden>
           <span class="portrait" aria-hidden="true"></span>

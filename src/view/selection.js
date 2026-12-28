@@ -327,6 +327,7 @@ function createBill({film,state,program,extras,start,element,rewards,previewFilm
     $('bill-title').classList.toggle('long-title',name.length>5)
     $('bill-kind').textContent=who+(id==='finale'?'':' · '+kind)
     const locked=!progress.unlocked(state,id),done=progress.cleared(state,id)
+    IslandSound.queue(!locked && grid.hidden?id:null)
     scene.classList.toggle('bill-locked',locked)
     updateRecord(id)
     play.textContent=locked?'前往地图':done?'再次体验':'开始体验'

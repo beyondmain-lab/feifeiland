@@ -82,6 +82,45 @@ function testSound() {
   assert.deepEqual(home, {track:'./assets/sound/island.wav', sea:.45, fx:.85})
   assert.deepEqual(sound.mix('map', defaults, true), home)
   assert.equal(sound.mix('menu', defaults, true).sea, 0)
+  // 仅记录资源请求，不创建浏览器或音频设备。预取不得调用 play。
+  const pending=new Set(), requests=[]
+  let allowed=true
+  const loader=sound.createMusicLoader(()=>allowed,()=>({
+    set src(path){assert.equal(this.preload,'auto');requests.push(path)}
+  }),fn=>{pending.add(fn);return fn},fn=>pending.delete(fn))
+  loader.prepare('home')
+  loader.prepare('map')
+  loader.prepare('menu')
+  assert.deepEqual(requests,[home.track])
+  loader.queue('cloud')
+  loader.queue('cover')
+  assert.equal(pending.size,1)
+  allowed=false
+  for(const run of pending)run()
+  loader.prepare('duel')
+  assert.deepEqual(requests,[home.track])
+  allowed=true
+  loader.queue('cover')
+  loader.queue(null)
+  assert.equal(pending.size,0)
+  loader.queue('kiss')
+  for(const run of pending)run()
+  loader.prepare('date')
+  loader.prepare('detour')
+  assert.deepEqual(requests,[home.track,'./assets/sound/date.wav'])
+  const cache={}
+  const load=loader.library('neon',cache,{jazz:'theme',shutter:'effect'},'jazz')
+  loader.prepare('neon')
+  assert.equal(requests.length,3)
+  assert.deepEqual(cache,{})
+  const firstTrack=load('jazz')
+  assert.strictEqual(load('jazz'),firstTrack)
+  firstTrack.error={code:2}
+  assert.notStrictEqual(load('jazz'),firstTrack)
+  load('shutter')
+  assert.deepEqual(requests.slice(2),['theme','theme','effect'])
+  const unsupported=sound.createMusicLoader(()=>true,()=>{throw Error('unsupported')})
+  assert.doesNotThrow(()=>unsupported.prepare('home'))
   // 只检查排程和采样，不创建音频设备、不播放声音。
   for (const random of [0, .5, 1]) {
     const sources = []
@@ -112,6 +151,15 @@ function testSound() {
     sea.stop()
     assert(sources[1].stopped)
     assert.equal(sources[1].onended, null)
+    let generate
+    engine.currentTime=2
+    const deferred=sound.sea(engine,()=>random,fn=>{generate=fn})
+    assert.equal(sources.length,2)
+    engine.currentTime++
+    generate()
+    assert.equal(sources[2].time,first.time)
+    deferred.stop()
+    assert(sources[2].stopped)
   }
   assert.equal(sound.mix('map', {...defaults, music:0}, true).track, null)
   for (const id of ['qin','hongluan','neon','lantern','curtain'])

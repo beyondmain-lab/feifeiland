@@ -12,6 +12,7 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
   const sounds={song:'./assets/sound/peach.wav',water:'./assets/lantern/river.wav',
     petals:'./assets/lantern/page.wav',bell:'./assets/lantern/ding.wav'}
   const tracks={}
+  const loadTrack=IslandSound.library('hongluan',tracks,sounds,'song')
   function hush(){
     Object.keys(tracks).forEach(k=>tracks[k].pause())
     // 舍弃尚未播完的蒸汽声，恢复后不再续播。
@@ -39,10 +40,10 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
     noise.start()
   }
   function play(key){
-    if(!active || IslandSound.muted || document.hidden)return
+    if(!active || document.hidden || !IslandSound.level(key==='song'?'music':'fx'))return
     try{
       if(key==='stir'||key==='steam')return kitchen(key==='steam')
-      const a=tracks[key] || (tracks[key]=new Audio(sounds[key]))
+      const a=loadTrack(key)
       if(key==='song'){
         if(!a.paused)return
         a.loop=true

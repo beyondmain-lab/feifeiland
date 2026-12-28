@@ -71,7 +71,51 @@ assert.equal(new Set(views.map(item=>item.group+' · '+item.name)).size,views.le
 for(const [id,count] of Object.entries({lantern:5,curtain:5,escape:3,cloud:3,duel:3,neon:6,kiss:5,date:5,detour:8})){
   assert.equal(views.filter(v=>v.id===id).length,count,id+' 应覆盖每处取景')
 }
+const travel=plan.travel(views)
+const keys=travel.map(v=>v.key)
+assert.equal(keys.length,26)
+assert.equal(new Set(keys).size,keys.length)
+assert.deepEqual(travel.filter(v=>v.night).map(v=>v.key),['cape','tea','sofa','studio'])
+assert.deepEqual(new Set(travel.map(v=>v.id).filter(Boolean)),new Set([...reels.ids,...reels.progress.extras,'finale']))
+assert(travel.every(p=>p.name && p.group && (p.hint || ['dock','cape'].includes(p.key))))
+const travelState=reels.progress.reset({})
+const restore=()=>plan.restore(travel,travelState,reels.progress,require('../src/core/heart.js').goal)
+assert.deepEqual(restore(),['cape','dock'])
+// 直达北电拍照和手动打板是两件事。已有影集的旧档也可能只拿到了场记板。
+const directAcademy=readSource('src/view/home.js').toString().match(/if\s*\(location\.hash==='#academy'\)\s*\{([^}]+)\}/)
+assert(directAcademy && /life\.visit\('academy'\)[\s\S]*IslandAlbum\.remember\('academy'\)/.test(directAcademy[1]))
+travelState.travel=['cape','dock','academy']
+assert.deepEqual(restore(),['cape','dock','academy'])
+assert.deepEqual(travelState.life.items,[])
+travelState.travel=['cape','dock','tea']
+travelState.life.items=['board']
+assert.deepEqual(restore(),['cape','dock','academy','tea'])
+travelState.travel=restore()
+assert.deepEqual(restore(),['cape','dock','academy','tea'])
+travelState.life.items=[]
+travelState.travel=['fan','fan','unknown',null]
+assert.deepEqual(restore(),['cape','dock','fan'])
+delete travelState.travel
+travelState.opened=['cloud','lantern','duel','finale']
+travelState.life.items=['board','pendant']
+assert.deepEqual(restore(),['cape','dock','academy','tea','studio'])
+travelState.films=['cloud','lantern','duel']
+travelState.detour.seen=2
+travelState.heart.gifts[3]=require('../src/core/heart.js').goal
+assert.deepEqual(restore(),['cape','dock','academy','tea','studio','cloud','fan','yard','duel','palace','date','detour'])
+travelState.festival=[0,1]
+assert(restore().includes('lotus'))
+assert(!restore().includes('fireworks'))
+travelState.neon.seen=[1,2,3]
+assert(!restore().includes('neon'))
+travelState.neon.looks[0]=require('../src/core/neon.js').fresh().look
+assert(restore().includes('neon'))
+travelState.travel=keys.slice().reverse()
+assert.deepEqual(restore(),keys)
+reels.progress.reset(travelState)
+assert.deepEqual(restore(),['cape','dock'])
 for(const [files,root] of [[web,'assets/'],[xhs,'critical/']]){
+  for(const name of ['tea-empty','travel-cat'])assert(files.has(root+'island/'+name+'.png'))
   assert(files.has('src/view/scene-list.js'))
   for(const item of views)if(item.image)assert(files.has(item.image.replace('./assets/',root)),item.name)
   const album=files.get('src/view/albums.js').toString()
@@ -100,6 +144,10 @@ assert(viewer.includes('draw(portrait, person.row, column, scale)') &&
   viewer.includes('draw(cell, item.row, 0, 1)'),'动作和缩略图须读取人物图集行号')
 // 仅读取动作数据，确认各按钮可选且连播覆盖整行图集，不执行页面代码。
 const html = web.get('index.html').toString()
+assert(html.includes('>旅行影集</button>'))
+for(const control of ['travel-blank','travel-time','travel-cast','travel-count','travel-hint']){
+  assert(html.includes('id="'+control+'"') && viewer.includes("'#"+control+"'"))
+}
 const buttons = [...html.matchAll(/data-motion="(\w+)"/g)].map(m=>m[1])
 const clips = [...viewer.matchAll(/^\s+(\w+):\s*(\[\[[\d,\s\[\]]+\]\])/gm)]
 assert.deepEqual(buttons,['all','blink','breathe','sway','jump','walk','turn'])
@@ -270,4 +318,4 @@ for (const [id,img] of exported) {
     assert(source.equals(files.get(root+key)),root+key+' 包内文件与源文件不一致')
   }
 }
-console.log('相册核对通过，%d 张场景、%d 张选片备用图、%d 位人物、每人 %d 个动作帧。',views.length,exported.size-1-sceneNames.length,cast.length,poses.length)
+console.log('相册核对通过，%d 处取景、%d 张旅行照、%d 张选片备用图、%d 位人物、每人 %d 个动作帧。',views.length,travel.length,exported.size-1-sceneNames.length,cast.length,poses.length)

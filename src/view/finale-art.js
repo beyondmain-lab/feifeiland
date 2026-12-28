@@ -40,7 +40,7 @@ function drawFinaleCast(canvas,people,rows,lit,dressed,photo){
         for(let n=0;n<11;n++)rect(x-7-n,y-11+n,15+2*n,1,n===10?gold:'#4761a1')
         for(let n=-2;n<=2;n++)disk(x+n*5,y-34+Math.abs(n)*2,1,cream)
       }
-      g.drawImage(people,(photo && !center?photo[id]:0)*33,id*44,33,44,x-16,y-38,33,44)
+      if(people)g.drawImage(people,(photo && !center?photo[id]:0)*33,id*44,33,44,x-16,y-38,33,44)
       g.globalAlpha=1
     })
   })

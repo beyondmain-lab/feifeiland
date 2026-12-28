@@ -31,11 +31,13 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
   const audioFiles={night:'./assets/lantern/night.wav',page:'./assets/lantern/page.wav',
     ding:'./assets/lantern/ding.wav',river:'./assets/lantern/river.wav',final:'./assets/lantern/final.wav'}
   const tracks={}
+  const loadTrack=IslandSound.library('lantern',tracks,audioFiles,'night')
   let active=false,frame=0,finishBell=0
   function play(key) {
-    if(!active || IslandSound.muted || document.hidden || typeof Audio==='undefined')return
+    if(!active || document.hidden || typeof Audio==='undefined')return
+    if(!IslandSound.level(key==='night'||key==='final'?'music':'fx'))return
     try {
-      const track=tracks[key] || (tracks[key]=new Audio(audioFiles[key]))
+      const track=loadTrack(key)
       if(key==='night') {
         if(!track.paused)return
         track.loop=true;IslandSound.volume(track,'music',.36)

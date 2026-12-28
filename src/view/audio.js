@@ -13,9 +13,49 @@ const IslandSound=(()=>{
     }
     return prefs
   }
-  let settings=read(),save,ctx,master,surf,background,unlocked=false,place='home'
-  const loops=new Map(),voices=new Set(),recent=new Map(),clips=new Map()
+  let settings=read(),save,ctx,master,surf,background,backgroundPath,unlocked=false,place='home'
+  const voices=new Set(),recent=new Map(),clips=new Map()
   const level=channel=>settings.muted?0:settings[channel]/100
+  // 预取和播放共用同一实例。独立关卡仍自行管理暂停、循环、音量和短音。
+  function createMusicLoader(allowed,create=()=>new Audio(),later=setTimeout,cancel=clearTimeout){
+    const custom=new Map()
+    let timer
+    function track(cache,key,path){
+      if(!cache[key] || cache[key].error){
+        const audio=create()
+        audio.preload='auto'
+        audio.src=path
+        cache[key]=audio
+      }
+      return cache[key]
+    }
+    const shared=Object.create(null)
+    function song(path){return track(shared,path,path)}
+    function register(id,prepare){custom.set(id,prepare)}
+    function library(id,cache,files,theme){
+      const ready=()=>song(files[theme])
+      register(id,ready)
+      return key=>{
+        if(key===theme)cache[key]=ready()
+        else track(cache,key,files[key])
+        return cache[key]
+      }
+    }
+    function prepare(id){
+      cancel(timer)
+      if(!id || !allowed())return
+      try{
+        if(music[id])song(music[id])
+        else if(custom.has(id))custom.get(id)()
+      }catch(error){/* 宿主可能只允许在手势中创建播放器，播放时再试。 */}
+    }
+    function queue(id,delay=180){
+      cancel(timer)
+      if(id && allowed())timer=later(()=>prepare(id),delay)
+    }
+    return {song,register,library,prepare,queue}
+  }
+  const loader=createMusicLoader(()=>level('music')>0 && !document.hidden)
   // 由同一个映射决定切场时保留或暂停哪首曲子，带独立播放器的关卡自行接管。
   function mix(id,prefs,enabled){
     const active=enabled && !prefs.muted
@@ -31,11 +71,11 @@ const IslandSound=(()=>{
     track.volume=value
   }
   // 按两次起浪的时间差排程，首页和地图之间切换时沿用同一轮等待。
-  function sea(engine,random=Math.random){
+  function sea(engine,random=Math.random,defer){
     const gain=engine.createGain()
     gain.gain.value=0
     gain.connect(engine.destination)
-    let source
+    let source,timer
     function schedule(previous){
       const start=Math.max(engine.currentTime,previous+20+15*random())
       const rate=engine.sampleRate
@@ -53,10 +93,18 @@ const IslandSound=(()=>{
       source.onended=()=>schedule(start)
       source.start(start)
     }
-    schedule(engine.currentTime)
+    // 起浪至少在 20 秒后，把十几万次采样计算移出首次手势，同一轮仍从进入时计时。
+    const entered=engine.currentTime
+    if(defer)timer=defer(()=>{
+      try{schedule(entered)}catch(error){/* 等待期间宿主可能关闭了音频设备。 */}
+    },1000)
+    else schedule(entered)
     return {gain,stop(){
-      source.onended=null
-      source.stop()
+      clearTimeout(timer)
+      if(source){
+        source.onended=null
+        source.stop()
+      }
       gain.disconnect()
     }}
   }
@@ -77,13 +125,13 @@ const IslandSound=(()=>{
   function sync(){
     const {track:path,sea:shore,fx:effects}=mix(place,settings,unlocked && !document.hidden)
     try{
-      if(background && loops.get(path)!==background){
+      if(background && (backgroundPath!==path || background.error)){
         background.pause()
         background=null
       }
       if(path && typeof Audio!=='undefined'){
-        if(!loops.has(path))loops.set(path,new Audio(path))
-        background=loops.get(path)
+        background=loader.song(path)
+        backgroundPath=path
         background.loop=true
         volume(background,'music',.40)
         if(background.paused){
@@ -96,7 +144,7 @@ const IslandSound=(()=>{
     try{
       master.gain.value=effects
       if(shore){
-        if(!surf)surf=sea(ctx)
+        if(!surf)surf=sea(ctx,Math.random,setTimeout)
         surf.gain.gain.setTargetAtTime(shore,ctx.currentTime,.08)
       }else if(surf){
         surf.stop()
@@ -137,6 +185,7 @@ const IslandSound=(()=>{
     // 其余片目保留原有的场内开关，也写入同一静音偏好。
     document.getElementById('reel-sound').hidden=!music[id] || id==='home' || id==='map'
     place=id
+    loader.prepare(id)
     sync()
   }
   // 各层分别定义起始频率、结束频率、秒数、幅度、延时、噪声占比。
@@ -213,12 +262,14 @@ const IslandSound=(()=>{
   function toggle(){
     settings.muted=!settings.muted
     reflectMute()
+    loader.prepare(place)
     if(settings.muted){clear();sync()}
     else unlock()
     save()
   }
   function init(prefs,store){
     settings=prefs;save=store
+    loader.queue(place,0)
     const mute=document.getElementById('audio-muted')
     reflectMute()
     for(const button of document.querySelectorAll('#reel-sound, #cape-sound'))button.addEventListener('click',toggle)
@@ -236,7 +287,7 @@ const IslandSound=(()=>{
       slider.addEventListener('change',()=>{if(channel==='fx')fx('arrive');save()})
     }
     for(const type of ['pointerdown','keydown','click'])document.addEventListener(type,e=>{
-      if(!e.repeat && (!unlocked || !ctx || ctx.state!=='running' || (background && background.paused)))unlock()
+      if(!e.repeat && (!unlocked || !ctx || ctx.state!=='running' || (background && (background.paused || background.error))))unlock()
     },true)
     document.addEventListener('click',e=>{
       const button=e.target.closest('button')
@@ -246,9 +297,12 @@ const IslandSound=(()=>{
     },true)
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden)clear()
+      loader.prepare(document.hidden?null:place)
       sync()
     })
   }
-  return {read,mix,sea,init,scene,level,volume,toggle,fx,love,stopPendant,engine,get muted(){return settings.muted}}
+  return {read,mix,sea,init,scene,level,volume,toggle,fx,love,stopPendant,engine,
+    queue:loader.queue,library:loader.library,registerMusic:(id,fn)=>loader.register(id,()=>fn(ctx)),createMusicLoader,
+    get muted(){return settings.muted}}
 })()
 if(typeof module!=='undefined')module.exports=IslandSound

@@ -99,8 +99,61 @@ for(const scale of [.5,2,5]){
   }
 }
 assert.deepEqual(roads.slice(1).map(r=>[r.junction.id,r.vertices[r.vertices.length-1].id]),
-  [['school','academy'],['school','dance'],['lantern','light'],['pier','lake'],['fork','shop'],['duel','detour']])
-assert.equal(stops.length,17)
+  [['school','academy'],['school','dance'],['lantern','fireworks'],['pier','lake'],['fork','shop'],['duel','detour']])
+assert.equal(stops.length,18)
+const beach=named('fireworks'),teaStop=named('light')
+assert.equal(beach.road,teaStop.road)
+assert.equal(teaStop.road.junction,named('lantern'))
+assert(beach.s>teaStop.s)
+assert.equal(route(beach,teaStop).legs.length,1)
+assert.equal(route(beach,teaStop).length,beach.s-teaStop.s)
+assert(!ids.includes(beach.id))
+assert.equal(destination({x:54,y:60},3),beach)
+const sky=require('../src/view/shore.js')
+const acts=require('../src/view/shore-patterns.js').create()
+assert.deepEqual(acts.map(v=>v.title),['扬帆向海','七步猫爪','月亮上的猫','歪头飞行','十周年蛋糕','王一菲出道十周年快乐','all is well','祝我们　祝未来　祝当下'])
+assert.equal(acts[1].steps.length,7)
+const shoreChoices=sky.programme(acts)
+assert.deepEqual(shoreChoices.map(choice=>choice.index),[null,0,1,2,3,4,5,6,7])
+assert.equal(shoreChoices[0].label,'完整烟花秀')
+assert.equal(sky.moment(acts,acts[0].duration+.02,true,shoreChoices[0].index).index,1)
+assert.equal(new Set(shoreChoices.map(choice=>choice.icon.join('/'))).size,9)
+for(const {icon} of shoreChoices){
+  assert(icon.length<=16 && /[oycws]/.test(icon.join('')))
+  for(const row of icon)assert(row.length===icon[0].length && row.length<=16 && /^[.oycws]+$/.test(row))
+}
+let duration=0
+for(const [i,act] of acts.entries()){
+  assert.equal(shoreChoices[i+1].label,'第'+(i+1)+'幕 · '+act.title)
+  assert.equal(sky.moment(acts,0,true,shoreChoices[i+1].index).index,i)
+  assert.equal(sky.moment(acts,duration+.02,true).index,i)
+  assert.equal(sky.moment(acts,duration+1.52,false).index,i)
+  assert.equal(sky.moment(acts,duration+.02,true).pan,1)
+  // 任选一幕须沿用原构图，结束后不能串到下一幕。
+  assert.deepEqual(sky.moment(acts,0,true,i),sky.moment(acts,duration+.02,true))
+  assert.equal(sky.moment(acts,act.duration+.01,true,i),null)
+  assert.equal(sky.moment(acts,1.52,false,i).index,i)
+  const back=sky.moment(acts,act.duration+2,false,i)
+  assert.equal(back.index,i)
+  assert(back.pan>0 && back.pan<1)
+  assert.equal(sky.moment(acts,act.duration+3,false,i),null)
+  if(!act.steps)assert(act.figures.length)
+  for(const figure of act.figures){
+    assert(figure.p.length>0)
+    for(const [x,y,c,k,start] of figure.p){
+      assert(Number.isFinite(x+y+k+start) && c && start+figure.delay<act.duration)
+    }
+  }
+  duration+=act.duration
+}
+assert.equal(sky.moment(acts,duration+.01,true),null)
+assert.equal(sky.moment(acts,duration+3,false),null)
+for(const invalid of [-1,acts.length,2.5])assert.equal(sky.moment(acts,0,true,invalid),null)
+for(const [w,h] of [[320,640],[390,844],[844,390],[640,280],[1366,768]]){
+  const {scale,feet,sky:unit,mid}=sky.framing(w,h)
+  assert(w/2+64*scale<w && mid+90*unit<feet-22*scale && mid-86*unit>0)
+  assert(unit*525<w)
+}
 assert.equal(new Set(stops.map(v=>v.id)).size,stops.length)
 for (const [i,v] of trunk.slice(0,-1).entries()) assert.equal(forward(v),trunk[i+1])
 for (const [i,v] of trunk.entries()) {
@@ -225,6 +278,10 @@ for (const turned of [false,true]) {
 for (const files of [web,xhs]) {
   const html=files.get('index.html').toString()
   assert(html.indexOf('src/core/trails.js')>0)
+  for(const path of ['src/view/shore-patterns.js','src/view/shore.js','src/view/shore.css']){
+    assert(files.has(path) && html.includes(path))
+  }
+  assert(html.includes('aria-controls="shore-program"') && html.includes('id="shore-program"'))
   assert(html.indexOf('src/core/trails.js')<html.indexOf('src/view/map.js'))
   assert(html.indexOf('src/view/map.js')<html.indexOf('src/view/home.js'))
   assert(html.indexOf('src/view/albums.js')>0 && html.indexOf('src/view/albums.js')<html.indexOf('src/view/home.js'))

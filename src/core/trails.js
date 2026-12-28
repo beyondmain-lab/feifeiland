@@ -5,7 +5,7 @@ const IslandTrails = (() => {
   const distance = (a,b) => Math.hypot(b.x-a.x,b.y-a.y)
   const stops = []
   // 节点的坐标是脚下的落点，点击范围向上覆盖地标本体。
-  const widths = {academy:33,dance:33,lake:12,light:32,dock:12,detour:19,shop:19,finale:27}
+  const widths = {academy:33,dance:33,lake:12,light:32,fireworks:11,dock:12,detour:19,shop:19,finale:27}
   // 只修圆主路的普通折角。站点和岔口必须精确经过，木栈桥保持直板拼接。
   function bend([x,y,id],i,points) {
     if (id || !i || i===points.length-1) return [points[i]]
@@ -25,9 +25,9 @@ const IslandTrails = (() => {
       const v = { x,y,s:line.length,road:line,id,name }
       line.vertices.push(v)
       if (name) {
-        v.artX=id==='light'?x+13:x
+        v.artX=id==='light'?x+13:id==='fireworks'?x+12:x
         v.width=widths[id] || 24
-        v.height=({dock:6,lake:13,shop:24,detour:44,light:45,escape:63})[id] || 53
+        v.height=({dock:6,lake:13,shop:24,detour:44,light:45,fireworks:17,escape:63})[id] || 53
         stops.push(v)
       }
     }
@@ -59,7 +59,8 @@ const IslandTrails = (() => {
   const roads = [main,
     spur('school',[[157,299,'academy','北京电影学院']]),
     spur('school',[[274,299,'dance','北舞附中']]),
-    spur('lantern',[[120,129],[99,116],[99,104],[68,104,'light','肥肥茶话会']]),
+    spur('lantern',[[120,129],[99,116],[99,104],[68,104,'light','肥肥茶话会'],
+      [54,101],[43,94],[40,85],[43,75],[42,65,'fireworks','烟花滩']]),
     spur('pier',[[194,161],[194,141,'lake','湖畔栈台']]),
     spur('fork',[[345,165],[327,165,'shop','海边小铺']]),
     spur('duel',[[415,106],[427,116],[448,116,'detour','爱心长椅']])
@@ -98,6 +99,9 @@ const IslandTrails = (() => {
     if (point.x>=dock.x-30 && point.x<=dock.x-10 && point.y>=dock.y-13 && point.y<=dock.y+4) return dock
     if (Math.abs(point.x-dock.x)<=12 && point.y>=dock.y-10 && point.y<=dock.y+32) return dock
     if (gap<=foot.road.radius) return station || foot
+    // 烟花箱和茶摊的宽触区有交叠，先识别箱子本身。
+    const stall=stops.find(v=>v.id==='fireworks')
+    if(Math.abs(point.x-stall.artX)<=8 && point.y>=stall.y-14 && point.y<=stall.y+2)return stall
     let best, min=Infinity
     for (const v of stops) {
       const dx=Math.max(0,Math.abs(point.x-v.artX)-v.width)

@@ -406,7 +406,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
         cast(!s.dressed)
         stats.textContent='北京 · 记忆长廊'
         mission.textContent=rules.opening
-        button('走进回忆',()=>turn(rules.begin()),'major wide')
+        button('走进回忆',()=>{IslandAlbum.remember('finale');turn(rules.begin())},'major wide')
         if(state.finale){
           button('重温结局',()=>turn({phase:'end',lit:total}))
           button(starlight?'换回原装':'换上星光菲',()=>{

@@ -115,7 +115,7 @@ function createPeachPainter({rect,box,line,disk,hero,shine}){
   return function paintPeach(s){
     const t=s.time || 0, pulse=s.still?0:Math.max(0,1-(s.elapsed || 0)*2)
     garden(t)
-    hero(14,t%5>4.83?2:0,114,76,2)
+    if(!s.scenery)hero(14,t%5>4.83?2:0,114,76,2)
     if(s.done){
       if(s.gift)bloom(98,40,4,true)
       else{bloom(58,24,5,true);shine(68,19,honey)}

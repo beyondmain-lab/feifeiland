@@ -1,4 +1,4 @@
-// 相册仅保留本次打开页面的翻页位置，不读写存档。
+// 只保存到访照片键，翻页、昼夜预览与人物开关留在本次会话。
 const IslandAlbum = (() => {
   'use strict'
   const $ = selector => document.querySelector(selector)
@@ -7,9 +7,38 @@ const IslandAlbum = (() => {
   const pages = tabs.map(tab=>tab.dataset.album)
   const strip = $('#thumbnails')
   const frame = $('#scene-frame')
-  const picture = $('#scene-art'), painting = $('#scene-paint')
-  let paintScene, revision=0
-  const setPainter=paint=>{paintScene=paint}
+  const painting = $('#scene-paint'),blank=$('#travel-blank')
+  const cast=$('#travel-cast'),time=$('#travel-time')
+  let paintScene,state,store,revision=0,withPeople=true,night=false,notice,expiry
+  function connect(paint,game,save){
+    paintScene=paint;state=game;store=save
+    resetTravel()
+  }
+  function resetTravel(){
+    state.travel=islandSceneList.restore(albums.scenes,state,ReelRules.progress,HeartRules.goal)
+    position.scenes=0
+    withPeople=true
+    night=state.night
+    if(notice)notice.remove()
+  }
+  function remember(key){
+    const photo=albums.scenes.find(item=>item.key===key)
+    if(!photo || state.travel.includes(key))return
+    state.travel.push(key)
+    store()
+    clearTimeout(expiry)
+    if(notice)notice.remove()
+    notice=document.createElement('div')
+    notice.className='travel-notice'
+    notice.setAttribute('role','status')
+    const print=document.createElement('canvas')
+    print.width=96;print.height=54
+    notice.append(print,'新照片已收录 · '+photo.name)
+    const host=panel.open?panel:$('#theatre').open?$('#theatre'):$('.stage')
+    host.append(notice)
+    renderScene(print,photo,undefined,true,state.night)
+    expiry=setTimeout(()=>notice.remove(),2100)
+  }
   const zoom = $('#zoom')
   const actor = $('#actor')
   const portrait = $('#actor .portrait')
@@ -150,13 +179,55 @@ const IslandAlbum = (() => {
     frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2
     frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2
   }
-  picture.addEventListener('load', centerScene)
+  const images=new Map()
+  function imageFor(path){
+    if(!images.has(path))images.set(path,new Promise((resolve,reject)=>{
+      const image=new Image()
+      image.onload=()=>resolve(image)
+      image.onerror=()=>{images.delete(path);reject(Error('取景未载入'))}
+      image.src=path
+    }))
+    return images.get(path)
+  }
+  async function islandPhoto(canvas,item,castOn,dark){
+    const tea=Number.isInteger(item.room),fire=item.key==='fireworks'
+    const path=tea && !castOn?'./assets/island/tea-empty.png':dark && item.night?item.night:item.image
+    const background=await imageFor(path)
+    canvas.width=tea?208:480
+    canvas.height=tea?120:270
+    const g=canvas.getContext('2d')
+    g.imageSmoothingEnabled=false
+    if(tea){
+      if(castOn)g.drawImage(background,0,0)
+      else g.drawImage(background,dark?208:0,item.room*120,208,120,0,0,208,120)
+      return
+    }
+    g.drawImage(background,0,0,480,270)
+    if(fire){
+      const sky=document.createElement('canvas'),acts=ShorePatterns.create()
+      const shot=ShoreSky.moment(acts,0,true,4)
+      ShoreSky.renderer(sky,true)(acts[shot.index],shot.index,shot.t,1,0,480,156,0,0,true)
+      g.drawImage(sky,0,0,480,156)
+    }
+    if(!castOn)return
+    const sheetImage=await imageFor(sheet)
+    const coast=fire || item.key==='cape'
+    const [x,y,z,pose]=coast?[402,242,2,17]:[275,198,3,item.key==='dance'?7:item.key==='lake'?19:0]
+    g.fillStyle='#41263165';g.fillRect(x-9*z,y,18*z,2*z)
+    g.drawImage(sheetImage,pose*33,people[0].row*44,33,44,x-16*z,y-38*z,33*z,44*z)
+    if(fire)g.drawImage(await imageFor('./assets/island/travel-cat.png'),428,211)
+  }
   // 滚入缩略条时再画。只保存小尺寸像素，不从画布读回图片。
-  async function renderScene(canvas,item,token){
+  async function renderScene(canvas,item,token,people=true,dark=false){
     const temp=document.createElement('canvas')
     try{
-      await paintScene(temp,item)
+      if(item.id)await paintScene(temp,item,people)
+      else await islandPhoto(temp,item,people,dark)
       if((token!==undefined && token!==revision) || !canvas.isConnected)return
+      if(canvas===painting){
+        canvas.width=temp.width
+        canvas.height=temp.height
+      }
       const g=canvas.getContext('2d')
       g.imageSmoothingEnabled=false
       g.drawImage(temp,0,0,canvas.width,canvas.height)
@@ -191,6 +262,8 @@ const IslandAlbum = (() => {
   for (const button of [zoom, $('#scene-preview')]) {
     button.addEventListener('click', () => setZoom(!enlarged))
   }
+  cast.addEventListener('click',()=>{withPeople=!withPeople;show(position.scenes)})
+  time.addEventListener('click',()=>{night=!night;show(position.scenes)})
   panel.addEventListener('cancel', event => {
     if (!enlarged) return
     event.preventDefault()
@@ -210,15 +283,23 @@ const IslandAlbum = (() => {
     if (category === 'scenes') {
       const item=items[i]
       revision++
-      picture.hidden=!item.image
-      painting.hidden=!!item.image
-      if(item.image){
-        picture.src=item.image
-        picture.alt=item.name
-      }else{
-        painting.setAttribute('aria-label',item.name)
+      const locked=!state.travel.includes(item.key)
+      if(locked && enlarged)setZoom(false)
+      zoom.hidden=painting.hidden=cast.hidden=locked
+      time.hidden=locked || !item.night
+      time.textContent=night?'看白天':'看夜景'
+      cast.textContent=withPeople?'看纯景':'看人物'
+      $('#travel-count').textContent='已收录 '+state.travel.length+' / '+items.length
+      $('#scene-preview').disabled=locked
+      blank.hidden=!locked
+      $('#travel-hint').textContent=item.hint
+      const label=item.group+' · '+item.name
+      $('#item-title').textContent=label
+      $('#scene-preview').setAttribute('aria-label',locked?'等待留影，'+item.hint:(enlarged?'缩小':'放大')+label)
+      if(!locked){
+        painting.setAttribute('aria-label',label)
         painting.getContext('2d').clearRect(0,0,painting.width,painting.height)
-        renderScene(painting,item,revision)
+        renderScene(painting,item,revision,withPeople,night)
       }
       centerScene()
     } else {
@@ -234,12 +315,11 @@ const IslandAlbum = (() => {
     button.type = 'button'
     button.title = item.group?item.group+' · '+item.name:item.name
     button.setAttribute('aria-label', button.title)
-    if (item.image) {
-      const img = new Image()
-      img.src = item.image
-      img.alt = ''
-      button.append(img)
-    } else if(item.id){
+    if (item.key && !state.travel.includes(item.key)) {
+      button.className='unvisited'
+      button.textContent='✧ '+String(index+1).padStart(2,'0')
+      button.setAttribute('aria-label',button.title+'，等待留影')
+    } else if(item.key){
       const mini=document.createElement('canvas')
       mini.width=192
       mini.height=108
@@ -277,6 +357,8 @@ const IslandAlbum = (() => {
     $('#keepsakes').hidden = next !== 'keepsakes'
     $('#album').hidden = !items
     frame.hidden = zoom.hidden = next !== 'scenes'
+    $('#travel-tools').hidden=next!=='scenes'
+    if(next==='scenes')night=state.night
     revision++
     if(observer)observer.disconnect()
     actor.hidden = motions.hidden = next !== 'people'
@@ -342,6 +424,7 @@ const IslandAlbum = (() => {
     { image:'./assets/pixel/scenes/garden.png' },
     { image:'./assets/pixel/scenes/stage.png' }
   ])
-  albums.scenes=islandSceneList(albums.scenes,LanternRules,CurtainRules,NeonRules,HuoRules,HeartRules,DetourRules)
-  return { people, draw, clips, scenes:albums.scenes, posterScenes, select, setPainter }
+  const sources=islandSceneList(albums.scenes,LanternRules,CurtainRules,NeonRules,HuoRules,HeartRules,DetourRules)
+  albums.scenes=islandSceneList.travel(sources)
+  return { people, draw, clips, scenes:albums.scenes, posterScenes, select, connect, remember, resetTravel }
 })()
