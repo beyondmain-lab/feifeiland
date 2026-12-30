@@ -277,6 +277,8 @@
 .stacked #bill-grid[data-group="extras"] {grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(220px,1fr))}
 .stacked #bill-grid[data-group="extras"] .poster-people {max-height:calc(var(--view-width) * .58)}
 .stacked #bill-grid[data-group="finale"] {width:100%}
+#bill-grid[data-group="extras"].single-extra {grid-template-columns:1fr;width:74%;align-self:center}
+.stacked #bill-grid[data-group="extras"].single-extra {width:100%;grid-template-rows:minmax(220px,1fr)}
 .stacked #posters #bill-tabs {left:2%;width:67%;top:var(--head)}
 .stacked #bill-mode {padding:0 6px;font-size:13px}
 .stacked #bill-grid .program-state,.stacked #bill-grid small {font-size:11px}

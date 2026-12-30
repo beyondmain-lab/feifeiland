@@ -15,7 +15,7 @@ const IslandAlbum = (() => {
     resetTravel()
   }
   function resetTravel(){
-    state.travel=islandSceneList.restore(albums.scenes,state,ReelRules.progress,HeartRules.goal)
+    state.travel=islandSceneList.restore(allTravel,state,ReelRules.progress,HeartRules.goal)
     position.scenes=0
     withPeople=true
     night=state.night
@@ -289,7 +289,8 @@ const IslandAlbum = (() => {
       time.hidden=locked || !item.night
       time.textContent=night?'看白天':'看夜景'
       cast.textContent=withPeople?'看纯景':'看人物'
-      $('#travel-count').textContent='已收录 '+state.travel.length+' / '+items.length
+      const collected=items.filter(photo=>state.travel.includes(photo.key)).length
+      $('#travel-count').textContent='已收录 '+collected+' / '+items.length
       $('#scene-preview').disabled=locked
       blank.hidden=!locked
       $('#travel-hint').textContent=item.hint
@@ -425,6 +426,8 @@ const IslandAlbum = (() => {
     { image:'./assets/pixel/scenes/stage.png' }
   ])
   const sources=islandSceneList(albums.scenes,LanternRules,CurtainRules,NeonRules,HuoRules,HeartRules,DetourRules)
-  albums.scenes=islandSceneList.travel(sources)
+  // 旧照片仍保存在完整目录，翻页、提示和数量只用本期可见项。
+  const allTravel=islandSceneList.travel(sources)
+  albums.scenes=allTravel.filter(photo=>ReelRules.progress.listed(photo.id))
   return { people, draw, clips, scenes:albums.scenes, posterScenes, select, connect, remember, resetTravel }
 })()

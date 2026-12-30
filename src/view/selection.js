@@ -352,6 +352,7 @@ function createBill({film,state,program,extras,start,element,rewards,previewFilm
     group=groups.findIndex(ids=>ids.includes(id))
     grid.textContent=''
     grid.dataset.group=['years','extras','finale'][group]
+    grid.classList.toggle('single-extra',group===1 && groups[group].length===1)
     for(const key of groups[group]){
       const reel=previewFilm(key)
       const card=element('button',grid,'program-card')
@@ -372,9 +373,9 @@ function createBill({film,state,program,extras,start,element,rewards,previewFilm
     }
     Array.from(tabs.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(group===i)))
     strip.textContent=''
-    strip.hidden=group===2
+    strip.hidden=groups[group].length===1
     strip.classList.toggle('extras',group===1)
-    for(const key of group===2?[]:groups[group]){
+    for(const key of strip.hidden?[]:groups[group]){
       const {who,name:title,edition}=previewFilm(key)
       const b=element('button',strip,'bill-thumb')
       b.dataset.id=key

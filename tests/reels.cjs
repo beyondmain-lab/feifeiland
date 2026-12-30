@@ -22,7 +22,9 @@ const {measure,canvasX,protectTouch}=require('../src/view/viewport.js')
 // 每片只能有一个开场。核对静态配置和状态快照，不触发按钮或加载场景。
 {
   const {openingFilms,openingIntro,closingLabel}=require('../src/view/opening.js')
-  const {extras}=require('../src/core/reels.js').progress
+  // 暂停展示的番外也必须保留片头资源和独立结算。
+  const extras=Object.keys(require('../src/core/reels.js').progress.extraEditions)
+  assert.deepEqual(extras,['kiss','date','detour'])
   const films=program.map(item=>item.id).concat(extras,'finale')
   assert.deepEqual(Object.keys(openingFilms).sort(),films.slice().sort())
   assert.equal(new Set(films.map(id=>openingFilms[id].mark)).size,films.length)
@@ -238,10 +240,18 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
   assert(!p.premiere(state,'cover','cover'))
   assert(p.unlocked(state,'cover') && !p.cleared(state,'cover'))
   assert(!p.unlocked(state,'cloud'))
-  assert(p.premiere(state,'date','detour'))
-  assert(!p.unlocked(state,'kiss') && !p.unlocked(state,'detour'))
+  assert.deepEqual(p.extras,['detour'])
+  assert.deepEqual(p.extras.map(id=>p.extraEditions[id]),['番外三'])
+  for(const id of ['kiss','date']){
+    assert(!p.available(state,id) && !p.premiere(state,id,'detour'))
+  }
+  assert(p.premiere(state,'detour','detour'))
+  assert(p.unlocked(state,'detour') && !p.unlocked(state,'kiss') && !p.unlocked(state,'date'))
   p.restoreOpened(state,JSON.parse(JSON.stringify(state.opened)).concat('cover'))
+  assert.deepEqual(state.opened,['cover','detour'])
+  p.restoreOpened(state,['cover','date'])
   assert.deepEqual(state.opened,['cover','date'])
+  assert(!p.unlocked(state,'date') && !p.unlocked(state,'detour'))
   state.films=collection(ids.concat(['bag','cover']))
   assert.equal(p.filmCount(state),'8 / 10')
   assert.deepEqual(p.missing(state).map(item=>item.id),['qin'])
@@ -273,6 +283,9 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
   state.detour.seen=detour.chapters.length
   p.restoreOpened(state)
   for(const id of p.extras)assert(p.unlocked(state,id) && p.cleared(state,id))
+  for(const id of ['kiss','date']){
+    assert(state.opened.includes(id) && p.cleared(state,id) && !p.unlocked(state,id),'已通关的旧档保留但不能进入')
+  }
   assert.equal(p.filmCount(state),'10 / 10','番外不额外计数')
   state.siyingBest=100
   state.neon.photos.push({})

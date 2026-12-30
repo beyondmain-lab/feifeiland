@@ -65,8 +65,9 @@ const plan=require('../src/view/scene-list.js')
 const reels=require('../src/core/reels.js')
 const views=plan(sceneNames.map((name,i)=>({name,id:i>=2?'duel':undefined,image:'./assets/pixel/scenes/'+name+'.png'})),
   ...['lantern','curtain','neon','huo','heart','detour'].map(id=>require('../src/core/'+id+'.js')))
+const allExtras=Object.keys(reels.progress.extraEditions)
 assert.deepEqual(new Set(views.map(item=>item.id).filter(Boolean)),
-  new Set([...reels.ids,...reels.progress.extras,'finale']))
+  new Set([...reels.ids,...allExtras,'finale']))
 assert.equal(new Set(views.map(item=>item.group+' · '+item.name)).size,views.length)
 for(const [id,count] of Object.entries({lantern:5,curtain:5,escape:3,cloud:3,duel:3,neon:6,kiss:5,date:5,detour:8})){
   assert.equal(views.filter(v=>v.id===id).length,count,id+' 应覆盖每处取景')
@@ -76,11 +77,18 @@ const keys=travel.map(v=>v.key)
 assert.equal(keys.length,26)
 assert.equal(new Set(keys).size,keys.length)
 assert.deepEqual(travel.filter(v=>v.night).map(v=>v.key),['cape','tea','sofa','studio'])
-assert.deepEqual(new Set(travel.map(v=>v.id).filter(Boolean)),new Set([...reels.ids,...reels.progress.extras,'finale']))
+assert.deepEqual(new Set(travel.map(v=>v.id).filter(Boolean)),new Set([...reels.ids,...allExtras,'finale']))
+const visible=travel.filter(photo=>reels.progress.listed(photo.id))
+assert.equal(visible.length,24)
+assert.deepEqual(new Set(visible.map(v=>v.id).filter(Boolean)),new Set([...reels.ids,...reels.progress.extras,'finale']))
 assert(travel.every(p=>p.name && p.group && (p.hint || ['dock','cape'].includes(p.key))))
 const travelState=reels.progress.reset({})
 const restore=()=>plan.restore(travel,travelState,reels.progress,require('../src/core/heart.js').goal)
 assert.deepEqual(restore(),['cape','dock'])
+travelState.travel=['kiss','date','detour']
+assert.deepEqual(restore(),['cape','dock','kiss','date','detour'])
+assert.deepEqual(visible.filter(photo=>restore().includes(photo.key)).map(photo=>photo.key),['cape','dock','detour'])
+travelState.travel=[]
 // 直达北电拍照和手动打板是两件事。已有影集的旧档也可能只拿到了场记板。
 const directAcademy=readSource('src/view/home.js').toString().match(/if\s*\(location\.hash==='#academy'\)\s*\{([^}]+)\}/)
 assert(directAcademy && /life\.visit\('academy'\)[\s\S]*IslandAlbum\.remember\('academy'\)/.test(directAcademy[1]))
