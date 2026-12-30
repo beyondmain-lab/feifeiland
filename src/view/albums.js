@@ -17,6 +17,7 @@ const IslandAlbum = (() => {
   function resetTravel(){
     state.travel=islandSceneList.restore(allTravel,state,ReelRules.progress,HeartRules.goal)
     position.scenes=0
+    position.people=0
     withPeople=true
     night=state.night
     clearCollectionNotices()

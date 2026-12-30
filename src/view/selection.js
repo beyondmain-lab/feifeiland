@@ -432,6 +432,7 @@ function createBill({film,state,program,extras,start,element,rewards,previewFilm
     frames.clear()
     grid.textContent=strip.textContent=''
   }
-  return {show:id=>{setGrid(true);show(id || selected || years[0])},layout,focus,stop,status}
+  return {show:id=>{setGrid(true);show(id || selected || years[0])},layout,focus,stop,status,
+    reset(){stop();selected=null}}
 }
 if(typeof module!=='undefined')module.exports={travelerPage,billScenes,billFeet,posterScene,posterRows,posterFrame}

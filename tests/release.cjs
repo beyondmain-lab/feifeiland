@@ -211,6 +211,12 @@ function testCinema(files) {
   for (const id of ['progress-back','progress-years','progress-finale','reset-request']) assert(log.includes('id="'+id+'"'),id)
   assert(!controls.includes('reset-request'),'常用开关与重置进度分开')
   assert.match(html, /<dialog id="reset-check"[^>]*>[\s\S]*?<button id="reset-cancel" autofocus>/,'默认保留进度')
+  assert.match(html, /id="reset-warning"[^>]*>[^<]*地图人物恢复为王一菲，声音和画面设置恢复默认/)
+  const reset=home.slice(home.indexOf("$('#reset-accept').addEventListener"),home.indexOf('function dismissPanel()'))
+  for(const step of ['resetState()','IslandSound.reset(state.audio)','applySettings()','viewport.reset()',
+    'IslandAlbum.resetTravel()','theatre.reset()','map.reset()','explore(false,true)','await store()']){
+    assert(reset.includes(step),'重置遗漏 '+step)
+  }
   const checkSize = (name,w,h) => {
     const png = files.get('assets/island/cape-'+name+'.png')
     assert(png, name)

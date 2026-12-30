@@ -264,8 +264,8 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
 // 首演只登记对应的片目。旧档按有效记录恢复，不拿到站纪念物代替开演。
 {
   const p=require('../src/core/reels.js').progress
-  const prefs={still:true,night:true,traveler:'穗禾',audio:{muted:true}}
-  const state=p.reset(Object.assign({},prefs))
+  const prefs={still:true,night:true,traveler:'穗禾',audio:{muted:true,music:0,fx:23,sea:100}}
+  const state=Object.assign(p.reset({}),prefs)
   assert.equal(p.missing(state).length,9)
   state.found=[0,1,2]
   p.restoreOpened(state,['bag',null,'missing'])
@@ -331,9 +331,20 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
   state.finaleTicket={met:1,name:'岛上旅人',message:'今天也开心'}
   state.finalePhoto=Array(27).fill(4)
   state.fan=['白']
+  state.life=p.readLife({items:Object.values(p.treasures),helmet:true,ride:true})
+  assert(state.life.helmet && state.life.ride)
+  state.travel=['dock','cape','tea','fireworks']
+  state.letterReceived=true
   assert.equal(p.reset(state),state)
   assert.equal(p.filmCount(state),'0 / 10')
   assert.deepEqual(state,p.reset(Object.assign({},prefs)))
+  assert.deepEqual(state,p.reset({}),'清空后应与全新存档一致')
+  assert.equal(state.night,false)
+  assert.equal(state.still,false)
+  assert.equal(state.traveler,null)
+  assert.deepEqual(require('../src/view/audio.js').read(state.audio),{music:70,fx:85,sea:45,muted:false})
+  assert.deepEqual(state.life,{items:[],helmet:false,ride:false})
+  assert.equal(state.letterReceived,false)
   assert(!p.unlocked(state,'finale') && !p.unlocked(state,'cover'))
   state.neon.seen.push(1)
   state.heart.gifts[0]=1

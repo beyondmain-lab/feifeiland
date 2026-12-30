@@ -61,9 +61,10 @@ const ReelRules = (() => {
     }
     return extras.reduce(([n,total],id)=>[n+pages[id][0],total+pages[id][1]],[0,0])
   }
-  // 初始和重置共用一份清单。状态对象由各视图共享，重置时保留其引用与个人设置。
+  // 重置时保留各视图共用的对象引用。环境偏好、音量和默认人物由入口按首次打开的方式填入。
   function resetProgress(state){
-    return Object.assign(state,{letterReceived:false,opened:[],found:[],travel:[],life:readLife(),films:[],fan:null,festival:[],curtain:false,
+    return Object.assign(state,{night:false,still:false,audio:null,traveler:null,
+      letterReceived:false,opened:[],found:[],travel:[],life:readLife(),films:[],fan:null,festival:[],curtain:false,
       seenRewards:[],neon:neon.read(),heart:heart.read(),detour:detour.read(),
       qin:null,siyingBest:null,finale:false,finaleTicket:null,finalePhoto:null})
   }
