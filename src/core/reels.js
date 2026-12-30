@@ -29,9 +29,14 @@ const ReelRules = (() => {
     const item=filmRoll.find(entry=>entry.id===id)
     return item && item.film
   }
-  const extras=['kiss','date','detour']
-  const titles=program.map(item=>item.id).concat(extras,'finale')
-  const locationFor=id=>extras.includes(id)?'detour':id
+  // 临时下架只改 pausedExtras。旧档仍按完整片目恢复，编号不随上架顺序改变。
+  const extraEditions={kiss:'番外一',date:'番外二',detour:'番外三'}
+  const pausedExtras=new Set(['kiss','date'])
+  const allExtras=Object.keys(extraEditions)
+  const listed=id=>!pausedExtras.has(id)
+  const extras=allExtras.filter(listed)
+  const titles=ids.concat(allExtras,'finale')
+  const locationFor=id=>allExtras.includes(id)?'detour':id
   // 自由探索只记录物品和穿戴，不反推探访、开演或通关。
   const treasures={dock:'helmet',shop:'bike',dance:'shoes',academy:'board',light:'hat',lake:'vinyl',studio:'pendant'}
   function readLife(raw){
@@ -80,7 +85,7 @@ const ReelRules = (() => {
       (id==='neon' && (state.neon.seen.length || state.neon.looks.some(Boolean))))
   }
   function available(state,id){
-    return titles.includes(id) && (id!=='finale' || !missing(state).length)
+    return listed(id) && titles.includes(id) && (id!=='finale' || !missing(state).length)
   }
   function unlocked(state,id){
     return available(state,id) && state.opened.includes(id)
@@ -90,7 +95,7 @@ const ReelRules = (() => {
     state.opened.push(id)
     return true
   }
-  const progress={reset:resetProgress,extras,locationFor,missing,filmRoll,filmCount,cleared,restoreOpened,available,unlocked,premiere,
+  const progress={reset:resetProgress,extras,extraEditions,listed,locationFor,missing,filmRoll,filmCount,cleared,restoreOpened,available,unlocked,premiere,
     treasures,readLife,collectLife,receivedLetter}
   function nextReel(current,films,qin){
     const at=program.findIndex(item=>item.id===current)

@@ -222,6 +222,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     if(film.open)bill.focus()
   }
   function open(id,entry) {
+    if(!progress.listed(id))return
     if(id && !progress.unlocked(state,id))return onMap(id,true)
     menu()
     film.showModal()
@@ -235,12 +236,12 @@ function createTheatre(state,store,rewards,onMap,onHome) {
       bill.focus()
     }
   }
-  // 主线与终章共用收藏编号。三个番外保持独立。
+  // 主线与终章共用收藏编号，番外沿用各自固定的期号。
   function preview(id) {
     const item=progress.filmRoll.find(entry=>entry.id===id)
     if(!item && !progress.extras.includes(id))return null
     const [who,name,kind,,row]=titles[id] || extras[id]
-    const edition=item?'胶片 '+item.film:'番外'+'一二三'[progress.extras.indexOf(id)]
+    const edition=item?'胶片 '+item.film:progress.extraEditions[id]
     return {who,name,row,edition,kind}
   }
   $('showtime').addEventListener('click',()=>open())

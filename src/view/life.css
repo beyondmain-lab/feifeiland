@@ -242,6 +242,7 @@ html:not(.still) #life-view.riding #life-prop,html:not(.still) #life-view.riding
   padding:12px; background:#fffbeb; color:#412e32; border:1px solid #c1a97a;
   text-align:left; box-shadow:0 3px #d6b884; border-radius:2px; font:500 15px/1.5 var(--ui);
 }
+[data-page=extras] .leaf-grid article:only-child {grid-column:1/-1}
 .leaf-grid strong,.leaf-grid small { display:block }
 .leaf-grid small { color:#825239; font-weight:700 }
 .leaf-grid .portrait { float:left; margin:4px 9px 0 0 }

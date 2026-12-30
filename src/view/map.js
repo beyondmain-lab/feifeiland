@@ -98,8 +98,8 @@ function createIslandMap(state, theatre, visit, controls) {
     $('arrival-art').hidden=!reel
     $('arrival-item').hidden=!!reel
     if(!reel)$('arrival-item').src=controls.lifeArt(stop.id)
-    benchShows.hidden=stop!==bench
-    card.classList.toggle('at-bench',stop===bench)
+    benchShows.hidden=stop!==bench || choices.length<2
+    card.classList.toggle('at-bench',!benchShows.hidden)
     if(stop===bench)choices.forEach((b,i)=>{
       const key=progress.extras[i]
       b.textContent=(progress.cleared(state,key)?'★ ':'')+theatre.preview(key).edition
