@@ -375,11 +375,15 @@
         <ol id="progress-years" aria-label="银幕足迹"></ol>
       </div>
       <div class="log-details">
-        <dl id="progress-totals">
-          <div><dt>主线解锁</dt><dd id="progress-opened"></dd></div>
-          <div><dt>番外通关</dt><dd id="progress-extras"></dd></div>
-          <div><dt>角色珍藏</dt><dd id="progress-rewards"></dd></div>
-        </dl>
+        <nav id="progress-totals" aria-label="查看小岛纪念册">
+          <button data-leaf="films"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4M7 12h10"/></svg>主线解锁<strong id="progress-opened"></strong></button>
+          <button data-leaf="extras"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 4 8 0 12 7c4-7 14-3 9 5Z"/></svg>番外通关<strong id="progress-extras"></strong></button>
+          <button data-leaf="keepsakes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 2h16v20H4zM4 16h16M9 19h6M12 5l1.5 3L17 10l-3.5 1.5L12 14l-1.5-2.5L7 10l3.5-2Z"/></svg>角色珍藏<strong id="progress-rewards"></strong></button>
+          <button data-leaf="box"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20V8q0-4 4-4h10q4 0 4 4v12zM3 11h7m4 0h7M10 9h4v5h-4z"/></svg>菲菲的百宝箱<strong id="progress-box"></strong></button>
+          <button data-leaf="scenes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>旅行影集<strong id="progress-scenes"></strong></button>
+          <button data-leaf="extras"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>番外手账<strong id="progress-notes"></strong></button>
+          <button data-leaf="schools"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5Z M6 11v6q6 5 12 0v-6M22 9v7"/></svg>校园时光<strong id="progress-schools"></strong></button>
+        </nav>
         <p id="progress-finale"></p>
         <div class="log-footer">
           <span class="note">仅保存在本机</span>
@@ -394,7 +398,7 @@
         <div id="album-tabs" role="group" aria-label="纪念册目录">
           <button type="button" data-album="films" aria-pressed="true">银幕足迹</button>
           <button type="button" data-album="keepsakes" aria-pressed="false">角色珍藏</button>
-          <button type="button" data-album="box" aria-pressed="false">肥菲的百宝箱</button>
+          <button type="button" data-album="box" aria-pressed="false">菲菲的百宝箱</button>
           <button type="button" data-album="schools" aria-pressed="false">校园时光</button>
           <button type="button" data-album="extras" aria-pressed="false">番外手账</button>
           <button type="button" data-album="scenes" aria-pressed="false">旅行影集</button>

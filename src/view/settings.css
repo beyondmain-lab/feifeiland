@@ -107,7 +107,7 @@
 @media (hover:hover) {
   #progress-open:hover,.pref-switches label:hover,#panel.prefs-open button:hover { color:var(--accent) }
 }
-#progress-stars i,#progress-finale::before {
+#progress-stars i,#progress-finale::before,#progress-totals .complete strong::after,#progress-count.complete::after {
   display:block; width:.78em; height:.78em; background:#65849a;
   clip-path:polygon(40% 0,60% 0,60% 22%,70% 22%,70% 34%,100% 34%,100% 52%,80% 52%,80% 65%,72% 65%,72% 77%,85% 77%,85% 100%,68% 100%,68% 88%,56% 88%,56% 78%,44% 78%,44% 88%,32% 88%,32% 100%,15% 100%,15% 77%,28% 77%,28% 65%,20% 65%,20% 52%,0 52%,0 34%,30% 34%,30% 22%,40% 22%);
 }
@@ -125,7 +125,7 @@
 .low #panel.prefs-open { max-height:calc(100 * var(--unit) - var(--top) - var(--bottom) - 8px) }
 .short.stacked #panel.prefs-open { margin-bottom:var(--gutter) }
 
-/* 登岛手记沿用档案的纸色，自由探索时按真实年份打勾，未通关的开演记录单独标记。 */
+/* 登岛手记按胶片顺序展示，主线与各册收藏分开统计。 */
 #panel.log-open,#reset-check {
   --ink:#fffbef; --stamp:#ffc288; --pen:#9fe6df;
   color:var(--ink); text-align:left; border:1px solid #e2faff30;
@@ -170,17 +170,42 @@
   list-style:none;margin:12px 0 6px;padding:0;color:#b6c6d9;font:500 14px/1.4 var(--ui);
 }
 #progress-years li {
-  display:grid;grid-template-columns:4ch 1fr auto;gap:10px;align-items:center;
+  display:grid;grid-template-columns:2.4ch minmax(0,1fr) auto;gap:7px;align-items:center;
   padding:.55em 0;border-top:1px solid #d2e9fa22;
 }
-#progress-years li span:nth-child(2) {color:var(--ink)}
+#progress-years li span:nth-child(2) {color:var(--ink);text-wrap:balance}
 #progress-years .cleared {color:var(--pen)}
 #progress-years .opened {color:var(--stamp)}
 #progress-years .cleared span:last-child::before {content:"✓ "}
-#progress-totals { display:flex; justify-content:space-between; margin:0; padding:18px 0; text-align:center }
-#progress-totals div { flex:1; font-size:14px }
-#progress-totals div + div { border-left:1px solid #b38b6377 }
-#progress-totals dd { margin:5px 0 0; font:700 18px/1.4 monospace; color:var(--pen) }
+#progress-totals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 0}
+#progress-totals button {
+  min-height:64px;padding:8px 2px;line-height:1.4;font-size:14px;
+  border-top:1px solid #c4deea29;color:var(--ink)
+}
+#progress-totals button:nth-child(-n+2) {border-top:0}
+#progress-totals button:nth-child(even) {border-left:1px solid #c4deea29}
+#progress-totals button:last-child {grid-column:1/-1;min-height:50px}
+#progress-totals button:last-child strong {display:inline-block;margin:0 0 0 12px}
+#progress-totals svg {
+  width:1.15em;height:1.15em;vertical-align:-.18em;margin-right:.4em;fill:none;
+  stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;color:#869fb2
+}
+#progress-totals strong {display:block;margin-top:3px;font:700 17px/1.3 monospace;color:#b6c6d9}
+#progress-totals .started svg,#progress-totals .started strong {color:var(--pen)}
+#progress-totals .complete svg,#progress-totals .complete strong,#progress-count.complete {color:#ffda89}
+#progress-totals .complete strong::after,#progress-count.complete::after {
+  content:"";display:inline-block;margin-left:.4em;background:currentColor
+}
+.compact #progress-totals button {min-height:48px;padding:5px 2px}
+.narrow #progress-totals button {font-size:13px}
+.log-details {container-type:inline-size}
+@container (min-width: 318px) {
+  #progress-totals {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #progress-totals button:nth-child(3) {border-top:0}
+  #progress-totals button:nth-child(4) {border-left:0}
+  #progress-totals button:nth-child(3n) {border-left:1px solid #c4deea29}
+  #progress-totals button:not(:last-child) svg {display:block;margin:0 auto 4px}
+}
 #progress-finale { display:flex; border-top:1px solid #bc865c88; margin:0; padding:14px 0; font-weight:700 }
 #progress-finale::before { content:""; flex:none; width:1em; height:1em; margin:.35em .5em 0 0; background:var(--stamp) }
 .log-footer { display:flex; align-items:center; justify-content:space-between; margin-top:20px }

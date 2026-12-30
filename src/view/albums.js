@@ -9,7 +9,7 @@ const IslandAlbum = (() => {
   const frame = $('#scene-frame')
   const painting = $('#scene-paint'),blank=$('#travel-blank')
   const cast=$('#travel-cast'),time=$('#travel-time')
-  let paintScene,state,store,revision=0,withPeople=true,night=false,notice,expiry
+  let paintScene,state,store,revision=0,withPeople=true,night=false
   function connect(paint,game,save){
     paintScene=paint;state=game;store=save
     resetTravel()
@@ -19,25 +19,17 @@ const IslandAlbum = (() => {
     position.scenes=0
     withPeople=true
     night=state.night
-    if(notice)notice.remove()
+    clearCollectionNotices()
   }
   function remember(key){
     const photo=albums.scenes.find(item=>item.key===key)
     if(!photo || state.travel.includes(key))return
     state.travel.push(key)
     store()
-    clearTimeout(expiry)
-    if(notice)notice.remove()
-    notice=document.createElement('div')
-    notice.className='travel-notice'
-    notice.setAttribute('role','status')
     const print=document.createElement('canvas')
     print.width=96;print.height=54
-    notice.append(print,'新照片已收录 · '+photo.name)
-    const host=panel.open?panel:$('#theatre').open?$('#theatre'):$('.stage')
-    host.append(notice)
+    collectionNotice('旅行影集',photo.name,print)
     renderScene(print,photo,undefined,true,state.night)
-    expiry=setTimeout(()=>notice.remove(),2100)
   }
   const zoom = $('#zoom')
   const actor = $('#actor')

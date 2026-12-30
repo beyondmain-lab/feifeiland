@@ -393,6 +393,7 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
     count()
     if(!old)IslandSound.fx('stamp')
     showClosing(film,!old)
+    if(!old)filmNotice('qin')
     stats.textContent='准确率 '+result.score/10+'%  ·  最长连击 '+s.best
     mission.textContent=result.title+(result.full?'  ·  全连花雨':'')
     cue.textContent='绝妙 '+s.perfect+'   清音 '+s.good+'   失弦 '+s.miss

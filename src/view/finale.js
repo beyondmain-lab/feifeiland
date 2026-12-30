@@ -75,6 +75,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
           state.finale=true
           count()
           store()
+          filmNotice('finale')
         }
         starlight=true
       }
@@ -295,6 +296,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
             timer=setTimeout(tick,700)
             return
           }
+          if(!state.finalePhoto)collectionNotice('银幕足迹','十周年全员合照')
           state.finalePhoto=poses
           store()
           IslandSound.fx('stamp')
@@ -351,6 +353,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
       const save=button(saved?'更新纪念票根':'收入小岛纪念册',()=>{
         state.finaleTicket=rules.readTicket({met,name:name.value,message:line.value})
         store()
+        if(!saved && state.finaleTicket)collectionNotice('银幕足迹','纪念票根')
         IslandSound.fx('stamp')
         page('ticket')
       },'major wide')

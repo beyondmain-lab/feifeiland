@@ -179,6 +179,35 @@ function riders(){
     })
   })
 }
+// 露台和百宝箱共用敞口杯。杯沿前后错开，留出透明的杯口和玻璃壁。
+function shaker(night){
+  const [deep,juice,lit,rim]=night?[0x983619,0xdb641c,0xffad34,0xffdf86]:
+    [0x216348,0x52a644,0x94d54a,0xe0f888]
+  const silver=0xb1c2d8,glass=0xdaf6ff
+  return draw(15,22,()=>{
+    r(3,0,9,1,ink);r(1,1,2,1,ink);r(12,1,2,1,ink)
+    r(3,1,9,1,glass);r(2,2,2,1,white);r(11,2,2,1,silver)
+    r(2,3,11,1,glass);r(3,4,9,1,steel)
+    for(let y=2;y<21;y++){
+      const x=y<8?0:y<15?1:2
+      d(x,y,ink);d(14-x,y,ink)
+      if(y>=7){
+        r(x+1,y,13-2*x,1,y===7?rim:y===20?silver:juice)
+        if(y>7 && y<20){
+          r(x+2,y,2,1,lit);r(11-x,y,3,1,deep)
+        }
+      }
+      d(x+1,y,glass);d(13-x,y,silver)
+    }
+    r(3,21,9,1,ink);r(4,20,4,1,white)
+    r(2,4,1,4,white);r(3,8,1,4,white);d(4,15,foam)
+    if(night){
+      r(8,6,3,3,rim);r(9,6,2,2,white);r(4,8,2,2,foam)
+    }
+    r(7,5,1,14,ink)
+    for(let y=5;y<=17;y+=2)r(7,y,y%4===1?3:2,1,ink)
+  })
+}
 function pendant(lit){
   return draw(21,26,()=>{
     path([0,1,5,5,10,7,16,4,20,0],ink,2)
@@ -218,7 +247,8 @@ function trinkets(){
   const hat=draw(33,27,()=>cast.characters.find(a=>a.name==='王一菲').rows.slice(0,27).forEach((row,y)=>{
     Array.from(row).forEach((c,x)=>{if(c!=='.')d(x,y,parseInt(cast.palette[c].slice(1),16))})
   }))
-  return {helmet:helmet(),bike:bike(),shoes,board,hat,vinyl,pendant:pendant(false),shine:pendant(true)}
+  return {helmet:helmet(),bike:bike(),shoes,board,hat,vinyl,pendant:pendant(false),shine:pendant(true),
+    shaker:shaker(false),amber:shaker(true)}
 }
 function landmarks(port,pier,shop){
   const x=port.x-29,y=port.y-13
