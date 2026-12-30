@@ -116,9 +116,16 @@ html:not(.stacked) #theatre.cloud-run #commands .cloud-jump.near:not(:active) { 
 .compact.narrow #theatre.cloud-run #reel-title { font-size:1.12em }
 .compact.narrow #theatre.cloud-run .cloud-fan { width:2.45em }
 .compact.narrow #reel-stats .cloud-mist { display:none }
-.stacked #theatre.cloud-run[open] { max-width:720px; --key:clamp(60px,var(--room) * .135,96px); --bar:44px; --type:14px; overflow:auto }
+/* 天空不裁边。长屏把云桥进度移出画面，短屏先收回状态行和操作区留空。 */
+.stacked #theatre.cloud-run[open] {
+  max-width:720px; --bar:44px; --type:14px; overflow:auto;
+  --key:clamp(60px,min(var(--room) * .164,var(--usable-width) * .32),148px);
+  --rest:clamp(0px,calc((var(--room) - 510px) * .16),54px);
+  --pad:calc(1.32 * var(--key) + 46px + 2 * var(--rest));
+  --hud:clamp(0px,calc(var(--room) - var(--bar) - var(--pad) - var(--usable-width) * .5625),50px);
+}
 .stacked #theatre.cloud-run .film-gate {
-  max-width:max(192px,calc((var(--room) - var(--bar) - 1.32 * var(--key) - 46px) * 16 / 9));
+  max-width:max(192px,calc((var(--room) - var(--bar) - var(--pad) - var(--hud)) * 16 / 9));
   margin-inline:auto;
 }
 .stacked #theatre.cloud-run .reel-top { position:relative; font-size:13px; padding:0; background:#153752 }
@@ -128,9 +135,15 @@ html:not(.stacked) #theatre.cloud-run #commands .cloud-jump.near:not(:active) { 
 .stacked #theatre.cloud-run #reel-title { font-size:1.08em }
 .stacked .cloud-fan { width:2.7em }
 .stacked .cloud-restart::before { display:none }
-.stacked #theatre.cloud-run #screening { padding-bottom:calc(1.32 * var(--key) + 46px); background:linear-gradient(#244766,#102e4c) }
-.stacked #theatre.cloud-run #cue { bottom:calc(1.26 * var(--key)); max-width:95% }
-.stacked #theatre.cloud-run #reel-stats { top:4px; transform:translateX(-50%); padding:.2em .6em; font-size:12px }
+.stacked #theatre.cloud-run #screening {
+  padding:var(--hud) 0 var(--pad);
+  background:linear-gradient(#153752,#265076 40%,#102e4c);
+}
+.stacked #theatre.cloud-run #commands { bottom:var(--rest); background:none }
+.stacked #theatre.cloud-run #cue { bottom:calc(1.3 * var(--key) + var(--rest)); max-width:95% }
+.stacked #theatre.cloud-run #reel-stats {
+  top:max(4px,calc(var(--hud) / 2 - 18px)); transform:translateX(-50%); padding:.2em .6em; font-size:14px;
+}
 .stacked #theatre.cloud-run .cloud-stick { left:7% }
 .stacked #theatre.cloud-run #commands .cloud-jump { right:9% }
 @media (max-width:340px) {

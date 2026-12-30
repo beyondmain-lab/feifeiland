@@ -4,7 +4,7 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
   const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',
     KeyJ:'sword',KeyZ:'sword',KeyK:'fan',KeyX:'fan',KeyL:'guard',KeyS:'guard',KeyU:'field',KeyV:'field',KeyF:'finish',KeyP:'pause'}
   let current=null,frame=0,last=0,carry=0,buttons={}
-  let stick=null,releaseStick=null,nav=null,bars=null
+  let releaseStick=null,nav=null,bars=null
   // 按键图标固定为 12 格，方向键镜像共用。只在建立面板或变招时绘制。
   const colors={w:'#fffae1',g:'#ffc45e',b:'#be723d',r:'#ec494e',d:'#932039',t:'#acffff',a:'#51b7c5'}
   const glyphs={
@@ -73,7 +73,7 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
       mission.classList.remove('sy-boss')
       stats.style.removeProperty('--recover')
     }
-    stick=releaseStick=nav=bars=null;buttons={}
+    releaseStick=nav=bars=null;buttons={}
     film.classList.remove('siying-run')
   }
   function enter(s,rush){
@@ -138,7 +138,7 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     return b
   }
   function joystick(){
-    const base=stick=element('div',desk,'sy-stick')
+    const base=element('div',desk,'sy-stick')
     for(const key of ['left','right']){
       const arrow=element('span',base,'sy-'+key)
       const c=element('canvas',arrow,'sy-icon')
@@ -216,10 +216,6 @@ function createSiyingView({film,canvas,stats,mission,cue,note,desk,element,paint
     meter(target.track,b?b.hp/R.life[b.type]:f.x/f.length)
     mission.classList.toggle('sy-boss',!!b)
     set(hero.name,f.hits>1?'姒婴 · '+f.hits+' 连击':'姒婴')
-    // 人物靠边时降低覆盖该侧的控件底色，保留命中区域。
-    const camera=R.camera(f),x=f.x-camera
-    stick.classList.toggle('sy-near',x<43 || f.enemies.some(e=>e.hp && e.x>=camera && e.x-camera<43))
-    desk.classList.toggle('sy-near',x>141 || f.enemies.some(e=>e.hp && e.x-camera>141 && e.x-camera<192))
     const wind=f.enemies.find(e=>e.wind && Math.abs(e.x-f.x)<106)
     const warning={dive:'俯冲 · 跳跃',slash:'近斩 · 举伞',cleave:'重斩 · 跳跃',rush:'冲锋 · 跳跃',
       bolt:'飞焰 · 防御或弹反',spread:'散射 · 按住防御',claw:'利爪 · 赤伞反击',seal:'离开紫色印记',wave:'震波 · 跳跃'}

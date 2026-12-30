@@ -145,7 +145,7 @@ assert.equal(measure(320,440,true).turned,false)
 // 宿主安全区可晚于首次布局返回。自然横屏与手动横屏应得到相同的有效画幅。
 assert.deepEqual(measure(390,844,true,366,744),{canTurn:true,turned:true,width:744,height:366,landscape:true,compact:true})
 assert.deepEqual(measure(390,844,false,366,744),{canTurn:true,turned:false,width:366,height:744,landscape:false,compact:false})
-for(const [w,h,compact] of [[568,320,true],[720,680,true],[820,620,false],[1024,768,false],[1440,900,false]]){
+for(const [w,h,compact] of [[568,320,true],[667,375,true],[852,393,true],[720,680,true],[820,620,false],[1024,768,false],[1440,900,false]]){
   const native=measure(w,h,false,w-24,h-18)
   const rotated=measure(h,w,true,h-18,w-24)
   assert.equal(native.compact,compact)
@@ -154,6 +154,34 @@ for(const [w,h,compact] of [[568,320,true],[720,680,true],[820,620,false],[1024,
 assert.equal(measure(820,620,false,796,544).compact,true,'扣除宿主边距后切换紧凑排版')
 assert.equal(measure(760,620,false,759,620).compact,true)
 assert.equal(measure(760,620,false,760,620).compact,false)
+{
+  // 番外三的手账、双目标和 25 个触点共用可用高度。这里只核算几何，不模拟浏览器。
+  const {detourFit}=require('../src/view/detour.js')
+  assert.equal(detourFit(measure(1246,732,false)),null)
+  for(const [w,h,freeW=w,freeH=h] of [
+    [375,667],[393,852],[320,568],[375,667,375,595],[393,852,393,759],
+    [667,375],[852,393],[568,320],[667,375,667,303],[852,393,758,372]
+  ]){
+    const view=measure(w,h,false,freeW,freeH)
+    const fit=detourFit(view)
+    const {board,art,aside,split}=fit
+    const cell=(board-24)/5
+    const picture=(art-12)*9/16+20
+    assert(Number.isInteger(cell) && cell>=44)
+    const puzzle=board+28 // 目标行及间隔
+    const bars=48+46, feedback=40
+    if(view.landscape){
+      assert.deepEqual(detourFit(measure(h,w,true,freeH,freeW)),fit)
+      assert(freeW-board-24>=206)
+      assert(puzzle+(split?0:48)<=freeH)
+      assert(picture+8+44+8+feedback+bars<=freeH)
+    }else{
+      assert(board<=freeW-16)
+      const panel=aside?Math.max(picture,40+6+44)+feedback+30:picture+44+4+feedback+24
+      assert(puzzle+panel+bars<=freeH)
+    }
+  }
+}
 for (const n of [0,.25,.5,.75,1]) {
   assert.equal(canvasX({left:36,top:84,width:448,height:252},36+448*n,194,false),192*n)
   assert.equal(canvasX({left:36,top:84,width:252,height:448},194,84+448*n,true),192*n)
@@ -449,6 +477,22 @@ for(const [i,k,value] of [[0,0,3],[1,0,4],[3,1,4],[4,2,5]]){
   assert(closet.checklist(card).every(t=>t.ok))
 }
 const single=layout(2)
+const wrongLipstick=Object.assign(layout(0),{mode:'dress',tab:3})
+wrongLipstick.look.wear[3]=1
+assert.equal(closet.act(wrongLipstick,neonBook,'shoot'),false)
+assert.equal(wrongLipstick.mode,'dress')
+assert.equal(wrongLipstick.tab,3)
+assert.equal(wrongLipstick.tip,'再试试正红')
+assert.deepEqual(wrongLipstick.suggested,[0])
+closet.act(wrongLipstick,neonBook,'pick:0')
+assert.equal(wrongLipstick.suggested,null)
+closet.act(wrongLipstick,neonBook,'shoot')
+assert.equal(wrongLipstick.mode,'edit')
+const wrongDress=Object.assign(layout(0),{mode:'dress',tab:3})
+wrongDress.look.wear[0]=1
+closet.act(wrongDress,neonBook,'shoot')
+assert.equal(wrongDress.tab,0)
+assert.deepEqual(wrongDress.suggested,[0,3],'酒红和香槟金都能完成主题')
 single.look.hands=[1,0]
 assert(!closet.checklist(single).every(t=>t.ok))
 single.look.hands=[2,1]
@@ -487,6 +531,12 @@ const fullBook=closet.read(neonBook)
 fullBook.photos=Array(closet.limit).fill(fullBook.photos[0])
 assert(!closet.act(layout(0),fullBook,'save'))
 assert.equal(fullBook.photos.length,closet.limit)
+const pendingRemoval={mode:'album',index:1}
+const keptPhoto=fullBook.photos[1]
+assert(!closet.act(pendingRemoval,fullBook,'remove') && pendingRemoval.confirm)
+assert(!closet.act(pendingRemoval,fullBook,'page:1') && !pendingRemoval.confirm)
+assert.equal(fullBook.photos[1],keptPhoto)
+assert.equal(fullBook.photos.length,closet.limit)
 assert(!closet.act({mode:'album',index:0},fullBook,'remove'))
 assert(closet.act({mode:'album',index:0,confirm:true},fullBook,'remove'))
 assert.equal(fullBook.photos.length,closet.limit-1)
@@ -504,15 +554,25 @@ assert.equal(cakeStep({picked:[1,2]},'pick0').step,1)
 assert.equal(cakeStep({step:1,soaking:true},'drain').step,1)
 assert.equal(cakeStep({step:1},'wash').washes,0)
 for(const [washes,score] of [[6,5],[7,15],[9,15],[10,5]]){
-  assert.equal(cakeStep({step:1,washes,soaking:true},'drain').score,score)
+  const wash={step:1,washes,soaking:true}
+  assert.equal(peach.points(wash),score)
+  const drained=cakeStep(wash,'drain')
+  assert.equal(drained.score,score)
+  assert.equal(drained.step,2)
 }
+assert.equal(peach.points({step:1,washes:0}),0)
 assert.equal(cakeStep({step:2,added:[1,2,3]},'stir').mixes.length,0)
 assert.equal(cakeStep({step:2,added:[1]},'add1').added.length,1)
 for(const [sweep,score] of [[38,2],[39,5],[61,5],[62,2],[150,5]]){
+  assert.equal(peach.points({step:2,sweep,added:[0,1,2,3]}),score)
   const batch=cakeStep({step:2,sweep,added:[0,1,2,3],mixes:[0,0,0,0]},'stir')
   assert.equal(batch.step,3)
   assert.equal(batch.score,score)
 }
+const soft=cakeStep({step:2,score:23,sweep:0,added:[0,1,2,3],mixes:[-1,-1,-1,-1]},'stir')
+assert.deepEqual(soft.mixes,[-1,-1,-1,-1,-1])
+assert.equal(soft.step,3,'五次全在绿区外也能塑形')
+assert.equal(soft.score,25)
 assert.equal(cakeStep({step:3,shaped:[0,1]},'shape1').score,0)
 assert.equal(cakeStep({step:3,shaped:[0,1]},'shape3').score,2)
 assert.equal(cakeStep({step:3,shaped:[0,1,2,3]},'shape4').step,4)
@@ -594,7 +654,20 @@ assert.equal(fresh('escape').phase,'brief')
 assert.deepEqual(collection(['escape','escape']),['escape'])
 // 幕布关按独立状态断言规则，不创建页面，不驱动试玩。
 const play=require('../src/core/curtain.js')
-const {curtainRecordState}=require('../src/view/curtain.js')
+const {curtainRecordState,curtainLeavePrompt}=require('../src/view/curtain.js')
+for(const phase of ['walk','gate','dance','bow']){
+  const run=Object.assign(fresh('curtain'),{phase,taken:[0],clock:1.2,step:2})
+  const before=JSON.stringify(run)
+  for(const [action,label] of [['exit','退出本关'],['menu','返回选片'],['restart','重新开始']]){
+    const prompt=curtainLeavePrompt(run,action)
+    assert.equal(prompt.label,label)
+    assert.match(prompt.warning,/1 件道具.*进度将丢失.*保留/)
+  }
+  assert.equal(JSON.stringify(run),before,'离开提示不能修改票根和谢幕拍点')
+  assert.equal(curtainLeavePrompt({...run,free:true},'exit'),null)
+}
+for(const s of [null,fresh('curtain'),play.visit(),{phase:'end',done:true}])
+  assert.equal(curtainLeavePrompt(s,'exit'),null)
 const quietRecord=curtainRecordState(false,0,true)
 assert.equal(quietRecord.label,'音乐 0%')
 assert(quietRecord.disabled && !quietRecord.playing && quietRecord.hint.includes('设置'))
@@ -1539,6 +1612,12 @@ for(const xhs of [false,true]) {
   for(const name of ['src/core/detour.js','src/view/detour-art.js','src/view/detour.js','src/view/detour.css'])
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
   assert(files.get('src/view/theatre.js').toString().includes('detour.show(art.people)'))
+  const puzzleCss=files.get('src/view/detour.css').toString()
+  assert.match(puzzleCss,/"message\s+message\s+board"\s+max-content\s+"footer\s+footer\s+board"\s+max-content/,'横屏反馈和底栏分别按内容分配行高')
+  assert.match(puzzleCss,/\.compact #theatre\.detour-fit #cue\s*\{\s*grid-area:message;/)
+  assert.match(puzzleCss,/\.compact #theatre\.detour-fit \.reel-foot\s*\{\s*grid-area:footer;/)
+  assert.match(puzzleCss,/#theatre\.detour-fit #reel-desk\s*\{[^}]*max-height:none;[^}]*overflow:visible/,'手账规则随文字增高')
+  assert.match(puzzleCss,/#theatre\.detour-fit #cue\s*\{[^}]*min-height:2\.8em;[^}]*line-height:1\.4/,'为两行交换反馈留出空间')
   assert(!files.get('src/view/home.js').toString().includes('#detour'))
   for(const name of ['src/core/qin.js','src/view/qin-art.js','src/view/qin-tone.js','src/view/qin.css','src/view/qin.js'])
     assert(files.has(name) && html.indexOf(name)>0 && html.indexOf(name)<html.indexOf('src/view/theatre.js'))
@@ -1608,6 +1687,61 @@ for(const xhs of [false,true]) {
   for(const path of ['src/view/hongluan-art.js','src/view/hongluan.js','src/core/hongluan.js','src/view/hongluan.css'])
     assert(files.has(path) && html.includes(path))
   const peachView=files.get('src/view/hongluan.js').toString()
+  const peachCss=files.get('src/view/hongluan.css').toString()
+  const limit=peachCss.match(/max-width:clamp\((\d+)px,\(var\(--usable-height\) - (\d+)px\) \* 16 \/ 9,100%\)/)
+  assert(limit,'竖屏食铺按安全区内的高度给量表和底栏留空间')
+  for(const [w,h] of [[375,667],[393,852],[375,595],[320,568]]){
+    const frame=Math.min(w-16,Math.max(Number(limit[1]),(h-Number(limit[2]))*16/9))
+    // 上下栏、边距与行距、食材、步骤、食笺和量表、目标、按钮、两行提示。
+    const chrome=96+30+46+26+106+25+56+40
+    assert((frame-12)*9/16+12+chrome<=h,'桃花糕有量表时保留完整底栏 '+w+'×'+h)
+  }
+  assert(peachView.includes('搅拌次数') && !peachView.includes('绿区搅拌'))
+  const wardrobe=files.get('src/view/neon.js').toString()
+  assert(wardrobe.includes("element('span',note,'neon-reminder',s.tip)") && wardrobe.includes('neon-suggested'))
+  const mirrorCss=files.get('src/view/neon.css').toString()
+  assert(wardrobe.includes("desk.classList.add('neon-album')") && wardrobe.includes("element('button',note,'result-map'"))
+  assert(wardrobe.includes('replaceChild(link,trigger)'),'下载链接替换导出按钮，不新增一行')
+  assert.match(mirrorCss,/\.neon-album \.neon-tools,[^{]+\{[^}]*grid-auto-flow:column/,'相册工具横向排列')
+  assert.match(mirrorCss,/#commands\.neon-album :is\(button,\.neon-file\)[^{]*\{[^}]*min-height:44px/)
+  for(const [w,h] of [[320,568],[568,320],[375,667],[667,375],[852,393]]){
+    const wide=w>h
+    const inner=wide?Math.min(432,Math.max(304,(w-16)*.49))-4:w-20
+    const image=(Math.min(w-16,Math.max(224,(h-465)*16/9))-14)*9/16+30
+    const available=wide?h-48-45-8-4:h-96-18-image-4
+    const gap=wide?4:5
+    // 标题、三排按钮、两行动态反馈。隐藏海报与确认移除均不增加行数。
+    assert(24+3*44+2*gap+(wide?8:12)+2*19<=available,'衣橱相册底栏前的空间 '+w+'×'+h)
+    assert((inner-12)/3>=6*14+6 && (inner-6)*.6>=8*14+6,'工具排放下查看隐藏海报、下一步排放下确认移除')
+    assert(3*54+2*gap<=available,'五个主题和自由搭配分三排')
+    if(wide)assert(3*44+8+5+48<=h-12-48-45-8,'四季手账已读目录和继续操作')
+  }
+  assert.match(mirrorCss,/\.compact\) \[data-reel=neon\] \.neon-grid\.tabs\s*\{ grid-template-columns:repeat\(6,/)
+  assert.match(mirrorCss,/\.compact .*\.neon-grid:is\(\.formats,\.titles\)\s*\{\s*grid-template-columns:repeat\(5,/)
+  const posterGrid=mirrorCss.match(/\.stacked\.narrow\.short [^{]+\.neon-grid:is\(\.formats,\.titles\)[^{]*\{\s*grid-template-columns:repeat\((\d+),[^;]+; gap:(\d+)px/)
+  assert(posterGrid,'短竖屏海报版式和题字共用紧凑网格')
+  const columns=Number(posterGrid[1]), gap=Number(posterGrid[2])
+  for(const [w,h] of [[320,568],[320,536],[360,640]]){
+    const panel=w-16-4
+    const cell=(panel-gap*(columns-1))/columns
+    const options=[closet.formats,closet.captions]
+    assert(options.every(list=>list.length<=columns) && cell>=44)
+    assert(options.every(list=>list.every(label=>label.length<=2*Math.floor((cell-8)/14))),'最长名称可按 14px 排两行')
+    assert(closet.frames.length*(52+4)<=panel+4,'全部解锁后五种边框仍能同排')
+    const mirror=Math.min(w-16,Math.max(224,(h-465)*16/9))
+    const available=h-2*48-18-((mirror-14)*9/16+30)-4
+    // 标题、三行触点、两行小标题、组间距、外边距和保存说明。
+    assert(24+3*44+2*18+4*5+12+25<=available,'小屏暗房底栏上方保留完整边框 '+w+'×'+h)
+  }
+  for(const [w,h] of [[667,375],[852,393],[758,372]]){
+    // 横屏试衣镜右栏。扣除面板内边距后，分类和版式按钮应保留 44px。
+    const panel=Math.min(432,Math.max(304,(w-16)*.49))-4
+    assert((panel-5*4)/6>=44 && (panel-4*4)/5>=44)
+    const available=h-48-45-8-4
+    const title=22, outer=8
+    assert(title+outer+44*4+4+3*4+44<=available,'分类、两行衣物、动作和提示入口')
+    assert(title+outer+44*3+18*2+4*4+20<=available,'版式、题字、边框和保存说明')
+  }
   assert(peachView.includes("element('li',steps,") && !peachView.includes('button(steps,'),'桃花糕步骤栏只展示进度')
   assert(!files.has('src/view/yunxi-art.js'))
   assert(html.indexOf('src/view/hongluan-art.js')<html.indexOf('src/view/reel-art.js'))
@@ -1631,6 +1765,29 @@ for(const xhs of [false,true]) {
   const viewportCss=files.get('src/view/viewport.css').toString()
   const viewportJs=files.get('src/view/viewport.js').toString()
   const curtainInput=files.get('src/view/curtain.js').toString()
+  for(const id of ['curtain-leave','curtain-continue','curtain-discard'])
+    assert(html.includes('id="'+id+'"') && curtainInput.includes("'"+id+"'"))
+  for(const action of ['exit','menu','restart'])assert(code.includes("curtain.confirmLeave('"+action+"'"))
+  assert(curtainInput.includes("confirmLeave('restart'") && curtainInput.includes("leave.addEventListener('cancel'"))
+  const editorCss=files.get('src/view/editor.css').toString()
+  assert.match(editorCss,/\.film-gate\s*\{[^}]*grid-area:1\s*\/\s*2;/,'工位独占画面列')
+  assert.match(editorCss,/#reel-desk\s*\{[^}]*grid-area:1\s*\/\s*4;/,'笔记本与工位之间隔一列')
+  assert.match(editorCss,/\.stacked \.editor-list\s*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/,'竖屏双列清单')
+  const selectionCss=files.get('src/view/selection.css').toString()
+  assert.match(selectionCss,/#bill-grid\[data-group="finale"\]\s*\{[^}]*display:flex/,'终章不占用正片网格')
+  assert.match(selectionCss,/#bill-grid\[data-group="finale"\] \.program-art\s*\{[^}]*aspect-ratio:16\/9/)
+  assert.match(files.get('src/view/life.css').toString(),/#leaf-nav\s*\{[^}]*minmax\(0,1fr\) max-content/,'页码在纸签滚动区外独占一列')
+  const duelCss=files.get('src/view/siying.css').toString()
+  const rail=Number(duelCss.match(/--rail:calc\(([\d.]+) \* var\(--sy-key\)\)/)[1])
+  assert(duelCss.includes('padding:var(--hud) var(--rail) 0'))
+  for(const [w,h] of [[667,375],[852,393],[1246,732]]){
+    const key=Math.max(44,Math.min(w*.055,h*.115,100))
+    const gutter=rail*key
+    assert(gutter>(.34+2.17)*key,'摇杆在镜头外')
+    assert(gutter>(1.64+1)*key,'跳跃与赤伞在镜头外')
+    assert(w-2*gutter>=384 && h>=Math.max(44,key*.83)+Math.max(54,key*.24*4.4)+4.15*key,
+      w+'×'+h+' 完整保留操作高度与至少两倍战场宽度')
+  }
   assert(viewportJs.includes('.curtain-pad .hide') && curtainInput.includes("pad('hide',"),
     '躲藏和跳跃共用可双指操作的按键路径')
   const huoInput=files.get('src/view/huo.js').toString()

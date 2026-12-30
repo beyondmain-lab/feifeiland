@@ -89,3 +89,16 @@
 .stacked [data-reel="hongluan"] .rotate-view[hidden]+#reel-close { margin-left:auto }
 .stacked [data-reel="hongluan"] #reel-title { font-size:16px; letter-spacing:0 }
 .stacked [data-reel="hongluan"] #reel-kicker { display:none }
+
+/* 有量表的三步都留出读数、两行操作反馈和完整底栏，矮屏按剩余高度缩小画面。 */
+.stacked.narrow #theatre[data-reel=hongluan]:not(.closing-frame) .film-gate {
+  width:100%; max-width:clamp(228px,(var(--usable-height) - 440px) * 16 / 9,100%); justify-self:center;
+}
+.stacked.narrow [data-reel=hongluan] .peach-pantry button { padding:2px 1px; line-height:1.2 }
+.stacked.narrow [data-reel=hongluan] .peach-steps li { min-height:26px; font-size:13px }
+.stacked.narrow #theatre[data-reel=hongluan]:not(.closing-frame) #reel-stats {
+  display:grid; gap:3px; margin:0 0 3px; font-size:14px;
+}
+.stacked.narrow .peach-order { margin:0 0 2px; padding:3px 6px; font-size:14px; line-height:1.4 }
+.stacked.narrow .peach-bar { margin:4px; height:12px }
+.stacked.narrow [data-reel=hongluan]:not(.closing-frame) #cue { line-height:1.4; min-height:2.8em }

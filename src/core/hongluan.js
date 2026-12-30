@@ -21,6 +21,11 @@ const PeachRules=(()=>{
     const [lo,hi]=zones[s.step]
     return level(s)<lo?-1:level(s)>hi?1:0
   }
+  // 刻度旁的预估分与实际加分共用判定。绿区外也能沥水、完成一次搅拌。
+  function points(s){
+    if(s.step===1)return !s.washes?0:zone(s)===0?15:5
+    return s.step===2 && s.added.length===4 ? (zone(s)===0?5:2) : 0
+  }
   function tick(s,dt){
     if(s.done || !Number.isFinite(dt) || dt<=0)return
     if(s.step===2 && s.added.length===4)s.sweep=(s.sweep+dt*32)%200
@@ -53,7 +58,7 @@ const PeachRules=(()=>{
     }else if(s.step===1){
       if(key==='soak'){
         s.soaking=true
-        s.tip='轻点清洗，进绿区就沥水。'
+        s.tip='轻洗一次就能沥水，绿区沥水得分更高。'
       }
       if(!s.soaking)return
       if(key==='wash'){
@@ -62,19 +67,19 @@ const PeachRules=(()=>{
       }
       if(key==='drain' && s.washes){
         const quality=zone(s)
-        s.score+=quality===0?15:5
+        s.score+=points(s)
         s.tip=['还有少许杂质，下回多洗几下。','花瓣干净又完整。','花瓣洗碎了一些。'][quality+1]
         s.step=2
       }
     }else if(s.step===2){
       if(ingredients[index] && key==='add'+index && !s.added.includes(index)){
         s.added.push(index)
-        s.tip=s.added.length===4?'指针到绿区再搅拌，共五次。':ingredients[index]+'入盆了。'
+        s.tip=s.added.length===4?'搅拌 '+turns+' 次即可成团，每次都算，绿区得分更高。':ingredients[index]+'入盆了。'
       }
       if(key==='stir' && s.added.length===4){
         const quality=zone(s)
         s.mixes.push(quality)
-        s.score+=quality===0?5:2
+        s.score+=points(s)
         s.tip=['力道轻了，糕体易松散。','力道正好。','拌过头了，糕体会发硬。'][quality+1]
         s.sweep=0
         if(s.mixes.length===turns){
@@ -112,6 +117,6 @@ const PeachRules=(()=>{
       }
     }
   }
-  return {fresh,act,tick,level,zone,steps,ingredients,blossoms,petals,zones,turns,steamTime}
+  return {fresh,act,tick,level,zone,points,steps,ingredients,blossoms,petals,zones,turns,steamTime}
 })()
 if(typeof module!=='undefined')module.exports=PeachRules

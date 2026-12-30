@@ -357,3 +357,57 @@ html:not(.compact) #theatre[open]:is([data-reel=hongluan],[data-reel=neon],[data
 #theatre.cloud-end .fan-actions {border:none}
 #theatre.cloud-end .fan-actions .result-map {border-radius:0}
 .stacked #theatre.cloud-end .cloud-sky {-webkit-mask-image:linear-gradient(#000 18%,transparent 55%);mask-image:linear-gradient(#000 18%,transparent 55%)}
+
+/* 手机首屏先留操作位。长说明沿用可展开的玩法指南，专用实时操作层保持独立。 */
+.stacked.narrow #theatre[data-opening][open] { --headroom:clamp(48px,7 * var(--unit),64px) }
+.stacked.narrow #opening-art { max-width:clamp(220px,var(--usable-height) * .51,100%) }
+.stacked.narrow #opening-copy { width:90%; padding-bottom:8px }
+.stacked.narrow #opening-name { margin:.25em 0 }
+.stacked.narrow #opening-line { margin-bottom:.65em; line-height:1.5 }
+.stacked.narrow #opening-line::after { margin-top:.55em }
+.stacked.narrow #opening-guide { margin-top:.25em }
+.stacked.narrow #theatre.closing-frame[data-reel] #screening { gap:10px; padding:8px 4% }
+
+.stacked.narrow #theatre[open]:where([data-reel=hongluan],[data-reel=neon],[data-reel=qin],[data-reel=finale],.detour-story):not([data-opening],.closing-frame,.qin-live,.finale-river,.finale-gallery) :is(.reel-top,.reel-foot) {
+  padding:1px 8px; min-height:48px;
+}
+.stacked.narrow #theatre[open]:where([data-reel=hongluan],[data-reel=neon],[data-reel=qin],[data-reel=finale],.detour-story):not([data-opening],.closing-frame,.qin-live,.finale-river,.finale-gallery) #screening {
+  padding:6px 8px; gap:6px;
+}
+.stacked.narrow #theatre[open]:where([data-reel=hongluan],[data-reel=neon],[data-reel=qin],[data-reel=finale],.detour-story):not([data-opening],.closing-frame,.qin-live,.finale-river,.finale-gallery) #commands {
+  margin:6px 0; gap:5px;
+}
+
+/* 选项较多的静态页。横屏把说明放到插图下方，右栏独占整段可用高度。 */
+.compact #theatre.wide-play[open]:is(.neon-themes,.detour-index,.finale-options) #screening {
+  display:grid; grid-template:minmax(92px,1fr) repeat(4,max-content) / minmax(0,1fr) clamp(284px,49%,430px);
+  gap:0 10px; padding:4px 8px; overflow:auto; align-content:start;
+}
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #reel-desk { display:contents }
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) .film-gate {
+  grid-area:1 / 1; place-self:stretch; width:100%; height:100%; min-height:0; max-width:none;
+  padding:3px; border:none; background:none; box-shadow:none;
+}
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) .film-gate::before,
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) .film-gate::after { display:none }
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) .picture,
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #film-art {
+  height:100%; object-fit:contain;
+}
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #closing-credit { grid-area:2 / 1; margin:0 }
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #reel-stats { grid-area:3 / 1; margin:2px 0; text-align:center }
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #mission {
+  grid-area:4 / 1; font-size:15px; line-height:1.4; text-align:center;
+}
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #cue {
+  grid-area:5 / 1; margin:0; font-size:13px; line-height:1.4; text-align:center;
+}
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #commands {
+  grid-area:1 / 2 / 6 / 3; margin:0; gap:5px; align-self:center;
+}
+:is(.compact,.stacked.narrow.short) #theatre.closing-frame:is(.detour-index,.finale-options) #mission::after { display:none }
+:is(.compact,.stacked.narrow.short) #theatre.closing-frame.finale-options .finale-farewell { margin-top:3px; font-size:15px }
+.stacked.narrow.short #theatre[open]:is(.detour-index,.finale-options):not([data-opening]) .film-gate {
+  width:100%; max-width:clamp(174px,(var(--usable-height) - 458px) * 16 / 9,100%); justify-self:center;
+}
+.stacked.narrow.short #theatre[open]:is(.detour-index,.finale-options) #commands { margin:5px 0; gap:5px }

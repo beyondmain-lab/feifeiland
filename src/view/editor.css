@@ -5,6 +5,7 @@
   --cream:var(--ink); --rule:#dfb69d; --signal:#a7264b;
   --room:calc(100 * var(--unit) - var(--top) - var(--bottom));
   --u:calc(var(--view-width) / 100); --stroke:2px; --foot:72px;
+  --desk-inset:2.2%; --scene-width:64.3%;
   display:block; width:calc(var(--view-width) - 2 * var(--side)); height:auto;
   max-height:var(--room); max-width:calc(var(--room) * 1.76); overflow:auto;
   border:0; border-radius:0; color:var(--ink); text-shadow:none;
@@ -46,9 +47,13 @@
 #theatre[data-reel="cover"] #film-count { margin-left:2.5%; padding-right:1.5% }
 #theatre[data-reel="cover"] #reel-close { color:var(--ink); font-size:26px; font-size:max(26px,3 * var(--u)) }
 #theatre[data-reel="cover"] #reel-sound[aria-pressed=true] { color:var(--berry) }
-#theatre[data-reel="cover"] #screening { display:block; position:relative; padding:calc(2 * var(--u)) 0 0 }
+/* 工位、触点共用第一列。显式划分两列，避免横屏通用画框居中后伸进笔记本。 */
+#theatre[data-reel="cover"] #screening {
+  display:grid; position:relative; padding:calc(2 * var(--u)) 0 0;
+  grid-template:auto / var(--desk-inset) var(--scene-width) 2% minmax(0,1fr) 3%; gap:0;
+}
 #theatre[data-reel="cover"] .film-gate {
-  margin-left:2.2%; width:64.3%; max-width:none; padding:calc(1.5 * var(--stroke));
+  grid-area:1 / 2; width:100%; max-width:none; padding:calc(1.5 * var(--stroke));
   border:var(--stroke) solid var(--ink); border-radius:calc(3 * var(--stroke));
   box-shadow:calc(1.5 * var(--stroke)) calc(2 * var(--stroke)) var(--edge); background:#90d7c5;
 }
@@ -57,9 +62,9 @@
 
 /* 活页本跨到对白底部，固定任务与进度，仅内容过长时滚动操作区。 */
 #theatre[data-reel="cover"] #reel-desk {
-  position:absolute; right:3%; width:28.5%; top:calc(2.8 * var(--u));
-  bottom:calc(2.8 * var(--u) - var(--foot)); max-height:none; overflow:visible;
-  display:flex; flex-direction:column; padding:calc(2.8 * var(--u)) 1.45% 1%;
+  position:relative; grid-area:1 / 4; align-self:stretch; min-height:0;
+  margin:calc(.8 * var(--u)) 0 calc(2.8 * var(--u) - var(--foot)); max-height:none; overflow:visible;
+  display:flex; flex-direction:column; padding:calc(2.8 * var(--u)) calc(1.45 * var(--u)) var(--u);
   border:var(--stroke) solid var(--ink); border-radius:calc(4 * var(--stroke));
   background:#fffbea; box-shadow:var(--stroke) var(--stroke) #f89db6,
     calc(2 * var(--stroke)) calc(2 * var(--stroke)) var(--ink),
@@ -126,7 +131,7 @@
 }
 
 #theatre[data-reel="cover"] .reel-foot {
-  margin-left:2.2%; width:64.3%; min-height:var(--foot); padding:2% 0;
+  margin-left:var(--desk-inset); width:var(--scene-width); min-height:var(--foot); padding:2% 0;
   color:var(--ink); font-size:14px; font-size:max(13px,1.6 * var(--u)); background:none; border:none;
 }
 #theatre[data-reel="cover"] #reel-note {
@@ -204,20 +209,26 @@
 .stacked #theatre[data-reel="cover"] .editor-badge { margin:0 }
 .stacked #theatre[data-reel="cover"] #reel-title .editor-icon { display:none }
 .stacked #theatre[data-reel="cover"] #reel-title { white-space:normal; font-size:16px }
-.stacked #theatre[data-reel="cover"] #screening { padding:0 }
-.stacked #theatre[data-reel="cover"] .film-gate { width:95%; margin:10px auto 0 }
+.stacked #theatre[data-reel="cover"] #screening { display:block; grid-template-columns:100%; padding:0 }
+.stacked #theatre[data-reel="cover"] .film-gate { grid-area:1 / 1; width:95%; margin:10px auto 0 }
 .stacked #theatre[data-reel="cover"] .reel-foot { width:95%; margin:0 auto; padding:12px 0 }
 .stacked #theatre[data-reel="cover"] #replay { margin-left:6px; padding:0 5px; font-size:13px }
 .stacked #theatre[data-reel="cover"] #replay::before { display:none }
 .stacked #theatre[data-reel="cover"] #reel-desk {
-  position:relative; top:auto; bottom:auto; right:auto; width:93%; margin:16px auto;
+  grid-area:auto / 1; width:93%; margin:16px auto;
   padding:20px 4% 8px;
 }
 .stacked #theatre[data-reel="cover"] #reel-desk::before { top:-10px; height:22px }
 .stacked #theatre[data-reel="cover"] #mission { font-size:18px }
 .stacked #theatre[data-reel="cover"] #reel-stats { padding:8px 2%; font-size:15px }
 .stacked #theatre[data-reel="cover"] #commands { overflow:visible; font-size:15px; flex:none }
+.stacked #theatre[data-reel="cover"] #commands.editor-seeking { grid-template-rows:auto auto }
+.stacked .editor-list { grid-template:repeat(3,auto) / repeat(2,minmax(0,1fr)); column-gap:10px }
+.stacked .editor-list .editor-box { margin-right:.45em }
 .stacked #theatre[data-reel="cover"] .tick { min-height:34px; font-size:15px }
+.stacked.narrow #theatre[data-reel=cover]:not(.closing-frame) .reel-foot { padding:2px 0 }
+.stacked.narrow.short #theatre[data-reel=cover]:not(.closing-frame) .film-gate { margin-top:4px }
+.stacked.narrow.short #theatre[data-reel=cover]:not(.closing-frame) #reel-stats { padding-block:4px }
 @supports (grid-template-rows:subgrid) {
   .stacked #theatre[data-reel="cover"][open]:not(.closing-frame) { display:grid; grid-template:repeat(4,max-content) / 100% }
   .stacked #theatre[data-reel="cover"]:not(.closing-frame) #screening {

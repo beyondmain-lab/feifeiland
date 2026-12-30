@@ -1,4 +1,16 @@
 /* 柳如烟 · 场刊、全屏侧幕、红丝绒台口共用同一张 192 × 108 画布。 */
+#curtain-leave {
+  max-width:366px; padding:20px; color:#fff1d6; background:#301a2a; border:1px solid #deac6d;
+}
+#curtain-leave::backdrop { background:#100817ac }
+#curtain-leave h2 { margin:0; font-size:20px; color:#ffcf88 }
+#curtain-leave p { font-size:15px; line-height:1.6; margin:12px 0 18px; text-align:left }
+#curtain-leave div { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+#curtain-leave button {
+  min-height:46px; color:#ffebc8; border:1px solid #bd895c; border-radius:4px;
+  font-size:16px; touch-action:manipulation;
+}
+#curtain-leave #curtain-continue { color:#4b1e30; background:#ffcf88; font-weight:700 }
 #theatre[data-curtain] {
   --paper:#ffebc8; --print:#52263a; --velvet:#631c38; --brass:#ffcb79;
   --accent:var(--brass); --rule:#dfa96877; --rim:#f7d597;

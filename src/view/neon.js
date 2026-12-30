@@ -22,7 +22,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     }catch(error){/* 无音频的宿主仍支持试穿和收藏。 */}
   }
   function cancel(){clearTimeout(timer);cancelAnimationFrame(frame)}
-  function stop(){cancel();active=null;pause()}
+  function stop(){cancel();active=null;pause();film.classList.remove('neon-themes')}
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)pause()
     else if(active && tracks.jazz)play('jazz')
@@ -63,11 +63,12 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
       if(url.length<50)throw Error('PNG')
       const img=element('img',objects,'neon-export')
       img.alt='肖宝丽 · 海报原图';img.src=url
-      const link=element('a',desk,'neon-file wide','下载 PNG')
+      const trigger=desk.querySelector('[data-neon="export"]')
+      const link=element('a',trigger.parentNode,trigger.classList.contains('wide')?'neon-file wide':'neon-file','下载 PNG')
       const filename=['肖宝丽',s.mode==='bonus'?'自有光芒':R.formats[R.current(s).format],Date.now()].join('-')
       link.href=url;link.download=[filename,'png'].join('.')
       cue.textContent='可长按图片或点下载。若容器限制保存，仍可在衣橱相册回看。'
-      desk.querySelector('[data-neon="export"]').hidden=true
+      trigger.parentNode.replaceChild(link,trigger)
       link.focus()
     }catch(error){cue.textContent='这里无法导出图片，已收藏的海报仍可回看。'}
   }
@@ -120,8 +121,14 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
       document.getElementById('reel-desk').scrollTop=0
     }
     render()
+    // 小屏的衣橱与外层剧场独立滚动。让拍照反馈留在眼前，选项从头展示。
+    if(s.suggested){
+      film.scrollTop=film.scrollHeight
+      document.getElementById('reel-desk').scrollTop=0
+    }
     if(motion)animate(motion)
-    const focus=film.querySelector('[data-neon="'+key+'"]')
+    const focusKey=a==='remove' && s.confirm?'page:'+s.index:key
+    const focus=film.querySelector('[data-neon="'+focusKey+'"]')
     if(focus && !focus.disabled)focus.focus({preventScroll:true})
   }
   function group(list,key,current,cls){
@@ -130,6 +137,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     return box
   }
   function wardrobe(s){
+    desk.classList.add('neon-wardrobe')
     const book=s.book,free=s.theme<0,look=s.look
     const need=R.checklist(s)
     const marks=need.filter(t=>t.ok).length
@@ -150,6 +158,10 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     R.options[s.tab].forEach((name,i)=>{
       const discovered=s.tab===2 && book.seen.includes(i)
       const b=button(desk,(discovered?'✓ ':'')+name,'pick:'+i,'neon-item',i===(hand?look.hands[s.side]:look.wear[s.tab]))
+      if(s.suggested && s.suggested.includes(i)){
+        b.classList.add('neon-suggested')
+        b.setAttribute('aria-label',name+'，推荐搭配')
+      }
       if(swatches[s.tab]){
         const dot=element('span',b,'neon-dot');dot.style.background=swatches[s.tab][i]
         b.insertBefore(dot,b.firstChild)
@@ -170,13 +182,19 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     }
     if(free)button(row,'换时辰','time')
     if(free && R.hidden(book) && !book.looks[4])button(desk,'隐藏主题 · 自有光芒','theme:4','wide major')
-    cue.textContent=s.tip || (free?'自由选衣，也可以试试不同的光线。':marks===need.length?'造型就绪，拍一张吧。':'点下方搭配提示，可以直接切换分类。')
+    cue.textContent=s.tip || (free?'自由选衣，也可以试试不同的光线。':marks===need.length?'造型就绪，拍一张吧。':'')
     if(!free){
-      const list=element('div',cue,'neon-tasks')
+      const hints=element('details',cue,'neon-hints')
+      const view=IslandViewport.current
+      hints.open=s.hintsOpen===undefined ? view.landscape && !view.compact : s.hintsOpen
+      hints.addEventListener('toggle',()=>{if(hints.isConnected)s.hintsOpen=hints.open})
+      element('summary',hints,'','搭配提示 · 点选切换分类')
+      const list=element('div',hints,'neon-tasks')
       need.forEach(t=>button(list,(t.ok?'✓ ':'')+t.label,'tab:'+t.tab,t.ok?'matched':''))
     }
     button(note,'主题','themes')
     button(note,'相册 '+book.photos.length,'album').disabled=!book.photos.length
+    if(s.suggested)element('span',note,'neon-reminder',s.tip).setAttribute('aria-hidden','true')
     button(note,'拍照','shoot','neon-primary').classList.toggle('neon-ready',!free && marks===need.length)
   }
   function themes(s){
@@ -190,7 +208,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
       el.disabled=locked
     })
     button(desk,'自由搭配','theme:-1','wide major').disabled=!R.cleared(b)
-    if(b.looks[4])button(desk,'珍藏 · 自有光芒','bonus','wide')
+    if(b.looks[4])button(note,'珍藏 · 自有光芒','bonus')
     const missing=R.options[2].filter((_,i)=>i>0&&!b.seen.includes(i))
     cue.textContent=R.hidden(b)?'五个主题都已开放。点已完成主题可再穿上收藏的造型。':
       '完成前四个主题开启自由搭配。再试戴全部首饰，解锁「自有光芒」。'+(missing.length?'还差'+missing.join('、')+'。':'首饰已集齐。')
@@ -214,23 +232,32 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
   }
   function album(s){
     const book=s.book,p=book.photos[s.index]
+    desk.classList.add('neon-album')
     stats.textContent='衣橱相册   '+(s.index+1)+' / '+book.photos.length
     mission.textContent=p.theme<0?'自由写真':R.themes[p.theme]
     button(desk,'‹ 上一张','page:'+(s.index-1)).disabled=s.index===0
     button(desk,'下一张 ›','page:'+(s.index+1)).disabled=s.index===book.photos.length-1
-    if(R.cleared(book))button(desk,'穿上这套','wear','wide')
-    if(book.looks[4])button(desk,'查看隐藏海报','bonus','wide')
-    button(desk,'导出图片','export','wide')
-    if(R.cleared(book) && !s.confirm)element('button',desk,'result-map wide','回到地图').addEventListener('click',toMap)
-    button(desk,s.confirm?'确认移除这张海报':'移除这张','remove','wide')
-    if(s.confirm)button(desk,'取消移除','page:'+s.index,'wide')
-    const next=book.looks.findIndex((o,i)=>!o&&(i<4||R.hidden(book)))
-    cue.textContent=(s.tip||R.formats[p.format]+' · '+R.frames[p.frame]+'边框')+
+    const tools=element('div',desk,'neon-tools wide')
+    if(R.cleared(book))button(tools,'穿上这套','wear')
+    if(book.looks[4])button(tools,'查看隐藏海报','bonus')
+    button(tools,'导出图片','export')
+    const actions=element('div',desk,'neon-actions wide')
+    if(s.confirm){
+      // 连点原位置或继续按回车只会取消，确认移到另一侧。
+      button(actions,'取消移除','page:'+s.index)
+      button(actions,'确认移除这张海报','remove')
+    }else{
+      button(actions,'移除这张','remove')
+      const next=book.looks.findIndex((o,i)=>!o&&(i<4||R.hidden(book)))
+      if(next>=0)button(actions,'下一主题 · '+R.themes[next],'theme:'+next,'major')
+      else if(!R.hidden(book))button(actions,'试戴剩余首饰','theme:-1','major')
+      else button(actions,'自由搭配','theme:-1','major')
+    }
+    cue.textContent=s.confirm?'移除后无法恢复这张海报。':
+      (s.tip||R.formats[p.format]+' · '+R.frames[p.frame]+'边框')+
       (document.getElementById('storage-message').hidden?'':'。当前环境只在本次打开期间保留。')
-    if(next>=0)button(desk,'下一主题 · '+R.themes[next],'theme:'+next,'wide major')
-    else if(!R.hidden(book))button(desk,'试戴剩余首饰','theme:-1','wide major')
-    else button(desk,'自由搭配','theme:-1','wide major')
     button(note,'主题','themes')
+    if(R.cleared(book) && !s.confirm)element('button',note,'result-map','回到地图').addEventListener('click',toMap)
     button(note,'回衣橱','dress','neon-primary')
   }
   function bonus(s){
@@ -243,6 +270,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     button(note,'回衣橱','dress','neon-primary')
   }
   function show(s){
+    film.classList.toggle('neon-themes',s.mode==='themes' && !s.justSaved)
     if(s.mode==='dress' && s.look.wear[5]===0)IslandAlbum.remember('neon')
     active=s;cancel()
     document.getElementById('replay').hidden=true
@@ -256,6 +284,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
       cue.textContent=s.tip
       element('button',desk,'wide','打开衣橱相册 · '+s.book.photos.length+' 张').addEventListener('click',()=>{
         s.justSaved=false
+        film.scrollTop=desk.parentNode.scrollTop=0
         render()
       })
       button(desk,'再搭一套','theme:-1','result-retry')

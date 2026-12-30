@@ -28,7 +28,7 @@ const NeonRules=(()=>{
   const available=(list,i)=>Number.isInteger(i) && i>=0 && i<list.length
   function checklist(s){
     return (tasks[s.theme]||[]).map(([tab,...matches])=>({
-      tab,label:matches.map(i=>options[tab][i]).join('或'),
+      tab,matches,label:matches.map(i=>options[tab][i]).join('或'),
       ok:tab===4?matches.some(i=>s.look.hands.includes(i)):matches.includes(s.look.wear[tab])
     }))
   }
@@ -85,7 +85,7 @@ const NeonRules=(()=>{
   // 返回 true 仅表示需要写存档。换衣、试镜与翻相册只更新会话。
   function act(s,b,key){
     const [a,v]=key.split(':'),i=Number(v)
-    s.tip=''
+    s.tip='';s.suggested=null
     if(a!=='remove')s.confirm=false
     if(a==='themes'){s.mode='themes';return false}
     if(a==='bonus' && b.looks[4]){s.mode='bonus';return false}
@@ -124,7 +124,7 @@ const NeonRules=(()=>{
       }
       if(a==='shoot'){
         const need=checklist(s).find(t=>!t.ok)
-        if(need){s.tab=need.tab;s.tip='再试试'+need.label}
+        if(need){s.tab=need.tab;s.suggested=need.matches;s.tip='再试试'+need.label}
         else s.mode='edit'
       }
       return false

@@ -263,12 +263,15 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     )){
       event.preventDefault()
       focusScreen()
+    }else if(session && session.id==='curtain'){
+      event.preventDefault()
+      curtain.confirmLeave('exit',()=>film.close())
     }else if(event.type==='click')film.close()
   }
   $('reel-close').addEventListener('click',dismiss)
   film.addEventListener('cancel',dismiss)
-  $('reel-back').addEventListener('click',menu)
-  $('replay').addEventListener('click',()=>{if (session) start(session.id)})
+  $('reel-back').addEventListener('click',()=>curtain.confirmLeave('menu',menu))
+  $('replay').addEventListener('click',()=>{if(session)curtain.confirmLeave('restart',()=>start(session.id))})
   film.addEventListener('close',()=>{
     if(film.open)return
     cleanup()
