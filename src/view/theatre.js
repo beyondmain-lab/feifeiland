@@ -177,6 +177,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     }
   }
   function cleanup() {
+    clearCollectionNotices(film)
     film.classList.remove('closing-frame')
     opening.hide()
     rewards.cancel()
@@ -535,7 +536,10 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     if(s.id==='duel' && s.fight)siying.report(s)
     if(s.id==='hongluan')peach.draw(s)
     if(next.isConnected && next.getClientRects().length)next.focus({preventScroll:true})
-    if(!s.review)rewards.celebrate(before,0)
+    if(earned.length){
+      const names=earned.map(i=>LanternRules.endings[i][0]).join('、')
+      collectionNotice('回看',names,null,{book:'萧府灯俗志',filmId:first?s.id:null})
+    }else if(!s.review)rewards.celebrate(before,0,first?s.id:null)
   }
   function render() {
     film.classList.remove('closing-frame')

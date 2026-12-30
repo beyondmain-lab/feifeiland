@@ -59,6 +59,10 @@ const {measure,canvasX,protectTouch}=require('../src/view/viewport.js')
   assert.deepEqual(rewards(run),['cloud','letter','duel'])
   const all={...run,fan:['白','金','粉']}
   assert.deepEqual(rewards(all),['cloud','behind','letter','duel'])
+  // 首次获得按结算前后的差值判断，未翻看、重玩和刷新战绩不重复弹窗。
+  assert.deepEqual(rewards(run,rewards(legacy)),['letter','duel'])
+  assert.deepEqual(rewards(all,rewards(run)),['behind'])
+  assert.deepEqual(rewards({...all,seenRewards:[],siyingBest:3500},rewards(all)),[])
   assert.deepEqual(rewards({...all,siyingBest:3500,seenRewards:['duel']}),rewards(all))
   assert.equal(preview(legacy,'duel'),'待解锁 · 拍立得')
   assert.equal(preview(legacy,'curtain'),'待解锁 · 信件')
@@ -199,7 +203,17 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
     assert(!p.collectLife(state.life,id))
   }
   assert(!p.collectLife(state.life,'cloud'))
-  assert.equal(state.life.items.length,7)
+  assert.equal(state.life.items.length,8)
+  const {teaDrink}=require('../src/view/tea.js')
+  const old=p.readLife({items:['helmet','bike','shoes','board','hat','vinyl','pendant']})
+  assert.equal(old.items.length,7)
+  assert.equal(teaDrink(false).label,'绿色果蔬汁')
+  assert.equal(teaDrink(false).item,undefined)
+  assert.equal(teaDrink(true).item,'shaker')
+  assert.notEqual(teaDrink(true).line,teaDrink(true,1).line)
+  assert(p.collectLife(old,teaDrink(true).item))
+  assert(!p.collectLife(old,teaDrink(true,1).item))
+  assert.deepEqual(p.readLife(old).items,state.life.items)
   state.life.helmet=state.life.ride=true
   assert.deepEqual(p.readLife(JSON.parse(JSON.stringify(state.life))),state.life)
   assert.deepEqual(state.found,[2,0,1])
@@ -208,6 +222,28 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
   assert.deepEqual(state.opened,[])
   assert(!p.available(state,'finale'))
   assert.deepEqual(p.reset(state).life,empty)
+}
+// 校园相册只看对应物品，隐藏番外不参与手账计数。
+{
+  const p=require('../src/core/reels.js').progress
+  const state=p.reset({})
+  state.travel=['dance','academy']
+  assert.deepEqual(p.schools.map(site=>p.schoolOpen(state,site)),[false,false])
+  state.life=p.readLife({items:['board']})
+  assert.deepEqual(p.schools.map(site=>p.schoolOpen(state,site)),[false,true])
+  p.collectLife(state.life,'shoes')
+  assert(p.schools.every(site=>p.schoolOpen(state,site)))
+  assert.equal(p.missing(state).length,9)
+  state.heart.scenes=4
+  state.heart.gifts.fill(require('../src/core/heart.js').goal)
+  assert.deepEqual(p.noteCount(state),[0,8])
+  state.detour.seen=7
+  assert.deepEqual(p.noteCount(state),[7,8])
+  state.detour.seen=8
+  assert.deepEqual(p.noteCount(state),[8,8])
+  p.reset(state)
+  assert.deepEqual(p.noteCount(state),[0,8])
+  assert(!p.schoolOpen(state,'academy'))
 }
 // 只调过设置或有两张默认照片仍能收到信。旧档已有岛上足迹时不弹窗。
 {
@@ -1163,6 +1199,7 @@ for(let mask=0;mask<8;mask++) {
   assert.equal(gate.tip,'穗羽扇，完成！')
   assert.equal(cloudReport(gate,true).feathers==='三羽齐聚',mask===7)
   assert(cloudReport(gate,true).play)
+  assert.equal(cloudReport(gate,true).title,'新收藏 · 角色珍藏')
   assert(!cloudReport({...gate,still:true},true).play)
   assert(!cloudReport({...gate,review:true},false).play)
   assert.equal(cloudReport(gate,false).title,'已收藏 · 角色珍藏')
@@ -1467,6 +1504,15 @@ for(const xhs of [false,true]) {
   }
   assert(homeProgress.includes('progress.restoreOpened(state,saved.opened)') && homeProgress.includes('progress.reset(state)'))
   for(const key of ['reset-check','reset-request','reset-cancel','reset-accept','progress-totals','bill-reward'])assert(html.includes('id="'+key+'"'))
+  const leaves=[...html.matchAll(/<button data-leaf="(\w+)".*?<strong id="progress-(\w+)"/g)]
+  assert.equal(leaves.length,7)
+  assert.deepEqual(new Set(leaves.map(m=>m[1])),new Set(['films','extras','keepsakes','box','schools','scenes']))
+  for(const [,tab,metric] of leaves){
+    assert(html.includes('data-album="'+tab+'"'))
+    assert(homeProgress.includes("tally('"+metric+"',"))
+  }
+  assert(homeProgress.includes('archive(button.dataset.leaf)'))
+  assert(homeProgress.includes("who+' · '+name"))
   assert(files.get('src/view/theatre.js').toString().includes('progress.filmRoll.find'),'终章与其他胶片统一编号')
   assert(html.includes('id="film-viewer"'))
   for(const path of ['src/view/film-cards.js','src/view/film-cards.css'])assert(files.has(path) && html.includes('./'+path))
@@ -1605,6 +1651,14 @@ for(const xhs of [false,true]) {
   assert(html.indexOf('src/view/cloud.js')<html.indexOf('src/view/theatre.js'))
   for(const path of ['src/view/keepsakes.js','src/view/keepsakes.css'])
     assert(files.has(path) && html.includes(path) && html.indexOf(path)<html.indexOf('src/view/theatre.js'))
+  const receipts=files.get('src/view/keepsakes.js').toString()
+  assert(receipts.includes("tag.textContent='新收藏'") && receipts.includes("setAttribute('role','status')"))
+  for(const [view,section] of [['albums','旅行影集'],['life','菲菲的百宝箱'],['detour','番外手账'],['finale','银幕足迹']]){
+    assert(files.get('src/view/'+view+'.js').toString().includes("collectionNotice('"+section+"'"),section)
+    assert(html.includes('>'+section+'</button>'),section+' 有对应的纪念册入口')
+  }
+  assert(receipts.includes('小岛纪念册 › 角色珍藏'))
+  assert(/\.collection-notices\s*\{[^}]*pointer-events:none/.test(files.get('src/view/albums.css').toString()))
   assert(html.includes('<template id="result-retry-icon">'))
   for(const name of ['theatre','cloud','qin','neon','detour','heart','finale']){
     const page=files.get('src/view/'+name+'.js').toString()

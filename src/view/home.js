@@ -150,6 +150,7 @@
     ;(active ? $('#onward') : $('#start')).focus({preventScroll:true})
   }
   function openPanel(id,heading) {
+    clearCollectionNotices(panel)
     panel.classList.toggle('post-open',id==='island-post')
     panel.classList.toggle('prefs-open',id==='settings')
     panel.classList.toggle('log-open',id==='island-progress')
@@ -164,9 +165,9 @@
     panel.scrollTop = 0
     $(id==='life'?'#life-back':'.close').focus({preventScroll:true})
   }
-  function archive() {
+  function archive(page='films') {
     rewards.refresh()
-    life.book()
+    life.book(page)
   }
   // 共用同一封信。首次收信和主动重读都不新增收藏，不改变剧场解锁。
   const post=$('#island-post')
@@ -187,6 +188,7 @@
     if(page==='welcome-letter' && !state.letterReceived){
       state.letterReceived=true
       store()
+      collectionNotice('银幕足迹','写给登岛的你')
     }
   }
   $('#start').addEventListener('click',()=>{
@@ -210,7 +212,23 @@
   })
   $('#map-theatre').addEventListener('click',()=>theatre.open())
   $('#home').addEventListener('click', () => explore(false))
-  for (const id of ['#collection','#archives']) $(id).addEventListener('click', archive)
+  for (const id of ['#collection','#archives']) $(id).addEventListener('click',()=>archive())
+  for(const button of document.querySelectorAll('#progress-totals button')){
+    button.addEventListener('click',()=>{
+      archive(button.dataset.leaf)
+      $('#album-tabs [aria-pressed="true"]').focus({preventScroll:true})
+    })
+  }
+  function tally(id,count,total){
+    const value=$('#progress-'+id)
+    value.textContent=count+' / '+total
+    const button=value.parentNode
+    button.classList.toggle('started',count>0)
+    button.classList.toggle('complete',count>0 && count===total)
+    const tab=$('#album-tabs [data-album="'+button.dataset.leaf+'"]')
+    button.title='查看'+tab.textContent
+    button.setAttribute('aria-label',button.textContent+(count===total?'，已集齐':'')+'，'+button.title)
+  }
   function totals(){
     const stars=$('#progress-stars'), years=$('#progress-years')
     stars.textContent=years.textContent=''
@@ -228,7 +246,7 @@
       const item=document.createElement('li')
       item.className=cleared?'cleared':opened?'opened':'locked'
       const status=cleared?'已通关':opened?'已开演':'未解锁'
-      for(const part of [film,name,status]){
+      for(const part of [film,who+' · '+name,status]){
         const label=document.createElement('span')
         label.textContent=part
         item.append(label)
@@ -239,12 +257,17 @@
     }
     $('#progress-open').setAttribute('aria-label','游戏进度，已收集胶片 '+progress.filmCount(state)+'，查看登岛手记')
     $('#progress-count').textContent=String(done).padStart(2,'0')+' / '+roll.length
+    $('#progress-count').classList.toggle('complete',done===roll.length)
     $('#pref-count').textContent=progress.filmCount(state)
     const opened=program.filter(item=>progress.unlocked(state,item.id)).length
     const extras=progress.extras.filter(id=>progress.cleared(state,id)).length
-    $('#progress-opened').textContent=opened+' / '+program.length
-    $('#progress-extras').textContent=extras+' / '+progress.extras.length
-    $('#progress-rewards').textContent=rewards.unlocked().length+' / '+keepsakeItems.length
+    tally('opened',opened,program.length)
+    tally('extras',extras,progress.extras.length)
+    tally('rewards',rewards.unlocked().length,keepsakeItems.length)
+    tally('box',state.life.items.length,Object.keys(progress.treasures).length)
+    tally('scenes',IslandAlbum.scenes.filter(photo=>state.travel.includes(photo.key)).length,IslandAlbum.scenes.length)
+    tally('notes',...progress.noteCount(state))
+    tally('schools',progress.schools.filter(site=>progress.schoolOpen(state,site)).length,progress.schools.length)
     $('#progress-finale').textContent=remaining?'再收集 '+remaining+' 张胶片，开启终章《十年归途》':
       progress.cleared(state,'finale')?'《十年归途》已通关，可再次回看':'星光舞台已点亮，去北岸开启《十年归途》'
   }
@@ -271,6 +294,7 @@
     backToSettings()
   })
   panel.addEventListener('close',()=>{
+    if(!panel.open)clearCollectionNotices(panel)
     if(!panel.open)stage.classList.remove('prefs-active')
   })
   $('#reset-request').addEventListener('click',()=>{

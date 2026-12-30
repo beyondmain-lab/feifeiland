@@ -102,7 +102,8 @@ html:not(.still) .pixel-love,html:not(.still) #life-view.hearts::after { animati
   #life-view { width:min(100%,177.77cqh) }
 }
 #life-background { position:absolute; left:-75%; top:-100%; width:250%; height:250%; max-width:none }
-#life-view[data-site=light] #life-background,#life-view[data-site=studio] #life-background {
+#life-view[data-site=light] #life-background,#life-view[data-site=studio] #life-background,
+#life-view[data-site=terrace] #life-background {
   left:0; top:0; width:100%; height:100%; object-fit:contain;
 }
 .night #life-stage::before {
@@ -151,6 +152,11 @@ html:not(.still) #life-view.saluting #life-actor::before {
   border-bottom-width:10px; background:#17223ae8; transform:rotate(-5deg);
 }
 #life-view[data-site=studio] #life-prop { width:26%; left:37% }
+#life-view[data-site=terrace] #life-background { filter:brightness(.65) }
+#life-view[data-site=terrace] #life-prop {
+  width:24%; left:38%; bottom:19%; background:transparent; border:0;
+  filter:drop-shadow(0 0 8px #fff2bd88);
+}
 #life-view[data-site=studio].hearts::after { left:59%; top:34% }
 #life-view.riding.hearts::after { left:54%; top:28% }
 #life-copy {
@@ -200,7 +206,7 @@ html:not(.still) #life-view.riding #life-prop,html:not(.still) #life-view.riding
 .compact #life-actions img { width:26px; height:26px }
 .stacked #life { min-height:400px }
 .stacked #life-view { width:100%; max-width:177.77cqh }
-.stacked #life-view:not([data-site=light]):not([data-site=studio]) {
+.stacked #life-view:not([data-site=light]):not([data-site=studio]):not([data-site=terrace]) {
   top:clamp(0px,50cqh - 56.25cqw,12cqh);
 }
 .stacked #life-copy { display:block; padding:12px 16px clamp(20px,5 * var(--unit),52px) }
@@ -215,7 +221,8 @@ html:not(.still) #life-view.riding #life-prop,html:not(.still) #life-view.riding
 .stacked #panel.life-open .rotate-view { right:3px; padding:0 6px }
 @supports not (aspect-ratio:16/9) {
   #life-background { position:relative; margin-top:-56.25%; margin-bottom:-28.125%; height:auto }
-  #life-view[data-site=studio] #life-background,#life-view[data-site=light] #life-background { margin:0; height:auto }
+  #life-view[data-site=studio] #life-background,#life-view[data-site=light] #life-background,
+  #life-view[data-site=terrace] #life-background { margin:0; height:auto }
 }
 
 /* 活页索引常驻前后翻页键，窄屏横向滚动书签。 */
@@ -256,6 +263,9 @@ html:not(.still) #life-view.riding #life-prop,html:not(.still) #life-view.riding
 .leaf-grid button img,.leaf-grid button b { display:block; width:100%; height:68px; object-fit:contain; margin:0 auto 6px; font-size:36px }
 [data-page=box] img { image-rendering:pixelated }
 [data-page=schools] .leaf-grid { grid-template-columns:1fr 1fr }
+[data-page=schools] button:disabled {min-height:100px}
+[data-page=schools] button:disabled span {display:block;margin-top:8px;font-size:13px}
+#life-actions .life-album:disabled {cursor:default;opacity:.75}
 [data-page=schools] button img { height:calc(32 * var(--unit)); object-fit:cover; image-rendering:auto }
 .leaf-grid details { border-top:1px dashed #b68d5c; margin-top:6px }
 .leaf-grid summary { cursor:pointer; padding:12px 0; font-weight:700; color:#275955 }

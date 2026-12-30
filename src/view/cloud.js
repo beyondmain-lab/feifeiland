@@ -7,7 +7,7 @@ function cloudReport(s,first){
   const count=s.taken.length
   return {
     play:first && !s.review && !s.still,
-    title:first?'新解锁 · 角色珍藏':'已收藏 · 角色珍藏',
+    title:first?'新收藏 · 角色珍藏':'已收藏 · 角色珍藏',
     feathers:count===3?'三羽齐聚':count?'拾羽 '+count+' / 3':'素绢扇'
   }
 }
@@ -157,7 +157,7 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
     bg.drawImage(canvas,0,0,192,108)
     const stage=element('div',ending,'fan-farewell')
     const heading=element('div',stage,'fan-heading')
-    const strip=element('button',heading,'film-number','菲光胶片 '+ReelRules.filmNumber('cloud')+' · 查看 ›')
+    const strip=element('button',heading,'film-number','菲光胶片 '+ReelRules.filmNumber('cloud')+(first?' · 银幕足迹 ›':' · 查看 ›'))
     strip.dataset.filmCard='cloud'
     element('h2',heading,'','穗羽扇，完成！')
     const line=element('div',heading,'fan-total')
@@ -186,13 +186,13 @@ function createCloudView({film,canvas,stats,mission,desk,cue,held,element,press,
     const card=element('button',sheet,'fan-card')
     const original=keepsakeItems.find(item=>item.id==='cloud')
     card.setAttribute('aria-label','查看穗禾的拍立得、幕后照和云海')
-    element('strong',card,'',report.title)
+    element('strong',card,'',bonus?'新收藏 · '+(first?'拍立得与幕后照':'幕后照'):report.title)
     const image=element('img',card,'')
     image.src=original.src
     image.alt=original.alt
     element('b',card,'','穗禾 · 杀青纪念')
     element('small',card,'',!document.getElementById('storage-message').hidden?'仅本次打开有效':
-      bonus?'已收录至小岛纪念册 · 幕后照上新':'✓ 已收录至小岛纪念册')
+      '小岛纪念册 › 角色珍藏')
     for(let i=0;i<2;i++){
       const trim=reelBrush(pixel(card,'',18,48).getContext('2d'))
       trim.glyph(0,0,['....aaaaaa........','...aa....aa.......','...a..aa..a.......',

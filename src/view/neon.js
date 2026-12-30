@@ -90,6 +90,7 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
     }
     const old=s.mode,tab=s.tab
     const wasHidden=R.hidden(s.book)
+    const newLook=a==='save' && s.theme>=0 && !s.book.looks[s.theme]
     const write=R.act(s,s.book,key)
     if(s.mode==='dress' && s.look.wear[5]===0)IslandAlbum.remember('neon')
     s.justSaved=a==='save' && write && R.cleared(s.book)
@@ -102,6 +103,8 @@ function createNeonView({film,canvas,objects,stats,mission,desk,cue,note,element
       }
       if(!wasHidden && R.hidden(s.book))s.tip+=' · 「自有光芒」已开放'
       s.badge=!!s.book.looks[4];store()
+      if(newLook)collectionNotice('衣橱相册',R.themes[s.theme],null,{book:'霓虹衣橱',filmId:s.firstPrint?'neon':null})
+      else if(s.firstPrint)filmNotice('neon')
     }
     let motion=''
     if(a==='pick'){

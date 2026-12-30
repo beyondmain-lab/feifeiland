@@ -1,3 +1,46 @@
+// 仅在写入新记录时调用，读档、翻阅和重复互动不派发提示。
+function clearCollectionNotices(host=document){
+  for(const stack of host.querySelectorAll('.collection-notices'))stack.remove()
+}
+function filmReceipt(id){
+  return '菲光胶片 '+ReelRules.filmNumber(id)+' · 小岛纪念册 › 银幕足迹'
+}
+function collectionNotice(section,title,icon,{book='小岛纪念册',filmId,extra}={}){
+  const host=document.querySelector('#panel[open], #theatre[open]') || document.querySelector('.stage')
+  let stack=host.querySelector('.collection-notices')
+  if(!stack){
+    stack=document.createElement('div')
+    stack.className='collection-notices'
+    stack.setAttribute('role','status')
+    stack.setAttribute('aria-live','polite')
+    host.append(stack)
+  }
+  const card=document.createElement('div')
+  card.className='collection-notice'
+  if(icon)card.append(icon)
+  const text=document.createElement('div')
+  const tag=document.createElement('strong')
+  tag.textContent='新收藏'
+  const path=document.createElement('small')
+  path.textContent=book+' › '+section
+  text.append(tag,title,path)
+  for(const detail of [filmId && filmReceipt(filmId),extra]){
+    if(!detail)continue
+    const line=document.createElement('small')
+    line.textContent=detail
+    text.append(line)
+  }
+  card.append(text)
+  stack.append(card)
+  setTimeout(()=>{
+    card.remove()
+    if(!stack.childElementCount)stack.remove()
+  },2800)
+}
+function filmNotice(id){
+  collectionNotice('银幕足迹','菲光胶片 '+ReelRules.filmNumber(id))
+}
+
 // 关内读信与纪念册使用同一份原文。纸张装饰不写入正文。
 function curtainLetter(host){
   const paper=document.createElement('article')
@@ -22,8 +65,9 @@ const keepsakeItems=[
   {id:'duel',film:'duel',kind:'拍立得',title:'姒婴的拍立得',hint:'在《赤伞破阵》中选择「开始闯关」，打通三幕。回合练习不计入。',
     src:'./assets/siying/portrait.jpg',thumb:'./assets/siying/thumb/portrait.jpg',alt:'手持的拍立得里，白发红衣的姒婴在镜头前比耶。',earned:s=>Number.isSafeInteger(s.siyingBest) && s.siyingBest>0}
 ]
-function unlockedKeepsakes(state){
-  return keepsakeItems.filter(item=>state.films.includes(item.film) && (!item.earned || item.earned(state))).map(item=>item.id)
+function unlockedKeepsakes(state,before=[]){
+  return keepsakeItems.filter(item=>!before.includes(item.id) && state.films.includes(item.film) &&
+    (!item.earned || item.earned(state))).map(item=>item.id)
 }
 // 片目通关与珍藏解锁各有条件。同一片有多件时，优先提示还没看过的那件。
 function keepsakePreview(state,film){
@@ -163,15 +207,17 @@ function createKeepsakes(state,store){
     }
   }
   // 同一局可能拿到两件。先存通关进度，再逐件展示，中途离开也不会丢失。
-  function show(ids,fresh,sky){
+  function show(ids,fresh,sky,filmId){
     const item=keepsakeItems.find(entry=>entry.id===ids[0])
     if(!item)return
     const earned=has(item.id)
     const dialog=viewer=add(document.body,'dialog','keepsake-viewer'+(fresh?' revealing':''))
     dialog.setAttribute('aria-label',item.title)
     const label=add(dialog,'div','keepsake-label')
-    add(label,'small','',fresh?'✦ 新解锁 ✦':earned?'纪念册 · '+item.kind:'尚未解锁')
+    add(label,'small','',fresh?'✦ 新收藏 ✦':earned?'纪念册 · '+item.kind:'尚未解锁')
     add(label,'strong','',item.title)
+    if(fresh)add(label,'div','receipt','小岛纪念册 › 角色珍藏')
+    if(filmId)add(label,'div','receipt',filmReceipt(filmId))
     if(!earned)add(dialog,'p','',item.hint)
     else if(item.src){
       const frame=add(dialog,'div','keepsake-frame')
@@ -228,11 +274,14 @@ function createKeepsakes(state,store){
     cancel()
     show([id],false,sky)
   }
-  function celebrate(before,delay){
-    const ids=unlocked().filter(id=>!before.includes(id))
-    if(!ids.length)return
+  function celebrate(before,delay,filmId){
+    const ids=unlockedKeepsakes(state,before)
+    if(!ids.length){
+      if(filmId)filmNotice(filmId)
+      return
+    }
     timer=setTimeout(()=>{
-      if(document.getElementById('theatre').open)show(ids,true)
+      if(document.getElementById('theatre').open)show(ids,true,undefined,filmId)
     },state.still?0:delay)
   }
   return {refresh,read,open,has,preview,unlocked,celebrate,cancel}

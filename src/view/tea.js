@@ -4,7 +4,18 @@ function teaSwipe(x,y){
   if(Math.abs(x)>=34 && Math.abs(x)>Math.abs(y)*1.3)return x<0?1:-1
   return 0
 }
-if(typeof module!=='undefined')module.exports={teaSwipe}
+// 茶话会使用本次做客的昼夜，百宝箱单独回看两种杯色。
+const shakerName='用来装果蔬汁的雪克杯'
+function teaDrink(dark,turn=0){
+  return dark?{
+    src:'./assets/island/life-amber.png',label:'琥珀色饮品与冰块',item:'shaker',
+    line:turn%2?'只不过，葡萄自己发酵了一下。':'嘘……这也是葡萄汁。'
+  }:{
+    src:'./assets/island/life-shaker.png',label:'绿色果蔬汁',
+    line:turn%2?'芹菜、苹果，还有一点点柠檬！':'养生，从今天开始！'
+  }
+}
+if(typeof module!=='undefined')module.exports={teaSwipe,teaDrink}
 
 function createTeaHouse(panel,replies,life){
   const root=panel.querySelector('#tea'),$=s=>root.querySelector(s)
@@ -52,11 +63,26 @@ function createTeaHouse(panel,replies,life){
     IslandSound.fx(({cup:'cup',cat:'purr',hat:'jump',mochi:'pop',chat:'pop'})[key] || 'crunch')
     const lines=replies[key]
     line.textContent=lines[turns[key]++%lines.length]
-    if(key==='hat' && life.collect('hat'))line.textContent+='　恐龙帽已收藏！'
+    if(key==='hat')life.collect('hat')
     pop.textContent='';pop.dataset.reaction=key
     const effect=document.createElement('span')
     effect.dataset.icon=key==='cup'?'♨':'♥'
     pop.appendChild(effect)
+  }
+  function toast(){
+    const drink=teaDrink(dark,dark?turns.amber++:turns.green++)
+    const first=drink.item && life.collect(drink.item)
+    line.textContent=drink.line
+    IslandSound.fx('cup')
+    const cup=$('.tea-shaker')
+    cup.classList.remove('raised')
+    void cup.offsetWidth
+    cup.classList.add('raised')
+    pop.dataset.reaction='shaker'
+    pop.textContent=''
+    const spark=document.createElement('span')
+    spark.dataset.icon=first?'♥':'✦'
+    pop.appendChild(spark)
   }
   function menu(next,text){
     const focused=choices.contains(document.activeElement)
@@ -138,6 +164,12 @@ function createTeaHouse(panel,replies,life){
     time.setAttribute('aria-label',rooms[room]+' · '+time.textContent)
     tv.hidden=room!==1;tv.style.backgroundPosition=show*25+'% 0'
     g.clearRect(0,0,208,120)
+    if(room===0){
+      const cup=$('.tea-shaker'),drink=teaDrink(dark)
+      cup.firstChild.src=drink.src
+      cup.title=drink.label
+      cup.setAttribute('aria-label',drink.label)
+    }
     if(room===2){
       workshop()
       for(let i=0;i<3;i++){
@@ -170,7 +202,11 @@ function createTeaHouse(panel,replies,life){
     IslandAlbum.remember(['tea','sofa','studio'][room])
     root.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.room)===room)))
     if(room===0){
-      spot('仙豆糕',67,84,23,25,()=>react('cake'))
+      const cup=spot('雪克杯',62,47,21,40,toast)
+      cup.className='tea-shaker'
+      const glass=document.createElement('img')
+      glass.alt='';glass.draggable=false;cup.appendChild(glass)
+      spot('仙豆糕',67,87,23,22,()=>react('cake'))
       spot('草莓蛋糕',91,81,32,32,()=>react('berry'))
       spot('巧克力冰淇淋',125,88,25,30,()=>react('ice'))
       spot('随手拍',153,91,29,25,photo)
@@ -195,7 +231,15 @@ function createTeaHouse(panel,replies,life){
   root.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>enter(Number(b.dataset.room))))
   $('.tea-prev').addEventListener('click',()=>enter(room-1))
   $('.tea-next').addEventListener('click',()=>enter(room+1))
-  time.addEventListener('click',()=>{dark=!dark;paint()})
+  time.addEventListener('click',()=>{
+    dark=!dark
+    if(room===0){
+      $('.tea-shaker').classList.remove('raised')
+      pop.textContent=''
+      if(!mode)line.textContent=hello[room]
+    }
+    paint()
+  })
   $('#tea-leave').addEventListener('click',()=>panel.close())
   scene.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return
@@ -221,7 +265,7 @@ function createTeaHouse(panel,replies,life){
   scene.addEventListener('pointercancel',cancel)
   window.addEventListener('islandlayout',()=>{if(drag)cancel()})
   return night=>{
-    turns={scent:0,charm:0};Object.keys(replies).forEach(k=>{turns[k]=0})
+    turns={scent:0,charm:0,amber:0,green:0};Object.keys(replies).forEach(k=>{turns[k]=0})
     dark=night;dim=false;show=0;photos=[];beads=[];polish=-1;drag=null;block=false
     enter(0)
   }

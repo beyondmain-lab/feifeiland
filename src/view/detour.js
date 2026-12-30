@@ -32,6 +32,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
     run=next
     if(state.detour.seen<chapters.length){
       fresh=run.seen===chapters.length
+      if(run.seen>state.detour.seen)collectionNotice('番外手账',chapters[run.seen-1].title)
       state.detour=run
       store()
     }

@@ -390,6 +390,15 @@ for (const files of [web,xhs]) {
   assert(files.get('src/view/map.css').toString().includes('#f97d1c'))
 }
 const mapArt=new Map(images())
+const green=mapArt.get('life-shaker'),amber=mapArt.get('life-amber')
+for(const cup of [green,amber]){
+  assert.deepEqual([cup.w,cup.h],[15,22])
+  assert.equal(cup.p[2*15+7],-1,'敞口中央透明，不加盖')
+  assert.equal(cup.p[5*15+4],-1,'杯沿下方留出透明玻璃')
+}
+assert.deepEqual(green.p.slice(0,15*6),amber.p.slice(0,15*6),'昼夜共用敞口玻璃杯沿')
+assert.equal(green.p[13*15+6],0x52a644)
+assert.equal(amber.p[13*15+6],0xdb641c)
 const guard=mapArt.get('life-patrol'),helmet=mapArt.get('life-helmet')
 const guardPixel=(row,col,x,y)=>guard.p[(row*44+y)*guard.w+col*33+x]
 const faye=characters.findIndex(c=>c.name==='王一菲')

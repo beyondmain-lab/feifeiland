@@ -38,7 +38,7 @@ const ReelRules = (() => {
   const titles=ids.concat(allExtras,'finale')
   const locationFor=id=>allExtras.includes(id)?'detour':id
   // 自由探索只记录物品和穿戴，不反推探访、开演或通关。
-  const treasures={dock:'helmet',shop:'bike',dance:'shoes',academy:'board',light:'hat',lake:'vinyl',studio:'pendant'}
+  const treasures={dock:'helmet',shop:'bike',dance:'shoes',academy:'board',light:'hat',lake:'vinyl',studio:'pendant',terrace:'shaker'}
   function readLife(raw){
     const saved=raw && Array.isArray(raw.items)?raw.items:[]
     const items=Object.values(treasures).filter(id=>saved.includes(id))
@@ -48,6 +48,18 @@ const ReelRules = (() => {
     if(!Object.values(treasures).includes(id) || life.items.includes(id))return false
     life.items.push(id)
     return true
+  }
+  const schools=['dance','academy']
+  function schoolOpen(state,site){
+    return schools.includes(site) && state.life.items.includes(treasures[site])
+  }
+  function noteCount(state){
+    const pages={
+      detour:[state.detour.seen,detour.chapters.length],
+      kiss:[state.heart.scenes,heart.places.length],
+      date:[state.heart.gifts.filter(n=>n===heart.goal).length,heart.dates.length]
+    }
+    return extras.reduce(([n,total],id)=>[n+pages[id][0],total+pages[id][1]],[0,0])
   }
   // 初始和重置共用一份清单。状态对象由各视图共享，重置时保留其引用与个人设置。
   function resetProgress(state){
@@ -96,7 +108,7 @@ const ReelRules = (() => {
     return true
   }
   const progress={reset:resetProgress,extras,extraEditions,listed,locationFor,missing,filmRoll,filmCount,cleared,restoreOpened,available,unlocked,premiere,
-    treasures,readLife,collectLife,receivedLetter}
+    treasures,readLife,collectLife,receivedLetter,schools,schoolOpen,noteCount}
   function nextReel(current,films,qin){
     const at=program.findIndex(item=>item.id===current)
     for(let step=1;step<program.length;step++){

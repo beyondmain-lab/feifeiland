@@ -44,6 +44,7 @@ dialog.keepsake-viewer::backdrop { background:#0c1429d9 }
 .keepsake-label { margin-bottom:10px }
 .keepsake-label small { color:#9c371a; font-size:14px; letter-spacing:.16em }
 .keepsake-label strong { display:block; font:800 22px/1.4 var(--serif) }
+.keepsake-label .receipt {font:600 13px/1.55 var(--ui);letter-spacing:0}
 .keepsake-frame { position:relative }
 .keepsake-frame img { width:100%; height:auto; max-height:max(110px,var(--space) - 188px); object-fit:contain; image-rendering:auto }
 /* 收官信笺，纸面独立滚动，帷幕色呼应舞台。 */
