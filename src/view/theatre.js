@@ -576,5 +576,5 @@ function createTheatre(state,store,rewards,onMap,onHome) {
     }
     focusScreen()
   }
-  return {open,preview,cards,paintScene}
+  return {open,preview,cards,paintScene,reset(){bill.reset();count()}}
 }

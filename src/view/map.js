@@ -496,6 +496,11 @@ function createIslandMap(state, theatre, visit, controls) {
     travelTo,
     reset() {
       show.end()
+      traveler=resolveIslandTraveler(people,state.traveler)
+      showTraveler()
+      ridingRight=returning=false
+      traveled=last=0
+      player.classList.remove('ride-right')
       gesture=null
       cancelAnimationFrame(frame)
       target=null

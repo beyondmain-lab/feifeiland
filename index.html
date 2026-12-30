@@ -387,7 +387,7 @@
         <p id="progress-finale"></p>
         <div class="log-footer">
           <span class="note">仅保存在本机</span>
-          <button id="reset-request" aria-haspopup="dialog" aria-controls="reset-check">重置游戏进度</button>
+          <button id="reset-request" aria-haspopup="dialog" aria-controls="reset-check">重置全部内容</button>
         </div>
         <p id="reset-result" role="status"></p>
       </div>
@@ -482,11 +482,11 @@
     </div>
   </dialog>
   <dialog id="reset-check" aria-labelledby="reset-title" aria-describedby="reset-warning">
-    <h3 id="reset-title">重置游戏进度？</h3>
-    <p id="reset-warning">将清空所有解锁、通关记录、成绩、纪念品、生活收藏和衣橱海报，保留声音、昼夜、人物和显示设置。<strong>清空后无法恢复。</strong></p>
+    <h3 id="reset-title">重置全部内容？</h3>
+    <p id="reset-warning">将清空本机的游戏进度、成绩和收藏，包括海报、合照和票根。地图人物恢复为王一菲，声音和画面设置恢复默认。<strong>重置后无法恢复。</strong></p>
     <div>
-      <button id="reset-cancel" autofocus>保留进度</button>
-      <button id="reset-accept">确认清空</button>
+      <button id="reset-cancel" autofocus>取消</button>
+      <button id="reset-accept">确认重置</button>
     </div>
   </dialog>
   <template id="result-retry-icon">

@@ -341,6 +341,9 @@ for (const files of [web,xhs]) {
     assert(album.includes(path) && files.has((files===web?'assets/':'critical/')+path),scene)
   }
   const map=files.get('src/view/map.js').toString()
+  const resetMap=map.slice(map.indexOf('reset() {'),map.indexOf('rejoin(id)'))
+  assert(resetMap.includes('traveler=resolveIslandTraveler(people,state.traveler)') &&
+    resetMap.includes('showTraveler()') && resetMap.includes('position=stops[0]'),'清档同时更新地图小人、换人头像和落点')
   for(const m of map.matchAll(/\$\('([\w-]+)'\)/g)) assert(html.includes('id="'+m[1]+'"'),m[1])
   assert(map.includes('progress.premiere(state,showing,position.id)') && map.includes('theatre.open(showing)'))
   assert(map.includes('progress.missing(state)[0].id') && map.includes('progress.locationFor(id)'))

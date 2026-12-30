@@ -267,23 +267,38 @@ const IslandSound=(()=>{
     else unlock()
     save()
   }
-  function init(prefs,store){
-    settings=prefs;save=store
-    loader.queue(place,0)
-    const mute=document.getElementById('audio-muted')
+  const channels=['music','fx','sea']
+  function reflectVolume(slider){
+    slider.style.setProperty('--level',slider.value+'%')
+    slider.nextElementSibling.textContent=slider.value+'%'
+  }
+  function reset(prefs){
+    clear()
+    // 恢复默认音量时不突然发声，和首次打开一样等待下一次操作。
+    unlocked=false
+    settings=prefs
+    sync()
     reflectMute()
-    for(const button of document.querySelectorAll('#reel-sound, #cape-sound'))button.addEventListener('click',toggle)
-    mute.addEventListener('change',toggle)
-    for(const channel of ['music','fx','sea']){
+    for(const channel of channels){
       const slider=document.getElementById('audio-'+channel)
       slider.value=settings[channel]
-      function update(){
+      reflectVolume(slider)
+    }
+  }
+  function init(prefs,store){
+    save=store
+    reset(prefs)
+    loader.queue(place,0)
+    const mute=document.getElementById('audio-muted')
+    for(const button of document.querySelectorAll('#reel-sound, #cape-sound'))button.addEventListener('click',toggle)
+    mute.addEventListener('change',toggle)
+    for(const channel of channels){
+      const slider=document.getElementById('audio-'+channel)
+      slider.addEventListener('input',()=>{
         settings[channel]=Number(slider.value)
-        slider.style.setProperty('--level',slider.value+'%')
-        slider.nextElementSibling.textContent=slider.value+'%'
-      }
-      update()
-      slider.addEventListener('input',()=>{update();sync()})
+        reflectVolume(slider)
+        sync()
+      })
       slider.addEventListener('change',()=>{if(channel==='fx')fx('arrive');save()})
     }
     for(const type of ['pointerdown','keydown','click'])document.addEventListener(type,e=>{
@@ -301,7 +316,7 @@ const IslandSound=(()=>{
       sync()
     })
   }
-  return {read,mix,sea,init,scene,level,volume,toggle,fx,love,stopPendant,engine,
+  return {read,mix,sea,init,reset,scene,level,volume,toggle,fx,love,stopPendant,engine,
     queue:loader.queue,library:loader.library,registerMusic:(id,fn)=>loader.register(id,()=>fn(ctx)),createMusicLoader,
     get muted(){return settings.muted}}
 })()

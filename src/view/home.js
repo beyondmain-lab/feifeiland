@@ -5,10 +5,16 @@
   const stage = $('.stage')
   const panel = $('#panel')
   $('#anniversary-years').textContent=FinaleRules.anniversary.range
-  const refreshViewport=IslandViewport.init()
+  const viewport=IslandViewport.init()
   const key = 'feifeiland.island-demo.v1'
   const {progress,program}=ReelRules
-  const state = progress.reset({ night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches })
+  const state={}
+  function resetState(){
+    progress.reset(state)
+    state.still=matchMedia('(prefers-reduced-motion: reduce)').matches
+    state.audio=IslandSound.read()
+  }
+  resetState()
   let platform
   let savedLetter
   let canWrite = false
@@ -22,13 +28,13 @@
   try {
     platform = await window.islandPlatform.connect(insets => {
       for (const side of ['top','bottom','side']) root.style.setProperty('--' + side, insets[side] + 'px')
-      refreshViewport()
+      viewport.refresh()
     })
     const saved = JSON.parse(await platform.read(key))
     if (saved) {
       state.seenRewards = saved.seenRewards
       state.travel=saved.travel
-      state.audio = saved.audio
+      state.audio = IslandSound.read(saved.audio)
       state.traveler = saved.traveler
       state.life = progress.readLife(saved.life)
       state.night = saved.night === true
@@ -61,7 +67,6 @@
     return pending
   }
 
-  state.audio = IslandSound.read(state.audio)
   IslandSound.init(state.audio,store)
 
   function applySettings() {
@@ -139,15 +144,15 @@
     openPanel('tea',stop.name)
     teaHouse(state.night)
   }
-  function explore(active) {
-    if (panel.open) panel.close()
+  function explore(active,keepPanel=false) {
+    if (panel.open && !keepPanel) panel.close()
     if (stage.classList.contains('exploring') === active) return
     if (!active) map.leave()
     stage.classList.toggle('exploring',active)
     IslandSound.scene(active?'map':'home')
     $('#map-theatre').hidden = $('#collection').hidden = $('#map-prefs').hidden = $('#explore').hidden = !active
     if (active) map.enter()
-    ;(active ? $('#onward') : $('#start')).focus({preventScroll:true})
+    if(!keepPanel)(active ? $('#onward') : $('#start')).focus({preventScroll:true})
   }
   function openPanel(id,heading) {
     clearCollectionNotices(panel)
@@ -230,6 +235,7 @@
     button.setAttribute('aria-label',button.textContent+(count===total?'，已集齐':'')+'，'+button.title)
   }
   function totals(){
+    $('#progress-coast').src=state.night?'./assets/island/cape-wide1.png':'./assets/island/cape-wide0.png'
     const stars=$('#progress-stars'), years=$('#progress-years')
     stars.textContent=years.textContent=''
     const remaining=progress.missing(state).length
@@ -283,7 +289,6 @@
   }
   for (const id of ['#prefs','#map-prefs']) $(id).addEventListener('click',showSettings)
   $('#progress-open').addEventListener('click',()=>{
-    $('#progress-coast').src=state.night?'./assets/island/cape-wide1.png':'./assets/island/cape-wide0.png'
     openPanel('island-progress','登岛手记')
     $('#progress-back').focus({preventScroll:true})
   })
@@ -306,16 +311,24 @@
   $('#reset-accept').addEventListener('click',async()=>{
     if(!resetCheck.open)return
     resetCheck.close()
-    progress.reset(state)
+    resetState()
+    IslandSound.reset(state.audio)
+    applySettings()
+    viewport.reset()
+    if(document.fullscreenElement===root && document.exitFullscreen){
+      document.exitFullscreen().catch(()=>{}) // 宿主可能不允许退出全屏，不影响本地存档。
+    }
     IslandAlbum.resetTravel()
     rewards.cancel()
     rewards.refresh()
+    theatre.reset()
     map.reset()
+    explore(false,true)
     totals()
     $('#reset-request').focus()
     $('#reset-result').textContent='正在保存…'
     await store()
-    $('#reset-result').textContent=canWrite?'进度已清空，下一程从登岛码头开始。':'仅本次清空，设备存档未更新。'
+    $('#reset-result').textContent=canWrite?'已全部重置。关闭手记后，可重新登岛。':'仅本次重置，设备存档未更新。'
   })
   // 与 Esc 共用内部页面的返回逻辑，先退出放大、照片总览或进度页。
   function dismissPanel(){

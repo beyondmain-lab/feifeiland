@@ -88,7 +88,7 @@ const IslandViewport = (() => {
     window.addEventListener('resize',refresh)
     update(false)
     if(window.ResizeObserver)new ResizeObserver(refresh).observe(size)
-    return refresh
+    return {refresh,reset:()=>update(false)}
   }
   return {init,measure,point,delta,canvasX,protectTouch,get current(){return current}}
 })()
