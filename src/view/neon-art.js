@@ -14,10 +14,10 @@ function drawNeon(canvas,s,fx={}){
     g.save()
     try{draw()}finally{g.restore()}
   }
-  const dark='#211528',wine='#75344a',rose='#f66379',pink='#ffa9b1',peach='#ffe6b8',gold='#edb65f',
+  const dark='#211528',wine='#75344a',rose='#ed5690',pink='#ffa9b1',peach='#ffe6b8',gold='#edb65f',
     aqua='#8be8d1',teal='#1f6069',ivory='#fff7dc',skin=neonCast.palette.F
   const colors=[
-    ['#601730','#ac2443','#ed6a66'],['#133c3d','#136455','#66ae83'],['#718eaa','#def4ef','#ffffff'],
+    ['#601730','#ac2443','#dc4472'],['#133c3d','#136455','#66ae83'],['#718eaa','#def4ef','#ffffff'],
     ['#9b522c','#e9ac55','#ffe99a'],['#41568c','#80a6df','#d5edff'],['#4c676a','#8ab2ab','#dce6ce']
   ]
   const [shadow,silk,light]=colors[dress]
@@ -59,8 +59,8 @@ function drawNeon(canvas,s,fx={}){
     g.textAlign=align;g.textBaseline='middle';g.fillText(str,x,y,max)
   }
   function city(){
-    r(0,0,192,108,['#ffd4a0','#eb8077','#262347'][time])
-    for(let i=0;i<3;i++)r(0,22+15*i,192,15,[['#ffdaa6','#ffe0ad','#ffeabe'],['#ed877a','#ffab79','#ffc889'],['#41335a','#634369','#a55265']][time][i])
+    r(0,0,192,108,['#ffd4a0','#df8d4a','#262347'][time])
+    for(let i=0;i<3;i++)r(0,22+15*i,192,15,[['#ffdaa6','#ffe0ad','#ffeabe'],['#ec9b53','#ffab79','#ffc889'],['#41335a','#634369','#a55265']][time][i])
     circle(147,23,11,time===2?ivory:'#fff4c0')
     for(let i=0;i<17;i++){
       const x=i*12,y=28+(i*23)%33
@@ -202,7 +202,7 @@ function drawNeon(canvas,s,fx={}){
     }
     // 自然妆保留原画留白。唇色和微笑局限在两颊之间。
     if(!headOnly && (lip!==5||print)){
-      const tint=['#c32438','#aa5f68','#dc552c','#da2d68','#f19697','#da8b82'][lip]
+      const tint=['#c32438','#aa5f68','#dc552c','#da2d68','#f39dc7','#da8b82'][lip]
       const x=left+16*size,y=top+19*size
       r(x,y+1,size,2,tint)
       if(print){r(x-1,y,1,2,tint);r(x+size,y,1,2,tint)}

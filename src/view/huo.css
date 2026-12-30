@@ -85,7 +85,7 @@
 }
 .huo-goal { color:var(--jade); margin-left:.5em }
 .huo-life { display:block; color:var(--brass); margin-top:.2em }
-.huo-life.hearts { color:#ff8474; letter-spacing:.24em; font-family:system-ui,sans-serif }
+.huo-life.hearts { color:#ffd45f; letter-spacing:.24em; font-family:system-ui,sans-serif }
 .huo-ammo { padding:.52em .7em; font-family:monospace }
 .huo-ammo span { margin-left:.5em }
 .huo-ammo i { width:.46em; height:1.08em; margin-right:.35em; background:var(--brass); border-radius:.22em .22em 0 0; box-shadow:0 2px #40291c,0 4px var(--brass) }
@@ -96,13 +96,13 @@
   color:#fff4d7; text-shadow:0 1px #071820; background:#04161fd6; border-radius:4px;
 }
 #theatre.huo-play #mission { display:flex; flex-direction:column-reverse; align-items:center }
-#theatre.huo-play #mission.huo-danger { color:#ff9a7b }
+#theatre.huo-play #mission.huo-danger { color:#ffb45c }
 .huo-gauge {
   width:8.5em; height:.3em; margin:.15em 0 .4em;
   background:linear-gradient(90deg,var(--brass) var(--fill),#46616b var(--fill));
 }
 .huo-gauge::after { content:""; display:block; height:100%; background:repeating-linear-gradient(to right,transparent 0,transparent 8%,#0a2029 8%,#0a2029 10%) }
-.huo-danger .huo-gauge { --brass:#ff7055 }
+.huo-danger .huo-gauge { --brass:#ff881f }
 #theatre.huo-play #cue { font-size:.9em; color:var(--jade) }
 #theatre.huo-play #cue:empty { display:none }
 

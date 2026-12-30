@@ -1,5 +1,5 @@
 #theatre.heart-play {
-  --trim:#f2a69999; --copy:#f4d8e2; --accent:#ffc89c;
+  --trim:#f4b96f99; --copy:#f4d8e2; --accent:#ffc89c;
   --tile:#773e60; --shade:#40233e; --action:#a5385b;
   --scenery:radial-gradient(ellipse at 16% 24%,#734361,transparent 72%),#301c38;
 }
@@ -8,7 +8,7 @@
   --scenery:linear-gradient(130deg,#623449,#39243c 75%);
 }
 .heart-play .film-gate {
-  --film-tint:#ea9da1; padding:6px; border-radius:4px; border:3px double #ffc5af;
+  --film-tint:#e68fb9; padding:6px; border-radius:4px; border:3px double #ffc5af;
   background:#562f48; box-shadow:0 4px #200f2480;
 }
 .heart-play .film-gate::before,.heart-play .film-gate::after { display:none }

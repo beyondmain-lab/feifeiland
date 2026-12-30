@@ -262,7 +262,7 @@ const kitten=[
   '..0000000000...'
 ]
 save('kitten',draw(120,30,()=>{
-  const coat=[0x292337,0xa8a3a1,0xe8928c,0x716270,0xfff1d6]
+  const coat=[0x292337,0xa8a3a1,0xf09fba,0x716270,0xfff1d6]
   for(let i=0;i<3;i++){
     const x=i*40
     for(const [w,c] of [[6,coat[0]],[3,coat[1]]]){

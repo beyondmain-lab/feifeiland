@@ -6,7 +6,7 @@ const cast=require('../art-source/pixel/characters.json')
 const {floor:F,round:R,abs:A,sin,min,max}=Math
 let seed=823,rand=n=>F((seed=(seed*16807)%2147483647)/2147483647*n)
 const col=s=>s.split(' ').map(c=>parseInt(c,16))
-const [ink,milk,wood,chest,honey,red,pink,white,cyan]=col('26304b fff4cf 905039 c57b4c ffc354 d7434b fa8287 fffef0 86f1e0')
+const [ink,milk,wood,chest,honey,red,pink,white,cyan]=col('26304b fff4cf 905039 c57b4c ffc354 d7434b ef71a9 fffef0 86f1e0')
 let night,grass,water,leaf,road,wall,pane,woodSet,light
 function theme(n){
 night=n
@@ -34,7 +34,7 @@ function num(s,x,y,color,scale=1){
  for(let c of s){if(c!==' ')digits[c==='/'?10:+c].split('').forEach((row,j)=>{for(let i=0;i<3;i++)if(+row&(4>>i))r(x+i*scale,y+j*scale,scale,scale,color)});x+=4*scale}
 }
 function tree(x,y,type=0){
- const t=type===2?col(night?'28203f 593354 923c69 c15980 ec7e9d ffc7ab':'73405a b84a63 e97489 fa9a9e ffbbac ffe7bc'):leaf
+ const t=type===2?col(night?'28203f 593354 923c69 c15980 ec7e9d ffc7ab':'73405a b84a63 de5a89 f390bf ffbdd1 ffe7bc'):leaf
  o(x,y-1,8,2,grass[3])
  const [a,b,c,d,e,f]=t
  sprite(type===1?masks.pine:masks.tree,x-(type===1?6:8),y-(type===1?20:18),{a,b,c,d,e,f,g:wood,h:chest})
@@ -94,7 +94,7 @@ function house(x,y,id){
  else{for(let a of [-1,1]){b(x+(a<0?-9:1),y-28,9,9,hi,ink);r(x+a*5-1,y-26,3,4,sh)}b(x-2,y-26,5,6,pink,ink)}
  }
  if(id==='cover'){r(x-14,y-40,2,13,ink);r(x-13,y-39,8,5,red);r(x-13,y-38,5,1,milk)}
- if(id==='neon'){for(let i=0;i<2;i++){r(x-19+36*i,y-6,4,5,wood);o(x-17+i*36,y-8,3,3,leaf[2]);flower(x-17+i*36,y-8,0xff8fa1)}}
+ if(id==='neon'){for(let i=0;i<2;i++){r(x-19+36*i,y-6,4,5,wood);o(x-17+i*36,y-8,3,3,leaf[2]);flower(x-17+i*36,y-8,0xffb43e)}}
  if(id==='escape'){b(x-10,y-36,21,23,wall[1],ink);o(x,y-25,8,8,ink);o(x,y-25,7,7,milk);l(x,y-25,x,y-30,ink);l(x,y-25,x+4,y-24,ink)
  for(let j=0;j<9;j++){let w=2+j;r(x-w-1,y-45+j,w*2+3,1,ink);r(x-w,y-45+j,w*2+1,1,j%3===2?sh:mid)}
  r(x,y-49,1,4,ink);r(x+1,y-49,6,3,red)
@@ -115,7 +115,7 @@ function boat(x,y){
  r(x-10,y+1,19,1,water[3]);r(x-6,y+3,14,1,water[2]);sprite(masks.boat,x-7,y-10,{a:ink,w:milk,r:red})
 }
 function school(x,y,dance){
- let shade=dance?0x995064:0x455376,mid=dance?0xe18474:0x5693a9,trim=dance?0xffc797:0xabcbd1
+ let shade=dance?0x995064:0x455376,mid=dance?0xd88c54:0x5693a9,trim=dance?0xffc797:0xabcbd1
  o(x,y,37,4,grass[3]);b(x-31,y-26,63,26,0xe7a970,ink)
  for(let i=-3;i<=3;i++){
   let q=x+i*9;b(q-3,y-23,7,20,ink,wood)
@@ -143,7 +143,7 @@ function school(x,y,dance){
   for(let i=-1;i<=1;i++)b(x+i*8-3,y-15,7,16,0x264261,ink);for(let i=-1;i<=1;i++){r(x+i*8-2,y-14,4,9,mid);r(x+i*8-2,y-14,1,8,trim)}
  }
  for(let j=0;j<3;j++)r(x-15-j,y+j,31+2*j,1,j%2?wood:milk)
- for(let a of [-1,1]){o(x+a*29,y-2,6,4,leaf[1]);o(x+a*29,y-4,5,3,leaf[3]);flower(x+a*29,y-4,pink)}
+ for(let a of [-1,1]){o(x+a*29,y-2,6,4,leaf[1]);o(x+a*29,y-4,5,3,leaf[3]);flower(x+a*29,y-4,honey)}
 }
 function cloud(x,y){
  for(let [q,c] of [[2,0x305375],[1,0x72c5e0],[0,0xdffaff]]){
@@ -202,7 +202,7 @@ function landmark(x,y,id){
   for(let a of [-1,1]){b(x+a*19-2,y-31,5,32,0xb24238,ink);b(x+a*19-3,y-5,7,6,0x415067,ink)}
   for(let i=-24;i<=24;i++){let h=R(i*i*.01);r(x+i,y-28-h,1,5,ink);r(x+i,y-27-h,1,2,0x59698a)}
   for(let i=-2;i<=2;i++)lantern(x+i*8,y-24-i*i)
-  for(let i=-1;i<=1;i++){let q=x+i*11,v=y-8+A(i)*3;o(q,v,5,3,0xc84c60);o(q,v-1,4,2,pink);o(q,v-2,2,2,honey);d(q,v-3,milk)}
+  for(let i=-1;i<=1;i++){let q=x+i*11,v=y-8+A(i)*3;o(q,v,5,3,0xc84c60);o(q,v-1,4,2,0xff9c43);o(q,v-2,2,2,honey);d(q,v-3,milk)}
  }
  if(id==='curtain'){
   b(x-26,y-3,53,7,wood,ink);r(x-25,y-2,51,3,0xf3af54)
@@ -297,7 +297,7 @@ return draw(W,H,()=>{
    const x=rand(W),y=rand(H)
    if(!land[y*W+x])continue
    if(rand(9)){r(x,y,3,1,grass[rand(2)?4:5]);d(x+2,y-1,grass[5])}
-   else flower(x,y,[milk,pink,0xffdc31][rand(3)])
+   else flower(x,y,[milk,0xf97d1c,0xffdc31][rand(3)])
   }
   // 层层内收，避免在岔口、转角和地标前场留下一圈接缝。
   function paving(line,layers,length=line.length){
@@ -343,7 +343,7 @@ return draw(W,H,()=>{
    const x=176+rand(100),y=95+rand(58)
    if(lake(x,y)<-7)r(x,y,rand(5)+2,1,water[2])
   }
-  for(let i=0;i<8;i++){let x=189+rand(72),y=112+rand(24);o(x,y,3,2,leaf[2]);r(x-2,y-1,4,1,leaf[4]);if(i%3===0)flower(x,y,pink)}
+  for(let i=0;i<8;i++){let x=189+rand(72),y=112+rand(24);o(x,y,3,2,leaf[2]);r(x-2,y-1,4,1,leaf[4]);if(i%3===0)flower(x,y,0xf97d1c)}
   const jetty=site('lake')
   dock(jetty.x,jetty.y-12)
   b(189,130,11,8,0x45516a,ink);r(190,131,9,2,milk);r(192,128,5,2,ink);o(194,134,3,3,ink);o(194,134,1,1,cyan);d(198,131,red)
@@ -582,7 +582,7 @@ function strawberry(x,y){
  b(x-12,y-12,25,13,honey,cocoa);r(x-11,y-9,23,6,white)
  for(const u of [-7,0,7])o(x+u,y-6,2,2,pink)
  o(x,y-12,12,4,cocoa);o(x,y-12,11,3,white)
- o(x,y-16,5,5,red);o(x-1,y-17,3,3,0xf75651)
+ o(x,y-16,5,5,red);o(x-1,y-17,3,3,0xff629d)
  for(const u of [-2,1])r(x+u,y-17,1,2,milk)
  l(x-3,y-21,x,y-20,leaf[3],2);l(x,y-20,x+2,y-22,leaf[2],2)
 }
@@ -664,9 +664,9 @@ function lounge(dark,empty=false){
   b(12,5,30,20,milk,cocoa);r(15,8,24,14,water[2]);boat(27,19)
   r(0,94,208,26,woodSet[1]);o(115,119,99,18,fold)
   for(const x of [84,178])b(x,91,7,12,chest,cocoa)
-  b(89,48,99,41,0xb7454d,cocoa);r(92,49,92,3,0xec7667)
-  b(81,75,109,22,0xc8524c,cocoa);r(85,76,98,3,0xf38b70)
-  for(const x of [73,179]){b(x,66,19,33,0x9c3848,cocoa);r(x+2,67,15,3,0xf38b70)}
+  b(89,48,99,41,0xb7454d,cocoa);r(92,49,92,3,0xde4964)
+  b(81,75,109,22,0xc8524c,cocoa);r(85,76,98,3,0xe97c46)
+  for(const x of [73,179]){b(x,66,19,33,0x9c3848,cocoa);r(x+2,67,15,3,0xe97c46)}
   l(83,87,120,80,0x862e40,2)
   sleepyPillow(76,60)
   b(168,67,15,22,honey,cocoa);for(let i=0;i<4;i++)r(170+i*3,68,1,22,milk)
@@ -723,7 +723,7 @@ function studio(dark,empty=false){
   path([68,74,74,86,52,92,58,96],red,3)
   strawberry(21,108);cameraBox(178,97)
   b(117,90,28,20,milk,cocoa)
-  for(let i=0;i<4;i++)for(let j=0;j<3;j++)o(121+i%2*13+j*3,95+F(i/2)*9-j%2,2,2,[pink,honey,0x4eb5aa,0xf6c7e5][i])
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)o(121+i%2*13+j*3,95+F(i/2)*9-j%2,2,2,[0xd92955,0xffb333,0x52c6ae,0xfff5d9][i])
   b(34,81,10,14,0xf694b6,cocoa);b(36,76,6,6,honey,cocoa);r(36,85,6,4,milk)
   b(146,77,8,11,red,cocoa);b(148,72,4,7,ink,cocoa)
  })
@@ -794,10 +794,10 @@ function teaScene(dark,empty=false){
   for(const x of [6,44,86,125,166,201])b(x,71,7,49,woodSet[2],woodSet[0])
   b(0,77,208,7,woodSet[2],woodSet[0]);r(0,78,208,2,woodSet[3])
   // 奶油格子桌布与小碟。
-  o(104,112,103,32,wood);o(104,111,101,30,0xf59286)
+  o(104,112,103,32,wood);o(104,111,101,30,0xf7a349)
   for(let j=0;j<40;j++)for(let i=0;i<208;i++){
    if(((i-104)/100)**2+((j-28)/27)**2<=1)
-    d(i,80+j,[0xfff2d9,0xffceae,0xfda892][(F(i/10)%2)+(F(j/6)%2)])
+    d(i,80+j,[0xfff2d9,0xffdb9d,0xffb85b][(F(i/10)%2)+(F(j/6)%2)])
   }
   if(!empty)guest(104,28,'table')
   for(const [y,w,h,c] of [[99,23,7,0xd5816c],[97,23,7,wood],[97,22,6,white],[97,17,4,0xf2c891],[98,16,3,milk]])o(104,y,w,h,c)
@@ -811,7 +811,7 @@ function teaScene(dark,empty=false){
   o(52,90,12,7,cocoa);o(52,89,11,7,milk)
   r(40,79,25,11,cocoa);r(41,79,23,11,white)
   o(52,79,12,4,cocoa);o(52,79,11,3,white);o(52,80,10,2,chest)
-  sprite(masks.heart,49,85,{r:0xef5b59,w:white})
+  sprite(masks.heart,49,85,{r:0xe13856,w:white})
   for(const x of [47,54])path([x,72,x+2,69,x,66,x+2,63],milk,2)
   for(const a of [-1,1])for(let i=0;i<6;i++){
    const x=104+a*(73+i*6),y=119-i*4

@@ -45,7 +45,7 @@
 .compact .peach-order { font-size:13px }
 .peach-bar {
   position:relative; margin:10px 4px 5px; height:14px; border:1px solid #966148; border-radius:4px;
-  background:linear-gradient(to right,#f8c490 var(--lo),#66ac66 var(--lo),#66ac66 var(--hi),#eb9580 var(--hi));
+  background:linear-gradient(to right,#f8c490 var(--lo),#66ac66 var(--lo),#66ac66 var(--hi),#f99b36 var(--hi));
 }
 .peach-bar i { position:absolute; width:4px; top:-4px; bottom:-4px; margin-left:-2px; background:#503038; outline:1px solid #fff7df }
 .peach-reading { color:#abe9ca; font-size:14px }

@@ -336,7 +336,7 @@ html:not(.still) .tea-shaker.raised img { animation:tea-toast .86s steps(6) }
 #tea-pop span { position:absolute; inset:0 }
 #tea-pop span::after {
   content:attr(data-icon); position:absolute; left:65%; top:35%; transform:translate(-50%,-50%);
-  color:#fa5163; text-shadow:0 2px #9b4238; -webkit-text-stroke:1px white;
+  color:#d92955; text-shadow:0 2px #9b4238; -webkit-text-stroke:1px white;
   font:900 28px/1 system-ui; animation:tea-love 1s ease-out both;
 }
 #tea-pop[data-reaction="cat"] span::after { left:78%; top:40% }

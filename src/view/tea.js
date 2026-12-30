@@ -24,7 +24,7 @@ function createTeaHouse(panel,replies,life){
   const g=$('#tea-layer').getContext('2d')
   const rooms=['露台','客厅','手工房']
   const hello=['来啦！今天喂我吃点什么呀？','遥控器在桌上，想看哪一部？','一起串珠吧，也可以拍拍窗外的天空和树。']
-  const colors=['#fd726f','#ffb333','#52c6ae','#fff5d9']
+  const colors=['#d92955','#ffb333','#52c6ae','#fff5d9']
   const frames=[
     ['./assets/island/tea-day.png','./assets/island/tea-night.png'],
     ['./assets/island/tea-sofa-day.png','./assets/island/tea-sofa-night.png'],
@@ -96,7 +96,7 @@ function createTeaHouse(panel,replies,life){
         menu('',name+'收进相纸啦！在手工房的照片墙上可以翻看。')
       })
     }else if(next==='bead'){
-      for(const [i,name] of ['珊瑚','蜜橙','薄荷','珍珠'].entries())add(name,()=>{
+      for(const [i,name] of ['草莓','蜜橙','薄荷','珍珠'].entries())add(name,()=>{
         if(beads.length===12){line.textContent='手链做好啦，先退一颗或拆开重串吧。';return}
         beads.push(i);IslandSound.fx('pop');paint()
         line.textContent=beads.length===12?'小橘子挂坠扣上啦！手链就放在窗边。':'已经串了 '+beads.length+' / 12 颗。'

@@ -1463,6 +1463,17 @@ for (let i=1;i<platforms.length;i++) {
     [sheet,66,row*44,33,44,-5,41,33,44],
     [sheet,0,row*44,33,44,-5,41,33,44]
   ],'琴台应复用相册原画，演奏时在左岸眨眼，减少动效时保持原画')
+  // 在同一拍检查三个音符的底色，取星标和箭头左侧的像素。
+  const colors=[]
+  const brush={fillRect(x,y,w,h){
+    if(y<=84 && y+h>84)[35,71,107].forEach((px,i)=>{
+      if(x<=px && x+w>px)colors[i]=this.fillStyle
+    })
+  }}
+  const notes=[{},{hold:.5},{slide:1}].map((n,lane)=>({...n,lane,at:1.5,status:'new'}))
+  art.draw({getContext:()=>brush},null,{...playing,notes},1.5,true)
+  assert.deepEqual(colors,[art.noteColors.tap,art.noteColors.hold,art.noteColors.slide],'轻点、长按、滑音与图例使用相同的三色')
+  assert.equal(new Set(colors).size,3,'三种操作的音符颜色要有区别')
   assert.equal(filmNumber('qin'),'08')
   assert.deepEqual(collection(['qin']),[],'无完奏记录时不能只凭片目 ID 获得琴姬胶片')
   assert.equal(q.read(),null)
@@ -1661,7 +1672,12 @@ for(const xhs of [false,true]) {
   assert.doesNotMatch(styles,/opening-poster/,'片头不能再用旧海报盖住实际画布')
   const entrance=files.get('src/view/theatre.js').toString()
   assert(entrance.includes('drawEntrance(canvas,') && entrance.includes('drawEntrance(target,createReelPainter('))
-  assert(files.get('src/view/selection.js').toString().includes('paintPoster(frame,id)'))
+  const billSource=files.get('src/view/selection.js').toString()
+  assert(billSource.includes('paintPoster(frame,id)'))
+  assert.match(html,/id="bill-grid"[^>]* hidden>/,'剧场初始不铺开海报')
+  assert.match(html,/id="bill-mode"[^>]*>海报总览</)
+  assert.match(billSource,/show:id=>\{setGrid\(false\);show\(id \|\| selected \|\| years\[0\]\)/,'打开和返回选片默认看当前影片详情')
+  assert.match(billSource,/setGrid\(grid.hidden\)\s+choose\(selected\)/,'切换总览与详情保留当前片目')
   for(const key of ['map-theatre','arrival-item','bill-mode','bill-grid'])assert(html.includes('id="'+key+'"'),key)
   for(const id of Object.keys(require('../src/view/opening.js').openingFilms)){
     assert(styles.includes('[data-opening="'+id+'"]'),id+' 缺少片头配色')
@@ -1774,6 +1790,8 @@ for(const xhs of [false,true]) {
   assert.match(editorCss,/#reel-desk\s*\{[^}]*grid-area:1\s*\/\s*4;/,'笔记本与工位之间隔一列')
   assert.match(editorCss,/\.stacked \.editor-list\s*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/,'竖屏双列清单')
   const selectionCss=files.get('src/view/selection.css').toString()
+  assert.match(selectionCss,/#bill-grid\[data-group="years"\] \.program-card\s*\{[^}]*display:grid;grid-template-columns:[^;]* minmax\(0,1fr\)/,'正片海报图文分列')
+  assert.match(selectionCss,/#bill-grid\[data-group="years"\] \.program-art\s*\{[^}]*position:relative/,'正片插画限制在自己的列内')
   assert.match(selectionCss,/#bill-grid\[data-group="finale"\]\s*\{[^}]*display:flex/,'终章不占用正片网格')
   assert.match(selectionCss,/#bill-grid\[data-group="finale"\] \.program-art\s*\{[^}]*aspect-ratio:16\/9/)
   assert.match(files.get('src/view/life.css').toString(),/#leaf-nav\s*\{[^}]*minmax\(0,1fr\) max-content/,'页码在纸签滚动区外独占一列')

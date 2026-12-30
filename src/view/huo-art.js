@@ -129,7 +129,7 @@ function createHuoPainter(g,{rect:r,box,line,disk,hero}){
 
 function createHuoField(g){
   const {rect:r,box,line,disk}=reelBrush(g)
-  const ink='#0c1725',jade='#23585c',gold='#edb763',pearl='#fff3c4',red='#fa5043'
+  const ink='#0c1725',jade='#23585c',gold='#edb763',pearl='#fff3c4',red='#f13945'
   let layers,scene
   function shine(x,y,c){
     r(x-1,y-3,3,7,c);r(x-3,y-1,7,3,c);r(x,y,1,1,'#fff')

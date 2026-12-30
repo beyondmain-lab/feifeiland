@@ -135,9 +135,12 @@ function createQinView({film,canvas,art,objects,stats,mission,desk,cue,note,elem
   }
   function legend(){
     cue.textContent=''
-    for(const [mark,name] of [['●','轻点'],['┃','按到尾端'],['➜','顺箭头滑向邻弦']]){
+    const {tap,hold,slide}=QinArt.noteColors
+    for(const [mark,name,color] of [['●','轻点',tap],['┃','按到尾端',hold],['➜','顺箭头滑向邻弦',slide]]){
       const hint=element('span',cue,'qin-hint')
-      element('b',hint,'',mark).setAttribute('aria-hidden','true')
+      const icon=element('b',hint,'',mark)
+      icon.style.color=color
+      icon.setAttribute('aria-hidden','true')
       element('span',hint,'',name)
     }
     element('span',cue,'qin-pair','双音同时按下')

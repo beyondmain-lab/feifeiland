@@ -2,7 +2,7 @@
 [data-reel="duel"] #reel-stats { letter-spacing:0 }
 [data-reel="duel"] #mission { min-height:0; font-size:19px }
 [data-reel="duel"] #cue { font-size:14px; line-height:1.45; min-height:0 }
-[data-reel="duel"] .film-gate { --film-tint:#de8869 }
+[data-reel="duel"] .film-gate { --film-tint:#dea052 }
 #theatre[data-reel="duel"]::backdrop { background:#170d1d }
 #theatre[data-reel="duel"] {
   --accent:#ffce87; --rule:#f0a37352; --muted:#edcfcd;
@@ -55,7 +55,7 @@
   color:#fff4d9; font:700 1em/1.2 var(--ui); font-variant-numeric:tabular-nums;
   background:#1b0e20bf; border-radius:4px; white-space:nowrap;
 }
-.siying-run #reel-stats { left:2%; --ink:#f55255 }
+.siying-run #reel-stats { left:2%; --ink:#eb3b48 }
 .siying-run #mission { right:2%; --ink:#7fe6ef }
 .siying-run #mission.sy-boss { --ink:#cb87fa }
 .sy-row { display:flex; justify-content:space-between; align-items:center }
@@ -109,7 +109,7 @@
   border-radius:50%; background:var(--face); box-shadow:inset 0 0 0 2px #32172b,inset 0 0 0 3px #ffc4788c,inset 0 5px 0 #ffffff26;
 }
 #commands.sy-pad .sy-jump { right:calc(2.7 * var(--sy-key)); bottom:calc(.34 * var(--sy-key)); --face:#243250; --sy-rim:#93c4f1 }
-#commands.sy-pad .sy-fan { right:calc(2.63 * var(--sy-key)); bottom:calc(1.64 * var(--sy-key)); --face:#702139; --sy-rim:#ff827c }
+#commands.sy-pad .sy-fan { right:calc(2.63 * var(--sy-key)); bottom:calc(1.64 * var(--sy-key)); --face:#702139; --sy-rim:#ffbc60 }
 #commands.sy-pad .sy-guard { right:calc(1.71 * var(--sy-key)); bottom:calc(2.58 * var(--sy-key)); --face:#123343; --sy-rim:#71dbd8 }
 #commands.sy-pad .sy-field { right:calc(.41 * var(--sy-key)); bottom:calc(2.62 * var(--sy-key)) }
 #theatre #commands.sy-pad .sy-sword {

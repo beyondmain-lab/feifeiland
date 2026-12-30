@@ -5,7 +5,7 @@ const cast=require('../art-source/pixel/characters.json')
 const motion=require('./albums.cjs')
 const ink=0x202036,black=0x131827,steel=0x566280,sky=0x8ddbec,blue=0x347ba4,
   foam=0xfff5dc,white=0xfffffd,gold=0xffc45d,orange=0xf97d1c,red=0xc34649,
-  rose=0xfd9a9d,wood=0xad5942,oak=0xed9c5d,shade=0x693c46,mint=0x62bd9b
+  rose=0xf98eba,wood=0xad5942,oak=0xed9c5d,shade=0x693c46,mint=0x62bd9b
 function helmet(){
   return draw(27,16,()=>{
     o(13,10,12,10,black);r(0,10,27,5,black);r(2,15,23,1,ink)
