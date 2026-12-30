@@ -48,7 +48,13 @@ const SiyingRules=(()=>{
     Object.assign(s,c,{elapsed:s.elapsed,kills:score.kills,taken:score.taken,loss:s.loss,grace:80})
   }
   const boss=s=>s.enemies.find(e=>e.boss && e.hp>0)
-  const camera=s=>clamp(Math.round(s.x)-74,0,s.length-192)
+  // 只扩展取景边界。人物、敌人、碰撞和通关点都仍在原坐标上。
+  function camera(s,width=192,margin=0){
+    const left=-margin,right=s.length-width+margin
+    if(right<left)return Math.round((s.length-width)/2)
+    const focus=width>192 ? width*.36 : 74
+    return clamp(Math.round(s.x-focus),left,right)
+  }
   function ready(s){
     const b=boss(s)
     return !!b && b.type==='lord' && b.hp<=life.lord/4

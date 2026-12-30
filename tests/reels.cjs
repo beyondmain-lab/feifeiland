@@ -1778,15 +1778,59 @@ for(const xhs of [false,true]) {
   assert.match(selectionCss,/#bill-grid\[data-group="finale"\] \.program-art\s*\{[^}]*aspect-ratio:16\/9/)
   assert.match(files.get('src/view/life.css').toString(),/#leaf-nav\s*\{[^}]*minmax\(0,1fr\) max-content/,'页码在纸签滚动区外独占一列')
   const duelCss=files.get('src/view/siying.css').toString()
-  const rail=Number(duelCss.match(/--rail:calc\(([\d.]+) \* var\(--sy-key\)\)/)[1])
-  assert(duelCss.includes('padding:var(--hud) var(--rail) 0'))
-  for(const [w,h] of [[667,375],[852,393],[1246,732]]){
-    const key=Math.max(44,Math.min(w*.055,h*.115,100))
-    const gutter=rail*key
-    assert(gutter>(.34+2.17)*key,'摇杆在镜头外')
-    assert(gutter>(1.64+1)*key,'跳跃与赤伞在镜头外')
-    assert(w-2*gutter>=384 && h>=Math.max(44,key*.83)+Math.max(54,key*.24*4.4)+4.15*key,
-      w+'×'+h+' 完整保留操作高度与至少两倍战场宽度')
+  const frameFor=require('../src/view/siying-art.js')
+  assert(!duelCss.includes('--rail') && duelCss.includes('width:var(--usable-width); height:var(--room)'))
+  const buttons=[...duelCss.matchAll(/html:not\(\.stacked\) #theatre #commands\.sy-pad \.sy-(\w+) \{([^}]+)\}/g)]
+  assert.equal(buttons.length,5)
+  const pads=buttons.map(([,name,style])=>{
+    const factor=key=>Number(style.match(new RegExp(key+':calc\\(([.0-9]+) '))?.[1])
+    return {name,x:factor('right'),y:factor('bottom'),size:factor('--size') || 1}
+  })
+  for(const [w,h] of [[568,320],[667,375],[667,303],[852,393],[758,372],[1246,732],[1024,768]]){
+    const frame=frameFor(measure(w,h,false))
+    assert.deepEqual(frame,frameFor(measure(h,w,true)), '手动横屏取景一致')
+    const {key,bar,hud,floor,width,height,margin}=frame
+    const scale=h/height,road=floor*scale
+    assert(w>=384 && key>=44 && Math.abs(width*scale-w)<scale)
+    assert(road-70*scale>=bar,'跳跃时冠顶避开导航')
+    assert(road-43*scale>=bar+hud,'地面敌人警示在血条下方')
+    assert(road+4<h-(2.17+.18)*key,'摇杆在路面下方')
+    for(const a of pads){
+      assert(road+4<h-(a.y+a.size)*key,a.name+' 不挡路面和金旗')
+      for(const b of pads)if(a!==b){
+        assert(a.x+a.size<=b.x || b.x+b.size<=a.x || a.y+a.size<=b.y || b.y+b.size<=a.y,
+          a.name+' 与 '+b.name+' 触区独立')
+      }
+    }
+    for(const {length,foes} of [...fight.chapters,{length:192,foes:[['general',145]]}]){
+      const at=x=>fight.camera({length,x},width,margin)
+      const foe=foes[0][1]-at(25)
+      assert(foe>18 && foe<=width-18,'首个敌人完整入镜')
+      for(const x of [9,25,length*.9,length-10]){
+        const hero=x-at(x)
+        assert(hero-12>=width*.30 && hero+12<=width*.70,'跳跃时人物不穿过两侧血条')
+      }
+      const flag=length-10-at(length*.9)
+      assert(flag>=14 && flag<width-3,'九成路程时可见金旗')
+    }
+  }
+  for(const [w,h] of [[320,536],[320,568],[375,667],[393,852]]){
+    const {width,margin}=frameFor(measure(w,h,false))
+    assert.equal(width,192)
+    assert(9-fight.camera({length:528,x:9},width,margin)>16)
+    assert(518-fight.camera({length:528,x:518},width,margin)<width-16)
+    const book=Math.max(330,Math.min(h-172,390))
+    assert(56+book+8+44*2+4+6<=h,'萧情六张页签完整可见')
+  }
+  const closetCss=files.get('src/view/curtain.css').toString()
+  assert.match(closetCss,/\[data-curtain=closet\] #commands\s*\{\s*grid-template-columns:repeat\(4,/)
+  const slots=2*2+3+3+2+require('../src/core/curtain.js').furniture.length
+  const rows=Math.ceil(slots/4)
+  assert(46*2+12+12+rows*44+(rows-1)*5<=320,'横屏探班四排操作及上下栏')
+  const finaleLayout=files.get('src/view/finale.js').toString()
+  assert.match(finaleLayout,/toggle\('finale-options',.*'write'.*'ticket'.*'photo'/)
+  for(const h of [303,320,375,393]){
+    assert(48+45+8+44+56+2*44+3*4<=h,'横屏票根填写、保存、重选与跳过')
   }
   assert(viewportJs.includes('.curtain-pad .hide') && curtainInput.includes("pad('hide',"),
     '躲藏和跳跃共用可双指操作的按键路径')

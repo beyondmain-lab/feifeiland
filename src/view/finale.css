@@ -155,6 +155,15 @@
   color:#202742; background:#fff2d7; user-select:text; -webkit-user-select:text; resize:vertical;
 }
 .finale-field textarea { min-height:5.8em }
+/* 横屏把填表说明与输入并排，给保存、重选和跳过留出两行。 */
+.compact .finale-options .finale-field {
+  display:grid; grid-template-columns:6em minmax(0,1fr); gap:6px; align-items:center; line-height:1.35;
+}
+:is(.compact,.stacked.narrow.short) .finale-field :is(input,textarea) {
+  margin-top:0; padding:4px 6px; line-height:1.35;
+}
+:is(.compact,.stacked.narrow.short) .finale-field textarea { min-height:56px; height:56px }
+.compact .finale-options .finale-print { object-fit:contain; background:#101d38 }
 .finale-field :focus,.finale-save:focus-visible { outline:2px solid #ffa349; outline-offset:2px }
 .finale-print {
   position:absolute; top:0; left:0; width:100%; height:100%; z-index:2;

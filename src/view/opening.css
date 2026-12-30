@@ -379,34 +379,66 @@ html:not(.compact) #theatre[open]:is([data-reel=hongluan],[data-reel=neon],[data
 }
 
 /* 选项较多的静态页。横屏把说明放到插图下方，右栏独占整段可用高度。 */
-.compact #theatre.wide-play[open]:is(.neon-themes,.detour-index,.finale-options) #screening {
+.compact #theatre.wide-play[open]:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) #screening {
   display:grid; grid-template:minmax(92px,1fr) repeat(4,max-content) / minmax(0,1fr) clamp(284px,49%,430px);
   gap:0 10px; padding:4px 8px; overflow:auto; align-content:start;
 }
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #reel-desk { display:contents }
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) .film-gate {
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) #reel-desk { display:contents }
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) .film-gate {
   grid-area:1 / 1; place-self:stretch; width:100%; height:100%; min-height:0; max-width:none;
   padding:3px; border:none; background:none; box-shadow:none;
 }
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) .film-gate::before,
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) .film-gate::after { display:none }
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) .picture,
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #film-art {
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) .film-gate::before,
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) .film-gate::after { display:none }
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) .picture,
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) #film-art {
   height:100%; object-fit:contain;
 }
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #closing-credit { grid-area:2 / 1; margin:0 }
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #reel-stats { grid-area:3 / 1; margin:2px 0; text-align:center }
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #mission {
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) #closing-credit { grid-area:2 / 1; margin:0 }
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) #reel-stats { grid-area:3 / 1; margin:2px 0; text-align:center }
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) #mission {
   grid-area:4 / 1; font-size:15px; line-height:1.4; text-align:center;
 }
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #cue {
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) #cue {
   grid-area:5 / 1; margin:0; font-size:13px; line-height:1.4; text-align:center;
 }
-.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options) #commands {
+.compact #theatre.wide-play:is(.neon-themes,.detour-index,.finale-options,.closing-frame[data-reel=curtain],.closing-frame[data-reel=duel]) #commands {
   grid-area:1 / 2 / 6 / 3; margin:0; gap:5px; align-self:center;
 }
 :is(.compact,.stacked.narrow.short) #theatre.closing-frame:is(.detour-index,.finale-options) #mission::after { display:none }
 :is(.compact,.stacked.narrow.short) #theatre.closing-frame.finale-options .finale-farewell { margin-top:3px; font-size:15px }
+
+/* 姒婴、霍染和琴姬的中断页。只调整非实时画面，避免改变摇杆、瞄准镜和琴弦的触点。 */
+:is(.compact,.stacked.narrow) #theatre[open]:is([data-reel=duel],[data-reel=escape],[data-reel=qin]):not(.siying-run,.huo-play,.qin-live,.closing-frame,[data-opening]) {
+  width:var(--usable-width); max-height:var(--usable-height);
+}
+.compact #theatre.wide-play:is([data-reel=duel],[data-reel=escape],[data-reel=qin]):not(.siying-run,.huo-play,.qin-live,.closing-frame,[data-opening]) {
+  height:var(--usable-height); --play-h:var(--usable-height);
+}
+.compact #theatre:is([data-reel=duel],[data-reel=escape],[data-reel=qin]):not(.siying-run,.huo-play,.qin-live,.closing-frame,[data-opening]) #screening {
+  grid-template-columns:minmax(0,1fr) clamp(232px,43%,360px); padding:4px; gap:8px;
+}
+.stacked.narrow #theatre:is([data-reel=duel],[data-reel=escape]):not(.siying-run,.huo-play,.closing-frame,[data-opening]) :is(.reel-top,.reel-foot) { padding:1px 8px }
+.stacked.narrow #theatre:is([data-reel=duel],[data-reel=escape]):not(.siying-run,.huo-play,.closing-frame,[data-opening]) #screening { padding:6px 8px; gap:6px }
+.compact #theatre:is([data-reel=duel],[data-reel=escape],[data-reel=qin]):not(.siying-run,.huo-play,.qin-live,.closing-frame,[data-opening]) #mission { font-size:16px }
+.compact #theatre:is([data-reel=duel],[data-reel=escape],[data-reel=qin]):not(.siying-run,.huo-play,.qin-live,.closing-frame,[data-opening]) #commands { gap:4px; margin:4px 0 }
+.compact #theatre[data-reel=escape] .huo-route { margin:0; padding:2px 0; line-height:1.4 }
+
+/* 结算优先保留查看胶片、分支和重玩。窄屏长标题可以继续换行。 */
+:is(.compact,.stacked.narrow.short) #theatre.closing-frame:is([data-reel=curtain],[data-reel=duel],[data-reel=qin],[data-reel=escape]) #mission::after { display:none }
+:is(.compact,.stacked.narrow.short) #theatre.closing-frame:is([data-reel=curtain],[data-reel=duel],[data-reel=qin],[data-reel=escape]) #closing-credit {
+  gap:.35em; margin:0 auto; letter-spacing:0;
+}
+:is(.compact,.stacked.narrow.short) #theatre.closing-frame:is([data-reel=curtain],[data-reel=duel],[data-reel=qin],[data-reel=escape]) :is(.reel-top,.reel-foot) { padding-block:1px }
+.stacked.narrow.short #theatre.closing-frame:is([data-reel=curtain],[data-reel=duel],[data-reel=qin],[data-reel=escape]) #commands { margin:4px 0; gap:5px }
+.stacked.narrow.short #theatre.closing-frame:is([data-reel=curtain],[data-reel=duel]) .film-gate { max-width:clamp(180px,(var(--room) - 416px) * 16 / 9,100%) }
+:is(.compact,.stacked.narrow.short) #theatre.closing-frame[data-reel=duel] .portrait-link img { width:auto; height:44px }
+.compact #theatre.closing-frame:is([data-reel=qin],[data-reel=escape]) #reel-stats { margin:2px 0; letter-spacing:0 }
+.compact #theatre.closing-frame:is([data-reel=qin],[data-reel=escape]) #mission { font-size:18px }
+:is(.compact,.stacked.narrow.short) #theatre.closing-frame[data-reel=curtain] :is(#cue,#reel-stats) { padding:0; border:0 }
+.low #theatre.wide-play.closing-frame[data-reel=curtain] #screening { grid-template-rows:minmax(70px,1fr) repeat(4,max-content) }
+.low #theatre.wide-play[open].finale-options:not(.closing-frame) { height:var(--usable-height) }
+.low #theatre.wide-play[open].finale-options #commands { gap:4px }
 .stacked.narrow.short #theatre[open]:is(.detour-index,.finale-options):not([data-opening]) .film-gate {
   width:100%; max-width:clamp(174px,(var(--usable-height) - 458px) * 16 / 9,100%); justify-self:center;
 }

@@ -86,6 +86,41 @@
   color:var(--cream); text-shadow:0 1px 4px #051730,0 1px 1px #051730;
 }
 .exploring .top-actions { top:var(--map-y); right:var(--map-x) }
+/* 引导层只标记真实的横屏按钮，不截走按钮或地图的触摸。 */
+#turn-tip {
+  position:absolute;top:0;width:var(--toolbar);height:var(--toolbar);
+  pointer-events:none;--glow:#f97d1c;
+}
+#turn-tip::before {
+  content:"";position:absolute;inset:2px;border-radius:50%;border:2px solid var(--glow);
+  box-shadow:0 0 0 2px #081e3799,0 0 8px #f97d1c88;
+}
+.turn-note {
+  position:absolute;right:-14px;top:54px;width:206px;padding:7px 6px 7px 42px;
+  background:#081e37ed;border:1px solid #ffc688;border-radius:8px;
+  box-shadow:0 3px 8px #081e3759;color:#fff9ec;font:600 12px/1.5 var(--ui);
+  overflow:hidden;
+}
+.turn-note strong {display:block;font-size:13px;color:#ffce93}
+.turn-note svg {position:absolute;left:2px;bottom:4px;width:39px;height:44px}
+#turn-tip::after {
+  content:"";position:absolute;right:17px;top:49px;width:9px;height:9px;
+  background:#081e37;border:solid #ffc688;border-width:1px 0 0 1px;transform:rotate(45deg);
+}
+@media(max-width:485px) {
+  /* 昼夜和全屏已换到第二行，沿两行之间的空隙指回第一行。 */
+  .turn-note {right:92px;width:min(206px,calc(var(--view-width) - 2 * var(--map-x) - 92px))}
+  #turn-tip::after {
+    top:43px;right:21px;width:90px;height:12px;transform:none;background:none;
+    border:solid #ffbd75;border-width:2px 0 0 2px;border-top-left-radius:5px;
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) #turn-tip::before {animation:turn-glow 1.5s ease-in-out 4}
+  html:not(.still) .turn-note svg {animation:turn-peek .45s ease-out}
+}
+@keyframes turn-glow {50% {box-shadow:0 0 0 5px #f97d1c52,0 0 12px #f97d1c}}
+@keyframes turn-peek {from {transform:translateY(80%)} to {transform:translateY(0)}}
 #map-prefs { background-image:url(../../assets/island/gear.png) }
 .island-nav { top:var(--map-y); left:var(--map-x); max-width:calc(100% - 2 * var(--map-x) - 220px) }
 .island-nav button,.camera-tools button,#collection {

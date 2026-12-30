@@ -114,6 +114,53 @@
 .stacked [data-curtain]:not(.curtain-live) #screening { gap:10px; padding:10px }
 .stacked [data-curtain]:not(.curtain-live) #reel-stats { font-size:13px }
 
+/* 自由探班的去向、衣饰、布置位置、四件道具各占一排。候场共用紧凑副券。 */
+:is(.stacked.narrow,.compact) #theatre[open]:is([data-curtain=closet],[data-curtain=gate]) {
+  width:var(--span); max-height:var(--room); border:0; border-radius:0;
+}
+:is(.stacked.narrow,.compact) #theatre:is([data-curtain=closet],[data-curtain=gate]) :is(.reel-top,.reel-foot) {
+  padding:0 8px; min-height:45px;
+}
+:is(.stacked.narrow,.compact) #theatre:is([data-curtain=closet],[data-curtain=gate]) #screening { padding:6px; gap:6px }
+:is(.stacked.narrow,.compact) #theatre:is([data-curtain=closet],[data-curtain=gate]) #reel-desk { padding:5px }
+:is(.stacked.narrow,.compact) #theatre:is([data-curtain=closet],[data-curtain=gate]) #reel-stats { padding-bottom:2px; border:0 }
+:is(.stacked.narrow,.compact) #theatre:is([data-curtain=closet],[data-curtain=gate]) #mission { margin:0; font-size:16px }
+:is(.stacked.narrow,.compact) #theatre:is([data-curtain=closet],[data-curtain=gate]) #commands { gap:5px; margin:4px 0 }
+:is(.stacked.narrow,.compact) #theatre:is([data-curtain=closet],[data-curtain=gate]) #cue {
+  padding:0; margin:0; border:0; font-size:14px; line-height:1.4; text-align:center;
+}
+:is(.stacked.narrow,.compact) #theatre[data-curtain=closet] #commands {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+:is(.stacked.narrow,.compact) #theatre[data-curtain=closet] #commands button {
+  font-size:14px; line-height:1.25; padding:2px; text-wrap:balance;
+}
+:is(.stacked.narrow,.compact) #theatre[data-curtain=closet] #commands :is(.closet-route,.wide) { grid-column:span 2 }
+.stacked.narrow #theatre[data-curtain=closet] .film-gate {
+  width:100%; max-width:clamp(210px,(var(--room) - 445px) * 16 / 9,100%); justify-self:center;
+}
+/* 画面有可点的幕布和留声机，按原图比例缩放，避免热区与物品错位。 */
+.compact #theatre.wide-play[open]:is([data-curtain=closet],[data-curtain=gate]) {
+  height:var(--room); grid-template-rows:46px minmax(0,1fr) 46px;
+}
+.compact #theatre.wide-play:is([data-curtain=closet],[data-curtain=gate]) #screening {
+  grid-template:minmax(min-content,1fr) repeat(3,max-content) / minmax(0,1fr) clamp(282px,51%,428px);
+  gap:0 8px; overflow:auto;
+}
+.compact #theatre.wide-play:is([data-curtain=closet],[data-curtain=gate]) #reel-desk { display:contents }
+.compact #theatre.wide-play:is([data-curtain=closet],[data-curtain=gate]) .film-gate {
+  grid-area:1/1; max-width:clamp(155px,(var(--room) - 224px) * 16 / 9,100%);
+}
+.compact #theatre.wide-play:is([data-curtain=closet],[data-curtain=gate]) #commands {
+  grid-area:1/2/5/3; background:var(--paper); padding:6px; margin:0; border-radius:5px;
+}
+.compact #theatre.wide-play:is([data-curtain=closet],[data-curtain=gate]) :is(#mission,#reel-stats,#cue) {
+  color:var(--paper); text-align:center;
+}
+.compact #theatre.wide-play:is([data-curtain=closet],[data-curtain=gate]) #reel-stats { grid-area:2/1; padding-top:4px }
+.compact #theatre.wide-play:is([data-curtain=closet],[data-curtain=gate]) #mission { grid-area:3/1 }
+.compact #theatre.wide-play:is([data-curtain=closet],[data-curtain=gate]) #cue { grid-area:4/1 }
+
 /* 进行中把声音、唱片和重开收至顶栏，保留剧场的横竖切换与退出。 */
 #theatre.curtain-live[open] {
   --bar:clamp(44px,7 * var(--unit),68px);
@@ -280,6 +327,8 @@ html:not(.stacked) .curtain-small.curtain-run .curtain-room {
 .curtain-stage #commands .on small { color:#69213a }
 #theatre.curtain-small.curtain-stage #reel-title { position:static; transform:none; font-size:14px; letter-spacing:0; padding:.3em }
 .compact #theatre.curtain-stage #commands { padding-inline:4% }
+.compact #theatre.curtain-stage #commands button { padding:2px; gap:.25em }
+.compact #theatre.curtain-stage #commands small { display:none }
 .compact #theatre.curtain-stage #mission b { font-size:1em }
 .stacked #theatre.curtain-stage[open] { --type:13px; --rail:0px; --bar:44px; max-width:none }
 .stacked #theatre.curtain-stage #screening { grid-template-columns:1fr 1fr; grid-template-rows:56px auto 34px auto }

@@ -147,7 +147,10 @@
   function explore(active,keepPanel=false) {
     if (panel.open && !keepPanel) panel.close()
     if (stage.classList.contains('exploring') === active) return
-    if (!active) map.leave()
+    if (!active) {
+      hideTurnTip()
+      map.leave()
+    }
     stage.classList.toggle('exploring',active)
     IslandSound.scene(active?'map':'home')
     $('#map-theatre').hidden = $('#collection').hidden = $('#map-prefs').hidden = $('#explore').hidden = !active
@@ -174,31 +177,102 @@
     rewards.refresh()
     life.book(page)
   }
-  // 共用同一封信。首次收信和主动重读都不新增收藏，不改变剧场解锁。
-  const post=$('#island-post')
+  // 入口决定返回位置；翻页只改变正在读的内容，不重新打开弹窗。
+  const post=$('#island-post'),paper=$('#post-paper')
+  const postTabs=Array.from($('#post-tabs').querySelectorAll('[role="tab"]'))
   const postPages={
-    welcome:['welcome-letter','写给登岛的你','收好信，去岛上看看'],
-    letter:['welcome-letter','写给登岛的你','放回纪念册'],
-    guide:['play-guide','登岛须知','回到地图'],
-    about:['about-island','关于菲来岛','返回设置']
+    welcome:['welcome-letter','回到地图'],
+    letter:['welcome-letter','放回纪念册'],
+    guide:['play-guide','回到地图'],
+    about:['about-island','返回设置']
   }
+  const postOffsets=new Map()
+  let activePage
   function readPost(source){
-    const [page,title,done]=postPages[source]
     post.dataset.source=source
-    for(const article of post.querySelectorAll('article'))article.hidden=article.id!==page
-    $('#post-skip').hidden=source!=='welcome'
-    $('#post-done').textContent=done
-    openPanel('island-post',title)
-    $('#post-paper').scrollTop=0
+    postOffsets.clear()
+    activePage=null
+    openPanel('island-post','菲来岛管理处')
+    selectPost(postPages[source][0])
+  }
+  function selectPost(page){
+    if(page===activePage)return
+    if(activePage){
+      postOffsets.set(activePage,paper.scrollTop)
+      clearCollectionNotices(panel)
+    }
+    activePage=page
+    for(const tab of postTabs){
+      const id=tab.getAttribute('aria-controls'),selected=id===page
+      document.getElementById(id).hidden=!selected
+      tab.setAttribute('aria-selected',String(selected))
+      tab.tabIndex=selected?0:-1
+      if(selected)tab.focus({preventScroll:true})
+    }
+    const source=post.dataset.source
+    const welcoming=source==='welcome' && page==='welcome-letter'
+    $('#post-skip').hidden=!welcoming
+    $('#post-done').textContent=welcoming?'收好信，去岛上看看':postPages[source][1]
+    paper.scrollTop=postOffsets.get(page)||0
+    // 从其他页签提前读信也算收到，单独打开设置或指南不算。
     if(page==='welcome-letter' && !state.letterReceived){
       state.letterReceived=true
       store()
       collectionNotice('银幕足迹','写给登岛的你')
     }
   }
+  postTabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>selectPost(tab.getAttribute('aria-controls')))
+    tab.addEventListener('keydown',event=>{
+      if(event.altKey || event.ctrlKey || event.metaKey)return
+      const count=postTabs.length
+      let next
+      switch(event.key){
+        case 'ArrowLeft':next=(index+count-1)%count;break
+        case 'ArrowRight':next=(index+1)%count;break
+        case 'Home':next=0;break
+        case 'End':next=count-1;break
+        default:return
+      }
+      event.preventDefault()
+      event.stopPropagation()
+      selectPost(postTabs[next].getAttribute('aria-controls'))
+    })
+  })
+  // 只在登岛入口邀请横屏。收信、跳过或关闭来信后才开始计时，不写入存档。
+  const turnTip=$('#turn-tip'),turnButton=$('.top-actions .rotate-view')
+  let turnTimer
+  function hideTurnTip(){
+    clearTimeout(turnTimer)
+    turnTip.hidden=true
+    turnButton.removeAttribute('aria-describedby')
+    document.removeEventListener('pointerdown',hideTurnTip,true)
+    document.removeEventListener('click',hideTurnTip,true)
+    window.removeEventListener('islandlayout',placeTurnTip)
+  }
+  function placeTurnTip(){
+    const {canTurn,landscape}=IslandViewport.current
+    if(!canTurn || landscape || !root.classList.contains('narrow') || panel.open || !stage.classList.contains('exploring')){
+      hideTurnTip()
+      return
+    }
+    turnTip.style.left=turnButton.offsetLeft+'px'
+  }
+  function showTurnTip(){
+    turnTip.hidden=false
+    placeTurnTip()
+    if(turnTip.hidden)return
+    turnButton.setAttribute('aria-describedby','turn-tip')
+    document.addEventListener('pointerdown',hideTurnTip,true)
+    document.addEventListener('click',hideTurnTip,true)
+    window.addEventListener('islandlayout',placeTurnTip)
+    turnTimer=setTimeout(hideTurnTip,6000)
+  }
   $('#start').addEventListener('click',()=>{
     explore(true)
     if(!state.letterReceived)readPost('welcome')
+    if(panel.open)panel.addEventListener('close',showTurnTip,{once:true})
+    else showTurnTip()
   })
   $('#about-open').addEventListener('click',()=>readPost('about'))
   $('#post-skip').addEventListener('click',dismissPanel)
@@ -348,6 +422,7 @@
     }
   })
   if (location.hash==='#map' || location.hash==='#tea') explore(true)
+  if (location.hash==='#map') showTurnTip()
   if (location.hash==='#book') archive()
   if (location.hash==='#settings') showSettings()
   // 预览不触发地点收集。

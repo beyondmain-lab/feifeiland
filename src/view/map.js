@@ -8,12 +8,12 @@ function resolveIslandTraveler(people, name) {
 function ridingPose(distance,scale,unit,dx,right){
   return {frame:Math.floor(distance*scale/(unit*8))%6,right:dx===0?right:dx>0}
 }
-// 木牌随栈桥定位，字和触区不随全岛视图缩小。短横屏全景横向避开北舞名牌与底栏。
+// 木牌随栈桥定位，字和触区不随全岛视图缩小。全景引线接栈桥右下角的桩。
 function dockNotice(scale,full,width,height){
-  if(full && height<480)return {dx:Math.ceil(53*scale+84),dy:-20}
-  const dx=Math.min(Math.max(34*scale,full?78:94),width/2-48)
-  const dy=Math.max(-7*scale,(full?38:48)-19*scale)
-  return {dx,dy}
+  const short=full && height<480
+  const dx=short?Math.ceil(53*scale+84):Math.min(Math.max(34*scale,full?78:94),width/2-48)
+  const dy=short?-20:Math.max(full?-7*scale:10*scale-40,(full?38:48)-19*scale)
+  return {dx,dy,reach:Math.round(dx-10*scale),pin:Math.round(31*scale-dy)}
 }
 function createIslandMap(state, theatre, visit, controls) {
   'use strict'
@@ -322,9 +322,12 @@ function createIslandMap(state, theatre, visit, controls) {
     plane.style.height=size[1]*scale+'px'
     // 右侧避开人物和码头名牌，上沿留出北舞路牌的触区。
     const dock=stops[0]
-    const {dx,dy}=dockNotice(scale,full,w,h)
+    const {dx,dy,reach,pin}=dockNotice(scale,full,w,h)
     notice.style.left=Math.round(dock.x*scale+dx)+'px'
     notice.style.top=Math.round(dock.y*scale+dy)+'px'
+    notice.style.setProperty('--reach',reach+'px')
+    notice.style.setProperty('--pin',pin+'px')
+    notice.classList.toggle('link-up',pin>22)
     view.style.backgroundSize=64*scale+'px '+64*scale+'px'
     view.classList.toggle('mini',full)
     view.classList.toggle('named',full && scale>=1.55)

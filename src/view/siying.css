@@ -150,38 +150,34 @@
 .low #theatre.siying-run .sy-track { height:4px; margin-top:3px; margin-bottom:2px }
 .low #theatre.siying-run .sy-energy { margin-top:2px }
 
-/* 横屏给两侧操作留出实宽。镜头到达边界时也能看见出生点、金旗和预警。 */
-html:not(.stacked) #theatre.siying-run {
-  --hud:max(54px,calc(4.4 * var(--sy-text)));
-  --rail:calc(2.85 * var(--sy-key));
+/* 横屏始终使用完整安全区，镜头在画布内部适配宽高比。下方石阶承接两排悬浮键。 */
+html:not(.stacked) #theatre.siying-run[open] {
+  width:var(--usable-width); height:var(--room); max-width:none; overflow:hidden;
 }
-html:not(.stacked) #theatre.siying-run .reel-top { position:relative }
-html:not(.stacked) #theatre.siying-run #screening {
-  padding:var(--hud) var(--rail) 0;
-  min-height:calc(var(--hud) + 4.15 * var(--sy-key));
-  background:linear-gradient(#32182a,#1b1022 55%,#412030);
-}
-html:not(.stacked) #theatre.siying-run .film-gate {
-  max-width:calc((var(--room) - var(--sy-bar) - var(--hud)) * 16 / 9);
-  margin-inline:auto; box-shadow:0 0 0 1px #f5b97759;
+html:not(.stacked) #theatre.siying-run :is(#screening,.film-gate,.picture,#film-art) { height:100% }
+html:not(.stacked) #theatre.siying-run .reel-top {
+  background:linear-gradient(#190d20d9,#190d2059); border:0;
 }
 html:not(.stacked) #theatre.siying-run :is(#reel-stats,#mission) {
-  top:3px; padding:.3em .55em; white-space:normal;
+  top:calc(var(--sy-bar) + 3px); padding:.3em .55em; white-space:normal;
+  width:28%; letter-spacing:0; background:#1b0e20ad;
 }
 html:not(.stacked) #theatre.siying-run #cue {
-  top:calc(var(--hud) / 2); bottom:auto; transform:translate(-50%,-50%);
-  max-width:34%; padding:.32em .4em;
+  left:calc(50% - .62 * var(--sy-key)); bottom:calc(.85 * var(--sy-key));
+  max-width:calc(100% - 7.2 * var(--sy-key)); padding:.4em .65em;
 }
-html:not(.stacked) #theatre #commands.sy-pad {
-  height:calc(4 * var(--sy-key)); bottom:calc((100% - var(--hud) - 4 * var(--sy-key)) * .26);
+html:not(.stacked) #theatre #commands.sy-pad { height:calc(2.5 * var(--sy-key)) }
+html:not(.stacked) .sy-stick {
+  left:calc(.34 * var(--sy-key)); bottom:calc(.18 * var(--sy-key)); background:#190d236b;
 }
-html:not(.stacked) .sy-stick { left:calc(.34 * var(--sy-key)) }
-html:not(.stacked) #theatre #commands.sy-pad .sy-jump { right:calc(1.64 * var(--sy-key)); bottom:calc(.24 * var(--sy-key)) }
-html:not(.stacked) #theatre #commands.sy-pad .sy-fan { right:calc(1.64 * var(--sy-key)); bottom:calc(1.48 * var(--sy-key)) }
-html:not(.stacked) #theatre #commands.sy-pad .sy-guard { right:calc(.26 * var(--sy-key)); bottom:calc(1.72 * var(--sy-key)) }
-html:not(.stacked) #theatre #commands.sy-pad .sy-field { right:calc(.92 * var(--sy-key)); bottom:calc(2.8 * var(--sy-key)) }
+html:not(.stacked) #commands.sy-pad button::before { opacity:.68 }
+html:not(.stacked) #commands.sy-pad button.held::before { opacity:1 }
+html:not(.stacked) #theatre #commands.sy-pad .sy-jump { right:calc(2.78 * var(--sy-key)); bottom:calc(.18 * var(--sy-key)) }
+html:not(.stacked) #theatre #commands.sy-pad .sy-field { right:calc(2.78 * var(--sy-key)); bottom:calc(1.34 * var(--sy-key)) }
+html:not(.stacked) #theatre #commands.sy-pad .sy-guard { right:calc(1.63 * var(--sy-key)); bottom:calc(.18 * var(--sy-key)) }
+html:not(.stacked) #theatre #commands.sy-pad .sy-fan { right:calc(1.63 * var(--sy-key)); bottom:calc(1.34 * var(--sy-key)) }
 html:not(.stacked) #theatre #commands.sy-pad .sy-sword {
-  --size:calc(1.32 * var(--sy-key)); right:calc(.15 * var(--sy-key)); bottom:calc(.2 * var(--sy-key));
+  --size:calc(1.32 * var(--sy-key)); right:calc(.18 * var(--sy-key)); bottom:calc(.42 * var(--sy-key));
 }
 html:not(.stacked) .sy-pad kbd { left:0 }
 

@@ -7,32 +7,43 @@ function ocean(w,h,t){
  let seed=731,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),n=a=>F(rand()*a)
  let mobile=h>w,y=R(h*(mobile?.556:.563)),x=R(w*(mobile?.70:.741)),sun=x-(mobile?85:99)
  let c=str=>str.split(' ').map(v=>parseInt(v,16)),col=(a,b)=>c(t?b:a)
- let sky=col('155486 1f88b0 54bcce 9ddfd8 fff0c0','171e46 353779 7b538b e78a84 ffd38c')
- let sea=col('228ca9 298fa4 22afa9 1a8e99 145177 0b3451','795689 945578 784e78 433e68 292e56 181833')
- let cloud=col('fffde2 ccf5e9 97d7de 6eb9cf','ffe2a7 ffa080 b15979 6e4882')
- let [ink,shd,warm,lite,glow,red,verm]=col('142c43 638893 ffe3ae fffae0 fffad5 b73831 f7692d','201932 724267 ffc68a fff0be fff5ad 942642 ff693e')
- let bush=col('133b47 16514c 1a7261 359852 77b943 c2dd5b fbe76c','231e3d 3a2547 642849 923e4b c55a49 fba249 ffd682')
- let crag=col('152d47 24516a 457383 87a48d d7bb8c','241d3b 42284a 663753 a55356 e59360')
+ // 暮色上方留深蓝衬白字，暖光集中在天际、塔灯和水面倒影。
+ let sky=col('155486 1f88b0 54bcce 9ddfd8 fff0c0','0a203a 102c47 183953 204560 34546b 625e56 b46635 e3772b fc9336 ffb84c ffdd8e')
+ const afterglow=c('0f2540 193550 31465b 695344 ab6231 df762c f99132 ffa639 ffb949 ffc960 ffe296')
+ let sea=col('228ca9 298fa4 22afa9 1a8e99 145177 0b3451','a5663b 676052 345665 1d4057 122f45 0b1d34')
+ let cloud=col('fffde2 ccf5e9 97d7de 6eb9cf','ffe4a1 ffad50 d2692c 854323')
+ let [ink,shd,warm,lite,glow,red,verm]=col('142c43 638893 ffe3ae fffae0 fffad5 b73831 f7692d','121e29 885333 ffcb79 fff0b8 fff6c0 a93617 ff6f22')
+ let bush=col('133b47 16514c 1a7261 359852 77b943 c2dd5b fbe76c','102632 22383b 3d4432 85532a c86b26 ffa331 ffd478')
+ let crag=col('152d47 24516a 457383 87a48d d7bb8c','122130 2d353c 5b4032 a4572c e59240')
+ // 让暖光沿日轮上方向高空渐淡，左右两侧保留较深的暮色。
+ const light=Array.from({length:w},(_,i)=>{
+  const dx=(i-sun)/max(.36*w,.49*y)
+  return Math.exp(-dx*dx)
+ })
+ function dusk(a,b){
+  return mix(tone(sky,b/y),tone(afterglow,b/y),light[a])
+ }
  return draw(w,h,()=>{
  for(let j=0;j<y;j++){
-  let u=F(54*j/y)/54
-  r(0,j,w,1,tone(sky,u))
+  if(t)for(let i=0;i<w;i++)d(i,j,dusk(i,j))
+  else r(0,j,w,1,tone(sky,F(54*j/y)/54))
  }
- if(t)for(let i=0;i<66;i++){let a=n(w),b=n(y*.70);d(a,b,rand()>.6?0xffdfba:0xb099c3);if(i%17==0){r(a-1,b,3,1,lite);r(a,b-1,1,3,lite)}}
+ if(t)for(let i=0;i<66;i++){let a=n(w),b=n(y*.70);d(a,b,rand()>.6?0xffdfba:0xb4c6c4);if(i%17==0){r(a-1,b,3,1,lite);r(a,b-1,1,3,lite)}}
  function halo(a,b,rad,amt,co){
  for(let j=-rad;j<=rad;j++)for(let i=-rad;i<=rad;i++){
  let f=hypot(i,j)/rad
  if(f<1&&a+i>=0&&a+i<w&&b+j>=0&&b+j<y){
- let old=tone(sky,F(54*(b+j)/y)/54)
+ let old=t?dusk(a+i,b+j):tone(sky,F(54*(b+j)/y)/54)
  d(a+i,b+j,mix(old,co,amt*(1-F(f*15)/15)**2))
  }}}
  let sy=y-29
  halo(sun,sy,78,.78,0xffc854)
- o(sun,sy,17,17,glow)
+ if(!t)o(sun,sy,17,17,glow)
  for(let j=0;j<40;j++){
  let b=y-n(68),a=n(w)
- r(a,b,n(31)+5,1,mix(tone(sky,b/y),cloud[0],.38))
+ r(a,b,n(31)+5,1,mix(t?dusk(a,b):tone(sky,b/y),cloud[0],.38))
  }
+ if(t)o(sun,sy,17,17,glow)
  function cumulus(a,b,s){
  let chunks=[[0,0,17],[-13,3,9],[-21,6,6],[15,2,11],[26,5,7],[30,7,4]]
  for(let k=0;k<4;k++)for(let [i,j,u]of chunks){
@@ -43,7 +54,7 @@ function ocean(w,h,t){
  cumulus(-9,y-32,1.68);cumulus(w+4,y-61,2.35)
  cumulus(sun-73,y-17,.88);cumulus(x+65,y-44,.98);cumulus(sun+42,y-8,.7)
  for(let j=0;j<3;j++){
- let hue=col('82bec0 509da9 348093','af5971 78416b 503564')[j]
+ let hue=col('82bec0 509da9 348093','bd602a 784323 48312b')[j]
  for(let a=0;a<w;a++){
  let dy=R((.4+abs(cos(a*.023+3*j))*.6)*(12+sin(a*.068+5*j)*5+sin(a*.15)*2+sin(a*.29))+((a<54||a>w-45)?5:0))-j*3
  dy-=max(0,15-abs(a-sun)*.42)
@@ -202,7 +213,7 @@ save('ferry',draw(300,90,()=>{
 // 首页前景单独出图。脚下为第 36 行，木板延伸到竖屏菜单下方。
 function jetty(night){
   const [edge,shade,wood,grain,light,rope]=night
-    ? [0x281c37,0x503046,0x914e4c,0x733942,0xef9267,0xffdaa2]
+    ? [0x221d1b,0x543421,0xa35b2e,0x7a411f,0xf6a341,0xffdd93]
     : [0x24243a,0x66343a,0xb96743,0x914634,0xffbf73,0xffebae]
   return draw(200,220,()=>{
     let y=22

@@ -54,6 +54,14 @@ html:not(.stacked) #theatre.qin-live #screening { grid-template-columns:minmax(0
 .wide-play[data-reel=qin] #reel-stats { font-size:12px }
 .wide-play[data-reel=qin] #commands { grid-gap:5px }
 .wide-play[data-reel=qin] #cue { line-height:1.4 }
-.low #theatre.wide-play[data-reel=qin] { grid-template-rows:48px minmax(0,1fr) }
-.low .wide-play[data-reel=qin] .reel-foot { display:none }
-.low .wide-play[data-reel=qin] .film-gate { max-width:calc((var(--play-h) - 88px) * 16 / 9 + 12px) }
+.low #theatre.wide-play.qin-live { grid-template-rows:48px minmax(0,1fr) }
+.low .wide-play.qin-live .reel-foot { display:none }
+.low .wide-play.qin-live .film-gate { max-width:calc((var(--play-h) - 88px) * 16 / 9 + 12px) }
+.stacked.narrow #theatre.qin-live[open] { width:var(--usable-width); max-height:var(--usable-height) }
+.stacked.narrow #theatre.qin-live #screening { padding:6px 8px; gap:6px }
+.stacked.narrow #theatre.qin-live :is(.reel-top,.reel-foot) { padding:1px 8px }
+:is(.compact,.stacked.narrow) #theatre.qin-live #commands { margin:4px 0 }
+:is(.compact,.stacked.narrow) #theatre.qin-live #reel-stats { margin-bottom:2px }
+:is(.compact,.stacked.narrow) #theatre.qin-live #cue { margin:0; line-height:1.4 }
+:is(.compact,.stacked.narrow) #theatre.qin-live :is(.qin-hint,.qin-pair) { margin-block:1px }
+.compact #theatre.qin-live #screening { padding:4px; gap:6px }

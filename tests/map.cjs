@@ -6,13 +6,16 @@ const {images} = require('../tools/map.cjs')
 const {png} = require('../tools/pixels.cjs')
 const {collect,readSource} = require('../tools/release.cjs')
 const {resolveIslandTraveler,ridingPose,dockNotice} = require('../src/view/map.js')
-for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1440,810]]){
+for(const [width,height] of [[320,568],[375,667],[390,844],[568,320],[667,375],[844,390],[1440,810],[1920,1080]]){
   for(const full of [false,true]){
     const scale=full?Math.min((width-12)/512,Math.max(140,height-128)/372):height<400?2:3
-    const {dx,dy}=dockNotice(scale,full,width,height)
+    const {dx,dy,reach,pin}=dockNotice(scale,full,width,height)
     const half=full?35:42
     assert(dx-half>=40 && dx+half<width/2,'木牌应避开登岛人物和码头名牌，窄屏不出界')
     assert(dy+19*scale>=(full?38:48) || dx-half-53*scale>=45,'木牌触区不与北舞路牌重叠')
+    assert(Math.abs(dx-reach-10*scale)<=.5,'木板和全岛引线都要接回栈桥右沿')
+    if(full) assert(Math.abs(dy+pin-31*scale)<=.5,'全岛标签引线应对准栈桥末端木桩')
+    else assert(dy+40>=0 && dy+40<=32*scale,'近看木牌的底座必须接在栈桥范围内')
   }
 }
 // 相同的轮胎位移对应同一帧。上下行保留朝向，折返时调转车头。
