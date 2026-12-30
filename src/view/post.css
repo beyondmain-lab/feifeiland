@@ -1,10 +1,10 @@
-/* 来信、指南与制作页共用纸张和信封边。只让纸面滚动，保留关页与转屏入口。 */
+/* 手册从不同地点打开，共用纸签与信纸。只有正文滚动。 */
 /* 栈桥边的双桩木牌。字与点击区域保持屏幕尺寸，位置跟着地图。 */
 #guide-open {
   --plank:#f7c477;--nail:#794629;
   position:absolute;transform:translateX(-50%);width:84px;height:44px;padding-bottom:12px;
   color:#49271e;white-space:nowrap;font:800 14px/1 var(--serif);
-  text-shadow:0 1px #ffefb2;touch-action:none;
+  text-shadow:0 1px #ffefb2;touch-action:none;overflow:visible;
   filter:drop-shadow(0 2px 0 #48273b55);
 }
 #guide-open::before,#guide-open::after {content:"";position:absolute;z-index:-1;pointer-events:none}
@@ -19,12 +19,31 @@
   box-shadow:inset 0 3px #fff0ac,inset 0 -4px #c1773e,inset 0 -2px #955231;
   clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
 }
+/* 近景用一排木板把双桩接回栈桥。装饰不能拦截沿途点选和拖动。 */
 #guide-open::after {
-  bottom:0;left:16%;height:10px;width:5px;border:2px solid #43273a;border-top:none;
-  background:#b76b3d;box-shadow:50px -2px 0 -2px #b76b3d,50px 0 #43273a;
+  --post:linear-gradient(90deg,#43273a 2px,#b76b3d 2px 5px,#43273a 5px);
+  left:calc(50% - var(--reach));right:4px;bottom:0;height:14px;
+  background:
+    var(--post) right 10px top/7px 7px no-repeat,
+    var(--post) right 59px top/7px 7px no-repeat,
+    repeating-linear-gradient(90deg,#925433 0 2px,transparent 2px 9px) bottom/100% 7px no-repeat,
+    linear-gradient(transparent 7px,#f7bd6c 7px 9px,#d18a4c 9px 12px,#55353b 12px);
 }
-.mini #guide-open {width:70px;font-size:12px}
-.mini #guide-open::after {box-shadow:39px -2px 0 -2px #b76b3d,39px 0 #43273a}
+/* 全岛按路牌大小显示，保留 44px 热区。引线从码头末端水平引出，再折向标签。 */
+.mini #guide-open {
+  width:70px;padding:0;font:700 12px/1 var(--ui);color:var(--plank);text-shadow:none;
+}
+.mini #guide-open::before {
+  inset:10px 2px;border:1px solid var(--plank);border-radius:4px;
+  background:#081e37ed;box-shadow:none;clip-path:none;
+}
+.mini #guide-open::after {
+  z-index:-2;right:50%;top:var(--pin);bottom:21px;height:auto;background:none;
+  border:solid var(--plank);border-width:2px 2px 0 0;
+}
+.mini #guide-open.link-up::after {
+  top:21px;bottom:calc(44px - var(--pin));border-width:0 2px 2px 0;
+}
 .night #guide-open {--plank:#ffc579;filter:drop-shadow(0 0 4px #f4973e94)}
 #guide-open:hover,#guide-open:focus-visible {--plank:#ffe6a1}
 .campus-view #guide-open,.shore-live #guide-open,.prefs-active #guide-open {visibility:hidden}
@@ -59,7 +78,7 @@
 #panel.post-open[open] {
   display:flex;flex-direction:column;overflow:hidden;
   width:min(640px,calc(var(--view-width) - 2 * var(--gutter)));
-  max-width:none;max-height:calc(var(--usable-height) - 24px);
+  height:780px;max-width:none;max-height:calc(var(--usable-height) - 24px);
   padding:0;color:var(--cream);border:1px solid #bed6d575;
   background:linear-gradient(120deg,#123c50,#091f36);text-align:left;
 }
@@ -72,14 +91,31 @@
 #panel.post-open .close {right:6px}
 #panel.post-open .rotate-view {right:50px}
 #panel.post-open #storage-message {margin:0 12px 6px;font-size:13px}
-#island-post {display:flex;flex-direction:column;min-height:0}
+#panel.post-open .collection-notices {top:auto;bottom:60px}
+#island-post {display:flex;flex-direction:column;flex:1;min-height:0;--paper:#fffcf0}
+#post-tabs {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+  margin:0 7px;flex:none;
+}
+#post-tabs button {
+  position:relative;min-height:44px;border-radius:7px 7px 0 0;
+  color:#d5e5e9;background:#ffffff12;white-space:nowrap;
+  font:700 clamp(14px,2.2vmin,17px)/1.25 var(--ui);
+}
+#post-tabs button[aria-selected="true"] {background:var(--paper);color:#163d50}
+#post-tabs button[aria-selected="true"]::after {
+  content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+  width:3em;height:3px;background:var(--signal);
+}
+#post-tabs button:focus-visible {outline:2px solid var(--signal);outline-offset:-3px}
 #post-paper {
-  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5956a #fff4d9;
-  margin:0 7px;border-radius:2px;color:#263e4b;
-  background:linear-gradient(110deg,#fffcf0,#fff0d5);
+  flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5956a #fff4d9;
+  margin:0 7px;border-radius:0 0 2px 2px;color:#263e4b;
+  background:linear-gradient(110deg,var(--paper),#fff0d5);
   font:500 clamp(15px,2.1vmin,17px)/1.8 var(--ui);
 }
-#post-paper:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+#post-paper:focus-within {outline:2px solid var(--signal);outline-offset:-3px}
+#post-paper article:focus {outline:none}
 #post-paper article {padding:0 clamp(16px,5vmin,40px) 18px}
 #post-paper .postmark {
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
@@ -120,10 +156,20 @@ html:not(.stacked) #play-guide dd {break-inside:avoid;margin-bottom:14px}
 #panel.post-open #post-done {margin:0;padding:0 10px;font-size:16px}
 @media (hover:hover) {
   #letter-open:hover {color:#75310e;text-decoration:underline}
-  #panel.post-open button:hover,#settings #about-open:hover {color:var(--accent)}
+  #panel.post-open button:not([aria-selected="true"]):hover,#settings #about-open:hover {color:var(--accent)}
 }
 .compact #panel.post-open[open] {max-height:calc(var(--usable-height) - 8px)}
 .compact #panel.post-open #heading {min-height:44px}
 .compact #panel.post-open .rotate-view,.compact #panel.post-open .close {top:0}
+.compact #panel.post-open .collection-notices {bottom:48px}
 .compact .post-actions {padding-block:0}
 .compact #post-paper p {margin-top:.7em}
+/* 短横屏将纸签与转屏、关闭放在同一行，标题仍是弹窗的无障碍名称。 */
+.low #panel.post-open #heading {
+  position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);
+}
+.low #post-tabs {margin:3px 98px 0 7px}
+.low #post-paper .postmark {padding-block:8px}
+.low #post-paper .dock-notice {margin-top:10px;padding-block:8px}
+.low #post-paper .dock-notice small {margin-top:0}
+.stacked #panel.post-open #post-done {padding-inline:4px;font-size:15px}

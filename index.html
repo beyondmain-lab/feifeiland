@@ -112,6 +112,20 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="sound-on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/></svg>
       </button>
       <button class="pixel icon" id="fullscreen" aria-label="全屏" title="全屏" hidden></button>
+      <span id="turn-tip" role="status" hidden>
+        <span class="turn-note">
+          <svg aria-hidden="true" viewBox="0 0 100 112" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="currentColor" stroke-width="3.9" d="M72 50 Q89 49 90 70 M50 82 Q58 80 64 81 C77 85 88 86 94 78 C101 68 90 65 85 72 Q82 76 75 74"/>
+            <path stroke="#F97D1C" stroke-width="4.2" d="M8 54 C10 20 59 9 67 46.5"/>
+            <path stroke="currentColor" stroke-width="3.8" d="M14 55 Q11 49 13 37 Q14 34 27 43 Q37 41 44 41 Q54 29 57 32 Q62 40 61 49 M16 70 Q17 74 19 76 M65 65 Q64 69 60 72 Q53 77 37 77"/>
+            <path stroke="#F97D1C" stroke-width="3.7" d="M13 54 C3 53 1 59 4 66 Q6 73 14 70 Q17 69 16 67 L15 57 Q15 54 13 54Z M62 48 C69 44 72 48 73 55 Q75 62 67 65 Q64 66 64 63 L61 51 Q60 49 62 48Z"/>
+            <path stroke="currentColor" stroke-width="4" d="M24 62 Q27 64 31 61 M45 59 Q50 61 53 57 M39 65 l.1 .1"/>
+            <path stroke="#fff" stroke-width="2.6" d="M20 65 l-9 -1 M21 69 l-8 2 M56 60 l11 -4 M57 64 l10 -2"/>
+            <path stroke="currentColor" stroke-width="3.4" d="M36 82 Q22 84 18 81 C14 74 22 73 28 74 Q34 74 36 78 C39 72 47 75 49 78 Q51 83 46 83 L36 82 M74 25 h8 l-7 7 h8 M86 14 h5 l-4 5 h6"/>
+          </svg>
+          <strong>横过来看，风景更好～</strong>点这里，试试横屏游玩吧！
+        </span>
+      </span>
     </div>
     <nav id="home-menu" class="cape-nav" aria-label="首页菜单">
       <span class="cape-welcome" aria-hidden="true">
@@ -269,53 +283,96 @@
       </div>
     </section>
     <section id="island-post" hidden>
-      <div id="post-paper" tabindex="0" role="region" aria-labelledby="heading">
-        <article id="welcome-letter" hidden>
+      <div id="post-tabs" role="tablist" aria-label="岛屿手册">
+        <button id="post-letter" role="tab" aria-controls="welcome-letter" aria-selected="false" tabindex="-1">给你的信</button>
+        <button id="post-guide" role="tab" aria-controls="play-guide" aria-selected="false" tabindex="-1">登岛须知</button>
+        <button id="post-about" role="tab" aria-controls="about-island" aria-selected="false" tabindex="-1">关于菲来岛</button>
+      </div>
+      <div id="post-paper">
+        <article id="welcome-letter" role="tabpanel" aria-labelledby="post-letter" tabindex="0" hidden>
           <div class="postmark"><span>菲来岛 · 登岛码头</span><span>2017 — 2027</span></div>
-          <p><strong>嗨，欢迎来到菲来岛！</strong></p>
-          <p>2017—2027，十年啦。</p>
-          <p>或许你很早就认识了王一菲，或许你是最近才因为某个角色喜欢上她，又或许，你只是偶然来到了这里。</p>
-          <p>没关系，什么时候来都刚刚好。</p>
-          <p>我们把一些喜欢的角色、一些有趣的小事，还有这些年零零碎碎的回忆，装进了这座小岛。</p>
-          <p>在这里，你可以陪韩雪摸摸鱼，和穗禾一起追逐云朵，也可以什么都不做，戴上恐龙帽，骑着小电驴四处闲逛。</p>
-          <p>不用急着通关，也不用担心错过什么。<br>岛上的风会一直吹，灯塔也会一直亮着。</p>
-          <p>希望在陪她走过的这些时光里，你也有好好长大，好好生活，好好爱自己。</p>
-          <p>祝王一菲出道十周年快乐。<br>也祝我们，祝未来，祝当下。</p>
+          <p>嗨，来啦！</p>
+          <p>欢迎来到菲来岛！<span aria-hidden="true">(｡･ω･｡)ﾉ♡</span></p>
+          <p>掐指一算，王一菲女士已经出道十年啦！</p>
+          <p>不知道屏幕前的你，是从什么时候开始认识她的呢？</p>
+          <p>或许很早很早，或许就在不久前，又或许，你只是路过这里。</p>
+          <p>嘿嘿，无论如何，欢迎光临！</p>
+          <p>为了庆祝这个特别的日子，我们偷偷建了一座小岛。</p>
+          <p>在这里，你可能会遇到一些熟悉的面孔，发现一些似曾相识的小细节，然后忍不住会心一笑。</p>
+          <p>「哈哈哈哈哈这个我知道！」</p>
+          <p>如果有那么一刻，我们大概就会很开心很开心了。</p>
+          <p>说起来，十年好像真的很长。</p>
+          <p>希望你在喜欢她的同时，也有好好吃饭，好好睡觉，好好做自己喜欢的事情。</p>
+          <p>当然，偶尔偷个懒、摸个鱼、搞搞抽象，也完全没问题！</p>
+          <p>毕竟，来都来了，开心最重要嘛。</p>
+          <p>好啦，再说下去就要耽误你逛岛了。</p>
+          <p>岛上的风会一直吹，灯塔也会一直亮着。</p>
+          <p><strong>祝王一菲出道十周年快乐！</strong></p>
           <p class="post-sign">—— 菲来岛的建岛小伙伴们</p>
+          <p>P.S. 码头的保安头盔可以随便戴，放心，今天不给你排班。</p>
         </article>
-        <article id="play-guide" hidden>
+        <article id="play-guide" role="tabpanel" aria-labelledby="post-guide" tabindex="0" hidden>
           <div class="dock-notice">
-            <p>本岛可能存在少量 BUG，<br>以及大量偏爱。</p>
+            <p>本岛可能存在少量 BUG，以及大量偏爱。</p>
             <small>—— 菲来岛管理处</small>
           </div>
           <div class="postmark">小岛游玩指南</div>
           <dl>
             <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>岛上漫游</dt>
-            <dd>点路面或地标，小人会沿路走过去。拖动看远处，点「全岛」看全景，点「归位」回到人物身边。</dd>
+            <dd>想去哪儿就点哪儿，剩下的交给像素菲。<br>
+              拖动地图可以四处看看，点击「全岛」即可俯瞰整座小岛。<br>
+              找不到自己了？点一下「归位」，包找回的。</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 12-5M15 17h7m-3-3 3 3-3 3"/></svg>换个人逛逛</dt>
+            <dd>点击「换人」，选择你喜欢的角色陪你逛岛。<br>
+              听说岛上还有保安头盔和小电驴可以解锁。<br>
+              至于戴着保安头盔骑上小电驴会发生什么……请自行探索。</dd>
             <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h18v12H3zM3 9 2 5l18-3 1 4zM7 5l3 3m3-4 3 3M10 12l5 3-5 3z"/></svg>角色剧场</dt>
-            <dd>沿主路走到地标，点「开演」进入片头。已开演的片目也能从剧场重玩，去爱心长椅还能遇见番外。</dd>
+            <dd>沿着小路前进，抵达地标后点击「开演」，即可进入对应的小游戏。<br>
+              已经开演过的关卡，可以在「角色剧场」里反复游玩。<br>
+              一条过，或者再来亿条，都听你的。</dd>
             <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v16H2zM7 4v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5"/></svg>收集胶片</dt>
-            <dd>集齐前九张胶片，就能去北岸开启《十年归途》。想知道还差哪一张，打开「设置」里的「进度」。</dd>
+            <dd>每完成一个主线小游戏，就能获得一张菲光胶片。<br>
+              想集齐全部菲光胶片？别忘了前往北岸星光舞台，最后一张藏在终章《十年归途》里。<br>
+              记不清还差哪一张？「设置」里的「进度」帮你记着呢。</dd>
             <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>小岛纪念册</dt>
-            <dd>翻看胶片、照片和珍藏，在百宝箱里重温小物件。登岛时收到的信放在「银幕足迹」页首。</dd>
+            <dd>胶片、照片、角色珍藏，还有一路上捡到的各种宝贝，都可以在这里找到。<br>
+              有些收藏品还可以互动，记得点点看。<br>
+              对了，登岛时收到的那封信，也替你收好啦。</dd>
             <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 16A9 9 0 0 1 8 3a9 9 0 1 0 11 13ZM17 3v7m-3.5-3.5h7"/></svg>自由探索</dt>
-            <dd>拐进小径，去海边坐坐。切换夜景再走一趟，有些惊喜只在入夜后出现。逛小径和玩番外都不影响主线。</dd>
+            <dd>不想闯关的时候，就四处溜达溜达吧。<br>
+              去茶话会坐坐，看看番外，找找藏在岛上的小彩蛋。<br>
+              白天逛完了，记得晚上再来一趟。<br>
+              （有些地方白天可不营业哦。）</dd>
             <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>游玩设置</dt>
-            <dd>手机可以转动屏幕，也可以用转屏按钮切换方向。设置里能切换夜景、减少动效，或单独调整音乐、音效和环境声。</dd>
-            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-7h10v7"/></svg>本机存档</dt>
-            <dd>收集和通关记录保存在当前设备的浏览器或应用内。换设备、换浏览器或清除数据后，可能找不到原进度。</dd>
+            <dd>点击地图右上角的转屏图标，横屏体验效果更佳。<br>
+              夜景、音乐、音效、环境声和减少动效，都可以在「设置」里调整。</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-7h10v7"/></svg>存档须知</dt>
+            <dd>本岛暂未开通跨设备行李托运服务。<br>
+              游戏进度和收藏保存在当前设备的浏览器或应用内，更换设备、浏览器或清除数据后，可能无法找回。<br>
+              想重新体验一次？<br>
+              「设置」→「进度」→「重置全部内容」→「确认重置」<br>
+              <strong>重置后，游戏进度与收藏将全部清空，无法恢复，请三思！</strong></dd>
           </dl>
+          <p>最后，菲来岛管理处温馨提醒：</p>
+          <p><strong>本岛不限游玩时间，不收门票，欢迎随时回来。</strong><br>
+            <span aria-hidden="true">(｡･ω･｡)ﾉ♡</span></p>
         </article>
-        <article id="about-island" hidden>
+        <article id="about-island" role="tabpanel" aria-labelledby="post-about" tabindex="0" hidden>
           <div class="postmark">菲来岛上看看 · 十周年试玩版</div>
-          <p>为了纪念王一菲出道十周年，我们把喜欢的角色和日常小事做成了一座可以散步的小岛。这是粉丝共同制作的非官方纪念作品。</p>
+          <p>王一菲出道十周年，送点什么好呢？</p>
+          <p>想了想，送座岛吧！<span aria-hidden="true">( •̀ ω •́ )✧</span></p>
+          <p>于是，我们把她演过的角色、生活中的小趣事，还有一些只有我们与一菲才懂的小秘密，统统装进了这座像素小岛。</p>
+          <p>本岛由一群喜欢王一菲的热心大眼仔共同建造。<br>（粉丝自制，非官方作品）</p>
           <dl>
-            <dt>制作</dt><dd>菲来岛建岛小伙伴们</dd>
-            <dt>特别鸣谢</dt><dd>谢谢分享照片、故事和灵感的朋友，也谢谢每一位来岛上体验参观的朋友。</dd>
-            <dt>画面</dt><dd>岛上场景和人物由像素格稿绘制。</dd>
-            <dt>遇到问题</dt><dd>欢迎在菲来岛发布官号的评论区留言，或通过 GitHub Issues 反馈。</dd>
+            <dt>制作</dt><dd>菲来岛建岛小伙伴们<br>（目前兼任岛上的维修工）</dd>
+            <dt>特别鸣谢</dt><dd>谢谢分享照片、故事和灵感的朋友，也谢谢每一位来岛上串门的你。</dd>
+            <dt>画面</dt><dd>我们用代码画出了这座像素小岛，并根据美术老师的原稿还原了人物造型，还让她们学会了眨眼、走路、蹦跶和搞抽象......</dd>
+            <dt>遇到问题</dt>
+            <dd>如果游玩过程中发现了什么奇怪的穿帮镜头，请不要怀疑自己的眼睛。</dd>
+            <dd>欢迎在作品发布官号的评论区留言，或通过 GitHub Issues 反馈。</dd>
+            <dd>维修工正在赶来的路上……<br><span aria-hidden="true">ε=ε=ε=┏(゜ロ゜;)┛</span></dd>
           </dl>
-          <p class="post-sign">岛上可能存在少量 BUG，<br>以及大量偏爱。</p>
+          <p class="post-sign">本岛可能存在少量 BUG，<br>以及大量偏爱。<br>—— 菲来岛管理处</p>
         </article>
       </div>
       <div class="post-actions">

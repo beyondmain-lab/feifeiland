@@ -187,10 +187,30 @@ function testCinema(files) {
   for(const id of ['island-post','welcome-letter','guide-open','play-guide','about-island','post-skip','post-done'])
     assert(ids.includes(id),id)
   assert.match(html,/<div id="terrain">[^]*?id="guide-open"[^>]*>登岛须知<\/button>\s*<\/div>/)
-  assert.match(html,/<article id="play-guide"[^>]*>[^]*?本岛可能存在少量 BUG，<br>以及大量偏爱。[^]*?菲来岛管理处/)
+  const handbook=html.match(/<section id="island-post"[^>]*>([^]*?)<\/section>/)[1]
+  const tabs=handbook.match(/<div id="post-tabs" role="tablist"[^>]*>([^]*?)<\/div>/)[1]
+  const links=[...tabs.matchAll(/<button id="([^"]+)" role="tab" aria-controls="([^"]+)"[^>]*>([^<]+)<\/button>/g)]
+  assert.deepEqual(links.map(([, ,page,label])=>[page,label]),[
+    ['welcome-letter','给你的信'],['play-guide','登岛须知'],['about-island','关于菲来岛']
+  ])
+  for(const [,tab,page] of links){
+    assert(handbook.includes(`id="${page}" role="tabpanel" aria-labelledby="${tab}" tabindex="0"`),page)
+  }
+  assert(handbook.indexOf('id="post-tabs"')<handbook.indexOf('id="post-paper"'),'页签在正文滚动区外')
+  const guide = html.match(/<article id="play-guide"[^>]*>([^]*?)<\/article>/)[1]
+  assert.match(guide,/<p>本岛可能存在少量 BUG，以及大量偏爱。<\/p>\s*<small>—— 菲来岛管理处<\/small>/)
+  assert(guide.includes('点击地图右上角的转屏图标，横屏体验效果更佳。'))
+  assert(guide.includes('想集齐全部菲光胶片？别忘了前往北岸星光舞台，最后一张藏在终章《十年归途》里。'))
+  assert.match(guide,/「设置」→「进度」→「重置全部内容」→「确认重置」[^]*?无法恢复/)
+  assert.match(html,/id="turn-tip"[^>]*hidden>\s*<span class="turn-note">\s*<svg aria-hidden="true"/)
   const home=files.get('src/view/home.js').toString()
   assert(home.includes("if(!state.letterReceived)readPost('welcome')"))
+  assert.match(home,/readPost\('welcome'\)\s*if\(panel.open\)panel.addEventListener\('close',showTurnTip,\{once:true\}\)\s*else showTurnTip\(\)/,'收到信后再提示，后续登岛直接提示')
+  assert(home.includes('setTimeout(hideTurnTip,6000)'))
   assert(home.includes("letter:['welcome-letter'") && home.includes("welcome:['welcome-letter'"),'首次和重读共用信件')
+  assert(home.includes("about:['about-island','返回设置']") && home.includes("guide:['play-guide','回到地图']"))
+  assert(home.includes("page==='welcome-letter' && !state.letterReceived"),'翻到信件后才记录首次收信')
+  assert(home.includes("source==='welcome' && page==='welcome-letter'"),'只有首次登岛的来信可跳过')
   assert(files.get('src/view/life.js').toString().includes("letter.id='letter-open'"))
   for (const style of ['cape','cinema','map','theatre','albums','scrapbook','life','viewport','settings','post'])
     assert(files.has('src/view/'+style+'.css'), style)

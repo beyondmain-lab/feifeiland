@@ -399,8 +399,28 @@ html:not(.stacked) #theatre.lamp-guided #cue { grid-area:2/1; min-height:var(--g
 .stacked .lamp-text::after { display:none }
 .stacked .lamp-text strong { font-size:21px; margin-bottom:.3em }
 .stacked .lamp-prose,.stacked .lamp-poem { font-size:18px; line-height:1.4 }
-.stacked #theatre[data-lamp=book] #commands { flex-wrap:wrap }
-.stacked #theatre[data-lamp=book] #commands button { margin:2px; padding:.25em .55em }
+.stacked #theatre[data-lamp=book] #commands {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
+}
+.stacked #theatre[data-lamp=book] #commands button { margin:0; min-width:0; padding:3px 2px }
+/* 线索和番外共六页。先留出两排页签、顶栏和纸边，再分配书页高度。 */
+.stacked.narrow #theatre[data-lamp=book] #reel-desk { padding:4px 10px }
+.stacked.narrow #theatre[data-lamp=book] #film-art { height:clamp(330px,var(--room) - 172px,390px) }
+.stacked.narrow [data-lamp=book] .lamp-text { padding:14px 8% }
+.stacked.narrow .lamp-text strong { font-size:18px }
+.stacked.narrow .lamp-prose,.stacked.narrow .lamp-poem { font-size:16px }
+.stacked.narrow .lamp-text small { font-size:14px; margin-top:4px; padding-top:4px }
+:is(.stacked.narrow,.compact) .lamp-text {
+  overflow:auto; justify-content:safe center; pointer-events:auto; touch-action:pan-y;
+}
+:is(.stacked.narrow,.compact) .lamp-text > * { flex:none }
+:is(.stacked.narrow,.low) .lamp-seal { display:none }
+.stacked.narrow.short [data-lamp=wish] .lamp-presets { margin-top:4px }
+/* 赏灯时仍可收起整张面板。短横屏把奖励和去向分排，不让最后一排沉到景框下。 */
+.compact #theatre[data-lamp=end] #reel-desk { max-height:calc(100% - var(--bar) - 12px); padding:4px }
+.compact #theatre[data-lamp=end] #commands { gap:4px }
+.compact #theatre[data-lamp=end] #commands button { flex:1 1 106px; padding:3px; margin:0 }
+.compact #theatre[data-lamp=end] .lamp-award { flex-basis:100%; margin:0 }
 @media (hover:hover) {
   #theatre[data-lamp] button:enabled:hover { filter:brightness(1.2) }
   #theatre .lamp-spot:enabled:hover { outline:2px dashed #ffe89e; background:#ffd16d2b }

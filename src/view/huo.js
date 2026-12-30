@@ -344,7 +344,7 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
     const chapter=rules.chapters[s.chapter]
     stats.textContent='霍家密令   /   0'+(s.chapter+1)
     canvas.setAttribute('aria-label','霍染 · '+chapter.name+' · '+chapter.order)
-    note.textContent='左摇杆轻推微调、推远加速、松手即停。也可拖动画面或按方向键移镜。E / 右键开关镜 · J 射击 · R 拉栓或换弹 · 空格掩护 · Q 执棋 · P 暂停'
+    note.textContent='摇杆轻推微调、推远加速，松手停。也可拖动或按方向键。E / 右键开镜 · J 射击 · R 拉栓换弹 · 空格掩护 · Q 执棋 · P 暂停'
     let active
     if(s.phase==='brief'){
       stats.textContent='云城  /  霍家密令'

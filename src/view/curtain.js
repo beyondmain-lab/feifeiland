@@ -116,7 +116,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   }
   function change(){
     reset()
-    film.scrollTop=document.getElementById('reel-desk').scrollTop=0
+    film.scrollTop=desk.parentNode.parentNode.scrollTop=desk.parentNode.scrollTop=0
     if(!active.done){
       film.classList.remove('collected')
       document.getElementById('replay').hidden=false
@@ -359,7 +359,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     stats.textContent='自由探班 · '+['白天','黄昏','夜晚'][s.day]
     mission.textContent='今晚穿哪一身？'
     cue.textContent=closetHelp
-    command('再谢幕','dance','major');command('逛后台','return')
+    command('再谢幕','dance','major closet-route');command('逛后台','return','closet-route')
     const groups=[['原装','青瓷','紫罗兰'],['无披肩','月白','绯红'],['无头饰','红花','翠玉']]
     groups.forEach((names,i)=>command(['旗袍','披肩','头饰'][i]+' · '+names[s.style[i]],'style:'+i))
     command('换时辰','day');command(s.lit?'关灯':'开灯','lights');command(s.hidden?'出来':'藏身','hide')

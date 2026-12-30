@@ -391,7 +391,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
       const q=rules.questions[phase==='memory'?lit-1:lit]
       screen.setAttribute('aria-describedby','reel-stats mission')
       film.classList.toggle('finale-gallery',gallery)
-      film.classList.toggle('finale-options',phase==='question' || phase==='meet' || ending)
+      film.classList.toggle('finale-options',['question','meet','write','ticket','photo'].includes(phase) || ending)
       film.classList.toggle('finale-lit',phase==='memory' || ending)
       film.classList.toggle('finale-dim',!!wrong)
       desk.className=''
