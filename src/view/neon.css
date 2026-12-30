@@ -1,4 +1,4 @@
-/* 黄铜边的试衣镜、墨绿丝绒和珊瑚色快门。 */
+/* 黄铜边的试衣镜、墨绿丝绒和酒红色快门。 */
 #theatre[data-reel="neon"] {
   --trim:#e4b77699; --copy:#e8dabe; --accent:#ffcf88;
   --tile:#215354; --shade:#102c36; --action:#a63a50;
@@ -30,7 +30,7 @@
   font:700 14px/1.3 var(--ui); text-wrap:balance;
 }
 .stacked [data-reel="neon"] .neon-reminder { font-size:12px; padding:0 4px }
-[data-reel="neon"] #commands [data-neon="remove"] { border-color:#ee8b83; color:#ffc9b8 }
+[data-reel="neon"] #commands [data-neon="remove"] { border-color:#e3ac6f; color:#ffebbc }
 #theatre[data-reel="neon"] #reel-note .neon-primary { background:#96354b; border-radius:20px }
 #theatre[data-reel="neon"] #reel-note .neon-ready { background:#b5384f; box-shadow:0 0 9px #ffb36580 }
 .neon-primary[data-neon="shoot"]::before {

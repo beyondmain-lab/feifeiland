@@ -24,7 +24,7 @@ function createEditorView({canvas,objects,stats,mission,desk,cue,note,action,ele
   }
   function icon(parent,key) {
     const colors=key==='snack'?['#713345','#ffcb6c','#a05241','#d78853']:
-      ['#643247','#fff3d7','#ffa6a8','#ce4162','#ff8f75','#71c4c1','#ffd47e','#9b576f']
+      ['#643247','#fff3d7','#ffa6a8','#ce4162','#ff9c43','#71c4c1','#ffd47e','#9b576f']
     const rows=patterns[key].split('/')
     const image=element('canvas',parent,'editor-icon')
     image.setAttribute('aria-hidden','true')

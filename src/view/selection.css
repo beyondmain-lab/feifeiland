@@ -207,7 +207,7 @@
 /* 海报总览与可翻看的单片详情共用选片状态。 */
 #bill-mode {
   position:absolute;right:3%;top:var(--head);z-index:4;padding:0 12px;
-  background:#0a243bba;color:#ffe6bd;font-size:14px;border-radius:4px;
+  background:#0a243bde;color:#ffe6bd;font-size:14px;border-radius:4px;border:1px solid #ffe6bd55;
 }
 #theatre #posters.grid-mode {
   min-height:0;background:radial-gradient(ellipse at 44% 0%,#255371,transparent 75%),#071d33;
@@ -216,7 +216,7 @@
 #posters.grid-mode #bill-scene,#posters.grid-mode #bill-strip,#posters.grid-mode #bill-info {display:none}
 #posters.grid-mode #bill-tabs {height:44px;left:29%;width:42%;top:var(--head)}
 #bill-grid {
-  position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(102px,1fr));
+  position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);
   grid-gap:clamp(8px,1.7vmin,24px);overflow:auto;min-height:0;flex:1;padding:5px;
 }
 #bill-grid[data-group="extras"] {grid-template-rows:minmax(214px,1fr);padding:3% 4px}
@@ -226,7 +226,7 @@
   font-size:clamp(15px,var(--usable-width) * .0164,30px);border-radius:3px;
 }
 .program-art,.program-art img,.program-art::after {position:absolute;left:0;top:0;height:100%;width:100%}
-.program-art {z-index:-1;width:70%;overflow:hidden}
+.program-art {z-index:-1;overflow:hidden}
 .program-art img {object-fit:cover}
 .program-art img,.poster-people,.program-art canvas {image-rendering:pixelated}
 .program-art canvas {width:100%;height:100%;object-fit:cover;object-position:50% 45%}
@@ -236,9 +236,17 @@
 .stacked #bill-scene.illustrated canvas {left:0;width:100%}
 .program-card.awaiting .poster-people {filter:brightness(.5) saturate(.5)}
 .program-card.awaiting .program-state {color:#ffe7be}
-.program-art::after {content:"";background:linear-gradient(90deg,transparent 27%,var(--stock) 76%)}
+/* 正片的图文各占一列，画布原始尺寸不参与排版，长片名撑开整行。 */
+#bill-grid[data-group="years"] .program-card {
+  display:grid;grid-template-columns:var(--art-width,46%) minmax(0,1fr);min-height:var(--card-height,102px);
+}
+#bill-grid[data-group="years"] .program-art {
+  position:relative;align-self:stretch;height:auto;z-index:auto;
+}
+#bill-grid[data-group="years"] .program-art canvas {position:absolute;inset:0}
+#bill-grid[data-group="years"] .program-card[aria-current="true"] {border-color:var(--signal)}
 .poster-people {
-  position:absolute;display:flex;justify-content:center;align-items:center;left:24%;top:50%;z-index:1;
+  position:absolute;display:flex;justify-content:center;align-items:center;left:50%;top:50%;z-index:1;
   transform:translate(-50%,-50%);height:104%;width:54%;pointer-events:none;
 }
 .poster-people>span {
@@ -250,27 +258,26 @@
   .poster-people>span {width:100%;height:100%;background-size:2100% 2700%}
 }
 .poster-people>span+span {margin-left:-15%}
-.program-name {position:relative;width:54%;margin-left:46%;padding:6px 3% 6px 0;text-shadow:0 1px 3px #100e22}
+.program-name {position:relative;min-width:0;padding:6px 8px;overflow-wrap:anywhere;text-shadow:0 1px 3px #100e22}
 .program-name>* {display:block}
 .program-name small,.program-state {font-weight:500;font-size:.7em;color:var(--light);font-variant-numeric:tabular-nums}
 .program-name strong {margin:.32em 0;font-size:1em}
 .program-state {color:#f4ecddc9;font-size:clamp(11px,var(--usable-width) * .0102,17px)}
 #bill-grid .program-card:focus-visible,#bill-grid .program-card:hover {outline:2px solid var(--light);outline-offset:-3px}
 #bill-grid:not([data-group="years"]) .program-card {align-items:flex-end;text-align:center}
-#bill-grid:not([data-group="years"]) .program-art {width:100%}
-#bill-grid:not([data-group="years"]) .program-art::after {background:linear-gradient(transparent 28%,var(--stock) 76%)}
-#bill-grid:not([data-group="years"]) .poster-people {left:50%;top:38%;width:83%;height:51%}
+#bill-grid[data-group="extras"] .program-art::after {content:"";background:linear-gradient(transparent 28%,var(--stock) 76%)}
+#bill-grid:not([data-group="years"]) .poster-people {top:38%;width:83%;height:51%}
 #bill-grid[data-group="extras"] .poster-people {max-height:calc(var(--view-width) * .21)}
 #bill-grid:not([data-group="years"]) .program-name {width:100%;margin:0 0 6%;padding:0 4%}
 .compact #theatre #posters.grid-mode {padding:calc(var(--head) + 46px) 2% 1%}
-.compact #bill-grid {grid-template-rows:repeat(3,minmax(82px,1fr));grid-gap:6px}
+.compact #bill-grid {--card-height:82px;grid-gap:6px}
 .compact #bill-grid[data-group="years"] .program-card {font-size:14px}
 .compact #bill-grid .program-name small {font-size:11px}
-.compact.narrow #bill-grid[data-group="years"] {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(90px,1fr);grid-template-rows:none}
+.compact.narrow #bill-grid[data-group="years"] {grid-template-columns:repeat(2,minmax(0,1fr));--card-height:90px}
 .compact.narrow #bill-grid[data-group="extras"] {grid-template-rows:minmax(155px,1fr)}
-.stacked #bill-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(110px,1fr);grid-template-rows:none;grid-gap:9px}
+.stacked #bill-grid {grid-template-columns:repeat(2,minmax(0,1fr));--card-height:110px;--art-width:36%;grid-gap:9px}
 .stacked #bill-grid .program-card {font-size:15px}
-.stacked #bill-grid[data-group="years"] .program-name {margin-left:34%;width:66%}
+.stacked #bill-grid[data-group="years"] .program-name {padding:6px}
 .stacked #bill-grid[data-group="years"] .poster-people {height:78%}
 .stacked #bill-grid[data-group="extras"] {grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(220px,1fr))}
 .stacked #bill-grid[data-group="extras"] .poster-people {max-height:calc(var(--view-width) * .58)}

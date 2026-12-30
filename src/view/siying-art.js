@@ -28,7 +28,7 @@ function createSiyingPainter(g,{rect,box,disk,line,hero,shine,img,glyph,demon}){
     for(let i=0;i<8;i++){
       const a=angle+i*PI/4
       const dx=cos(a)*r,dy=sin(a)*r
-      line(x,y,x+dx,y+dy,i%2?wine:'#ff7d51')
+      line(x,y,x+dx,y+dy,i%2?wine:'#ff9c43')
       rect(x+dx,y+dy,1,1,white)
     }
     disk(x,y,2,wine);rect(x-1,y-1,3,3,edge)
@@ -48,7 +48,7 @@ function createSiyingPainter(g,{rect,box,disk,line,hero,shine,img,glyph,demon}){
       for(let i=0;i<12;i++){
         const a=(2.3*t-1-i*.078)*(s.chain===2?-1:1)
         const u=x+d*(4+r*cos(a)),v=y-11+r*.57*sin(a)
-        rect(u,v,3,2,i<2?white:i<6?gold:'#ff7857aa')
+        rect(u,v,3,2,i<2?white:i<6?gold:'#ff9c43aa')
         if(!i)line(x+3*d,y-7,u,v,white,2)
       }
     }else if(!s.guard)line(x+4*d,y-6,x+15*d,y-11,white)
@@ -62,7 +62,7 @@ function createSiyingPainter(g,{rect,box,disk,line,hero,shine,img,glyph,demon}){
     const x=round(e.x),y=ground-round(e.y),d=e.face
     if(e.wind){
       const length=e.move==='cleave'?42:e.move==='rush'?72:28
-      rect(x+(d<0?-length:0),ground-2,length,2,'#ff655788')
+      rect(x+(d<0?-length:0),ground-2,length,2,'#ff8b2888')
       const top=Math.max(ceiling,y-43),mark=top>y-31?x+14*d:x
       rect(mark-1,top,3,6,gold);rect(mark-1,top+8,3,2,white)
     }

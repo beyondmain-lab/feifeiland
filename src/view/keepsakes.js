@@ -135,7 +135,7 @@ function drawCurtainLetter(canvas){
   // 酒红火漆上的金星。
   disk(48,57,8,'#a96043')
   disk(48,55,8,ink);disk(48,55,7,red)
-  disk(48,54,6,'#eb6860');disk(48,55,5,'#ad2841')
+  disk(48,54,6,'#eb4c82');disk(48,55,5,'#ad2841')
   glyph(44,51,['....x....','....x....','...xxx...','xxxxxxxxx','.xxxxxxx.','..xxxxx..','..xx.xx..','.xx...xx.'],{x:gold})
 }
 

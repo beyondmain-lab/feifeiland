@@ -14,10 +14,8 @@
 .qin-hint,.qin-pair { display:block; margin:6px 0 }
 .qin-hint b {
   display:inline-block; width:1.7em; margin-right:.55em; text-align:center;
-  border-radius:4px; background:#130f27a6; color:#ffaac8;
+  border-radius:4px; background:#130f27a6;
 }
-.qin-hint:nth-child(2) b { color:#94efd1 }
-.qin-hint:nth-child(3) b { color:#ffcb75 }
 .qin-pair { font-size:.9em; color:#f2ccdc }
 #theatre.qin-live #reel-desk { text-align:center }
 #theatre.qin-live #mission { font:800 19px/1.45 var(--ui); font-variant-numeric:tabular-nums }

@@ -47,7 +47,7 @@ const IslandAlbum = (() => {
       { name:'魔神大殿', id:'duel', image:'./assets/pixel/scenes/palace.png' }
     ],
     people: [
-      { name:'姒婴', paper:'#efa38c', sway:'发梢' },
+      { name:'姒婴', paper:'#edb46d', sway:'发梢' },
       { name:'霍染', paper:'#a5d7c5', sway:'耳坠' },
       { name:'穗禾', paper:'#efbad3', sway:'耳坠' },
       { name:'韩雪', paper:'#a9d5ed', sway:'发梢' },

@@ -147,7 +147,7 @@ function drawEditor(canvas,people,s,beat=0) {
     rect(86,30,109,7,'#72bdba')
     for(let i=0;i<3;i++)dot(91+i*5,33,1,[red,gold,light][i])
     rect(89,40,17,44,'#f9c8c1')
-    for(let i=0;i<4;i++)rect(92,44+i*10,11,6,[rose,'#f37c6c',gold,mint][i])
+    for(let i=0;i<4;i++)rect(92,44+i*10,11,6,[rose,'#ff9c43',gold,mint][i])
     if(s.reaction==='pc') {
       rect(108,38,86,48,'#94d2cb')
       glyph(130,43,['kk.......kk','kwk.....kwk','kwwkkkkkwwk','kwwwwwwwwwk','kwwkwwwkwwk','kwwwwpwwwwk','.kkwwwwwkk.','..kkkkkkk..'],{k:ink,w:milk,p:rose},4)
@@ -165,7 +165,7 @@ function drawEditor(canvas,people,s,beat=0) {
     box(179,68,17,37,'#ffe49c','#b87850')
     text('韩',187,83,11,ink,'center');text('雪',187,96,11,ink,'center')
     glyph(175,53,['.x...x.....','.xxxxxx.xx.','xaaaaaaxaxx','xawawwaxaax','xwkwkwaxaxx','.xwwwxxaxx.','..xrrrxxx..','..xrrrx....','..xxxxx....'],
-      {x:'#84513c',a:'#c2804c',k:ink,w:'#fff1bc',r:'#ee694d'},2)
+      {x:'#84513c',a:'#c2804c',k:ink,w:'#fff1bc',r:'#dd3251'},2)
     if(s.fun.includes('name'))heart(195,58,red)
   }
   function desk() {
@@ -251,7 +251,7 @@ function drawEditor(canvas,people,s,beat=0) {
     rect(229,138,3,33,red);rect(279,138,4,33,ink)
     text('NOTE',254,152,10,milk,'center','serif')
     if(!s.found.includes('journal')) {box(243,130,29,11,milk);tones.forEach((t,i)=>rect(246+i*8,133,6,5,t[1]))}
-    box(307,161,67,17,'#de8b8b')
+    box(307,161,67,17,'#d488a4')
     for(let j=0;j<5;j++)tubes(311+12*j,145-j%2*6,tones[j%3][1])
     if(s.found.includes('papers'))tubes(370,145,red)
     rect(307,166,67,4,'#ffdb9a')

@@ -3,6 +3,7 @@ const QinArt=(()=>{
   'use strict'
   const score=typeof module!=='undefined'?require('../core/qin.js'):QinScore
   const paper='#fff3c9', gold='#ffbe71', ink='#161637', pink='#ff91ad', jade='#72ead9'
+  const noteColors=Object.freeze({tap:'#82b5ff',hold:jade,slide:gold})
   function draw(canvas,people,s,t,still=false,rain=false){
     const g=canvas.getContext('2d')
     const {round,sin,cos}=Math
@@ -22,9 +23,9 @@ const QinArt=(()=>{
     const wave=still?0:t
     const act=s?Math.min(2,Math.max(0,Math.floor((t-score.lead)/(score.unit*40)))):2
     const sky=[
-      ['#504877','#926b99','#d98790','#ffa388','#ffcb96'],
+      ['#504877','#926b99','#ce89a8','#faae72','#ffcb96'],
       ['#203661','#355c8b','#518ca9','#8cbbbc','#e7cfbc'],
-      ['#181943','#302961','#523e7b','#97577e','#e98587']
+      ['#181943','#302961','#523e7b','#97577e','#e3a260']
     ][act]
     sky.forEach((c,i)=>r(0,12*i,192,13,c))
     for(let i=0;i<44;i++){
@@ -55,7 +56,7 @@ const QinArt=(()=>{
       r(x,y-10,1,4,gold)
       for(const a of [-1,1]){
         r(x+a*w,y-3,1,4,ink);r(x+a*(w-4),y+2,2,12,ink)
-        r(x+a*(w-2),y+3,1,7,gold);disk(x+a*(w-2),y+6,2,'#f45e64')
+        r(x+a*(w-2),y+3,1,7,gold);disk(x+a*(w-2),y+6,2,'#d92955')
         r(x+a*(w-2),y+5,1,3,paper)
       }
     }
@@ -70,7 +71,7 @@ const QinArt=(()=>{
       r(x,y,2+i%10,1,i%4?'#405987':'#6178a2')
     }
     for(let i=0;i<17;i++){
-      r(moon-6+sin(wave*2+i)*5,67+i*2,4+i%8,1,i%2?gold:'#f3b7a2')
+      r(moon-6+sin(wave*2+i)*5,67+i*2,4+i%8,1,i%2?gold:'#f6c789')
       r(158+sin(i+wave)*6,67+i,6+i%4,1,'#d46a78')
     }
     // 斜枝与簇状梅花。
@@ -123,7 +124,7 @@ const QinArt=(()=>{
       for(let i=0;i<7;i++)r(30-i,77+i*2,118+i*2,1,i%2?'#dc9166':paper)
       for(let i=0;i<13;i++)r(39+i*8,74,2,2,paper)
       r(145,75,3,18,ink);r(148,75,1,17,gold)
-      r(154,89,1,15,gold);disk(154,98,2,jade);r(153,101,3,7,'#f55368')
+      r(154,89,1,15,gold);disk(154,98,2,jade);r(153,101,3,7,'#d92955')
       if(people)sleeves()
       return
     }
@@ -149,7 +150,7 @@ const QinArt=(()=>{
       if(n.at-t>1.85)break
       if(n.status!=='new' && n.status!=='held')continue
       const x=42+n.lane*36,y=n.status==='held'?84:round(84-(n.at-t)*47)
-      const col=n.hold?jade:n.slide?gold:pink
+      const col=n.hold?noteColors.hold:n.slide?noteColors.slide:noteColors.tap
       if(n.hold){
         const top=round(84-(n.at+n.hold-t)*47)
         r(x-4,top,9,y-top,col);r(x-2,top+2,5,Math.max(0,y-top-2),'#287f8e')
@@ -165,11 +166,11 @@ const QinArt=(()=>{
     // 标出漏掉的那根弦，尤其是双音只弹中一根时。避开金线和键名。
     if(s.missedLane!=null && s.until>t){
       const x=42+s.missedLane*36
-      r(x-16,105,33,2,'#ff786c')
-      for(let i=-2;i<=2;i++)for(const side of [-1,1])r(x+side*13+i,92+i*side,2,2,'#ffb197')
+      r(x-16,105,33,2,'#ff922f')
+      for(let i=-2;i<=2;i++)for(const side of [-1,1])r(x+side*13+i,92+i*side,2,2,'#ffcf80')
     }
     if(!s.free)r(0,0,Math.max(0,192*t/score.end),2,jade)
   }
-  return {draw}
+  return {draw,noteColors}
 })()
 if(typeof module!=='undefined')module.exports=QinArt

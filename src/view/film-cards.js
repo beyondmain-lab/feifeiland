@@ -3,13 +3,13 @@
 // C 版菲光胶片。缩略图、放大图和本地 PNG 共用一个 208 × 170 的切角画框。
 // 底色、齿孔、金属边、图案亮色和阴影。图案只装饰画框，不记录额外收集状态。
 const filmTints={
-  cover:   ['#5a263f','#ffe0d7','#f8b87b','#ff647b','#b92f54'],
+  cover:   ['#5a263f','#ffe0d7','#f8b87b','#f05393','#b92f54'],
   cloud:   ['#053f46','#e0ffda','#ffcb62','#fffce4','#86d8db'],
-  lantern: ['#571c2b','#ffe7ae','#ffac47','#ff6540','#aa162d'],
+  lantern: ['#571c2b','#ffe7ae','#ffac47','#df3844','#aa162d'],
   curtain: ['#381c38','#ffdcb4','#ffbf77','#ffba48','#b95927'],
-  hongluan:['#6e3942','#fff0cb','#ffca8c','#ff9b9e','#cf5069'],
+  hongluan:['#6e3942','#fff0cb','#ffca8c','#fba8c8','#cf5069'],
   neon:    ['#173c41','#ffecd2','#fcc27b','#48cdad','#116862'],
-  duel:    ['#361428','#ffd4a9','#ffaa53','#ff493d','#aa1631'],
+  duel:    ['#361428','#ffd4a9','#ffaa53','#ef3046','#aa1631'],
   qin:     ['#283652','#e1f4f8','#ecc285','#bc7358','#703042'],
   escape:  ['#152e35','#d3f7e9','#bcd9ad','#75e8ce','#21968f'],
   finale:  ['#211443','#ffe593','#ffc454','#fff5c2','#ec9045']

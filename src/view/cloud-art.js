@@ -27,7 +27,7 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
   }
   function temple(x,y) {
     rect(x-1,y-18,1,10,ink)
-    rect(x,y-17,4,2,'#e56f68')
+    rect(x,y-17,4,2,'#df3f56')
     for(let i=0;i<2;i++) {
       const h=y-6*i,w=9-2*i
       rect(x-w+3,h-4,2*w-6,6,'#a15b69')
@@ -54,7 +54,7 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     const bands=[
       ['#597abb','#648fc9','#76b0d6','#8bcada','#b4dee3','#f5e5ce','#ffdcac','#ffbf9f','#f8bdc0'],
       ['#655b9c','#8276b5','#ae90c8','#e0abc9','#ffcfca','#ffe0c5','#fee8d2','#ebb7c8','#cc93bb'],
-      ['#49457d','#855389','#c46382','#e98178','#ffab72','#ffd679','#ffe29d','#e79580','#af6482']
+      ['#49457d','#855389','#c46382','#ed9658','#ffab72','#ffd679','#ffe29d','#e1a466','#af6482']
     ][stage]
     bands.forEach((c,i)=>rect(0,12*i,192,12,c))
     const sun=[137,112,129][stage],h=[27,34,47][stage]
@@ -77,13 +77,13 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
       for(let j=0;j<25;j++)disk(8*j,66+round(sin(j)*4),6,j%2?'#e998b2':'#fab9bd')
     }else{
       for(let i=0;i<4;i++)rect(sun-20+i*3,h+6+i*3,41-i*5,1,'#ffb777')
-      mountain(24,47,7,'#624772','#b85e78');mountain(163,56,8,'#72517e','#ed8f77')
+      mountain(24,47,7,'#624772','#b85e78');mountain(163,56,8,'#72517e','#edab61')
       temple(25,46);temple(165,55)
       for(const [x,y] of [[54,25],[65,21],[75,26],[101,31]]){
         line(x-3,y-1,x,y+1,ink);line(x,y+1,x+3,y-1,ink)
       }
     }
-    const sea=[['#ffdac8','#fff2d3','#b9dce6'],['#f7d4cf','#f4bacb','#b591b9'],['#ffcb88','#e68e86','#95618a']][stage]
+    const sea=[['#ffdac8','#fff2d3','#b9dce6'],['#f7d4cf','#f4bacb','#b591b9'],['#ffcb88','#e5a866','#95618a']][stage]
     for(let i=0;i<3;i++) {
       const y=71+i*15,c=sea[i]
       rect(0,y,192,13,c)
@@ -280,7 +280,7 @@ function createCloudPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
       const a=x+d*11
       box(a-2,y-26,5,22,bronze);disk(a,y-26,3,ink);disk(a,y-26,2,gold)
       rect(a-1,y-18,3,2,gold);line(a,y-12,x,y-6,ink,2)
-      rect(a+d*4,y-24,1,9,bronze);rect(a+d*4-1,y-19,3,6,'#ee5c54')
+      rect(a+d*4,y-24,1,9,bronze);rect(a+d*4-1,y-19,3,6,'#df3f56')
     }
     box(x-13,y-24,27,5,bronze);rect(x-11,y-23,23,1,gold)
     disk(x,y-18,5,bronze);disk(x,y-18,4,gold);disk(x,y-18,2,jade)

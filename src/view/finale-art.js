@@ -227,7 +227,7 @@ function drawFinale(canvas,people,lit,starlight,portrait=false){
       for(let i=0;i<row.length;i++)if(row[i]==='1')r(x+i,y+j,1,1,milk)
     })
   }
-  const sky=['#08132c','#0d2042','#142e55','#1e4067','#3c5079','#825e7e','#dc866a']
+  const sky=['#08132c','#0d2042','#142e55','#1e4067','#3c5079','#825e7e','#de9759']
   sky.forEach((c,i)=>r(0,i*9,192,9,c))
   for(let i=0;i<64;i++){
     const x=(i*73+13)%191,y=(i*i*13+i*7+5)%47

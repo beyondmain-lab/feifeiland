@@ -345,6 +345,7 @@ function createBill({film,state,program,extras,start,element,rewards,previewFilm
     backdrop()
     for(const row of castRows(id))element('span',cast,'portrait').dataset.row=row
     Array.from(strip.children).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)))
+    Array.from(grid.children).forEach(card=>card.setAttribute('aria-current',String(card.dataset.id===id)))
     layout()
   }
   function show(id){
@@ -396,6 +397,7 @@ function createBill({film,state,program,extras,start,element,rewards,previewFilm
   function setGrid(enabled){
     grid.hidden=!enabled
     shelf.classList.toggle('grid-mode',enabled)
+    mode.setAttribute('aria-expanded',String(enabled))
     mode.textContent=enabled?'片目详情':'海报总览'
     if(enabled)preview.stop()
   }
@@ -432,7 +434,7 @@ function createBill({film,state,program,extras,start,element,rewards,previewFilm
     frames.clear()
     grid.textContent=strip.textContent=''
   }
-  return {show:id=>{setGrid(true);show(id || selected || years[0])},layout,focus,stop,status,
+  return {show:id=>{setGrid(false);show(id || selected || years[0])},layout,focus,stop,status,
     reset(){stop();selected=null}}
 }
 if(typeof module!=='undefined')module.exports={travelerPage,billScenes,billFeet,posterScene,posterRows,posterFrame}

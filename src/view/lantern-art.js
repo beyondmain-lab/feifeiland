@@ -47,7 +47,7 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     if(stage<4)return
     rect(x,y+h+3,1,3,edge)
     rect(x-1,y+h+5,3,Math.max(2,cap-1),red)
-    rect(x,y+h+5,1,cap+1,'#ff6843')
+    rect(x,y+h+5,1,cap+1,'#ff922f')
     if(r>=7)rect(x-1,y+h+4,3,1,edge)
   }
   function roof(x,y,w) {
@@ -78,7 +78,7 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     }
   }
   function sky(day,on) {
-    const bands=[['#77bddb','#a9dfe2','#ffe9b9'],['#765e99','#e68b90','#ffcd89'],['#182049','#2c3f74','#676294']][day]
+    const bands=[['#77bddb','#a9dfe2','#ffe9b9'],['#765e99','#ec9b53','#ffcd89'],['#182049','#2c3f74','#676294']][day]
     for(let j=0;j<3;j++)rect(0,j*24,192,24,bands[j])
     const mx=day===1?116:138,my=day===1?35:20
     disk(mx,my,15,'#ffeeb822');disk(mx,my,11,day===1?'#ffb14d':cream)
@@ -142,7 +142,7 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
       for(let i=-11;i<=11;i++)rect(x+i,y-4-Math.abs(i)%6,1,5+Math.abs(i)%6,'#829884')
       disk(x+5,y-6,2,'#dc6643')
       for(let j=0;j<11;j++)rect(x-1+round(5*sin(j*.65))-round(j/2),y-1+j,3+j,1,'#5695a2')
-      glyph(x-2,y+1,['....r....','p..pwp..p','rppwwwppr','.rrppprr.','..rrrrr..'],{p:'#fa8562',r:red,w:cream})
+      glyph(x-2,y+1,['....r....','p..pwp..p','rppwwwppr','.rrppprr.','..rrrrr..'],{p:'#ff9c43',r:red,w:cream})
     }else{
       for(let i=0;i<4;i++)for(let j=0;j<4+i%3;j++){
         rect(x+4-i*3,y-8+j*3,1,2,wood)
@@ -156,10 +156,10 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     box(x-7,y-6,15,16,wood);box(x-5,y-8,11,3,red)
     rect(x-6,y-5,13,13,'#dfa054');rect(x-5,y-6,10,13,'#ffdb8b')
     glyph(x-4,y-4,['.r..rrrrr','....r...r','rrr.rrrrr','..r......','.r..rrrrr','rrr.r.r.r','.r..rrrrr','.r..r.r.r','.r..rrrrr'],{r:'#a63533'})
-    rect(x,y+9,1,4,gold);rect(x-1,y+12,3,4,red);rect(x,y+13,1,4,'#ff6741')
+    rect(x,y+9,1,4,gold);rect(x-1,y+12,3,4,red);rect(x,y+13,1,4,'#ff922f')
   }
   function lotus(x,y,close=false) {
-    const tint={w:'#fffac9',g:gold,p:'#ff859a',r:'#b93760',h:'#ffd1b0',a:'#ff9536',b:'#712747'}
+    const tint={w:'#fffac9',g:gold,p:'#ffa1ca',r:'#b93760',h:'#ffd1b0',a:'#ff9536',b:'#712747'}
     halo(x,y,close?16:9)
     rect(x-6,y+2,13,1,'#cc6776');rect(x-2,y+3,6,1,gold);rect(x-3,y+5,4,1,rim)
     if(!close){
@@ -203,11 +203,11 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
       line(a,by+5,b,top,cream);rect(b,top,2,1,gold)
     }
     rect(bx-9,by-5,19,5,wood);rect(bx-9,by-4,18,2,'#ed5338')
-    line(bx-3,by-1,bx-9,by+6,red,2);rect(bx-4,by-5,3,4,'#ff8761')
+    line(bx-3,by-1,bx-9,by+6,red,2);rect(bx-4,by-5,3,4,'#ff9c43')
     // 层叠的灯纸，右上角翻起，下面露出制灯图一角。
     for(let i=0;i<3;i++){
       const a=px-16+i%2*3,b=py-10-i*3
-      box(a,b,31,11,[cream,'#e0786b','#ffdd93'][i])
+      box(a,b,31,11,[cream,'#d8455a','#ffdd93'][i])
       rect(a+1,b+9,29,1,'#d88b55')
     }
     for(let j=0;j<6;j++)rect(px+8+j,py-15+j,6-j,1,cream)
@@ -230,7 +230,7 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
     for(let i=0;i<4;i++)line(sx-6,sy-9+i*2,sx+6,sy-11+i*2,'#ff513a')
     rect(sx-4,sy-10,2,7,'#ff9a68')
     line(sx+4,sy-6,sx+12,sy-3,'#fa3c37',2)
-    line(sx+12,sy-3,sx+9,sy+2,'#fa3c37',2);rect(sx-5,sy+2,16,2,'#ff6740')
+    line(sx+12,sy-3,sx+9,sy+2,'#fa3c37',2);rect(sx-5,sy+2,16,2,'#ff922f')
     rect(sx-8,sy+1,4,2,gold)
   }
   function openBook(x,y) {
@@ -443,7 +443,7 @@ function createLanternPainter(g,{rect,box,disk,line,glyph,hero,shine}) {
           line(a,41+j*5,b,31+j*5,'#9f613a',3)
           line(a,41+j*5,b,31+j*5,gold,2);line(a,41+j*5,b,31+j*5,cream)
         }
-        rect(89,35,7,31,red);rect(90,35,2,31,'#ff7251')
+        rect(89,35,7,31,red);rect(90,35,2,31,'#ff922f')
         line(93,49,80,72,red,2);line(93,49,105,69,red,2);disk(93,49,3,'#ea5436')
       }
     }else if(s.mode==='guess'){

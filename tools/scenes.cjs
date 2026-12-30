@@ -1,8 +1,8 @@
 // 纪念相册的离线布景。坐标按 192 × 108 的像素格给出，先画远景，最后画前景。
 const {draw, rect:r, line:l, path:p, oval:o, box:b, dot:d} = require('./pixels.cjs')
-const [ink, plum, grape, wood, oak, honey, gold, sun, ivory, paper, rust, red, coral,
+const [ink, plum, grape, wood, oak, honey, gold, sun, ivory, paper, rust, red, amber,
   rose, blush, lilac, navy, lake, sky, ice, teal, pine, leaf, lime] =
-  '241934 472646 704363 894348 b76542 d99156 f3b546 ffe58a fff3cc fffbf0 a63449 e44a49 ff8060 e95684 ffa3ae a78ac9 23345a 316791 60bad3 afe9df 26868a 174452 419c69 b5d65c'.split(' ').map(c => parseInt(c,16))
+  '241934 472646 704363 894348 b76542 d99156 f3b546 ffe58a fff3cc fffbf0 a63449 e44a49 ff9c43 e95684 ffa3ae a78ac9 23345a 316791 60bad3 afe9df 26868a 174452 419c69 b5d65c'.split(' ').map(c => parseInt(c,16))
 
 // 小图块共用轮廓色与左上角高光。
 function tile(x,y,w,h,color,light,edge=ink) {
@@ -36,7 +36,7 @@ function pot(x,y,small=false) {
     l(x,y-5,a,top,pine,2); o(a,top,small?2:4,small?3:5,pine)
     o(a-1,top-1,small?1:3,small?2:4,leaf); l(a-2,top-2,a,top,lime)
   }
-  tile(x-5,y-7,11,8,oak,honey); tile(x-6,y-8,13,3,coral,ivory)
+  tile(x-5,y-7,11,8,oak,honey); tile(x-6,y-8,13,3,amber,ivory)
 }
 function frame(x,y,w,h,color) {
   tile(x,y,w,h,wood,honey); r(x+2,y+2,w-4,h-4,ivory); r(x+3,y+3,w-6,h-6,color)
@@ -140,17 +140,17 @@ function mug(x,y) {
   p([x+3,y-9,x+2,y-11,x+4,y-13],paper)
 }
 function sofa(x,y) {
-  tile(x+3,y-1,44,21,rust,coral)
-  for(let i=0;i<2;i++)tile(x+5+i*20,y+2,20,13,red,coral,wood)
-  tile(x+2,y+14,46,9,rust,coral); tile(x+8,y+7,10,10,gold,sun)
-  for(const a of [0,41])tile(x+a,y+10,9,14,red,coral)
+  tile(x+3,y-1,44,21,rust,amber)
+  for(let i=0;i<2;i++)tile(x+5+i*20,y+2,20,13,red,amber,wood)
+  tile(x+2,y+14,46,9,rust,amber); tile(x+8,y+7,10,10,gold,sun)
+  for(const a of [0,41])tile(x+a,y+10,9,14,red,amber)
 }
 function office() {
   room(0xf5bc77,honey)
   windowGrid(57,9,63,45)
   carpet(96,93,61,rust,ivory)
   shelf(4,10,42); sofa(6,61); pot(181,86)
-  frame(139,14,27,23,teal); o(151,25,5,5,ivory); r(144,29,15,4,coral)
+  frame(139,14,27,23,teal); o(151,25,5,5,ivory); r(144,29,15,4,amber)
   tile(133,42,36,40,oak,honey)
   for(let i=0;i<3;i++){tile(136,45+i*11,30,11,wood,honey); r(147,49+i*11,8,2,gold)}
   tableLamp(150,42)
@@ -158,8 +158,8 @@ function office() {
   monitor(91,57,0xe9af77)
   pot(119,57,true); mug(67,57)
   for(let i=0;i<3;i++)r(105+i,58-i*2,9,2,[teal,paper,sun][i])
-  tile(80,71,25,16,rust,coral)
-  tile(79,84,27,6,wood,coral)
+  tile(80,71,25,16,rust,amber)
+  tile(79,84,27,6,wood,amber)
   r(91,90,3,5,ink); r(83,95,19,2,ink)
   lamp(128,17)
 }
@@ -291,9 +291,9 @@ function fortress(x,y,w) {
   for(let i=4;i<w-2;i+=7)r(x+i,y+8,2,5,honey)
 }
 function wasteland(city) {
-  bands(city?[grape,0xc4584b,0xf48c55,0xf9b067,oak,wood]:[plum,0xa4424a,coral,honey,oak,wood])
+  bands(city?[grape,0xc4584b,0xf48c55,0xf9b067,oak,wood]:[plum,0xa4424a,amber,honey,oak,wood])
   o(city?48:112,36,19,19,sun); o(city?48:112,36,16,16,ivory)
-  for(let i=0;i<14;i++)r(i*83%190-18,5+i*4,i*23%48+15,1+i%2,i%2?coral:honey)
+  for(let i=0;i<14;i++)r(i*83%190-18,5+i*4,i*23%48+15,1+i%2,i%2?amber:honey)
   hills(81,29,0xaf5346); hills(84,21,wood)
   if(city) {
     fortress(0,47,192);fortress(70,28,57);fortress(52,17,23);fortress(121,17,23)
@@ -301,7 +301,7 @@ function wasteland(city) {
     o(98,59,15,16,oak); r(83,59,31,26,oak); o(98,60,12,14,ink); r(86,60,25,26,ink)
     for(let x=87;x<111;x+=4) r(x,46,2,12-x%5,plum)
     for(const x of [60,128]) {
-      r(x,36,9,25,rust);r(x+1,37,1,22,coral);star(x+4,45,gold,3)
+      r(x,36,9,25,rust);r(x+1,37,1,22,amber);star(x+4,45,gold,3)
     }
     for(const x of [7,23,154,170]) {
       const top=x%19+24
@@ -372,7 +372,7 @@ function flame(x,y) {
 function palace() {
   bands([ink,0x3d235b,0x66296c,0x883c7b,plum,ink])
   o(96,36,31,31,0xb95187); o(96,36,29,29,0x542451)
-  o(96,36,23,23,0xea738b); o(96,36,21,21,0x55224e)
+  o(96,36,23,23,0xe65e98); o(96,36,21,21,0x55224e)
   for(const x of [0,26,51,131,156,181]) {
     tile(x,-2,12,80,plum,grape);r(x+4,0,4,76,ink)
     for(const y of [5,59,70])tile(x-2,y,16,6,wood,honey)
@@ -393,7 +393,7 @@ function palace() {
     const y=x===19||x===173?86:67
     tile(x-5,y-2,11,27,ink,wood);tile(x-10,y-5,21,7,plum,gold);flame(x,y-6)
   }
-  dust(132,0,108,[rose,coral,gold,lilac])
+  dust(132,0,108,[rose,amber,gold,lilac])
 }
 function reel(x,y) {
   o(x,y,13,13,ink);o(x,y,12,12,oak);o(x-1,y-1,11,11,sun)

@@ -68,7 +68,7 @@ function createReelPainter(canvas,art) {
       '...xxrwwxxxwwrxx..','...xxxrrxxxrrxxx..','....xxppqqqppxx..',
       '..xx.xxpwpwpxx.xx','..xpxxxppppxxxpx.','.xppppxeeeexppppx.',
       'xxpxpxxewwexxpxpx','x..xx..xeex..xx..x','...x....xx....x..'],
-      {x:'#211b38',p:['#614376','#834254','#543787'][wave],q:'#a090cb',w:'#ffe5ab',r:'#ff523b',e:'#dd6940'},2)
+      {x:'#211b38',p:['#614376','#834254','#543787'][wave],q:'#a090cb',w:'#ffe5ab',r:'#f33842',e:'#dd6940'},2)
   }
   const fight=createSiyingPainter(g,{rect,box,disk,line,hero,shine,img,glyph,demon})
   function duel(s,fx) {
@@ -104,7 +104,7 @@ function createReelPainter(canvas,art) {
     for(let i=0;i<4;i++)img('heart',7+12*i,8,10,10)
     for(let i=s.hp;i<4;i++)rect(7+12*i,8,10,10,'#241e39d9')
     for(let i=0;i<3;i++)box(8+i*14,22,13,5,i<s.energy?gold:'#50405b')
-    for(let i=0;i<ReelRules.waves[s.wave].length;i++)box(175-11*i,10,11,7,i<s.enemy?'#ff765b':'#50405b')
+    for(let i=0;i<ReelRules.waves[s.wave].length;i++)box(175-11*i,10,11,7,i<s.enemy?'#ff922f':'#50405b')
   }
   function paint(s,fx) {
     g.clearRect(0,0,192,108)

@@ -25,7 +25,7 @@ function createPeachPainter({rect,box,line,disk,hero,shine}){
     for(let i=0;i<19;i++){
       const x=i*11,y=37+round(sin(i)*6)
       rect(x,y,2,20,'#bb8163')
-      disk(x,y,10,'#eaa194')
+      disk(x,y,10,'#edb575')
       disk(x-2,y-4,9,'#ffc3b6')
       disk(x+3,y-6,4,'#ffded0')
       disk(x,56,8,i%2?'#93bd78':'#799e61')
@@ -43,7 +43,7 @@ function createPeachPainter({rect,box,line,disk,hero,shine}){
     }
     for(const x of [116,168]){
       rect(x,8,1,10,plum);rect(x-3,14,7,17,plum)
-      oval(x,22,6,7,dark);oval(x,22,4,7,'#f36e62')
+      oval(x,22,6,7,dark);oval(x,22,4,7,'#e63848')
       rect(x-1,16,2,12,honey);rect(x-1,31,2,5,dark)
     }
     line(4,56,24,28,plum,5);line(26,28,52,24,plum,4)
@@ -54,7 +54,7 @@ function createPeachPainter({rect,box,line,disk,hero,shine}){
     }
     for(let i=0;i<13;i++){
       const x=(i*37+t*4+3*sin(t+i))%187,y=10+(i*17+t*8)%53
-      rect(x,y,3,1,'#ed8497');rect(x,y+1,2,1,'#ffccce')
+      rect(x,y,3,1,'#ea85b2');rect(x,y+1,2,1,'#ffccce')
     }
   }
   function table(){
@@ -64,7 +64,7 @@ function createPeachPainter({rect,box,line,disk,hero,shine}){
       rect(0,69+10*i,192,1,'#ffce91')
       for(let j=0;j<7;j++)rect((31*j+i*7)%185,72+i*10+j%4,6+j,1,'#cc8c5f')
     }
-    box(29,73,102,31,'#e66973',plum)
+    box(29,73,102,31,'#d44968',plum)
     rect(31,75,98,27,'#ffe4be')
     for(let i=0;i<11;i++)rect(33+i*9,100,5,1,'#df936c')
   }

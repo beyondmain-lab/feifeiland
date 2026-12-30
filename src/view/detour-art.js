@@ -1,7 +1,7 @@
 // 顺路而已 · 192 × 108。场景、棋子、相机里的照片共用像素格。
 const DetourArt=(()=>{
   'use strict'
-  const ink='#242437',night='#2f335b',milk='#fff4d7',apricot='#ffb66b',pink='#f5788d',jade='#3fb9a5'
+  const ink='#242437',night='#2f335b',milk='#fff4d7',apricot='#ffb66b',pink='#ef6ca8',jade='#3fb9a5'
   const patterns=[
     ['...ppp...','..poopp..','..ppppp..','.ooooooo.','..yyoyy..','..yyyyy..','...yyy...','...oyo...','....y....'],
     ['...bbb...','.bboobbb.','bbobbbbbb','bbbbbbbbb','obobobobo','.b..b..b.','..b.b.b..','.b..b..b.','....b....'],
@@ -128,7 +128,7 @@ const DetourArt=(()=>{
         line(x+17,34,x+2,95,ink,3);line(x+17,34,x+32,95,ink,3)
         box(x,13,35,59,milk,'#8e574e');r(x+4,17,27,51,'#416d9d')
         g.save();g.beginPath();g.rect(x+4,17,27,51);g.clip()
-        jelly(seam+side*4,36,3,'#faa3b0')
+        jelly(seam+side*4,36,3,'#faa4c9')
         g.restore()
         r(x-1,72,37,3,'#834a3c')
       }
@@ -188,10 +188,10 @@ const DetourArt=(()=>{
       for(let i=0;i<8;i++)r(57+i*12,78,3,15,'#90c0ab')
       cat(141,89)
       box(2,35,45,35,'#676597');r(5,53,39,14,'#376a96')
-      if(t>.3){r(5,38,39,15,'#f29787');oval(21,49,4,4,milk);r(19,54,5,8,apricot)}
+      if(t>.3){r(5,38,39,15,'#eca24e');oval(21,49,4,4,milk);r(19,54,5,8,apricot)}
       box(7,70,31,18,'#66374e')
     }else{
-      bands(t<.45?['#25345f','#494879','#976282','#e39491']:['#687daf','#ca8fa9','#ffb590','#ffda9c'],14)
+      bands(t<.45?['#25345f','#494879','#976282','#e1a064']:['#687daf','#ca8fa9','#ffb590','#ffda9c'],14)
       const sun=round(61-t*25)
       oval(102,sun,12,12,'#ffca88');oval(102,sun,9,9,milk)
       r(0,55,192,28,'#527c99');r(0,55,192,3,'#bcacb4')

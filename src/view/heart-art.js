@@ -35,7 +35,7 @@ const HeartArt=(()=>{
       r(x-2,y,5,1,c);r(x,y-2,1,5,c)
     }
     function city(){
-      const sky=scene===5 || scene===6?['#8275ac','#d387a5','#efada8','#ffd3ac']:
+      const sky=scene===5 || scene===6?['#8275ac','#d387a5','#f8bf89','#ffd3ac']:
         scene===8?['#31476b','#466185','#668da4','#97b9c0']:['#292651','#48386e','#815184','#ca718f']
       sky.forEach((c,i)=>r(0,16*i,192,30,c))
       for(let i=1;i<37;i++)r(i*43%191,i*27%52,1,1,shine)
@@ -48,7 +48,7 @@ const HeartArt=(()=>{
       for(let i=0;i<30;i++)r(i*31%192,81+i*7%27,6+i%5,1,i%3?'#6c466e':'#db8a93')
     }
     function seat(x,y,w,c){
-      box(x+4,y,w-8,25,c);r(x+7,y+2,w-14,2,'#faad9b')
+      box(x+4,y,w-8,25,c);r(x+7,y+2,w-14,2,'#ffbf80')
       box(x,y+14,w,16,c);r(x+3,y+16,w-6,2,'#ffbf9d')
       r(x+6,y+26,w-12,2,wine)
       for(const a of [x+4,x+w-8])r(a,y+30,4,5,ink)
@@ -58,7 +58,7 @@ const HeartArt=(()=>{
     }
     function flower(x,y){
       r(x-1,y,2,14,'#468975')
-      r(x-4,y-2,9,5,pink);r(x-2,y-4,5,9,'#ff93a2');r(x-1,y-1,3,3,shine)
+      r(x-4,y-2,9,5,pink);r(x-2,y-4,5,9,'#ff9dc5');r(x-1,y-1,3,3,shine)
     }
     function bag(x,y,c){
       box(x+4,y-5,8,10,gold,wine);box(x,y,16,11,c);r(x+2,y+2,12,2,shine);r(x+7,y+5,2,2,gold)
@@ -83,7 +83,7 @@ const HeartArt=(()=>{
         for(let i=0;i<5;i++)r(9,34+i*3,17+i*2,1,shine)
         box(1,61,46,29,'#a9665e')
         box(149,30,39,54,'#705974')
-        for(let i=0;i<6;i++)r(152+i*5,39+i%3,4,22,i%2?gold:'#eca495')
+        for(let i=0;i<6;i++)r(152+i*5,39+i%3,4,22,i%2?gold:'#dfa072')
         r(150,61,37,2,ink)
         seat(46,60,100,'#657499')
       }
@@ -123,12 +123,12 @@ const HeartArt=(()=>{
       for(let i=0;i<16;i++)r(i*12,0,12,12+i%2*4,i%2?shine:pink)
     }else if(scene===6 || scene===7){
       for(let i=0;i<6;i++)light(11+34*i,5+(i%3)*4)
-      seat(37,61,118,scene===6?'#d98077':'#8c4774')
+      seat(37,61,118,scene===6?'#cf8047':'#8c4774')
     }else if(scene===8){
       for(let i=0;i<85;i++)r(i*47%192,(i*77+Math.floor(t*45))%108,1,4,'#b0d7ea')
       for(const x of [14,173]){r(x,30,3,59,ink);box(x-4,19,11,14,gold)}
       r(96,20,2,61,ink)
-      for(let i=0;i<7;i++)r(84-i*6,12+i*3,24+i*12,3,i%2?'#f35870':'#ee4465')
+      for(let i=0;i<7;i++)r(84-i*6,12+i*3,24+i*12,3,i%2?'#ed548d':'#ee4465')
       for(let i=0;i<6;i++)r(48+16*i,32,15,3,'#ad365c')
     }else{
       for(const x of [16,166]){
@@ -147,12 +147,12 @@ const HeartArt=(()=>{
       if(kissing){
         const dx=left?x+7:x-15
         r(dx,y-22,8,6,'#fcefe7');r(dx,y-18,7,2,ink)
-        r(dx,y-16,6,2,'#ff98a0')
+        r(dx,y-16,6,2,'#ffa4bf')
       }
     }
     actor(23,96-gap,true);actor(13,96+gap,false)
     if(kissing){
-      r(93,73,6,2,'#ed8291')
+      r(93,73,6,2,'#dd5c8d')
       token(g,4,85,15-round(2*Math.sin(5*t)),2)
       star(66,30,gold);star(125,24,shine)
     }
@@ -162,7 +162,7 @@ const HeartArt=(()=>{
       token(g,0,x-10,60,2)
     }
     if(scene===6){
-      box(57,82,78,14,'#ee9f84')
+      box(57,82,78,14,'#e1a45e')
       r(69,83,21,3,shine);token(g,1,74,74,1)
       const x=71+round(27*near),y=80-round(7*near)
       r(x-10,y+1,12,2,'#fcefe7')
@@ -181,7 +181,7 @@ const HeartArt=(()=>{
     }
     if(scene===8 && near>.5){
       r(92,78,8,3,'#fcefe7')
-      r(95,78,2,2,'#e4918a')
+      r(95,78,2,2,'#de799d')
     }
     if(visit && scene===0)bag(88,73,pink)
     if(visit && scene===1)box(84,68,24,17,shine)
