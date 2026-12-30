@@ -68,6 +68,53 @@ function patrol(){
     })
   })
 }
+// 码头只出现像素菲。直接取戴盔站姿作底，按原画坐标替换右臂，避免缩放时手和帽檐错位。
+function saluteSheet(patrolSheet){
+  const row=cast.characters.findIndex(person=>person.name==='王一菲')
+  const stand=draw(33,44,()=>{
+    for(let y=0;y<44;y++)for(let x=0;x<33;x++)
+      d(x,y,patrolSheet.p[(row*44+y)*patrolSheet.w+x])
+  })
+  // 手掌并拢，抬起时略弯手腕，敬礼时只用指尖轻触盔沿。
+  const lift=[
+    '....XX',
+    '...XFFX',
+    '...XFBX',
+    '..XxxX',
+    '..XxwX',
+    '.XxwXX',
+    '.XxwwxXX',
+    '..XXKwwxXX',
+    '....XXXKxx'
+  ]
+  const hold=[
+    '......XFX',
+    '....XXFFX',
+    '...XFFBX',
+    '...XxxX',
+    '..XxwX',
+    '..XxwX',
+    '.XxwX',
+    '.XxwX',
+    'XxwwX',
+    'XxwwXX',
+    '.XxwwxXX',
+    '..XXKwwxXX',
+    '....XXXKxx'
+  ]
+  const color=key=>parseInt(cast.palette[key].slice(1),16)
+  return draw(33*3,44,()=>{
+    pixel.put(stand,0,0)
+    for(const [left,arm] of [[33,lift],[66,hold]]){
+      pixel.put(stand,left,0)
+      // 让袖子从肩线起，原先垂在身侧的手收回后露出长发。
+      d(left+12,11+24,color('g'))
+      arm.forEach((line,i)=>Array.from(line).forEach((key,j)=>{
+        if(key!=='.')d(left+4+j,11+24-arm.length+i,color(key))
+      }))
+    }
+  })
+}
 function bike(){
   return draw(45,26,()=>{
     for(const x of [7,37]){
@@ -171,10 +218,7 @@ function trinkets(){
   const hat=draw(33,27,()=>cast.characters.find(a=>a.name==='王一菲').rows.slice(0,27).forEach((row,y)=>{
     Array.from(row).forEach((c,x)=>{if(c!=='.')d(x,y,parseInt(cast.palette[c].slice(1),16))})
   }))
-  const salute=draw(14,12,()=>{
-    path([11,8,1,5,6,1],ink,3);path([11,9,2,6,6,2],foam,2);r(6,0,5,3,0xffd2ae)
-  })
-  return {helmet:helmet(),bike:bike(),shoes,board,hat,vinyl,pendant:pendant(false),shine:pendant(true),salute}
+  return {helmet:helmet(),bike:bike(),shoes,board,hat,vinyl,pendant:pendant(false),shine:pendant(true)}
 }
 function landmarks(port,pier,shop){
   const x=port.x-29,y=port.y-13
@@ -301,6 +345,7 @@ function scenic(key){
 function images(){
   const props=trinkets()
   props.patrol=patrol()
+  props.salute=saluteSheet(props.patrol)
   props.ride=riders()
   return Object.keys(props).map(k=>['life-'+k,props[k]]).concat(
     ['dock','shop','dance','academy','lake'].map(k=>['life-'+k,scenic(k)]))

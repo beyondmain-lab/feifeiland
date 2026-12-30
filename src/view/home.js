@@ -10,6 +10,7 @@
   const {progress,program}=ReelRules
   const state = progress.reset({ night: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches })
   let platform
+  let savedLetter
   let canWrite = false
   let pending = Promise.resolve()
   function storageUnavailable() {
@@ -47,6 +48,7 @@
       // 旧探访编号仅随存档保留，不再参与到站或解锁。
       if (Array.isArray(saved.found)) state.found = [0,1,2].filter(i => saved.found.includes(i))
       progress.restoreOpened(state,saved.opened)
+      savedLetter=saved.letterReceived
     }
     canWrite = true
   } catch (error) { storageUnavailable() }
@@ -107,12 +109,14 @@
     else map.rejoin(id)
   },()=>explore(false))
   IslandAlbum.connect(theatre.paintScene,state,store)
+  // 相册已过滤失效照片键，再判断旧档是否需要首次来信。
+  state.letterReceived=progress.receivedLetter(state,savedLetter)
   const campus=createCampusGallery(panel,openPanel,active=>map.frameCampus(active))
   const map = createIslandMap(state, theatre, stop => {
     if (stop.id==='light') return openTea(stop)
     if (stop.id==='academy' || stop.id==='dance') return life.visit(stop.id)
     if (progress.treasures[stop.id]) return life.visit(stop.id)
-  }, {openPanel,store,lifeArt:site=>life.art(site),night:()=>{if(!state.night)change('night')}})
+  }, {openPanel,store,guide:()=>readPost('guide'),lifeArt:site=>life.art(site),night:()=>{if(!state.night)change('night')}})
 
   // 每次落座重新开始，点心和对白不进入存档。
   const replies = {
@@ -129,7 +133,7 @@
   const life=createIslandLife(state,store,map,theatre,openPanel,(id,back)=>{
     const stop=IslandTrails.stops.find(place=>place.id===id)
     campus(stop,previews[id][0],previews[id][1],back)
-  })
+  },()=>readPost('letter'))
   const teaHouse=createTeaHouse(panel,replies,life)
   function openTea(stop) {
     openPanel('tea',stop.name)
@@ -146,6 +150,7 @@
     ;(active ? $('#onward') : $('#start')).focus({preventScroll:true})
   }
   function openPanel(id,heading) {
+    panel.classList.toggle('post-open',id==='island-post')
     panel.classList.toggle('prefs-open',id==='settings')
     panel.classList.toggle('log-open',id==='island-progress')
     stage.classList.toggle('prefs-active',id==='settings' || id==='island-progress')
@@ -163,7 +168,46 @@
     rewards.refresh()
     life.book()
   }
-  $('#start').addEventListener('click', () => explore(true))
+  // 共用同一封信。首次收信和主动重读都不新增收藏，不改变剧场解锁。
+  const post=$('#island-post')
+  const postPages={
+    welcome:['welcome-letter','写给登岛的你','收好信，去岛上看看'],
+    letter:['welcome-letter','写给登岛的你','放回纪念册'],
+    guide:['play-guide','登岛须知','回到地图'],
+    about:['about-island','关于菲来岛','返回设置']
+  }
+  function readPost(source){
+    const [page,title,done]=postPages[source]
+    post.dataset.source=source
+    for(const article of post.querySelectorAll('article'))article.hidden=article.id!==page
+    $('#post-skip').hidden=source!=='welcome'
+    $('#post-done').textContent=done
+    openPanel('island-post',title)
+    $('#post-paper').scrollTop=0
+    if(page==='welcome-letter' && !state.letterReceived){
+      state.letterReceived=true
+      store()
+    }
+  }
+  $('#start').addEventListener('click',()=>{
+    explore(true)
+    if(!state.letterReceived)readPost('welcome')
+  })
+  $('#about-open').addEventListener('click',()=>readPost('about'))
+  $('#post-skip').addEventListener('click',dismissPanel)
+  $('#post-done').addEventListener('click',dismissPanel)
+  panel.addEventListener('cancel',event=>{
+    if(post.hidden)return
+    if(post.dataset.source==='letter'){
+      event.preventDefault()
+      openPanel('book','小岛纪念册')
+      $('#letter-open').focus({preventScroll:true})
+    }else if(post.dataset.source==='about'){
+      event.preventDefault()
+      openPanel('settings','小岛设置')
+      $('#about-open').focus()
+    }
+  })
   $('#map-theatre').addEventListener('click',()=>theatre.open())
   $('#home').addEventListener('click', () => explore(false))
   for (const id of ['#collection','#archives']) $(id).addEventListener('click', archive)

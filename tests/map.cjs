@@ -5,7 +5,16 @@ const {main,roads,stops,forward,destination,route,distance,nearest,at,onward} = 
 const {images} = require('../tools/map.cjs')
 const {png} = require('../tools/pixels.cjs')
 const {collect,readSource} = require('../tools/release.cjs')
-const {resolveIslandTraveler,ridingPose} = require('../src/view/map.js')
+const {resolveIslandTraveler,ridingPose,dockNotice} = require('../src/view/map.js')
+for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1440,810]]){
+  for(const full of [false,true]){
+    const scale=full?Math.min((width-12)/512,Math.max(140,height-128)/372):height<400?2:3
+    const {dx,dy}=dockNotice(scale,full,width,height)
+    const half=full?35:42
+    assert(dx-half>=40 && dx+half<width/2,'木牌应避开登岛人物和码头名牌，窄屏不出界')
+    assert(dy+19*scale>=(full?38:48) || dx-half-53*scale>=45,'木牌触区不与北舞路牌重叠')
+  }
+}
 // 相同的轮胎位移对应同一帧。上下行保留朝向，折返时调转车头。
 for(const unit of [1,2,3,4,5]){
   for(let frame=0;frame<=6;frame++){
@@ -399,6 +408,24 @@ for(let row=0;row<characters.length;row++){
       assert(!hoodColors.includes(point(x,y)),'帽齿、尖角和帽领不能叠在保安造型上')
   }
 }
+const salute=mapArt.get('life-salute')
+assert.deepEqual([salute.w,salute.h],[33*3,44])
+const salutePixel=(frame,x,y)=>salute.p[y*salute.w+33*frame+x]
+for(let frame=0;frame<3;frame++){
+  for(let y=0;y<44;y++)for(let x=0;x<33;x++){
+    const face=x>=12 && y>=25 && y<=31
+    if(frame && x>=4 && x<=13 && y>=22 && y<=35 && !face)continue
+    assert.equal(salutePixel(frame,x,y),guardPixel(faye,0,x,y),'敬礼不移动盔沿、五官、另一只手和脚点')
+  }
+  if(frame){
+    assert.notEqual(salutePixel(frame,12,35),guardPixel(faye,0,12,35),'抬臂时不能留下垂手')
+    assert.equal(salutePixel(frame,13,34),guardPixel(faye,0,14,34),'衣袖与肩部连在一起')
+  }
+}
+assert.equal(salutePixel(2,11,22),guardPixel(faye,0,12,35),'敬礼的指尖贴在盔沿下方')
+const skin=guardPixel(faye,0,12,35)
+const handWidth=y=>Array.from({length:13},(_,x)=>salutePixel(2,x,y)).filter(c=>c===skin).length
+assert.deepEqual([22,23,24].map(handWidth),[1,2,2],'指尖收窄，掌心并拢')
 for (const [name,img] of mapArt) {
   if(name==='life-bike'){
     // 坐姿沿用长车座和原车轮廓。

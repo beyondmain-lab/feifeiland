@@ -187,20 +187,25 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   }
   function down(id,key){
     if(!active || active.phase!=='walk'||active.poster)return
+    if(key==='hide')return press(key)
     held.set(id,key)
     if(key==='jump')press('jump')
   }
   function pad(key,label){
     const b=element('button',desk,key,label)
     if(key==='jump')curtainIcon(element('canvas',b,''),'jump')
-    b.setAttribute('aria-label',key==='jump'?label:key==='left'?'向左':'向右')
+    if(key!=='hide')b.setAttribute('aria-label',key==='jump'?label:key==='left'?'向左':'向右')
     b.addEventListener('pointerdown',e=>{
       if(e.button!==0)return
       e.preventDefault();b.setPointerCapture(e.pointerId);down(e.pointerId,key)
     })
     for(const k of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,e=>held.delete(e.pointerId))
     b.addEventListener('contextmenu',e=>e.preventDefault())
-    b.addEventListener('click',e=>{if(e.detail===0 && key==='jump')press(key)})
+    // 触屏双指时不一定派发 click。躲藏和跳跃在按下时处理，键盘仍能单独激活。
+    b.addEventListener('click',e=>{
+      if((e.detail===0 || !window.PointerEvent) && (key==='jump'||key==='hide'))press(key)
+    })
+    return b
   }
   film.addEventListener('keydown',e=>{
     if(!active||e.ctrlKey||e.altKey||e.metaKey)return
@@ -358,7 +363,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
       if(s.free)button(stats,'回舞台',()=>press('closet'),'curtain-return')
       else ticket(s)
       pad('left','←');pad('right','→')
-      const hide=command('','hide','hide')
+      const hide=pad('hide','')
       curtainIcon(element('canvas',hide,''),'hide')
       hideLabel=element('span',hide,'','躲藏')
       pad('jump','跳跃')
