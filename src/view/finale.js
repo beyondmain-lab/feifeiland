@@ -20,7 +20,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
     if(backdrop){backdrop.onload=null;backdrop=null}
     if(print){print.remove();print=null}
     if(sky){sky.remove();sky=null}
-    film.classList.remove('finale-lit','finale-dim','finale-gallery','finale-night','closing-frame','finale-river')
+    film.classList.remove('finale-lit','finale-dim','finale-gallery','finale-night','closing-frame','finale-river','finale-options')
     screen.removeAttribute('aria-describedby')
   }
   function show(people,fromBook=false){
@@ -391,6 +391,7 @@ function createFinaleView({film,canvas,stats,mission,desk,cue,note,element,state
       const q=rules.questions[phase==='memory'?lit-1:lit]
       screen.setAttribute('aria-describedby','reel-stats mission')
       film.classList.toggle('finale-gallery',gallery)
+      film.classList.toggle('finale-options',phase==='question' || phase==='meet' || ending)
       film.classList.toggle('finale-lit',phase==='memory' || ending)
       film.classList.toggle('finale-dim',!!wrong)
       desk.className=''

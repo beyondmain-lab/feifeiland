@@ -11,6 +11,13 @@
   background:#ffe8c5; padding:4px; border:2px solid #fff1d4; border-bottom-width:10px; box-shadow:0 3px #966445;
 }
 [data-reel="detour"] #commands .detour-page { text-align:left; padding-left:9px; border-left:5px solid var(--season) }
+.detour-pages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+:is(.stacked.narrow,.compact) #theatre.detour-index .detour-pages {
+  grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
+}
+:is(.stacked.narrow,.compact) #theatre.detour-index #screening #commands .detour-page {
+  padding:2px 3px; line-height:1.3; font-size:14px; text-wrap:balance;
+}
 #theatre.detour-story #cue { color:#412e38; background:#fce9ca; padding:12px; border-left:4px solid var(--accent) }
 #theatre.detour-story .detour-aside { background:#efd4b3; color:#693d37; border-left:2px solid #aa614c }
 #theatre[data-reel="detour"] .heart-board button[aria-pressed=true] { box-shadow:inset 0 0 0 3px #ffe494; background:#724a50 }
@@ -28,10 +35,73 @@
 #theatre[data-reel="detour"] .heart-board button { background:#396378 }
 #theatre[data-reel="detour"] .heart-board button:nth-child(2n) { background:#2e5068 }
 #theatre[data-reel="detour"] .heart-board button.pop { background:#fbce7f }
-.wide-play[data-reel="detour"] .heart-puzzle { max-width:calc(var(--play-h) - 153px) }
-.low .wide-play[data-reel="detour"] .heart-puzzle { max-width:calc(var(--play-h) - 112px); min-width:172px }
 .wide-play.detour-story #cue { font-size:14px; margin-top:4px }
 .wide-play.detour-story .detour-aside { margin-top:5px; padding:3px 6px; font-size:12px }
 .wide-play.detour-story #commands { margin:8px 0 4px }
-.stacked.short .heart-match[data-reel="detour"] .film-gate { max-width:212px }
-.stacked.short [data-reel="detour"] .heart-puzzle { max-width:264px }
+
+/* 八关共用同一棋盘。两行反馈常驻，不随选中、连消或无效交换挤动棋子。 */
+#theatre.detour-fit .reel-top { padding:1px 8px; min-height:48px }
+#theatre.detour-fit #reel-title { font-size:17px }
+#theatre.detour-fit #reel-kicker { display:none }
+#theatre.detour-fit #reel-desk {
+  display:grid; grid-template:auto auto / minmax(0,1fr) auto; gap:4px 6px;
+  align-items:center; align-self:center; margin:0; padding:0; max-height:none; overflow:visible;
+}
+#theatre.detour-fit #mission { font-size:15px; line-height:1.3; letter-spacing:0 }
+#theatre.detour-fit #commands { margin:0; grid-template-columns:auto auto; gap:6px }
+#theatre.detour-fit #commands button { min-width:48px; padding:3px 8px; font-size:14px }
+#theatre.detour-fit #cue {
+  grid-column:1 / -1; margin:0; padding:0; min-height:2.8em; line-height:1.4;
+  font-size:14px; display:grid; align-items:center; text-align:center; text-wrap:balance;
+}
+#theatre.detour-fit .heart-puzzle {
+  width:var(--board-size); min-width:0; max-width:100%; align-self:center; padding:4px;
+}
+#theatre.detour-fit .match-goals { font-size:13px; padding:0 0 5px; gap:4px }
+#theatre.detour-fit .match-double .heart-icon { width:22px }
+#theatre.detour-fit .film-gate { width:100%; max-width:var(--art-size); place-self:center }
+#theatre.detour-fit .reel-foot { display:flex; min-height:46px; padding:0 8px; font-size:13px; line-height:1.35 }
+#theatre.detour-fit #replay { min-width:44px }
+.stacked #theatre.detour-fit #screening {
+  display:grid; grid-template:auto auto auto / minmax(0,1fr); padding:6px 8px; gap:6px;
+  align-content:safe center;
+}
+.stacked #theatre.detour-fit .heart-puzzle { grid-area:3 / 1 }
+.stacked #theatre.detour-fit.detour-aside-art #screening {
+  grid-template:auto auto auto auto / minmax(0,var(--art-size)) minmax(0,1fr);
+}
+.stacked #theatre.detour-aside-art .film-gate { grid-area:1 / 1 / 3 }
+.stacked #theatre.detour-aside-art #reel-desk { display:contents }
+.stacked #theatre.detour-aside-art #mission { grid-area:1 / 2 }
+.stacked #theatre.detour-aside-art #commands { grid-area:2 / 2 }
+.stacked #theatre.detour-aside-art #cue { grid-area:3 / 1 / 4 / -1 }
+.stacked #theatre.detour-aside-art .heart-puzzle { grid-area:4 / 1 / 5 / -1 }
+
+/* 横屏不继承通用操作台的 min-height:0。反馈和页脚各自按换行撑高，余量给插图。 */
+.compact #theatre[open].wide-play.detour-fit {
+  width:var(--usable-width); height:var(--usable-height); max-width:none; max-height:none;
+  grid-template:
+    "bar     bar      bar"    max-content
+    "art     art      board"  minmax(min-content,1fr)
+    "chapter actions  board"  max-content
+    "message message  board"  max-content
+    "footer  footer   board"  max-content
+    / minmax(0,1fr) max-content var(--board-size);
+  padding:0 8px; column-gap:8px; overflow:auto;
+}
+.compact #theatre.detour-fit #screening,
+.compact #theatre.detour-fit #reel-desk { display:contents }
+.compact #theatre.detour-fit .reel-top { grid-area:bar }
+.compact #theatre.detour-fit .film-gate { grid-area:art; margin-block:4px }
+.compact #theatre.detour-fit #mission { grid-area:chapter; align-self:center; text-align:center }
+.compact #theatre.detour-fit #commands { grid-area:actions; min-height:44px }
+.compact #theatre.detour-fit #cue {
+  grid-area:message; margin-block:4px; overflow-wrap:anywhere; color:var(--cream);
+}
+.compact #theatre.detour-fit .reel-foot { grid-area:footer; min-width:0 }
+.compact #theatre.detour-fit #reel-note { white-space:normal; overflow-wrap:anywhere }
+.compact #theatre.detour-fit .heart-puzzle { grid-area:board }
+.compact #theatre.detour-split .reel-top { grid-area:1 / 1 / 2 / 3; padding-inline:0 }
+.compact #theatre.detour-split .heart-puzzle { grid-row:1 / -1 }
+.compact #theatre.detour-split #reel-back { margin-right:4px; padding-right:4px }
+.compact #theatre.detour-split #reel-title { font-size:16px }

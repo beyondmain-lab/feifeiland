@@ -228,20 +228,33 @@ html:not(.still) #life-view.riding #life-prop,html:not(.still) #life-view.riding
 /* 活页索引常驻前后翻页键，窄屏横向滚动书签。 */
 #panel.book-open #leaf-nav {
   position:absolute; bottom:100%; margin-bottom:5px; left:23%; right:12%;
-  display:flex; align-items:center; gap:3px; color:#fff1d1;
+  display:grid; grid-template-columns:44px minmax(0,1fr) max-content 44px;
+  align-items:center; gap:3px; color:#fff1d1;
 }
 #panel.book-open.enlarged #leaf-nav { display:none }
 #panel.book-open #leaf-nav #album-tabs {
-  position:relative; display:flex; inset:auto; width:auto; margin:0; max-width:none; min-width:0; flex:1;
+  position:relative; display:flex; inset:auto; width:100%; margin:0; max-width:none; min-width:0;
   overflow-x:auto; scrollbar-width:none; padding-top:5px; gap:4px; overscroll-behavior-x:contain;
+  container-type:inline-size; scroll-snap-type:x mandatory;
 }
 #leaf-nav #album-tabs::-webkit-scrollbar { display:none }
 #panel.book-open #leaf-nav #album-tabs button {
   flex:none; padding:5px 12px; white-space:nowrap; font:700 15px/1.3 var(--ui);
+  scroll-snap-align:start;
+}
+/* 以纸签实际剩余宽度排整签。页码和翻页键始终在滚动区外。 */
+@supports (container-type:inline-size) {
+  #panel.book-open #leaf-nav #album-tabs button { flex-basis:calc((100% + 4px) / var(--visible-tabs,1) - 4px) }
+  @container (min-width:216px) { #album-tabs button { --visible-tabs:2 } }
+  @container (min-width:326px) { #album-tabs button { --visible-tabs:3 } }
+  @container (min-width:436px) { #album-tabs button { --visible-tabs:4 } }
+  @container (min-width:546px) { #album-tabs button { --visible-tabs:5 } }
+  @container (min-width:656px) { #album-tabs button { --visible-tabs:6 } }
+  @container (min-width:766px) { #album-tabs button { --visible-tabs:7 } }
 }
 #panel.book-open #leaf-nav #album-tabs button[aria-pressed=true] { transform:translateY(-3px) }
 #leaf-nav > button { min-width:42px; height:44px; font:700 28px/1 var(--ui); color:inherit; background:#3f1b2180; border-radius:4px }
-#leaf-count { font-size:13px; white-space:nowrap }
+#leaf-count { padding-inline:5px; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap }
 #book-pages { padding:var(--book-edge); color:#48332a; text-align:left }
 #book-pages h3 { margin:0 0 12px; font:800 18px/1.5 var(--serif); color:#1b5652 }
 .leaf-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:start }

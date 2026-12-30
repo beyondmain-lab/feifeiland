@@ -1,15 +1,47 @@
 'use strict'
+// 用安全区内的逻辑尺寸。优先保留五个 44px 触点，再给手账插图分配高度。
+function detourFit({width,height,landscape,compact}){
+  if(landscape && !compact)return null
+  const aside=!landscape && height<=640
+  // 横屏宿主上下占位较大时，把标题移到左栏，右栏不必缩小棋格。
+  const split=landscape && height<325 && width>=560
+  const budget=landscape?height-(split?36:80):aside?height-288:height-254
+  const maxBoard=landscape?Math.min(364,width-238):Math.min(364,width-16)
+  // 边框与内边距各侧共 6px，四道棋缝各 3px。棋格取整以保持像素对齐。
+  const desired=landscape || aside?budget:budget*.74
+  const cell=Math.max(44,Math.floor((Math.min(maxBoard,desired)-24)/5))
+  const board=cell*5+24
+  const artHeight=landscape?Math.max(74,height-230):aside?82:Math.max(72,budget-board)
+  const art=Math.floor((artHeight-20)*16/9)+12
+  return {board,art,aside,split}
+}
+if(typeof module!=='undefined')module.exports={detourFit}
+
 function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state,store,toMap}){
   const {chapters,tokens,ready,earn,finish}=DetourRules
   const {deal}=HeartRules
   const panel=desk.parentNode,screen=panel.parentNode
   let sheet,run,board,puzzle,frame,fresh
+  function layout(){
+    const fit=puzzle && detourFit(IslandViewport.current)
+    film.classList.toggle('detour-fit',!!fit)
+    film.classList.toggle('detour-aside-art',!!fit && fit.aside)
+    film.classList.toggle('detour-split',!!fit && fit.split)
+    if(fit){
+      film.style.setProperty('--board-size',fit.board+'px')
+      film.style.setProperty('--art-size',fit.art+'px')
+    }else{
+      film.style.removeProperty('--board-size')
+      film.style.removeProperty('--art-size')
+    }
+  }
+  window.addEventListener('islandlayout',()=>{if(puzzle)layout()})
   function release(){if(puzzle)puzzle.release()}
   function stop(){
     release()
     cancelAnimationFrame(frame)
-    if(puzzle){puzzle.stop();puzzle=null}
-    film.classList.remove('heart-match','heart-play','detour-story','closing-frame')
+    if(puzzle){puzzle.stop();puzzle=null;layout()}
+    film.classList.remove('heart-match','heart-play','detour-story','detour-index','closing-frame')
     delete film.dataset.season
   }
   function reset(heading,title,body,help){
@@ -87,9 +119,12 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
       complete?'从前要多坐三站，现在一起回家。':'翻开读过的一页，或继续沿着这条路走。',
       '手账按本机进度保存。重玩保留已读故事。')
     paint(n?n-1:0,n?1:0)
+    film.classList.add('detour-index')
     canvas.setAttribute('aria-label','四季手账 · '+(n?chapters[n-1].detail:chapters[0].where))
+    const pages=element('div',desk,'detour-pages wide')
     chapters.forEach((c,i)=>{
-      const page=button((i+1)+' · '+(i<n?c.title:c.season+' · 待续'),()=>story(i,true),'detour-page')
+      const page=element('button',pages,'detour-page',(i+1)+' · '+(i<n?c.title:c.season+' · 待续'))
+      page.addEventListener('click',()=>story(i,true))
       page.dataset.season=c.season
       page.disabled=i>=n
     })
@@ -103,7 +138,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
   function grid(){
     const i=run.seen,c=chapters[i]
     reset(heading(i),'第 '+(i+1)+' 关 · '+c.title,'',
-      '有效交换算一步，连消多得分。步数与积分都达标即可翻开新一页。')
+      '消除计步，连消加分。双目标达标可翻页。')
     film.dataset.season=c.season
     film.classList.add('heart-match')
     canvas.setAttribute('aria-label',c.where+' · '+c.title)
@@ -123,6 +158,7 @@ function createDetourView({film,canvas,stats,mission,desk,cue,note,element,state
       },
       openStory(){story(i,false)}
     })
+    layout()
   }
   function show(people){
     fresh=false

@@ -112,6 +112,8 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
     pointer.style.left=rules.level(s)+'%'
     const z=rules.zone(s)
     let text=['偏低','正好','偏高'][z+1]
+    if(s.step===1)text=s.washes?text+' · 沥水 +'+rules.points(s)+' 分':'先轻洗一次'
+    if(s.step===2)text+=' · 搅拌 +'+rules.points(s)+' 分'
     if(s.step===4){
       if(s.burnt)text='焦了一点'
       else if(s.hot>0)text='快撤柴！'
@@ -213,8 +215,8 @@ function createPeachView({film,canvas,objects,stats,mission,desk,cue,note,elemen
       stats.textContent=''
       element('div',stats,'peach-order','「'+order+'」')
       element('span',stats,'',rules.steps[s.step]+' · '+s.score+' 分')
-      mission.textContent=['点亮起的桃花 '+s.picked.length+'/3',s.soaking?'洗到绿区后沥水':'桃花入水',
-        mixing?'绿区搅拌 '+s.mixes.length+'/'+rules.turns:'四样食材入盆 '+s.added.length+'/4',
+      mission.textContent=['点亮起的桃花 '+s.picked.length+'/3',s.soaking?'绿区沥水得分更高':'桃花入水',
+        mixing?'搅拌次数 '+s.mixes.length+'/'+rules.turns:'四样食材入盆 '+s.added.length+'/4',
         '点亮桃花阵 '+s.shaped.length+'/5',s.burnt?'换一笼吧':s.fire?'绿区转小火，保持 '+rules.steamTime+' 秒':'入笼生火',
         s.plate?'交给客人':'桃花糕出笼'][s.step]
       const main=(key,label)=>button(desk,s,key,label,'wide major')

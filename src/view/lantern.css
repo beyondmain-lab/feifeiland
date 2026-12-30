@@ -372,6 +372,10 @@ html:not(.stacked) #theatre.lamp-guided #cue { grid-area:2/1; min-height:var(--g
 .stacked [data-lamp=end] .film-stamp { bottom:5% }
 .stacked .lamp-dock { position:relative; height:auto; padding:6px 10px; flex-wrap:wrap; justify-content:center }
 .stacked .lamp-route { flex:1 0 100%; max-width:none; margin-bottom:12px }
+.stacked.narrow #theatre.lamp-guided #reel-desk #cue { margin:4px 0; padding:.35em .55em; min-height:3.6em }
+.stacked.narrow #theatre.lamp-guided #mission { margin:4px 0 }
+.stacked.narrow #theatre.lamp-guided #commands { margin:4px 0 }
+.stacked.narrow #theatre.lamp-guided .lamp-route { margin-bottom:6px }
 .stacked .lamp-dock .lamp-book,.stacked #theatre[data-lamp] .lamp-forward { margin:0 .15em; padding:.2em .55em }
 .stacked #theatre .lamp-spot.inspect { min-height:44px }
 .stacked .lamp-spot .lamp-tag { font-size:13px; min-width:44px; padding:2px 4px }

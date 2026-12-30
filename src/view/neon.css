@@ -22,6 +22,14 @@
 }
 [data-reel="neon"] .tabs .tailored::after { content:"✓"; color:#a1f5d1 }
 [data-reel="neon"] #commands .neon-item { border-radius:10px 2px; font-weight:700 }
+#theatre[data-reel="neon"] #commands .neon-suggested {
+  color:#ffe7ac; border-color:#ffcb74; box-shadow:inset 0 0 0 1px #ffcb74;
+}
+[data-reel="neon"] .neon-reminder {
+  flex:1 1 0; min-width:0; padding:0 6px; color:#ffda93; text-align:right;
+  font:700 14px/1.3 var(--ui); text-wrap:balance;
+}
+.stacked [data-reel="neon"] .neon-reminder { font-size:12px; padding:0 4px }
 [data-reel="neon"] #commands [data-neon="remove"] { border-color:#ee8b83; color:#ffc9b8 }
 #theatre[data-reel="neon"] #reel-note .neon-primary { background:#96354b; border-radius:20px }
 #theatre[data-reel="neon"] #reel-note .neon-ready { background:#b5384f; box-shadow:0 0 9px #ffb36580 }
@@ -76,4 +84,68 @@
 .wide-play[data-reel="neon"] .film-gate { align-self:center; padding:8px 3px }
 .stacked [data-reel="neon"] #reel-desk { max-height:calc(44 * var(--unit)); overflow:auto; padding:3px }
 .stacked [data-reel="neon"] #reel-note { flex-wrap:wrap }
+.neon-hints summary { cursor:pointer; line-height:44px; font-size:14px; color:#ffdbb6 }
+.stacked.narrow #theatre[data-reel=neon]:not(.closing-frame) #screening {
+  --mirror-width:min(100%,max(224px,(var(--usable-height) - 465px) * 16 / 9));
+  grid-template-rows:auto minmax(0,1fr); min-height:0;
+}
+.stacked.narrow #theatre[data-reel=neon]:not(.closing-frame) .film-gate {
+  width:var(--mirror-width); justify-self:center;
+}
+.stacked.narrow #theatre[data-reel=neon]:not(.closing-frame) #reel-desk {
+  min-height:0; max-height:100%; padding:2px;
+}
+:is(.stacked.narrow,.compact) #theatre[data-reel=neon]:not(.closing-frame) #reel-stats {
+  display:inline-block; margin:0 12px 0 0; letter-spacing:0;
+}
+:is(.stacked.narrow,.compact) #theatre[data-reel=neon]:not(.closing-frame) #mission { display:inline-block }
+:is(.stacked.narrow,.compact) [data-reel=neon] #commands.neon-wardrobe { grid-template-columns:repeat(6,minmax(0,1fr)) }
+:is(.stacked.narrow,.compact) [data-reel=neon] .neon-item { grid-column:span 2 }
+:is(.stacked.narrow,.compact) [data-reel=neon] [data-neon^="side:"] { grid-column:span 3 }
+.stacked.narrow [data-reel=neon] .neon-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+:is(.stacked.narrow,.compact) [data-reel=neon] .neon-grid.tabs { grid-template-columns:repeat(6,minmax(0,1fr)); padding-bottom:3px; gap:4px }
+:is(.stacked.narrow,.compact) [data-reel=neon] #commands .tabs button { padding:1px; line-height:1.2 }
+:is(.stacked.narrow,.compact) [data-reel=neon] .tabs :is(.requested,.tailored)::after { display:block; margin:1px auto 0 }
+:is(.stacked.narrow,.compact) #theatre .neon-tasks button { min-height:44px }
 .wide-play[data-reel="neon"] #cue { font-size:12px }
+
+/* 横屏把右栏留给六个分类或五种版式。展开提示和额外动作仍可在栏内滚动。 */
+.compact #theatre.wide-play[open][data-reel=neon]:not([data-opening],.closing-frame) {
+  --play-w:var(--usable-width); --play-h:var(--usable-height);
+  width:var(--play-w); height:var(--play-h); max-width:1050px;
+}
+.compact #theatre.wide-play[data-reel=neon]:not(.closing-frame) #screening {
+  grid-template-columns:minmax(0,1fr) clamp(304px,49%,432px); gap:8px; padding:4px 8px;
+}
+.compact [data-reel=neon]:not(.closing-frame) #reel-desk { padding:2px }
+.compact [data-reel=neon]:not(.closing-frame) #commands { margin:4px 0; gap:4px }
+.compact [data-reel=neon]:not(.closing-frame) #cue { margin:0; font-size:13px }
+
+/* 短竖屏暗房也用五列，长版式名在按钮内换行，为边框腾出两行高度。 */
+.stacked.narrow.short [data-reel=neon] .neon-grid:is(.formats,.titles),
+.compact [data-reel=neon] .neon-grid:is(.formats,.titles) {
+  grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px;
+}
+.stacked.narrow.short [data-reel=neon] #commands :is(.formats,.titles) button,
+.compact [data-reel=neon] #commands :is(.formats,.titles) button {
+  padding:2px; line-height:1.25; text-wrap:balance;
+}
+.stacked.narrow.short [data-reel=neon] #commands strong,
+.compact [data-reel=neon] #commands strong { margin:0; line-height:1.35 }
+
+/* 相册始终分三排：翻页、照片工具、下一步。导出与移除确认在原排内切换。 */
+.neon-album .neon-tools,.neon-album .neon-actions {
+  display:grid; gap:6px; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
+}
+.neon-album .neon-actions { grid-template-columns:minmax(0,2fr) minmax(0,3fr) }
+[data-reel=neon] #commands.neon-album :is(button,.neon-file) {
+  min-width:0; min-height:44px; padding:3px 2px; line-height:1.3; text-wrap:balance;
+}
+.neon-album .neon-file { display:grid; place-items:center }
+[data-reel=neon] #reel-note .result-map { display:inline-flex; align-items:center; gap:4px }
+:is(.stacked.narrow,.compact) [data-reel=neon] #reel-note button { min-width:44px }
+:is(.stacked.narrow,.compact) [data-reel=neon] #commands.neon-album + #cue { margin-top:0; line-height:1.4 }
+:is(.stacked.narrow,.compact) #theatre.neon-themes #commands button {
+  grid-column:auto; padding:4px; line-height:1.3; text-align:center;
+}
+:is(.stacked.narrow,.compact) #theatre.neon-themes .neon-theme small { margin-top:2px }

@@ -4,7 +4,14 @@ function curtainRecordState(muted,level,playing){
   if(!level)return {label:'音乐 0%',hint:'请到设置中调高背景音乐音量。',disabled:true,playing:false}
   return {label:playing?'停唱片':'放唱片',hint:'',disabled:false,playing:!!playing}
 }
-if(typeof module!=='undefined')module.exports={curtainRecordState}
+function curtainLeavePrompt(s,action){
+  if(!s || s.done || s.free || !['walk','gate','dance','bow'].includes(s.phase))return null
+  const label={exit:'退出本关',menu:'返回选片',restart:'重新开始'}[action]
+  const count=s.taken.length
+  return {label,question:label+'？',warning:(count?'已捡到 '+count+' 件道具。':'')+
+    '本局收集和演出进度将丢失，已解锁的收藏会保留。'}
+}
+if(typeof module!=='undefined')module.exports={curtainRecordState,curtainLeavePrompt}
 
 function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,element,paint,render,start,state,rewards}) {
   const R=CurtainRules
@@ -16,6 +23,37 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   const top=film.querySelector('.reel-top'),title=film.querySelector('#reel-title')
   let tools,pass,roomLabel,hideLabel,beats
   let active=null,frame=0,last=0,music=true,points=[],poseButtons=[]
+  const leave=document.getElementById('curtain-leave')
+  let discard=null
+  // 直接保留本局对象，确认期间冻结巡灯、跳跃和谢幕拍点。
+  function confirmLeave(action,proceed){
+    const prompt=curtainLeavePrompt(active,action)
+    if(!prompt)return proceed()
+    if(leave.open)return
+    cancelAnimationFrame(frame)
+    reset()
+    silence()
+    discard=proceed
+    set(document.getElementById('curtain-question'),prompt.question)
+    set(document.getElementById('curtain-warning'),prompt.warning)
+    set(document.getElementById('curtain-discard'),prompt.label)
+    leave.showModal()
+  }
+  function resume(){
+    discard=null
+    leave.close()
+    if(!active || !film.open)return
+    play('record')
+    if(!active.poster && ['walk','dance','bow'].includes(active.phase))frame=requestAnimationFrame(tick)
+  }
+  leave.addEventListener('cancel',event=>{event.preventDefault();resume()})
+  document.getElementById('curtain-continue').addEventListener('click',resume)
+  document.getElementById('curtain-discard').addEventListener('click',()=>{
+    const proceed=discard
+    discard=null
+    leave.close()
+    if(proceed)proceed()
+  })
   function recordState(){
     return curtainRecordState(IslandSound.muted,IslandSound.level('music'),audio.record && !audio.record.paused)
   }
@@ -33,7 +71,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     Object.keys(audio).forEach(k=>audio[k].pause())
   }
   function play(k){
-    if(!k || !active || document.hidden || typeof Audio==='undefined')return
+    if(!k || !active || leave.open || document.hidden || typeof Audio==='undefined')return
     if(!IslandSound.level(k==='record'||k==='final'?'music':'fx') || (k==='record' && !music))return
     try{
       const a=loadTrack(k)
@@ -52,6 +90,8 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     if(active){active.held=false;active.buffer=0;active.moving=false}
   }
   function stop(){
+    discard=null
+    if(leave.open)leave.close()
     reset();cancelAnimationFrame(frame);silence();active=null
     clearFrame()
     points=[];poseButtons=[]
@@ -168,7 +208,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     button(host,'放唱片',()=>press('music'),'curtain-record').id='record-toggle'
     recordLabel()
     if(tools){
-      const restart=button(host,'↻',()=>start('curtain'),'curtain-restart')
+      const restart=button(host,'↻',()=>confirmLeave('restart',()=>start('curtain')),'curtain-restart')
       restart.title='重新开始';restart.setAttribute('aria-label',restart.title)
     }
   }
@@ -301,7 +341,7 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
   }
   function tick(now){
     const s=active
-    if(!s || !film.open)return
+    if(!s || !film.open || leave.open)return
     if(!document.hidden){
       const keys=Array.from(held.values())
       s.held=keys.includes('jump')
@@ -399,5 +439,5 @@ function createCurtainView({film,canvas,desk,stats,mission,cue,objects,note,elem
     press(active.letterOpen?'letter':'poster')
     return true
   }
-  return {show,report,stop,back}
+  return {show,report,stop,back,confirmLeave}
 }

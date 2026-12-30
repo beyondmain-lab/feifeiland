@@ -3,6 +3,7 @@
 [data-reel="duel"] #mission { min-height:0; font-size:19px }
 [data-reel="duel"] #cue { font-size:14px; line-height:1.45; min-height:0 }
 [data-reel="duel"] .film-gate { --film-tint:#de8869 }
+#theatre[data-reel="duel"]::backdrop { background:#170d1d }
 #theatre[data-reel="duel"] {
   --accent:#ffce87; --rule:#f0a37352; --muted:#edcfcd;
   border-color:#b77a60; background:linear-gradient(125deg,#432238,#201327 78%);
@@ -16,12 +17,12 @@
   --room:calc(100 * var(--unit) - var(--top) - var(--bottom));
   --sy-key:44px; --sy-bar:44px; --sy-text:12px;
   display:block; width:calc(var(--view-width) - 2 * var(--side));
-  height:auto; max-height:var(--room); max-width:calc(var(--room) * 16 / 9);
-  border:0; border-radius:0; padding:0; background:#180e20; overflow:hidden;
+  height:auto; max-height:var(--room); max-width:calc(var(--room) * 2.25);
+  border:0; border-radius:0; padding:0; background:#180e20; overflow:auto;
 }
 @supports (width:clamp(1px,2vw,10px)) {
   #theatre.siying-run[open] {
-    --sy-key:clamp(44px,min(var(--usable-width) * .068,var(--room) * .121),112px);
+    --sy-key:clamp(44px,min(var(--usable-width) * .055,var(--room) * .115),100px);
     --sy-bar:clamp(44px,calc(var(--sy-key) * .83),78px);
     --sy-text:clamp(12px,calc(var(--sy-key) * .24),23px);
   }
@@ -87,14 +88,12 @@
   border:2px solid #ffcd8eac; box-shadow:inset 0 0 0 3px #290f21, inset 0 0 0 4px #ffde9059;
 }
 .sy-stick:focus-visible { outline:3px solid var(--signal) }
-.sy-stick.sy-near { background:#180b221f; border-color:#ffce8f79 }
 .sy-knob {
   position:absolute; width:44%; height:44%; left:28%; top:28%; border-radius:50%;
   transform:translateX(var(--travel)); border:2px solid #ffcb7a;
   background:radial-gradient(circle,#fff2ab 6%,#ffae51 7% 16%,#612536cf 17% 61%,#a45343cd 62% 65%,#371828ef 66%);
   box-shadow:0 2px 0 2px #170b1acc;
 }
-.sy-near[aria-valuenow="0"] .sy-knob { opacity:.37 }
 .sy-icon { display:block; width:1.55em; height:1.55em; flex:none; image-rendering:pixelated; filter:drop-shadow(0 1px #210d21) }
 .sy-stick .sy-icon { width:1.25em; height:1.25em }
 #theatre #commands.sy-pad button {
@@ -109,7 +108,6 @@
   content:""; position:absolute; left:0; right:0; bottom:0; top:0; z-index:-1;
   border-radius:50%; background:var(--face); box-shadow:inset 0 0 0 2px #32172b,inset 0 0 0 3px #ffc4788c,inset 0 5px 0 #ffffff26;
 }
-#commands.sy-pad.sy-near button:not(.held)::before { opacity:.5 }
 #commands.sy-pad .sy-jump { right:calc(2.7 * var(--sy-key)); bottom:calc(.34 * var(--sy-key)); --face:#243250; --sy-rim:#93c4f1 }
 #commands.sy-pad .sy-fan { right:calc(2.63 * var(--sy-key)); bottom:calc(1.64 * var(--sy-key)); --face:#702139; --sy-rim:#ff827c }
 #commands.sy-pad .sy-guard { right:calc(1.71 * var(--sy-key)); bottom:calc(2.58 * var(--sy-key)); --face:#123343; --sy-rim:#71dbd8 }
@@ -145,24 +143,61 @@
 
 .compact .sy-pad kbd,.stacked .sy-pad kbd,
 .compact .sy-chapter::before,.compact .sy-chapter::after,.compact .sy-break::before,.compact .sy-restart::before { display:none }
-.compact #theatre.siying-run #reel-stats,.compact #theatre.siying-run #mission { width:36%; padding:.33em .6em }
-.compact #theatre.siying-run #cue { padding:.3em .4em; bottom:2% }
 .low #theatre.siying-run .sy-chapter { position:static; transform:none; margin-right:.5em }
 .low #theatre.siying-run .reel-top > div:first-of-type { flex:1 }
 .low #theatre.siying-run .reel-top button:not(#reel-close) { padding:0 .2em }
 .low #theatre.siying-run .reel-top #reel-back { margin-right:.45em }
-.low #theatre.siying-run #reel-stats,.low #theatre.siying-run #mission { top:calc(var(--sy-bar) + 3px) }
 .low #theatre.siying-run .sy-track { height:4px; margin-top:3px; margin-bottom:2px }
 .low #theatre.siying-run .sy-energy { margin-top:2px }
-.low #theatre.siying-run #cue { max-width:calc(100% - 6.9 * var(--sy-key)); left:45% }
+
+/* 横屏给两侧操作留出实宽。镜头到达边界时也能看见出生点、金旗和预警。 */
+html:not(.stacked) #theatre.siying-run {
+  --hud:max(54px,calc(4.4 * var(--sy-text)));
+  --rail:calc(2.85 * var(--sy-key));
+}
+html:not(.stacked) #theatre.siying-run .reel-top { position:relative }
+html:not(.stacked) #theatre.siying-run #screening {
+  padding:var(--hud) var(--rail) 0;
+  min-height:calc(var(--hud) + 4.15 * var(--sy-key));
+  background:linear-gradient(#32182a,#1b1022 55%,#412030);
+}
+html:not(.stacked) #theatre.siying-run .film-gate {
+  max-width:calc((var(--room) - var(--sy-bar) - var(--hud)) * 16 / 9);
+  margin-inline:auto; box-shadow:0 0 0 1px #f5b97759;
+}
+html:not(.stacked) #theatre.siying-run :is(#reel-stats,#mission) {
+  top:3px; padding:.3em .55em; white-space:normal;
+}
+html:not(.stacked) #theatre.siying-run #cue {
+  top:calc(var(--hud) / 2); bottom:auto; transform:translate(-50%,-50%);
+  max-width:34%; padding:.32em .4em;
+}
+html:not(.stacked) #theatre #commands.sy-pad {
+  height:calc(4 * var(--sy-key)); bottom:calc((100% - var(--hud) - 4 * var(--sy-key)) * .26);
+}
+html:not(.stacked) .sy-stick { left:calc(.34 * var(--sy-key)) }
+html:not(.stacked) #theatre #commands.sy-pad .sy-jump { right:calc(1.64 * var(--sy-key)); bottom:calc(.24 * var(--sy-key)) }
+html:not(.stacked) #theatre #commands.sy-pad .sy-fan { right:calc(1.64 * var(--sy-key)); bottom:calc(1.48 * var(--sy-key)) }
+html:not(.stacked) #theatre #commands.sy-pad .sy-guard { right:calc(.26 * var(--sy-key)); bottom:calc(1.72 * var(--sy-key)) }
+html:not(.stacked) #theatre #commands.sy-pad .sy-field { right:calc(.92 * var(--sy-key)); bottom:calc(2.8 * var(--sy-key)) }
+html:not(.stacked) #theatre #commands.sy-pad .sy-sword {
+  --size:calc(1.32 * var(--sy-key)); right:calc(.15 * var(--sy-key)); bottom:calc(.2 * var(--sy-key));
+}
+html:not(.stacked) .sy-pad kbd { left:0 }
 
 /* 窄竖屏把触点移到画面下方同一块操作区，保留完整的场景宽度。 */
 .stacked #theatre.siying-run[open] { --sy-key:44px; --sy-text:12px; max-width:720px; overflow:auto }
 @supports (width:clamp(1px,2vw,10px)) {
-  .stacked #theatre.siying-run[open] { --sy-key:clamp(44px,min(var(--usable-width) * .12,var(--room) * .095),76px) }
+  .stacked #theatre.siying-run[open] {
+    --sy-key:clamp(44px,min(var(--usable-width) * .144,var(--room) * .09),86px);
+    --sy-text:clamp(12px,calc(var(--sy-key) * .25),17px);
+    --rest:clamp(0px,calc((var(--room) - 580px) * .14),42px);
+    --pad:calc(4 * var(--sy-key) + 42px + 2 * var(--rest));
+    --hud:clamp(0px,calc(var(--room) - 44px - var(--pad) - var(--usable-width) * .5625),60px);
+  }
 }
 .stacked #theatre.siying-run .film-gate {
-  max-width:max(192px,calc((var(--room) - 86px - 4 * var(--sy-key)) * 16 / 9));
+  max-width:max(192px,calc((var(--room) - 44px - var(--pad) - var(--hud)) * 16 / 9));
   margin-inline:auto;
 }
 .stacked #theatre.siying-run .reel-top { position:relative; padding:0; height:44px }
@@ -171,20 +206,20 @@
 .stacked #theatre.siying-run .reel-top button:not(#reel-close) { padding:0; margin:0 }
 .stacked #theatre.siying-run #reel-title { font-size:13px; margin-left:4px }
 .stacked .sy-break::before,.stacked .sy-restart::before,.stacked .sy-chapter::before,.stacked .sy-chapter::after { display:none }
-.stacked #theatre.siying-run .sy-chapter { position:absolute; top:49px; font-size:11px }
+.stacked #theatre.siying-run .sy-chapter { position:absolute; top:calc(49px + var(--hud) * .24); font-size:12px }
 .stacked #theatre.siying-run #screening {
-  padding-bottom:calc(4 * var(--sy-key) + 42px); background:linear-gradient(#38162c,#180e20);
+  padding:var(--hud) 0 var(--pad); background:linear-gradient(#31182b,#4c2231 44%,#180e20);
 }
+.stacked #theatre.siying-run #commands.sy-pad { bottom:var(--rest) }
 .stacked #theatre.siying-run #reel-stats,.stacked #theatre.siying-run #mission {
-  top:3px; width:39%; padding:4px; font-size:11px; white-space:normal;
+  top:3px; width:39%; padding:4px; font-size:12px; white-space:normal;
 }
 .stacked #theatre.siying-run #reel-stats { left:1% }
 .stacked #theatre.siying-run #mission { right:1% }
 .stacked .sy-track { height:4px; margin:2px 0 }
 .stacked .sy-energy { margin-top:2px; font-size:10px }
-.stacked #theatre.siying-run #cue { bottom:calc(3.8 * var(--sy-key)); max-width:98%; font-size:13px }
+.stacked #theatre.siying-run #cue { bottom:calc(3.8 * var(--sy-key) + var(--rest)); max-width:98%; font-size:13px }
 .stacked .sy-stick { left:3% }
-.stacked #commands.sy-pad.sy-near button:not(.held)::before,.stacked .sy-near .sy-knob { opacity:1 }
 @media (max-width:320px) {
   .stacked #theatre.siying-run #reel-title { font-size:11px; letter-spacing:0 }
 }
