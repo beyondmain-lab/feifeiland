@@ -111,9 +111,18 @@ html:not(.still) .pixel-love,html:not(.still) #life-view.hearts::after { animati
 .night #life-background,.night #life-stage::before { filter:brightness(.65) hue-rotate(20deg) saturate(.88) }
 #life-actor { position:absolute; width:34.375%; top:31.5%; left:51% }
 #life-actor img,#life-prop img { display:block; width:100%; pointer-events:none }
-#life-view.saluting #life-actor i {
-  position:absolute; z-index:3; left:-3%; top:38%; width:43%; height:45%;
-  background:url(../../assets/island/life-salute.png) center/contain no-repeat;
+#life-view.capped.saluting:not(.riding) #life-actor::before {
+  background-image:url(../../assets/island/life-salute.png) !important;
+  background-size:300% 100%;
+  background-position:100% 0;
+}
+html:not(.still) #life-view.saluting #life-actor::before {
+  animation:life-salute 1.5s steps(1,end) forwards;
+}
+@keyframes life-salute {
+  0%,92% { background-position:50% 0 }
+  8% { background-position:100% 0 }
+  100% { background-position:0 0 }
 }
 #life-prop { position:absolute; left:9%; width:22%; bottom:50%; padding:0; filter:drop-shadow(0 2px 1px #3e142d66) }
 #life-view.capped[data-site=dock] #life-prop { left:53%; bottom:48.15%; width:30%; height:30% }

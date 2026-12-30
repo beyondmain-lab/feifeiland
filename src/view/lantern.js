@@ -6,7 +6,8 @@ function lanternTarget(area,index,y){
   return {top,height:Math.min(96,y+9)-top}
 }
 // 顶栏的返回键、叉号和系统取消共用同一层级。
-function lanternDismiss(mode){
+function lanternDismiss(mode,scenery=false){
+  if(mode==='scenery' || (mode==='explore' && scenery))return {key:'back',label:'返回游府'}
   if(mode==='book')return {key:'back',label:'合上线索册'}
   if(['make','guess','array','wish'].includes(mode))return {key:'back',label:'返回场景'}
   return null
@@ -81,7 +82,7 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
     cue.classList.remove('lotus-frame')
     const inner=lanternDismiss(mode)
     labelClose(inner?inner.label:exitLabel)
-    if(inner)action(inner.key,mode==='book'?inner.label:'‹ 返回','lamp-return',head)
+    if(inner && mode!=='scenery')action(inner.key,mode==='book'?inner.label:'‹ 返回','lamp-return',head)
     const label=element('div',head,'lamp-heading')
     icon(label,'lamp')
     element('strong',label,'',title)
@@ -288,10 +289,11 @@ function createLanternView({film,canvas,objects,stats,mission,desk,cue,action,el
     navigate(s)
     const backdrop=s.area===2?0:s.area===4?1:-1
     if(state.festival.includes(backdrop)) {
-      button(s.scenery?'返回游府':'赏景',()=>{
-        cancelAnimationFrame(frame);s.scenery=!s.scenery;render()
-      })
-      if(s.scenery){cue.textContent='';dock.hidden=true;return}
+      if(s.scenery){
+        action('back','返回游府')
+        cue.textContent='';dock.hidden=true;return
+      }
+      button('赏景',()=>{cancelAnimationFrame(frame);s.scenery=true;render()})
     }
     if(s.area===0){
       action('make','再制一盏','major')

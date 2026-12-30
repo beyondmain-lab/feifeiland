@@ -1,5 +1,5 @@
 // 纪念册只读取剧场记录。生活物品使用独立存档，不经过开演和通关入口。
-function createIslandLife(state,store,map,theatre,openPanel,campus){
+function createIslandLife(state,store,map,theatre,openPanel,campus,readLetter){
   'use strict'
   const $=id=>document.getElementById(id)
   const {progress}=ReelRules
@@ -143,6 +143,9 @@ function createIslandLife(state,store,map,theatre,openPanel,campus){
   function book(start='films'){
     pages.textContent=''
     const films=page('films','银幕足迹　·　胶片 '+progress.filmCount(state))
+    const letter=add(films.previousElementSibling,'button','写给登岛的你',readLetter)
+    letter.id='letter-open'
+    letter.setAttribute('aria-controls','welcome-letter')
     for(const {id} of progress.filmRoll){
       const reel=theatre.preview(id),cleared=progress.cleared(state,id)
       const opened=progress.unlocked(state,id)

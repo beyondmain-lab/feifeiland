@@ -80,4 +80,8 @@
 
 [0025 小岛纪念册](plans/active/0025-island-book.md) 自由探索、生活物品与回看。
 
+[0026 全岛交互排查](plans/active/0026-interaction-audit.md) 输入、离场和进度衔接。
+
+[0027 登岛来信与游玩指南](plans/active/0027-island-post.md) 首次收信、纪念册重读、地图指南与关于页。
+
 新会话先核对计划与工作区差异，存在偏差时以实际文件判断已完成的工作。

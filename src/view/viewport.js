@@ -23,7 +23,7 @@ const IslandViewport = (() => {
   // 仅这些控件已用 Pointer Events 完成点按、长按及释放，不依赖触摸生成的 click。
   const pads=[
     '#viewport','.cloud-stick','.cloud-jump','.siying-run .sy-pad',
-    '.curtain-pad .left','.curtain-pad .right','.curtain-pad .jump',
+    '.curtain-pad .left','.curtain-pad .right','.curtain-pad .jump','.curtain-pad .hide',
     '.huo-field','.huo-stick','.huo-key','.qin-keys','.heart-hold','.heart-board'
   ].join(',')
   function protectTouch(type,count,pad,native) {

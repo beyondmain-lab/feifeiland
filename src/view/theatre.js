@@ -252,7 +252,7 @@ function createTheatre(state,store,rewards,onMap,onHome) {
       guide.querySelector('summary').focus({preventScroll:true})
       return
     }
-    const inner=session && session.id==='lantern' && lanternDismiss(session.mode)
+    const inner=session && session.id==='lantern' && lanternDismiss(session.mode,session.scenery)
     if(inner){
       event.preventDefault()
       press(inner.key)

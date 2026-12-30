@@ -99,6 +99,10 @@ const {measure,canvasX,protectTouch}=require('../src/view/viewport.js')
   assert.deepEqual(finale.readTicket({met:3,name:'橙'.repeat(14),message:'🌙'.repeat(40)}),
     {met:3,name:'橙'.repeat(12),message:'🌙'.repeat(36)})
   assert.equal(finale.questions.length,10)
+  const major=finale.questions[3]
+  assert(major.ask.includes('专业'))
+  assert.equal(major.options[major.answer],'表演')
+  assert(major.line.includes('表演专业'))
   assert.deepEqual(finale.begin(),{phase:'question',lit:0,wrong:false})
   assert.equal(finale.questions.map(q=>'ABC'[q.answer]).join(''),'BABBABBAAB')
   assert(!ids.includes('finale'))
@@ -202,6 +206,22 @@ assert.equal(nextReel('qin',ids,{score:0}),undefined)
   assert.deepEqual(state.opened,[])
   assert(!p.available(state,'finale'))
   assert.deepEqual(p.reset(state).life,empty)
+}
+// 只调过设置或有两张默认照片仍能收到信。旧档已有岛上足迹时不弹窗。
+{
+  const p=require('../src/core/reels.js').progress
+  const state=p.reset({night:true})
+  state.travel=['cape','dock']
+  assert.equal(p.receivedLetter(state),false)
+  assert.equal(p.receivedLetter(state,'true'),false)
+  for(const old of [{opened:['cloud']},{life:p.readLife({items:['helmet']})},{travel:['dock','dance']},{found:[1]}]){
+    assert(p.receivedLetter(Object.assign({},state,old)))
+  }
+  state.letterReceived=p.receivedLetter(state,true)
+  assert(state.letterReceived)
+  assert.equal(p.filmCount(state),'0 / 10')
+  assert.equal(p.missing(state).length,9)
+  assert.equal(p.reset(state).letterReceived,false)
 }
 // 首演只登记对应的片目。旧档按有效记录恢复，不拿到站纪念物代替开演。
 {
@@ -458,6 +478,17 @@ assert.equal(camera(416),341,'越过旧终点后镜头继续跟随')
 assert.equal(camera(platforms[platforms.length-1][1]-6),platforms[platforms.length-1][1]-192)
 // 编辑部替换旧的日期锁。直接设置单个阶段的边界，不运行页面。
 const editor=require('../src/core/editor.js')
+{
+  const {editorGesture}=require('../src/view/editor.js')
+  const view=measure(390,844,false)
+  const start={x:100,y:200,view}
+  assert.equal(editorGesture(start,102,201,view),'tap')
+  assert.equal(editorGesture(start,100,90,view),'drag','未收到中间移动坐标时也能按落点拖放')
+  assert.equal(editorGesture({...start,tag:true},100,200,view),'drag','拖回原位不算再次点选')
+  for(const rotated of [measure(844,390,false),measure(390,844,true)]){
+    assert.equal(editorGesture(start,100,90,rotated),'cancel','转屏后不按新布局投放')
+  }
+}
 const at=(step,fields,key)=>transition('cover',Object.assign({step,desk:step===0||step===4},fields),key)
 const material=editor.finds.map(row=>row[0])
 assert.equal(new Set(material).size,5)
@@ -709,6 +740,15 @@ assert(!drift.done)
 assert.equal(drift.flow,1)
 assert.equal(drift.wish,'万家灯火')
 assert.deepEqual(lamps.memories(drift),[])
+for(const scenic of [drift,manor({...visit,tool:2},'slot:0')]){
+  const back=lanternDismiss(scenic.mode,true)
+  assert.deepEqual(back,lanternDismiss('scenery'))
+  const resumed=manor({...scenic,scenery:true},back.key)
+  assert(!resumed.scenery && resumed.free && !resumed.done)
+  assert.equal(resumed.area,scenic.area)
+  assert.equal(resumed.wish,scenic.wish)
+  assert.deepEqual(resumed.decor,scenic.decor)
+}
 // 霍染保留旧片目 ID。只检查独立规则快照，不加载游戏。
 {
   const huo=require('../src/core/huo.js')
@@ -1520,6 +1560,13 @@ for(const xhs of [false,true]) {
   assert(files.has('src/view/viewport.js') && html.indexOf('src/view/viewport.js')<html.indexOf('src/view/theatre.js'))
   const viewportCss=files.get('src/view/viewport.css').toString()
   const viewportJs=files.get('src/view/viewport.js').toString()
+  const curtainInput=files.get('src/view/curtain.js').toString()
+  assert(viewportJs.includes('.curtain-pad .hide') && curtainInput.includes("pad('hide',"),
+    '躲藏和跳跃共用可双指操作的按键路径')
+  const huoInput=files.get('src/view/huo.js').toString()
+  const command=huoInput.slice(huoInput.indexOf('function command(key)'),huoInput.indexOf('function pause()'))
+  assert(command.includes('drag.outside=false') && !/drag\s*=\s*null/.test(command),
+    '开镜或射击只取消镜外轻点，保留瞄准手指的拖动')
   for(const id of ['explore','theatre'])
     assert(viewportJs.includes("guardPlayArea(document.getElementById('"+id+"'))"))
   for(const control of ['.cloud-stick','.cloud-jump','.huo-stick','.huo-key','.qin-keys','.heart-board'])

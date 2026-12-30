@@ -184,11 +184,19 @@ function testCinema(files) {
   for (const id of ['start','showtime','archives','prefs','time','fullscreen','collection','map-prefs',
     'here','directions','next-stop','next-cast','onward','arrival-play','arrival-side','overview','locate',
     'reel-back','reel-close','reel-sound','commands','cue','replay']) assert(ids.includes(id), id)
-  for (const style of ['cape','cinema','map','theatre','albums','scrapbook','life','viewport','settings'])
+  for(const id of ['island-post','welcome-letter','guide-open','play-guide','about-island','post-skip','post-done'])
+    assert(ids.includes(id),id)
+  assert.match(html,/<div id="terrain">[^]*?id="guide-open"[^>]*>登岛须知<\/button>\s*<\/div>/)
+  assert.match(html,/<article id="play-guide"[^>]*>[^]*?本岛可能存在少量 BUG，<br>以及大量偏爱。[^]*?菲来岛管理处/)
+  const home=files.get('src/view/home.js').toString()
+  assert(home.includes("if(!state.letterReceived)readPost('welcome')"))
+  assert(home.includes("letter:['welcome-letter'") && home.includes("welcome:['welcome-letter'"),'首次和重读共用信件')
+  assert(files.get('src/view/life.js').toString().includes("letter.id='letter-open'"))
+  for (const style of ['cape','cinema','map','theatre','albums','scrapbook','life','viewport','settings','post'])
     assert(files.has('src/view/'+style+'.css'), style)
   const controls = html.match(/<section id="settings"[^>]*>([\s\S]*?)<\/section>/)[1]
   const log = html.match(/<section id="island-progress"[^>]*>([\s\S]*?)<\/section>/)[1]
-  for (const id of ['night','still','audio-muted','progress-open','progress-stars']) assert(controls.includes('id="'+id+'"'),id)
+  for (const id of ['night','still','audio-muted','progress-open','progress-stars','about-open']) assert(controls.includes('id="'+id+'"'),id)
   assert(controls.includes('id="pref-count"'))
   for (const group of ['快捷开关','音量']) assert(controls.includes('role="group" aria-label="'+group+'"'),group)
   assert.equal((controls.match(/role="switch"/g)||[]).length,3)

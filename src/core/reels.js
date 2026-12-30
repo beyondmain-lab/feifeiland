@@ -46,9 +46,15 @@ const ReelRules = (() => {
   }
   // 初始和重置共用一份清单。状态对象由各视图共享，重置时保留其引用与个人设置。
   function resetProgress(state){
-    return Object.assign(state,{opened:[],found:[],travel:[],life:readLife(),films:[],fan:null,festival:[],curtain:false,
+    return Object.assign(state,{letterReceived:false,opened:[],found:[],travel:[],life:readLife(),films:[],fan:null,festival:[],curtain:false,
       seenRewards:[],neon:neon.read(),heart:heart.read(),detour:detour.read(),
       qin:null,siyingBest:null,finale:false,finaleTicket:null,finalePhoto:null})
+  }
+  // 旧档中两张初始旅行照和设置偏好都不能证明玩家已经登岛。
+  function receivedLetter(state,saved){
+    if(typeof saved==='boolean')return saved
+    return state.opened.length>0 || state.life.items.length>0 || state.found.length>0 ||
+      state.travel.some(key=>key!=='cape' && key!=='dock')
   }
   function missing(state){
     return program.filter(({id})=>!cleared(state,id))
@@ -85,7 +91,7 @@ const ReelRules = (() => {
     return true
   }
   const progress={reset:resetProgress,extras,locationFor,missing,filmRoll,filmCount,cleared,restoreOpened,available,unlocked,premiere,
-    treasures,readLife,collectLife}
+    treasures,readLife,collectLife,receivedLetter}
   function nextReel(current,films,qin){
     const at=program.findIndex(item=>item.id===current)
     for(let step=1;step<program.length;step++){

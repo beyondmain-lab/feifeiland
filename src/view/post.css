@@ -1,0 +1,129 @@
+/* 来信、指南与制作页共用纸张和信封边。只让纸面滚动，保留关页与转屏入口。 */
+/* 栈桥边的双桩木牌。字与点击区域保持屏幕尺寸，位置跟着地图。 */
+#guide-open {
+  --plank:#f7c477;--nail:#794629;
+  position:absolute;transform:translateX(-50%);width:84px;height:44px;padding-bottom:12px;
+  color:#49271e;white-space:nowrap;font:800 14px/1 var(--serif);
+  text-shadow:0 1px #ffefb2;touch-action:none;
+  filter:drop-shadow(0 2px 0 #48273b55);
+}
+#guide-open::before,#guide-open::after {content:"";position:absolute;z-index:-1;pointer-events:none}
+#guide-open::before {
+  inset:0 0 12px;border:2px solid #43273a;
+  background:
+    linear-gradient(var(--nail),var(--nail)) 4px center/3px 3px no-repeat,
+    linear-gradient(var(--nail),var(--nail)) right 4px center/3px 3px no-repeat,
+    linear-gradient(#b87541,#b87541) 8px 4px/16px 2px no-repeat,
+    linear-gradient(#c08548,#c08548) right 10px bottom 5px/12px 2px no-repeat,
+    var(--plank);
+  box-shadow:inset 0 3px #fff0ac,inset 0 -4px #c1773e,inset 0 -2px #955231;
+  clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
+}
+#guide-open::after {
+  bottom:0;left:16%;height:10px;width:5px;border:2px solid #43273a;border-top:none;
+  background:#b76b3d;box-shadow:50px -2px 0 -2px #b76b3d,50px 0 #43273a;
+}
+.mini #guide-open {width:70px;font-size:12px}
+.mini #guide-open::after {box-shadow:39px -2px 0 -2px #b76b3d,39px 0 #43273a}
+.night #guide-open {--plank:#ffc579;filter:drop-shadow(0 0 4px #f4973e94)}
+#guide-open:hover,#guide-open:focus-visible {--plank:#ffe6a1}
+.campus-view #guide-open,.shore-live #guide-open,.prefs-active #guide-open {visibility:hidden}
+#play-guide .dock-notice {
+  margin:18px auto 0;padding:16px 12px 12px;color:#fff4cf;text-align:center;
+  border:3px solid #573125;border-radius:3px;
+  background:repeating-linear-gradient(#8d4e2f 0 23px,#85462a 23px 25px,#935433 25px 28px);
+  box-shadow:inset 0 3px #c7824c,inset 0 -3px #693522,0 3px #d7b780;
+}
+#post-paper .dock-notice p {
+  margin:0;font:800 clamp(17px,3vmin,23px)/1.6 var(--serif);letter-spacing:.04em;text-shadow:0 2px #572619;
+}
+.dock-notice small {display:block;margin-top:6px;font-size:13px;color:#ffe1a6}
+#settings #about-open {
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:44px;margin-top:6px;border-top:1px solid #ecf7ff40;
+  color:#d3edf1;font-size:14px;letter-spacing:.1em;
+}
+#about-open::before,#letter-open::before {
+  content:"";width:18px;height:14px;flex:none;border:1.5px solid currentColor;border-radius:2px;
+  background:linear-gradient(35deg,transparent 45%,currentColor 47% 55%,transparent 57%) left top/51% 75% no-repeat,
+             linear-gradient(-35deg,transparent 45%,currentColor 47% 55%,transparent 57%) right top/51% 75% no-repeat;
+}
+#panel.book-open [data-page=films] h3 {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:36px;
+  margin-bottom:6px;letter-spacing:0;
+}
+#letter-open {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;color:#97451f;font:700 15px/1.4 var(--ui);
+}
+#panel.post-open[open] {
+  display:flex;flex-direction:column;overflow:hidden;
+  width:min(640px,calc(var(--view-width) - 2 * var(--gutter)));
+  max-width:none;max-height:calc(var(--usable-height) - 24px);
+  padding:0;color:var(--cream);border:1px solid #bed6d575;
+  background:linear-gradient(120deg,#123c50,#091f36);text-align:left;
+}
+#panel.post-open #heading {
+  flex:none;justify-content:flex-start;margin:0 94px 0 18px;
+  font:700 clamp(17px,2.8vmin,22px)/1.35 var(--serif);letter-spacing:.06em;min-height:52px;
+}
+#panel.post-open #heading::before,#panel.post-open #heading::after {display:none}
+#panel.post-open .rotate-view,#panel.post-open .close {top:4px}
+#panel.post-open .close {right:6px}
+#panel.post-open .rotate-view {right:50px}
+#panel.post-open #storage-message {margin:0 12px 6px;font-size:13px}
+#island-post {display:flex;flex-direction:column;min-height:0}
+#post-paper {
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5956a #fff4d9;
+  margin:0 7px;border-radius:2px;color:#263e4b;
+  background:linear-gradient(110deg,#fffcf0,#fff0d5);
+  font:500 clamp(15px,2.1vmin,17px)/1.8 var(--ui);
+}
+#post-paper:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+#post-paper article {padding:0 clamp(16px,5vmin,40px) 18px}
+#post-paper .postmark {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:16px 0 10px;border-bottom:1px dashed #af75468a;
+  color:#8d451d;font:700 13px/1.5 var(--ui);letter-spacing:.06em;
+}
+.postmark::before {
+  content:"";width:28px;height:28px;flex:none;image-rendering:pixelated;
+  background:url(../../assets/island/cape-sail.png) center/22px auto no-repeat #1b5363;
+  box-shadow:0 0 0 2px #fff8e9,0 0 0 3px #b88855;margin:3px 6px 3px 3px;
+}
+.postmark span:last-child {margin-left:auto;font-variant-numeric:tabular-nums}
+#post-paper #welcome-letter {
+  font-family:var(--serif);
+  background:repeating-linear-gradient(135deg,#27717b 0 9px,transparent 9px 16px,#d46d35 16px 25px,transparent 25px 32px)
+    top/100% 4px no-repeat;
+}
+#post-paper p {margin:1em 0 0;line-height:1.85;font-size:inherit}
+#post-paper strong,.post-sign {color:#175360}
+#post-paper .post-sign {text-align:right;font:700 1em/1.7 var(--serif)}
+#post-paper dl {margin:0}
+#post-paper dt {
+  display:flex;align-items:center;gap:8px;color:#135361;font-weight:750;
+  margin:14px 0 2px;break-after:avoid;
+}
+#post-paper dt svg {
+  width:20px;height:20px;fill:none;stroke:#b1531f;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+#post-paper dd {margin:0;font-size:.95em;line-height:1.7}
+html:not(.stacked) #play-guide dl {
+  columns:2;column-gap:40px;column-rule:1px dashed #855c353b;padding-top:12px;
+}
+html:not(.stacked) #play-guide dt {margin-top:0}
+html:not(.stacked) #play-guide dd {break-inside:avoid;margin-bottom:14px}
+.post-actions {flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding:5px 8px}
+#post-skip {min-width:56px;min-height:44px;font-size:14px;color:#cde2ec}
+#panel.post-open #post-done {margin:0;padding:0 10px;font-size:16px}
+@media (hover:hover) {
+  #letter-open:hover {color:#75310e;text-decoration:underline}
+  #panel.post-open button:hover,#settings #about-open:hover {color:var(--accent)}
+}
+.compact #panel.post-open[open] {max-height:calc(var(--usable-height) - 8px)}
+.compact #panel.post-open #heading {min-height:44px}
+.compact #panel.post-open .rotate-view,.compact #panel.post-open .close {top:0}
+.compact .post-actions {padding-block:0}
+.compact #post-paper p {margin-top:.7em}

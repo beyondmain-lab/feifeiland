@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="./src/view/opening.css">
   <link rel="stylesheet" href="./src/view/film-cards.css">
   <link rel="stylesheet" href="./src/view/shore.css">
+  <link rel="stylesheet" href="./src/view/post.css">
   <script defer src="./src/platform/web.js"></script>
   <script defer src="./src/core/trails.js"></script>
   <script defer src="./src/core/editor.js"></script>
@@ -136,6 +137,7 @@
           <img src="./assets/island/trail-map.png" alt="从南岸码头经九个主线地标到北岸星光舞台，赤伞东侧的爱心长椅通往三部番外">
           <span id="destination" hidden></span>
           <span id="traveler" aria-hidden="true"></span>
+          <button id="guide-open" aria-haspopup="dialog" aria-controls="island-post" aria-label="登岛须知，查看小岛游玩指南">登岛须知</button>
         </div>
       </div>
       <aside id="shore-invite" hidden aria-label="海风烟花夜">
@@ -266,6 +268,61 @@
         <div class="tea-exit"><button id="tea-time"></button><button id="tea-leave">回到地图</button></div>
       </div>
     </section>
+    <section id="island-post" hidden>
+      <div id="post-paper" tabindex="0" role="region" aria-labelledby="heading">
+        <article id="welcome-letter" hidden>
+          <div class="postmark"><span>菲来岛 · 登岛码头</span><span>2017 — 2027</span></div>
+          <p><strong>嗨，欢迎来到菲来岛！</strong></p>
+          <p>2017—2027，十年啦。</p>
+          <p>或许你很早就认识了王一菲，或许你是最近才因为某个角色喜欢上她，又或许，你只是偶然来到了这里。</p>
+          <p>没关系，什么时候来都刚刚好。</p>
+          <p>我们把一些喜欢的角色、一些有趣的小事，还有这些年零零碎碎的回忆，装进了这座小岛。</p>
+          <p>在这里，你可以陪韩雪摸摸鱼，和穗禾一起追逐云朵，也可以什么都不做，戴上恐龙帽，骑着小电驴四处闲逛。</p>
+          <p>不用急着通关，也不用担心错过什么。<br>岛上的风会一直吹，灯塔也会一直亮着。</p>
+          <p>希望在陪她走过的这些时光里，你也有好好长大，好好生活，好好爱自己。</p>
+          <p>祝王一菲出道十周年快乐。<br>也祝我们，祝未来，祝当下。</p>
+          <p class="post-sign">—— 菲来岛的建岛小伙伴们</p>
+        </article>
+        <article id="play-guide" hidden>
+          <div class="dock-notice">
+            <p>本岛可能存在少量 BUG，<br>以及大量偏爱。</p>
+            <small>—— 菲来岛管理处</small>
+          </div>
+          <div class="postmark">小岛游玩指南</div>
+          <dl>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>岛上漫游</dt>
+            <dd>点路面或地标，小人会沿路走过去。拖动看远处，点「全岛」看全景，点「归位」回到人物身边。</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h18v12H3zM3 9 2 5l18-3 1 4zM7 5l3 3m3-4 3 3M10 12l5 3-5 3z"/></svg>角色剧场</dt>
+            <dd>沿主路走到地标，点「开演」进入片头。已开演的片目也能从剧场重玩，去爱心长椅还能遇见番外。</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v16H2zM7 4v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5"/></svg>收集胶片</dt>
+            <dd>集齐前九张胶片，就能去北岸开启《十年归途》。想知道还差哪一张，打开「设置」里的「进度」。</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>小岛纪念册</dt>
+            <dd>翻看胶片、照片和珍藏，在百宝箱里重温小物件。登岛时收到的信放在「银幕足迹」页首。</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 16A9 9 0 0 1 8 3a9 9 0 1 0 11 13ZM17 3v7m-3.5-3.5h7"/></svg>自由探索</dt>
+            <dd>拐进小径，去海边坐坐。切换夜景再走一趟，有些惊喜只在入夜后出现。逛小径和玩番外都不影响主线。</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>游玩设置</dt>
+            <dd>手机可以转动屏幕，也可以用转屏按钮切换方向。设置里能切换夜景、减少动效，或单独调整音乐、音效和环境声。</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-7h10v7"/></svg>本机存档</dt>
+            <dd>收集和通关记录保存在当前设备的浏览器或应用内。换设备、换浏览器或清除数据后，可能找不到原进度。</dd>
+          </dl>
+        </article>
+        <article id="about-island" hidden>
+          <div class="postmark">菲来岛上看看 · 十周年试玩版</div>
+          <p>为了纪念王一菲出道十周年，我们把喜欢的角色和日常小事做成了一座可以散步的小岛。这是粉丝共同制作的非官方纪念作品。</p>
+          <dl>
+            <dt>制作</dt><dd>菲来岛建岛小伙伴们</dd>
+            <dt>特别鸣谢</dt><dd>谢谢分享照片、故事和灵感的朋友，也谢谢每一位来岛上体验参观的朋友。</dd>
+            <dt>画面</dt><dd>岛上场景和人物由像素格稿绘制。</dd>
+            <dt>遇到问题</dt><dd>欢迎在菲来岛发布官号的评论区留言，或通过 GitHub Issues 反馈。</dd>
+          </dl>
+          <p class="post-sign">岛上可能存在少量 BUG，<br>以及大量偏爱。</p>
+        </article>
+      </div>
+      <div class="post-actions">
+        <button id="post-skip" hidden>跳过</button>
+        <button id="post-done" class="sail-action"></button>
+      </div>
+    </section>
     <section id="settings" hidden>
       <div class="pref-switches" role="group" aria-label="快捷开关">
         <label>
@@ -308,6 +365,7 @@
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>进度</span>
         <span id="progress-stars" aria-hidden="true"></span><span id="pref-count"></span>
       </button>
+      <button id="about-open" aria-controls="about-island">关于菲来岛</button>
     </section>
     <section id="island-progress" hidden>
       <button id="progress-back" aria-label="返回设置" title="返回设置">←</button>

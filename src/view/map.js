@@ -8,6 +8,13 @@ function resolveIslandTraveler(people, name) {
 function ridingPose(distance,scale,unit,dx,right){
   return {frame:Math.floor(distance*scale/(unit*8))%6,right:dx===0?right:dx>0}
 }
+// 木牌随栈桥定位，字和触区不随全岛视图缩小。短横屏全景横向避开北舞名牌与底栏。
+function dockNotice(scale,full,width,height){
+  if(full && height<480)return {dx:Math.ceil(53*scale+84),dy:-20}
+  const dx=Math.min(Math.max(34*scale,full?78:94),width/2-48)
+  const dy=Math.max(-7*scale,(full?38:48)-19*scale)
+  return {dx,dy}
+}
 function createIslandMap(state, theatre, visit, controls) {
   'use strict'
   const {openPanel,store} = controls
@@ -18,6 +25,7 @@ function createIslandMap(state, theatre, visit, controls) {
   const overview = $('overview'), marker = $('destination'), panel = $('panel')
   const {people,draw:portrait} = IslandAlbum
   const change = $('change-traveler')
+  const notice=$('guide-open')
   let traveler = resolveIslandTraveler(people,state.traveler)
   function showTraveler() {
     state.traveler = traveler.name
@@ -215,6 +223,19 @@ function createIslandMap(state, theatre, visit, controls) {
     hours(true)
     focusChoice()
   })
+  // 木牌跟随栈桥，直接阅读，不增加路网节点或触发到站。
+  notice.addEventListener('click',event=>{
+    if(event.detail===0 && !panel.open && !show.active)controls.guide()
+  })
+  notice.addEventListener('focus',()=>{
+    if(gesture || full || target || panel.open)return
+    const dock=stops[0]
+    view.scrollTop=view.scrollLeft=0
+    const left=x+notice.offsetLeft,top=y+notice.offsetTop
+    if(left>42 && left<view.clientWidth-42 && top>=0 && top<=view.clientHeight-44)return
+    follow=false
+    camera(view.clientWidth/2-dock.x*scale,view.clientHeight/2-dock.y*scale)
+  })
   const signs = stops.map(stop => {
     const button = document.createElement('button')
     button.className = 'map-stop' + (stop.road.junction ? ' detour' : '')
@@ -299,6 +320,11 @@ function createIslandMap(state, theatre, visit, controls) {
     }
     plane.style.width=size[0]*scale+'px'
     plane.style.height=size[1]*scale+'px'
+    // 右侧避开人物和码头名牌，上沿留出北舞路牌的触区。
+    const dock=stops[0]
+    const {dx,dy}=dockNotice(scale,full,w,h)
+    notice.style.left=Math.round(dock.x*scale+dx)+'px'
+    notice.style.top=Math.round(dock.y*scale+dy)+'px'
     view.style.backgroundSize=64*scale+'px '+64*scale+'px'
     view.classList.toggle('mini',full)
     view.classList.toggle('named',full && scale>=1.55)
@@ -416,7 +442,7 @@ function createIslandMap(state, theatre, visit, controls) {
     if (!event.isPrimary || event.button!==0) return
     event.preventDefault()
     gesture={id:event.pointerId,left:x,top:y,x:event.clientX,y:event.clientY,drag:false,
-      stop:stops[signs.indexOf(event.target)]}
+      notice:event.target===notice,stop:stops[signs.indexOf(event.target)]}
     view.setPointerCapture(event.pointerId)
   })
   function pan(event) {
@@ -434,9 +460,12 @@ function createIslandMap(state, theatre, visit, controls) {
   view.addEventListener('pointerup',event => {
     if (!gesture || gesture.id!==event.pointerId) return
     pan(event)
-    const {drag,stop}=gesture
+    const {drag,stop,notice:readNotice}=gesture
     gesture=null
-    if (!drag) stop ? go(stop) : pick(event)
+    if(drag)return
+    if(readNotice)controls.guide()
+    else if(stop)go(stop)
+    else pick(event)
   })
   function cancel(event) {
     if (gesture && gesture.id===event.pointerId) gesture=null
@@ -492,4 +521,4 @@ function createIslandMap(state, theatre, visit, controls) {
     refresh(){hours();describe();if(visible())draw(0)}
   }
 }
-if (typeof module!=='undefined') module.exports={resolveIslandTraveler,ridingPose}
+if (typeof module!=='undefined') module.exports={resolveIslandTraveler,ridingPose,dockNotice}

@@ -177,7 +177,8 @@ function createHuoView({film,canvas,stats,mission,desk,cue,note,element,render,s
       sync(s);return
     }
     const before=s.phase,shots=s.shots,bolt=s.bolt,reloading=s.reload
-    if(key!=='focus')drag=null
+    // 另一只手操作时继续按相邻坐标移镜，松开原触点也不再算一次镜外轻点。
+    if(drag)drag.outside=false
     rules.act(s,key)
     if(key==='start'||key==='easy'||key==='scope')effect()
     if(s.shots>shots)effect(s.result.hit?'hit':'miss')

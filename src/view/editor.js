@@ -1,4 +1,11 @@
 'use strict'
+// 有些触屏会合并移动事件，抬手时也要核对位移和屏幕方向。
+function editorGesture(start,x,y,view){
+  if(start.view.turned!==view.turned || start.view.landscape!==view.landscape)return 'cancel'
+  return start.tag || Math.hypot(x-start.x,y-start.y)>=6?'drag':'tap'
+}
+if(typeof module!=='undefined')module.exports={editorGesture}
+
 // 所有道具使用真实按钮，触屏、鼠标和键盘都能用两次点选完成配对。
 function createEditorView({canvas,objects,stats,mission,desk,cue,note,action,element,press}) {
   const {finds,tasks,styles,times,bins,shades,tones,tidy,complete,endings}=EditorRules
@@ -42,7 +49,7 @@ function createEditorView({canvas,objects,stats,mission,desk,cue,note,action,ele
     return el
   }
   function draggable(el,i,label) {
-    let held
+    let held,skipClick=false
     function clear() {
       if(held && held.tag) held.tag.remove()
       if(held && held.over) held.over.classList.remove('receiving')
@@ -54,16 +61,18 @@ function createEditorView({canvas,objects,stats,mission,desk,cue,note,action,ele
     }
     el.addEventListener('pointerdown',e=>{
       if(!e.isPrimary || e.button!==0) return
-      held={id:e.pointerId,x:e.clientX,y:e.clientY,turned:IslandViewport.current.turned}
+      skipClick=false
+      held={id:e.pointerId,x:e.clientX,y:e.clientY,view:IslandViewport.current}
       el.setPointerCapture(e.pointerId)
     })
     el.addEventListener('pointermove',e=>{
       if(!held || held.id!==e.pointerId) return
-      if(held.turned!==IslandViewport.current.turned) {clear();return}
-      if(!held.tag && Math.hypot(e.clientX-held.x,e.clientY-held.y)<6) return
+      const kind=editorGesture(held,e.clientX,e.clientY,IslandViewport.current)
+      if(kind==='cancel'){skipClick=true;clear();return}
+      if(kind==='tap')return
       if(!held.tag) held.tag=element('span',objects,'editor-token',label)
       const rect=canvas.getBoundingClientRect()
-      const pos=IslandViewport.point(rect,e.clientX,e.clientY,held.turned)
+      const pos=IslandViewport.point(rect,e.clientX,e.clientY,held.view.turned)
       held.tag.style.left=pos.x+'px'
       held.tag.style.top=pos.y+'px'
       if(held.over) held.over.classList.remove('receiving')
@@ -72,10 +81,15 @@ function createEditorView({canvas,objects,stats,mission,desk,cue,note,action,ele
     })
     el.addEventListener('pointerup',e=>{
       if(!held || held.id!==e.pointerId) return
-      const bin=held.tag && target(e)
+      const kind=editorGesture(held,e.clientX,e.clientY,IslandViewport.current)
+      skipClick=kind!=='tap'
+      const bin=kind==='drag' && target(e)
       clear()
       if(bin)press('move:'+i+':'+bin.dataset.bin)
     })
+    el.addEventListener('click',e=>{
+      if(skipClick && e.detail!==0)e.stopImmediatePropagation()
+    },true)
     el.addEventListener('pointercancel',clear)
     el.addEventListener('lostpointercapture',clear)
   }
